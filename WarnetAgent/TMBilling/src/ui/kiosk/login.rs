@@ -405,7 +405,7 @@ fn hero(app: &TmApp, compact: bool, actions: &KioskActions) -> impl IntoElement 
                     div()
                         .text_size(px(10.0))
                         .text_color(TM.dim)
-                        .child(format!("TMBilling v2.0 · {}", version_suffix(app))),
+                        .child(format!("TMBilling v{} · {}", env!("CARGO_PKG_VERSION"), version_suffix(app))),
                 )
                 .child(div().h(px(48.0))),
         )

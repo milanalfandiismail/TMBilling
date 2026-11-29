@@ -18,7 +18,7 @@ Hasil: `app-rust\target\release\tmbilling-server.exe`.
 ```bat
 cargo test -j 2 -- --test-threads=2
 ```
-Suite: 12 target kontrak di `tests/contract/` dan 6 target unit di `tests/unit/`.
+Suite: 14 target kontrak di `tests/contract/` dan 6 target unit di `tests/unit/` (20 total).
 ## Menjalankan Server
 ```bat
 tmbilling-server.exe
@@ -32,10 +32,10 @@ tmbilling-server.exe
 | Path | Isi |
 |---|---|
 | `src/main.rs` | Entry point, mode CLI, bootstrap, bind port, scheduler + tray. |
-| `src/app.rs` | Router axum: 248 registrasi `.route(`, guard CSRF/whitelist, aset statis. |
+| `src/app.rs` | Router axum: 254 registrasi `.route(`, guard CSRF/whitelist, aset statis. |
 | `src/state.rs` | `AppState`: pool sqlx, cache in-memory, antrean perintah, `write()` (gerbang tulis tunggal). |
-| `src/routes/` | 27 domain, 63 file: handler HTTP tipis. |
-| `src/services/` | 27 domain, 62 file: seluruh aturan bisnis. |
+| `src/routes/` | 27 domain, 64 file: handler HTTP tipis. |
+| `src/services/` | 27 domain, 63 file: seluruh aturan bisnis. |
 | `src/repositories/` | 18 file: query SQL. |
 | `src/models/` | 15 file model + `to_json()`. |
 | `src/middleware/` | `auth` (sesi + guard), `csrf`, `whitelist` (IP). |
@@ -45,7 +45,7 @@ tmbilling-server.exe
 | `src/scheduler.rs` | Tick 60 detik: flush uptime, deteksi blackout, cleanup sesi, reap VNC, backup harian, prune uptime 366 hari. |
 | `src/templates.rs`, `src/assets.rs` | Minijinja + rust-embed; `cache_version()` menghitung hash aset untuk `?v=`. |
 | `src/tray.rs`, `src/update.rs` | Tray Windows dan penukaran berkas pembaruan. |
-| `migrations/0001_schema_head.sql` | Skema head 24 tabel + `0001_schema.json` untuk parity test. |
+| `migrations/0001_schema_head.sql` | Skema head 24 tabel + 12 indeks relasional & performa baru + `0001_schema.json` untuk parity test. |
 | `packaging/` | `install.bat` (salin biner + autostart `HKCU\...\Run`) dan `update.bat`. |
 ## Keamanan & Sesi
 - Cookie sesi `tm_session` = base64url(JSON) + HMAC-SHA256 dengan `SECRET_KEY`, TTL 24 jam; user dimuat ulang tiap request sehingga akun nonaktif/role berubah langsung ditolak.

@@ -110,9 +110,12 @@ pub async fn identify(st: &AppState, ip: &str, mac: &str) -> Result<Value, Strin
     {
         None => {
             let rapi = format_mac(mac);
-            pc_repo::set_mac(&st.pool, pc.id, &rapi)
-                .await
-                .map_err(|e| e.to_string())?;
+            {
+                let _guard = st.write().await;
+                pc_repo::set_mac(&st.pool, pc.id, &rapi)
+                    .await
+                    .map_err(|e| e.to_string())?;
+            }
             logger::rec(
                 "system",
                 "IDENTIFY_AUTO_REG",
@@ -371,6 +374,7 @@ pub async fn selesai(st: &AppState, ip: &str, mac: &str) -> Result<Value, String
     {
         None => {
             let rapi = format_mac(mac);
+            let _guard = st.write().await;
             pc_repo::set_mac(&st.pool, pc.id, &rapi)
                 .await
                 .map_err(|e| e.to_string())?;
@@ -427,6 +431,7 @@ async fn admin_login_inner(
     {
         None => {
             let rapi = format_mac(mac);
+            let _guard = st.write().await;
             pc_repo::set_mac(&st.pool, pc.id, &rapi)
                 .await
                 .map_err(|e| e.to_string())?;

@@ -414,12 +414,15 @@ pub async fn remote_afk_lock(
     };
     let now = crate::utils::time::db_str(crate::utils::time::now_db());
     let hash = hash_password(&pin);
-    let _ = sqlx::query("UPDATE sesi SET is_afk = 1, afk_pin = ?, afk_sejak = ? WHERE id = ?")
-        .bind(&hash)
-        .bind(&now)
-        .bind(sesi.id)
-        .execute(&state.pool)
-        .await;
+    {
+        let _guard = state.write().await;
+        let _ = sqlx::query("UPDATE sesi SET is_afk = 1, afk_pin = ?, afk_sejak = ? WHERE id = ?")
+            .bind(&hash)
+            .bind(&now)
+            .bind(sesi.id)
+            .execute(&state.pool)
+            .await;
+    }
     state.commands.fast.push(pc.id, "afk_lock");
     logger::rec(
         &kasir.user.username,
@@ -450,11 +453,14 @@ pub async fn remote_afk_unlock(State(state): St, kasir: Kasir, Path(pc_id): Path
         Ok(Some(s)) => s,
         _ => return gagal(400, "Tidak ada sesi aktif di PC ini"),
     };
-    let _ =
-        sqlx::query("UPDATE sesi SET is_afk = 0, afk_pin = NULL, afk_sejak = NULL WHERE id = ?")
-            .bind(sesi.id)
-            .execute(&state.pool)
-            .await;
+    {
+        let _guard = state.write().await;
+        let _ =
+            sqlx::query("UPDATE sesi SET is_afk = 0, afk_pin = NULL, afk_sejak = NULL WHERE id = ?")
+                .bind(sesi.id)
+                .execute(&state.pool)
+                .await;
+    }
     state.commands.fast.push(pc.id, "afk_unlock");
     logger::rec(
         &kasir.user.username,
@@ -521,8 +527,8 @@ pub async fn remote_batch(State(state): St, kasir: Kasir, body: Bytes) -> Respon
     }
     let data = http::parse_json(&body);
     let action = data.get("action").and_then(|v| v.as_str()).unwrap_or("");
-    if action != "shutdown" && action != "restart" && action != "update" {
-        return gagal(400, "Aksi tidak valid (hanya shutdown/restart/update)");
+    if action != "shutdown" && action != "restart" {
+        return gagal(400, "Aksi batch tidak valid (hanya shutdown/restart; update klien harus dilakukan per-PC)");
     }
     let ids: Vec<i64> = data
         .get("pc_ids")

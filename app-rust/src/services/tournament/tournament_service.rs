@@ -411,6 +411,7 @@ pub async fn create(st: &AppState, data: &Value, operator: &str) -> Hasil<Value>
     if tim.len() < 2 {
         return Err(salah("Minimal harus mendaftarkan 2 tim"));
     }
+    let _guard = st.write().await;
     if repo::get_by_nama(&st.pool, &nama)
         .await
         .map_err(galat)?
@@ -561,6 +562,7 @@ pub async fn update_skor(
     data: &Value,
     operator: &str,
 ) -> Hasil<Value> {
+    let _guard = st.write().await;
     let mut m = repo::get_match(&st.pool, match_id)
         .await
         .map_err(galat)?
@@ -648,6 +650,7 @@ pub async fn update_skor(
 }
 
 pub async fn next_swiss(st: &AppState, t_id: i64, operator: &str) -> Hasil<i64> {
+    let _guard = st.write().await;
     let t = repo::get_by_id(&st.pool, t_id)
         .await
         .map_err(galat)?
@@ -694,6 +697,7 @@ pub async fn finish_stage(
     tim_ids: &[i64],
     operator: &str,
 ) -> Hasil<String> {
+    let _guard = st.write().await;
     let stage = repo::get_stage(&st.pool, stage_id)
         .await
         .map_err(galat)?
@@ -786,6 +790,7 @@ pub async fn finish_stage(
 }
 
 pub async fn delete(st: &AppState, t_id: i64, operator: &str) -> Hasil<String> {
+    let _guard = st.write().await;
     let t = repo::get_by_id(&st.pool, t_id)
         .await
         .map_err(galat)?

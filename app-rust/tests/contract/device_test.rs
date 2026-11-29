@@ -409,3 +409,96 @@ async fn vnc_client_start_mengantre_perintah() {
     let cmd = st.commands.fast.pop(pc_id).unwrap();
     assert!(cmd.contains("vnc_start"));
 }
+
+#[tokio::test]
+async fn remote_afk_lock_dan_unlock_berhasil() {
+    let (_dir, st) = state("afk").await;
+    let pc_id = seed_pc(&st).await;
+    let (cookies, kasir_id) = admin(&st).await;
+    buka_shift(&st, kasir_id).await;
+
+    // Buat sesi aktif di PC
+    let now = tmbilling_server::utils::time::now_db();
+    let mulai = now.format("%Y-%m-%d %H:%M:%S").to_string();
+    sqlx::query(
+        "INSERT INTO sesi (pc_id, tipe, status, mulai_pada, durasi_beli_menit, menit_pause_total, nama_guest, total_bayar, is_admin, is_afk) \
+         VALUES (?, 'guest', 'aktif', ?, 60, 0, 'Guest AFK', 10000, 0, 0)",
+    )
+    .bind(pc_id)
+    .bind(&mulai)
+    .execute(&st.pool)
+    .await
+    .unwrap();
+
+    // Lock AFK dengan PIN
+    let reply = kirim(
+        st.clone(),
+        "POST",
+        &format!("/api/v1/kasir/monitor/remote/{pc_id}/afk-lock"),
+        Some(serde_json::json!({"pin": "1234"})),
+        &cookies,
+        None,
+    )
+    .await;
+    assert_eq!(reply.status, StatusCode::OK, "{}", reply.body);
+
+    let is_afk: (i64, Option<String>) = sqlx::query_as("SELECT is_afk, afk_pin FROM sesi WHERE pc_id = ? AND status = 'aktif'")
+        .bind(pc_id)
+        .fetch_one(&st.pool)
+        .await
+        .unwrap();
+    assert_eq!(is_afk.0, 1);
+    assert!(is_afk.1.is_some(), "PIN harus tersimpan");
+
+    // Unlock AFK
+    let reply_unlock = kirim(
+        st.clone(),
+        "POST",
+        &format!("/api/v1/kasir/monitor/remote/{pc_id}/afk-unlock"),
+        None,
+        &cookies,
+        None,
+    )
+    .await;
+    assert_eq!(reply_unlock.status, StatusCode::OK, "{}", reply_unlock.body);
+
+    let is_afk_after: (i64, Option<String>) = sqlx::query_as("SELECT is_afk, afk_pin FROM sesi WHERE pc_id = ? AND status = 'aktif'")
+        .bind(pc_id)
+        .fetch_one(&st.pool)
+        .await
+        .unwrap();
+    assert_eq!(is_afk_after.0, 0);
+    assert!(is_afk_after.1.is_none(), "PIN harus di-reset");
+}
+
+#[tokio::test]
+async fn server_monitor_status_dan_lhm_status() {
+    let (_dir, st) = state("srv_mon").await;
+    let (cookies, _uid) = admin(&st).await;
+
+    let res = kirim(
+        st.clone(),
+        "GET",
+        "/api/v1/kasir/server-monitor",
+        None,
+        &cookies,
+        None,
+    )
+    .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let val: Value = serde_json::from_str(&res.body).unwrap();
+    assert_eq!(val["success"], true);
+    assert!(val["data"].get("cpu").is_some());
+    assert!(val["data"].get("ram").is_some());
+
+    let lhm = kirim(
+        st.clone(),
+        "GET",
+        "/api/v1/kasir/server-monitor/lhm/status",
+        None,
+        &cookies,
+        None,
+    )
+    .await;
+    assert_eq!(lhm.status, StatusCode::OK, "{}", lhm.body);
+}

@@ -63,19 +63,23 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
         None => println!("[poll] jaringan tidak terdeteksi"),
     }
 
-    if let Some((ip, mac)) = local_net() {
-        match client.identify(&ip, &mac).await {
-            Ok(res) => {
-                interval = next_interval(true, res.polling_interval);
-                println!("[poll] identify valid={} pc={:?}", res.valid, res.pc_kode);
-                let _ = tx.send(AppEvent::Identified(res));
-            }
-            Err(e) => println!("[poll] identify gagal: {e}"),
-        }
-    }
+    let mut identified = false;
 
     loop {
         if let Some((ip, mac)) = local_net() {
+            if !identified {
+                match client.identify(&ip, &mac).await {
+                    Ok(res) => {
+                        identified = true;
+                        println!("[poll] identify valid={} pc={:?}", res.valid, res.pc_kode);
+                        let _ = tx.send(AppEvent::Identified(res));
+                    }
+                    Err(e) => {
+                        println!("[poll] identify belum berhasil (akan dicoba lagi): {e}");
+                    }
+                }
+            }
+
             let admin = crate::state::ADMIN_MODE.load(std::sync::atomic::Ordering::Relaxed);
             match client.status(&ip, &mac, admin).await {
                 Ok(status) => {

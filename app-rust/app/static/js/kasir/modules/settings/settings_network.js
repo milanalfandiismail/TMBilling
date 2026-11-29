@@ -330,11 +330,25 @@ const SettingsNetwork = {
     },
     _cfPoller: null,
 
+    destroy() {
+        if (this._cfPoller) {
+            clearInterval(this._cfPoller);
+            this._cfPoller = null;
+        }
+    },
+
     async loadCloudflareTunnelStatus() {
         const badge = document.getElementById('cf-tunnel-status-badge');
         const tokenInput = document.getElementById('cf-tunnel-token-input');
         const toggle = document.getElementById('cf-tunnel-toggle');
-        if (!badge) return;
+        if (!badge) {
+            if (this._cfPoller) {
+                clearInterval(this._cfPoller);
+                this._cfPoller = null;
+            }
+            return;
+        }
+        if (typeof document !== 'undefined' && document.hidden) return;
 
         try {
             const res = await API.request('/api/v1/kasir/settings/cloudflare-tunnel/status');

@@ -361,9 +361,11 @@ const API = {
 
 };
 
-// Session polling — jalan langsung, gak perlu nunggu DOM
+// Session polling — jalan langsung, gak perlu nunggu DOM, hormati tab hidden
 (function () {
-    var sessionInterval = setInterval(function () {
+    if (window._sessionInterval) clearInterval(window._sessionInterval);
+    window._sessionInterval = setInterval(function () {
+        if (typeof document !== 'undefined' && document.hidden) return;
         var xhr = new XMLHttpRequest();
         xhr.open('GET', '/api/v1/kasir/auth/check', true);
         xhr.withCredentials = true;

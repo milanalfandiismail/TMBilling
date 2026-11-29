@@ -135,3 +135,10 @@ path = "tests/contract/mikrotik_test.rs"
 [[test]]
 name = "db_migration_test"
 path = "tests/contract/db_migration_test.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

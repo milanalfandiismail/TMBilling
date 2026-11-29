@@ -24,6 +24,13 @@ class App : Application() {
         ApiClient.init(preferences)
     }
 
+    override fun onTerminate() {
+        if (::audioAlertManager.isInitialized) {
+            audioAlertManager.shutdown()
+        }
+        super.onTerminate()
+    }
+
     companion object {
         lateinit var instance: App
             private set

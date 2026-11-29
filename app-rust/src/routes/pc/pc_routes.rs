@@ -36,12 +36,12 @@ pub async fn list(
             for pc in &rows {
                 let s = sesi.get(&pc.id);
                 let item = pc_service::json_pc(&state, pc, s);
-                grouped
+                if let Value::Array(arr) = grouped
                     .entry(pc.grup())
                     .or_insert_with(|| Value::Array(Vec::new()))
-                    .as_array_mut()
-                    .unwrap()
-                    .push(item.clone());
+                {
+                    arr.push(item.clone());
+                }
                 list.push(item);
             }
             http::json(

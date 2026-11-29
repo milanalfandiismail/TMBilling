@@ -7,7 +7,7 @@
 > **Versi Rilis:** v2.0.3  
 > **Branch:** `rust` (rilis aktif)  
 > **Status:** Single Source of Truth Resmi Repositori TMBilling  
-> **Target Audiens:** Pengembang Backend/Frontend, Pengembang Rust/Tauri, Operator/Kasir, dan Administrator Sistem Warnet & Game Center.
+> **Target Audiens:** Pengembang Backend/Frontend, Pengembang Rust/GPUI/Android TV, Operator/Kasir, dan Administrator Sistem Warnet & Game Center.
 
 ---
 
@@ -17,7 +17,7 @@
 2. [Arsitektur Sistem Terpadu (3-Layer SoC)](#2-arsitektur-sistem-terpadu-3-layer-soc)
    - [2.1 Backend Rust (axum + sqlx + SQLite WAL)](#21-backend-server)
    - [2.2 Frontend Dashboard (Modular ES6 Vanilla JS + Responsive UI)](#22-frontend-dashboard)
-   - [2.3 WarnetAgent Klien (Tauri 1.5 + Rust Core + Kiosk Shell)](#23-warnetagent-klien)
+   - [2.3 WarnetAgent Klien (Rust GPUI + Android TV Jetpack Compose)](#23-warnetagent-klien)
    - [2.4 WebSocket VNC Proxy Relay & Remote Bridge](#24-websocket-vnc-proxy-relay--remote-bridge)
 3. [Struktur Direktori & Pemetaan Kode Repositori](#3-struktur-direktori--pemetaan-kode-repositori)
 4. [Katalog & Spesifikasi Mendalam Seluruh Fitur (31 Domain Fitur)](#4-katalog--spesifikasi-mendalam-seluruh-fitur-31-domain-fitur)
@@ -53,13 +53,13 @@
    - [4.30 In-Place Reactive Rerender & Zero Page Reload Engine](#430-in-place-reactive-rerender--zero-page-reload-engine)
    - [4.31 Zero-Config Security & Credential Bootstrap Architecture](#431-zero-config-security--credential-bootstrap-architecture)
 5. [Panduan Teknis Backend Rust (axum & sqlx)](#5-panduan-teknis-backend-rust-axum--sqlx)
-   - [5.1 Modul Routing Rust (27 Domain / 248 Route)](#51-modul-routing-rust)
+   - [5.1 Modul Routing Rust (27 Domain / 254 Route)](#51-modul-routing-rust)
    - [5.2 Service, Repository & Pola Arsitektur](#52-service-repository--pola-arsitektur)
    - [5.3 Skema Database (24 Tabel)](#53-skema-database-24-tabel)
 6. [Panduan Teknis Frontend (Modular Vanilla JS & CSS)](#6-panduan-teknis-frontend-modular-vanilla-js--css)
    - [6.1 Arsitektur Core JS (`core/`)](#61-arsitektur-core-js)
    - [6.2 Modul-Modul Fitur Kasir (`modules/`)](#62-modul-modul-fitur-kasir)
-7. [Panduan Teknis WarnetAgent (Tauri 1.5 Rust Core)](#7-panduan-teknis-warnetagent-tauri-15-rust-core)
+7. [Panduan Teknis WarnetAgent (Rust GPUI & Android TV)](#7-panduan-teknis-warnetagent-tauri-15-rust-core)
    - [7.1 TMBilling (Client Lock & Overlay)](#71-tmbilling)
    - [7.2 MGCTM Watchdog Daemon](#72-mgctm-watchdog-daemon)
    - [7.3 mtm (Auxiliary Watchdog & Resilience Guard)](#73-mtm-auxiliary-watchdog--resilience-guard)
@@ -78,10 +78,10 @@
 
 ### Filosofi Desain Utama:
 1. **Resilience First (Zero Session Loss)**: Sesi billing pelanggan tidak boleh hilang akibat mati lampu (*blackout*), PC hang/crash, atau server restart. Sistem mampu melanjutkan sisa waktu secara otomatis.
-2. **Ironclad Anti-Tamper**: Klien warnet diproteksi berlapis (Tauri 1.5 Rust + Win32 API hooks + Dual-Hive Registry SHA-256 Hashes + Watchdog Daemon terpisah) agar tidak bisa di-bypass oleh software cheat, Task Manager, ataupun penggantian file binary.
+2. **Ironclad Anti-Tamper**: Klien warnet diproteksi berlapis (GPUI Rust + Win32 API hooks + Dual-Hive Registry SHA-256 Hashes + Watchdog Daemon terpisah) agar tidak bisa di-bypass oleh software cheat, Task Manager, ataupun penggantian file binary.
 3. **Triple-Layer Session Protection**: Penutupan dan pemotongan sesi billing kadaluwarsa dilindungi secara berlapis: Layer 1 (Background Scheduler 60s), Layer 2 (Client Polling 1-3s), dan Layer 3 (Kasir Dashboard Polling 1, 2, 3, 5s).
 4. **Remote Operation & Cloud Access**: Owner atau operator dapat mengawasi, mengontrol, dan memantau billing secara aman melalui Cloudflare Tunnel & TightVNC Remote tanpa memerlukan IP publik statis.
-5. **Clean SoC & Zero-Slop Architecture**: Backend Rust (axum) terstruktur dengan *Clean Architecture* (Routes -> Services -> Repositories -> Models), Frontend menggunakan Vanilla JS modular tanpa framework berat, dan Klien Kiosk menggunakan Rust + Webview2 yang sangat hemat memori.
+5. **Clean SoC & Zero-Slop Architecture**: Backend Rust (axum) terstruktur dengan *Clean Architecture* (Routes -> Services -> Repositories -> Models), Frontend menggunakan Vanilla JS modular tanpa framework berat, dan Klien Kiosk menggunakan Rust GPUI native yang sangat hemat memori (bebas Chromium).
 
 ---
 
@@ -90,8 +90,8 @@
 Sistem TMBilling dirancang dengan arsitektur pemisahan tanggung jawab 3 lapis (*3-Layer Separation of Concerns*):
 
 - **Layer 1: Frontend (Browser / Kasir Dashboard)**: Web UI berbasis ES6 Modular Vanilla JS, standardized skeleton loader (core/skeleton.js), VNC web client berbasis canvas RFB, dan Process Monitor.
-- **Layer 2: Backend Rust**: biner tunggal `tmbilling-server.exe` (axum + sqlx) dengan 27 domain route, 27 domain service, 18 repository, scheduler internal 60 detik, relay VNC WebSocket di dalam proses, database SQLite 24 tabel, serta integrasi Cloudflare Ingress.
-- **Layer 3: WarnetAgent Client (PC Klien)**: Aplikasi klien Tauri 1.5 (Rust + HTML5/CSS) dengan low-level Win32 hooks dan TightVNC loopback port 5900, diawasi oleh Watchdog Service C++ (MGCTM.exe), validasi registry hash SHA-256, dan telemetri hardware LibreHardwareMonitor (TMMonitor.exe + HardwareHelper.exe).
+- **Layer 2: Backend Rust**: biner tunggal `tmbilling-server.exe` (axum + sqlx) dengan 27 domain route (64 file), 27 domain service (63 file), 18 repository, scheduler internal 60 detik, relay VNC WebSocket di dalam proses, database SQLite 24 tabel, serta integrasi Cloudflare Ingress.
+- **Layer 3: WarnetAgent Client (PC Klien & TV)**: Klien PC warnet berbasis Rust GPUI native (`WarnetAgent/TMBilling/`) dengan low-level Win32 hooks dan TightVNC loopback port 5900, diawasi oleh Watchdog Service (MGCTM.exe & mtm.exe), serta klien TV rental PS berbasis Kotlin Jetpack Compose (`WarnetAgent/TMBillingAndroidTV/`).
 
 ### 2.1 Backend Server
 - **Stack**: Rust 2.0.3, axum 0.8 (+ws/multipart), sqlx 0.8 (SQLite WAL), tokio, minijinja + rust-embed, chrono-tz, ureq, printpdf, image.
@@ -107,7 +107,7 @@ Sistem TMBilling dirancang dengan arsitektur pemisahan tanggung jawab 3 lapis (*
 - **Zero Page Reload**: In-place reactive rerender (`_hasStructureChanged`) memperbarui denah meja, kartu PC, dan status hardware tanpa refresh browser.
 
 ### 2.3 WarnetAgent Klien
-- **Teknologi**: Rust + Tauri 1.5 (berbasis Microsoft Webview2).
+- **Teknologi**: Rust native GPUI (klien PC warnet) & Kotlin Jetpack Compose (klien TV rental PS).
 - **Kiosk Shell**: Mengunci tampilan Windows (Disable `WinKey`, `Ctrl+Alt+Del`, `Alt+Tab`, `Alt+F4`, `Ctrl+Shift+Esc`), menutup akses taskbar dan desktop sebelum sesi dibuka.
 - **Overlay State**: Menampilkan floating bar widget (sisa waktu, tarif, billing FnB, QRIS payment, tombol ganti password, report tiket).
 
@@ -128,11 +128,11 @@ c:\Project GIT\TMBilling
 │   ├── README.md                       # Build, menjalankan, rilis, troubleshooting
 │   ├── src/
 │   │   ├── main.rs                     # Entry: --init, --apply-update, server normal
-│   │   ├── app.rs                      # Router axum: 248 registrasi .route(
+│   │   ├── app.rs                      # Router axum: 254 registrasi .route(
 │   │   ├── state.rs                    # AppState + write() (gerbang tulis tunggal)
 │   │   ├── config.rs                   # Config, .env, SECRET_KEY write-through
-│   │   ├── routes/                     # 27 domain, 63 file handler HTTP
-│   │   ├── services/                   # 27 domain, 62 file aturan bisnis
+│   │   ├── routes/                     # 27 domain, 64 file handler HTTP
+│   │   ├── services/                   # 27 domain, 63 file aturan bisnis
 │   │   ├── repositories/               # 18 file query SQL
 │   │   ├── models/                     # 15 file model + to_json()
 │   │   ├── middleware/                 # auth.rs, csrf.rs, whitelist.rs
@@ -143,10 +143,10 @@ c:\Project GIT\TMBilling
 │   │   ├── tray.rs, update.rs          # Tray Windows & penukar berkas update
 │   │   └── templates.rs, assets.rs     # Minijinja + rust-embed + cache_version()
 │   ├── migrations/
-│   │   ├── 0001_schema_head.sql        # Skema head 24 tabel
+│   │   ├── 0001_schema_head.sql        # Skema head 24 tabel + 12 indeks relasional & performa
 │   │   └── 0001_schema.json            # Metadata parity test
 │   ├── packaging/                      # install.bat, update.bat
-│   ├── tests/                          # 12 suite contract + 6 suite unit
+│   ├── tests/                          # 14 suite contract + 6 suite unit (20 total)
 │   ├── instance/                       # Runtime: warnet.db, server.lock, backups (tidak di-commit)
 │   └── target/                         # Artefak cargo (tidak di-commit)
 ├── app/                                # Aset frontend bersama (di-embed ke biner)
@@ -512,7 +512,7 @@ c:\Project GIT\TMBilling
 ## 5. Panduan Teknis Backend Rust (axum & sqlx)
 
 ### 5.1 Modul Routing Rust
-Backend TMBilling terbagi ke dalam **27 direktori domain** di `app-rust/src/routes/` (63 file) dengan **248 registrasi `.route(`** di `app-rust/src/app.rs`:
+Backend TMBilling terbagi ke dalam **27 direktori domain** di `app-rust/src/routes/` (64 file) dengan **254 registrasi `.route(`** di `app-rust/src/app.rs`:
 
 | Domain | Prefix utama | Endpoint | Tanggung Jawab |
 |---|---|---|---|
@@ -547,7 +547,7 @@ Backend TMBilling terbagi ke dalam **27 direktori domain** di `app-rust/src/rout
 Urutan guard di router: publik/client agent (tanpa guard) → `csrf` → `whitelist` → `admin_only`/`shift_required` pada domain sensitif. Halaman `/kasir/`, `/kasir/documentation`, dan `/kasir/login` dirender minijinja dari template ter-embed.
 
 ### 5.2 Service, Repository & Pola Arsitektur
-- **Service** (`app-rust/src/services/`, 62 file / 27 domain) memegang seluruh aturan bisnis; handler hanya memvalidasi request dan membentuk response JSON.
+- **Service** (`app-rust/src/services/`, 63 file / 27 domain) memegang seluruh aturan bisnis; handler hanya memvalidasi request dan membentuk response JSON.
 - **Repository** (`app-rust/src/repositories/`, 18 file) memegang query SQL; tidak ada query di handler.
 - **Tulis**: semua jalur tulis memakai `AppState::write()` (satu lock global) agar SQLite tidak mengalami `SQLITE_BUSY`.
 - **Cache**: data polling disimpan di `app-rust/src/cache/` (7 store) untuk menghindari query disk berulang.
@@ -605,19 +605,20 @@ Terletak di `app/static/js/kasir/modules/`:
 
 ---
 
-## 7. Panduan Teknis WarnetAgent (Tauri 1.5 Rust Core)
+## 7. Panduan Teknis WarnetAgent (GPUI Rust Core & Android TV Client)
 
 Klien warnet berlokasi di direktori `WarnetAgent/` dan terdiri dari 5 binary utama berbasis Rust serta script pendukung:
 
-### 7.1 TMBilling
-- **Teknologi**: Rust + Tauri 1.5 (`WarnetAgent/TMBilling/src-tauri/`).
-- **UI Frontend**: HTML5/CSS murni di `WarnetAgent/TMBilling/src/` (Kiosk Lockscreen, Overlay Bar, Admin Unlock Dialog).
-- **Commands IPC**:
+### 7.1 TMBilling (Klien PC Warnet Native GPUI)
+- **Teknologi**: Pure Rust dengan GPUI (GPU-accelerated immediate-mode UI framework dari Zed) di `WarnetAgent/TMBilling/`.
+- **UI Architecture**: Antarmuka berbasis Rust di `WarnetAgent/TMBilling/src/ui/` (Kiosk Lockscreen, Overlay Bar, Admin Unlock Modal, Billing FnB, Chat Kasir) dengan rendering DirectX/Metal tanpa ketergantungan Webview2/Chromium.
+- **Polling & Resiliensi**: Loop adaptif `polling.rs` dengan auto-retry exponential backoff saat server offline, sinkronisasi sesi, perintah jarak jauh, dan heartbeat ter-throttle.
+- **Commands & Fitur**:
   - `lock_pc`: Mengunci layar dan mengaktifkan proteksi antarmuka.
   - `unlock_pc`: Membuka kunci desktop Windows setelah sesi dibuka di kasir.
   - `switch_to_afk`: Mengunci layar penuh ke mode AFK hitam polos dengan proteksi keyboard hook & penyembunyian taskbar.
   - `afk_lock_process` / `afk_unlock_process`: Menangani sinkronisasi status penguncian meja AFK ke backend server.
-  - `play_warning_sound`: Memutar file audio WAV/MP3 peringatan sisa waktu (15m, 10m, 5m, 1m).
+  - `play_warning_sound`: Memutar file audio WAV peringatan sisa waktu (15m, 10m, 5m, 1m).
   - `get_hardware_info`: Mengambil serial CPU, GPU, RAM, dan Disk via Win32 WMI.
   - `vnc_bridge`: Membuka relay VNC port 5900 loopback untuk fitur remote desktop.
 
@@ -666,6 +667,14 @@ Update klien bersifat manual, satu PC per aksi, tanpa penjadwalan atau rollout m
 
 Catatan keamanan: paket tidak ditandatangani. SHA-256 hanya membandingkan byte yang diunduh dengan berkas yang ditulis, jadi klien mempercayai server billing apa adanya — siapa pun yang memegang API key atau bisa menyadap jalur LAN dapat mengirim exe pilihan sendiri. Lindungi server dan API key, dan taruh klien di LAN tepercaya.
 
+### 7.8 TMBillingAndroidTV (Klien Rental PS / Android TV)
+- **Teknologi**: Kotlin + Jetpack Compose untuk TV (Material 3 TV) di `WarnetAgent/TMBillingAndroidTV/`.
+- **Fungsi**: Kiosk display untuk rental konsol PlayStation / Smart TV dengan layout leanback TV yang dikontrol remote D-pad.
+- **Fitur**:
+  - Tampilan sisa waktu dan tarif sesi rental PS layar lebar.
+  - Sinkronisasi realtime polling ke backend server TMBilling (`/api/v1/public/client/`).
+  - Proteksi anti-tamper `allowBackup="false"`, logging HTTP disanitasi pada build release, dan konfigurasi network security.
+
 ---
 ## 8. Spesifikasi Protokol API & VNC Bridge
 
@@ -686,8 +695,8 @@ Jika terjadi kegagalan:
 }
 ```
 
-### 8.2 Katalog Endpoint REST API (248 Route Rust)
-Total registrasi `.route(` di `app-rust/src/app.rs`: **248 route**. Sumber kebenaran endpoint adalah file tersebut; tabel di bawah merangkum per domain (jumlah = perkiraan per prefix, beberapa domain berbagi prefix).
+### 8.2 Katalog Endpoint REST API (254 Route Rust)
+Total registrasi `.route(` di `app-rust/src/app.rs`: **254 route**. Sumber kebenaran endpoint adalah file tersebut; tabel di bawah merangkum per domain (jumlah = perkiraan per prefix, beberapa domain berbagi prefix).
 
 > Endpoint kesehatan `GET /api/health` bersifat publik dan dipakai probe eksternal; payload-nya tidak memuat path atau angka sensitif.
 >

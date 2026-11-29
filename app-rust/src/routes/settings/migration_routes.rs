@@ -42,10 +42,11 @@ fn parse_version(raw: &str) -> (u32, u32, u32, u32, u32) {
     }
 }
 
-fn ps(cmd: &str) -> Result<String, String> {
-    let out = std::process::Command::new("powershell")
+async fn ps(cmd: &str) -> Result<String, String> {
+    let out = tokio::process::Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", cmd])
         .output()
+        .await
         .map_err(|e| e.to_string())?;
     if !out.status.success() {
         let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
@@ -58,11 +59,11 @@ fn ps(cmd: &str) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).to_string())
 }
 
-fn release() -> Result<Value, String> {
+async fn release() -> Result<Value, String> {
     let cmd = format!(
         "$ProgressPreference='SilentlyContinue'; (Invoke-RestMethod -UseBasicParsing -Headers @{{'User-Agent'='TMBilling-Update-Check'}} '{RELEASE_API}') | ConvertTo-Json -Depth 6"
     );
-    let raw = ps(&cmd)?;
+    let raw = ps(&cmd).await?;
     serde_json::from_str(&raw).map_err(|e| format!("Gagal mengecek pembaruan GitHub: {e}"))
 }
 
@@ -95,11 +96,33 @@ fn tulis_paket(st: &AppState, payload: &[u8]) -> Result<(), String> {
             return Err(e);
         }
     };
-    let valid = (0..zip.len())
-        .filter_map(|i| zip.by_index(i).ok().map(|f| f.name().to_string()))
-        .any(|n| {
-            n.starts_with("app/") || n.starts_with("install_scripts/") || n.starts_with("app-rust/")
-        });
+    const MAX_UNCOMPRESSED_TOTAL: u64 = 500 * 1024 * 1024; // 500 MB
+    let mut total_uncompressed: u64 = 0;
+    let mut valid = false;
+
+    for i in 0..zip.len() {
+        let entry = zip.by_index(i).map_err(|e| {
+            let _ = std::fs::remove_file(&path);
+            format!("Gagal membaca entri ZIP: {e}")
+        })?;
+
+        if entry.enclosed_name().is_none() {
+            let _ = std::fs::remove_file(&path);
+            return Err("Berkas ZIP terdeteksi mengandung path traversal (Zip Slip)".into());
+        }
+
+        total_uncompressed += entry.size();
+        if total_uncompressed > MAX_UNCOMPRESSED_TOTAL {
+            let _ = std::fs::remove_file(&path);
+            return Err("Ukuran dekompresi paket melebihi batas maksimum 500MB (Zip Bomb)".into());
+        }
+
+        let n = entry.name();
+        if n.starts_with("app/") || n.starts_with("install_scripts/") || n.starts_with("app-rust/") {
+            valid = true;
+        }
+    }
+
     if !valid {
         let _ = std::fs::remove_file(&path);
         return Err("Berkas ZIP bukan paket rilis TMBilling yang valid".into());
@@ -153,7 +176,7 @@ pub async fn check_github(State(st): State<Arc<AppState>>, k: Kasir) -> Response
     if let Err(res) = admin_only(&k) {
         return res;
     }
-    let data = match release() {
+    let data = match release().await {
         Ok(v) => v,
         Err(e) => return http::json(500, json!({"success": false, "error": e})),
     };
@@ -199,7 +222,7 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
     if let Err(res) = admin_only(&k) {
         return res;
     }
-    let data = match release() {
+    let data = match release().await {
         Ok(v) => v,
         Err(e) => return http::json(500, json!({"error": e})),
     };
@@ -241,6 +264,7 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
         "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri '{safe_url}' -OutFile '{out_file_str}'"
     );
     let hasil = ps(&cmd)
+        .await
         .and_then(|_| std::fs::read(&path).map_err(|e| e.to_string()))
         .and_then(|bytes| tulis_paket(&st, &bytes));
     crate::utils::idempotency::release("update_zip");

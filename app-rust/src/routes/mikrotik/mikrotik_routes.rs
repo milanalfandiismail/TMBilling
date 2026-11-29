@@ -105,6 +105,7 @@ pub async fn save_config(State(state): St, kasir: Kasir, body: Bytes) -> Respons
         Ok(v) => v,
         Err(e) => return http::json(400, json!({"error": e})),
     };
+    let _guard = state.write().await;
     match cfg_repo::save(
         &state.pool,
         cfg.id,

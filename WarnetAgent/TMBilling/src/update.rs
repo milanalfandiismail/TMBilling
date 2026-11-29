@@ -134,6 +134,7 @@ pub fn apply(new: &Path, exe: &Path) -> Result<(), String> {
     apply_dengan(new, exe, 120, 250)
 }
 
+// [Thread-Safety Note] apply_dengan berjalan di thread/proses worker terisolasi saat binary swap
 fn apply_dengan(new: &Path, exe: &Path, percobaan: u32, jeda_ms: u64) -> Result<(), String> {
     let mut terakhir = String::new();
     for _ in 0..percobaan {

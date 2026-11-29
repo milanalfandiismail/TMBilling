@@ -66,7 +66,7 @@ pub async fn lhm_start(State(state): St, kasir: Kasir) -> Response {
         "Start-Process \"{}\" -Verb RunAs -WindowStyle Hidden",
         exe.display()
     );
-    let _ = std::process::Command::new("powershell")
+    let _ = tokio::process::Command::new("powershell")
         .args(["-NoProfile", "-Command", &script])
         .spawn();
     http::json(

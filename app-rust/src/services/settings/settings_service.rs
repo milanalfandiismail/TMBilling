@@ -69,6 +69,7 @@ pub async fn get_all(st: &AppState) -> HashMap<String, String> {
 }
 
 pub async fn set(st: &AppState, key: &str, value: &str) -> anyhow::Result<()> {
+    let _guard = st.write().await;
     settings_repo::set(&st.pool, key, value).await?;
     st.settings.set(key, value);
     Ok(())

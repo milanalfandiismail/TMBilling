@@ -8,6 +8,7 @@ use rand::distr::Alphanumeric;
 use rand::Rng;
 
 pub async fn ensure_initial_admin(state: &AppState) -> Result<()> {
+    let _guard = state.write().await;
     if user_repo::count_all(&state.pool).await? > 0 {
         return Ok(());
     }

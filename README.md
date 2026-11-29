@@ -8,16 +8,16 @@
 <p align="center">
   <strong>Sistem Manajemen Billing Warnet & Game Center Modern (Enterprise Grade)</strong>
   <br />
-  Backend Rust (axum) · Frontend Modular Vanilla JS · WarnetAgent Tauri 1.5 & Rust · TightVNC
+  Backend Rust (axum) · Frontend Modular Vanilla JS · WarnetAgent GPUI & Android TV · TightVNC
 </p>
 
 <p align="center">
   <img alt="Version" src="https://img.shields.io/badge/Version-v2.0.3-blue.svg?style=flat-square" />
   <img alt="Rust" src="https://img.shields.io/badge/Rust-stable-DEA584?style=flat-square&logo=rust" />
   <img alt="axum" src="https://img.shields.io/badge/axum-0.8-000000?style=flat-square" />
-  <img alt="Tauri" src="https://img.shields.io/badge/Tauri-v1.5-FFC131?style=flat-square&logo=tauri" />
-  <img alt="Rust" src="https://img.shields.io/badge/Rust-1.75%2B-DEA584?style=flat-square&logo=rust" />
-  <img alt="Database" src="https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite" />
+  <img alt="GPUI" src="https://img.shields.io/badge/Client-GPUI%20(Rust)-orange?style=flat-square" />
+  <img alt="Android TV" src="https://img.shields.io/badge/Client-Android%20TV-green?style=flat-square&logo=android" />
+  <img alt="Database" src="https://img.shields.io/badge/Database-SQLite%20WAL-003B57?style=flat-square&logo=sqlite" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" />
 </p>
 
@@ -28,7 +28,7 @@
 **TMBilling** adalah solusi manajemen operasional terpadu untuk warnet, cybercafe, dan arena esports modern. Dirancang dengan arsitektur **3-Layer Separation of Concerns (SoC)** yang tangguh, sistem ini mengintegrasikan server billing kasir, kasir kantin/FnB terpadu, kendali jarak jauh (remote control TightVNC berbasis web), monitoring hardware baseline anti-maling, dan pertahanan klien 5-lapis (*5-Layer Anti-Tamper Security*).
 
 > 📚 **Dokumentasi Lengkap (Single Source of Truth):**  
-> Untuk panduan arsitektur mendalam, spesifikasi fitur lengkap, katalog 248 route API, dan skema database, buka **[app-rust/DOCUMENTATION.md](file:///c:/Project%20GIT/TMBilling/app-rust/DOCUMENTATION.md)**.
+> Untuk panduan arsitektur mendalam, spesifikasi fitur lengkap, katalog 254 route API, dan skema database, buka **[app-rust/DOCUMENTATION.md](file:///c:/Project%20GIT/TMBilling/app-rust/DOCUMENTATION.md)**.
 
 ---
 
@@ -57,15 +57,16 @@
 c:\Project GIT\TMBilling
 ├── app-rust/                   # Backend Rust 2.0.3 (biner tmbilling-server.exe)
 │   ├── Cargo.toml              # Single Source of Version (2.0.3)
-│   ├── src/                    # routes/, services/, repositories/, models/, cache/, db/
-│   ├── app/                    # Aset frontend yang di-embed ke biner
-│   │   ├── static/             # Modular Vanilla ES6 JS, CSS, vendor, upload
-│   │   └── templates/          # Jinja2 kasir/member/tv/public
-│   ├── migrations/             # Skema head 24 tabel
-│   ├── packaging/              # install.bat, update.bat
-│   ├── WarnetAgent/            # Klien: Tauri 1.5, watchdog, monitor, uninstaller, Deploy
-│   └── tests/                  # 12 suite contract + 6 suite unit
-├── archive-1.6.5/              # Server Python 1.6.5 (beku, acuan migrasi)
+│   ├── src/                    # 64 file route (254 route), 63 service, repositories, models, db
+│   ├── app/                    # Aset frontend yang di-embed ke biner (Vanilla ES6 + Jinja2)
+│   ├── migrations/             # Skema head 24 tabel + 12 indeks relasional & performa
+│   └── tests/                  # 14 suite contract + 6 suite unit (20 total)
+├── WarnetAgent/                # Klien Aktif
+│   ├── TMBilling/              # Klien PC GPUI Modern (Rust 2.0.3, Zed GPUI framework)
+│   ├── TMBillingAndroidTV/     # Klien TV Rental PS (Kotlin + Jetpack Compose 2.0.3)
+│   ├── MGCTM/ & mtm/           # Watchdog supervisor daemon
+│   └── TMBilling_Monitor/ & TMBilling_Uninstaller/
+├── archive-1.6.5/              # Server Python 1.6.5 & Klien Tauri 1.6.5 (arsip referensi)
 ├── docs/                       # Dokumentasi operasional
 │   ├── RUST_MIGRATION.md       # Arsitektur, upgrade & rollback
 │   └── superpowers/            # Arsip rencana kerja & spesifikasi
@@ -79,7 +80,7 @@ c:\Project GIT\TMBilling
 
 ### Prasyarat Sistem:
 - **Server Billing**: Windows 10/11 / Windows Server x86_64, browser dashboard Chrome/Edge 111+ (CSS Tailwind 4 memakai OKLCH & `@property`).
-- **PC Klien Warnet**: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime.
+- **PC Klien Warnet**: Windows 10/11 64-bit (klien native Rust GPUI, tanpa dependensi WebView2 Runtime).
 - **Pengembang**: Rust stable (MSVC) + Visual Studio Build Tools, Node.js 20+ (Tailwind CLI 4).
 
 ---
@@ -129,7 +130,7 @@ c:\Project GIT\TMBilling
 > - **Wajib Hapus / Amankan Berkas `admin_credentials.txt`**: Setelah instalasi selesai, installer membuat catatan kredensial `admin_credentials.txt` di folder instalasi (contoh: `C:\TMBILLING\admin_credentials.txt`). **Segera catat kredensial tersebut lalu hapus berkasnya (atau pindahkan ke tempat aman admin)** agar tidak terlihat atau diakses oleh pengguna/pelanggan di PC klien!
 
 4. **Otomatisasi Instalasi**:
-   - Skrip menyalin seluruh binary (`TMBilling.exe`, `MGCTM.exe`, `TMMonitor.exe`, `WebView2Loader.dll`, `mtm.exe`, `TightVNC`).
+   - Skrip menyalin seluruh binary (`TMBilling.exe`, `MGCTM.exe`, `TMMonitor.exe`, `mtm.exe`, `TightVNC`).
    - Mendaftarkan konfigurasi Registry Windows (`HKCU` & `HKLM`) dan TightVNC port `5900` loopback.
    - Menambahkan aturan Windows Defender Firewall otomatis untuk port 5900 dan executable.
    - Mendaftarkan shortcut Startup Windows agar agen otomatis aktif saat PC booting.

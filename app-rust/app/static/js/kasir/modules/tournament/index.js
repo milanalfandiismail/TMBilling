@@ -322,7 +322,7 @@ const Tournament = {
                 }
 
                 html += `
-                    <div ${this.isReadOnly() ? '' : `onclick="Tournament.openSkorModal(${m.id}, '${t1}', '${t2}', ${m.tim1_id || 0}, ${m.tim2_id || 0}, ${m.skor1}, ${m.skor2})"`}
+                    <div ${this.isReadOnly() ? '' : `onclick="Tournament.openSkorModal(${m.id})"`}
                         class="bg-[#0a0a0a] border ${cardBorder} rounded-xl p-4 ${this.isReadOnly() ? '' : 'cursor-pointer hover:bg-[#0c0c0c]'} transition-all space-y-2.5">
                         <div class="flex items-center justify-between text-[10px] lg:text-xs text-neutral-600 font-mono">
                             <span>Match #${m.match_number}</span>
@@ -331,12 +331,12 @@ const Tournament = {
                         <div class="space-y-1.5">
                             <!-- Team 1 row -->
                             <div class="flex justify-between items-center text-xs lg:text-base font-semibold ${isT1Winner ? 'text-neutral-100 font-extrabold' : (hasWinner ? 'text-neutral-500' : 'text-neutral-300')}">
-                                <span class="truncate pr-2">${t1}</span>
+                                <span class="truncate pr-2">${Utils.escapeHtml(t1)}</span>
                                 <span class="font-mono text-sm lg:text-base">${s1}</span>
                             </div>
                             <!-- Team 2 row -->
                             <div class="flex justify-between items-center text-xs lg:text-base font-semibold ${isT2Winner ? 'text-neutral-100 font-extrabold' : (hasWinner ? 'text-neutral-500' : 'text-neutral-300')}">
-                                <span class="truncate pr-2">${t2}</span>
+                                <span class="truncate pr-2">${Utils.escapeHtml(t2)}</span>
                                 <span class="font-mono text-sm lg:text-base">${s2}</span>
                             </div>
                         </div>
@@ -398,7 +398,7 @@ const Tournament = {
             }
 
             const cardClickAction = (m.tim2_id && !this.isReadOnly())
-                ? `onclick="Tournament.openSkorModal(${m.id}, '${t1}', '${t2}', ${m.tim1_id || 0}, ${m.tim2_id || 0}, ${m.skor1}, ${m.skor2})"`
+                ? `onclick="Tournament.openSkorModal(${m.id})"`
                 : '';
 
             return `
@@ -409,8 +409,8 @@ const Tournament = {
                             ${m.bo_format > 1 ? `<span class="text-neutral-500">BO${m.bo_format}</span>` : ''}
                         </div>
                         <div class="space-y-1">
-                            <div class="text-xs lg:text-base font-bold ${hasWinner && m.pemenang_id === m.tim1_id ? 'text-neutral-100' : 'text-neutral-400'} truncate">${t1}</div>
-                            ${m.tim2_id ? `<div class="text-xs lg:text-base font-bold ${hasWinner && m.pemenang_id === m.tim2_id ? 'text-neutral-100' : 'text-neutral-400'} truncate">${t2}</div>` : ''}
+                            <div class="text-xs lg:text-base font-bold ${hasWinner && m.pemenang_id === m.tim1_id ? 'text-neutral-100' : 'text-neutral-400'} truncate">${Utils.escapeHtml(t1)}</div>
+                            ${m.tim2_id ? `<div class="text-xs lg:text-base font-bold ${hasWinner && m.pemenang_id === m.tim2_id ? 'text-neutral-100' : 'text-neutral-400'} truncate">${Utils.escapeHtml(t2)}</div>` : ''}
                         </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -439,7 +439,7 @@ const Tournament = {
             } else {
                 actionButtons = isKasir ? '' : `
                     <div class="grid grid-cols-2 gap-3 remote-hide-action">
-                        <button onclick="Tournament.triggerNextSwiss(${t_id=stage.turnamen_id})" class="py-2.5 px-4 bg-[#0f0f0f] border border-[#2a2a2a] hover:bg-[#151515] text-neutral-200 text-xs lg:text-base font-bold rounded-lg transition-colors">
+                        <button onclick="Tournament.triggerNextSwiss(${stage.turnamen_id})" class="py-2.5 px-4 bg-[#0f0f0f] border border-[#2a2a2a] hover:bg-[#151515] text-neutral-200 text-xs lg:text-base font-bold rounded-lg transition-colors">
                             Buat Ronde Swiss #${maxRound + 1}
                         </button>
                         <button onclick="Tournament.openQualifyModal(${stage.id})" class="py-2.5 px-4 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors">
@@ -554,6 +554,15 @@ const Tournament = {
             Toast.error('Akses Ditolak: Turnamen bersifat read-only di cabang remote.');
             return;
         }
+        const m = (this.activeData?.matches || []).find(x => x.id === matchId);
+        if (m) {
+            t1Name = t1Name || m.tim1_nama || '(Menunggu)';
+            t2Name = t2Name || m.tim2_nama || '(Menunggu)';
+            t1Id = t1Id !== undefined ? t1Id : (m.tim1_id || 0);
+            t2Id = t2Id !== undefined ? t2Id : (m.tim2_id || 0);
+            s1 = s1 !== undefined ? s1 : m.skor1;
+            s2 = s2 !== undefined ? s2 : m.skor2;
+        }
         if (!t1Id || !t2Id) {
             // Jika ada salah satu tim belum terisi di bracket, jangan ijinkan input
             return;
@@ -639,7 +648,7 @@ const Tournament = {
                 <label class="flex items-center justify-between p-2.5 rounded-lg bg-[#0a0a0a] border border-[#2a2a2a] hover:border-neutral-700 cursor-pointer select-none">
                     <div class="flex items-center gap-3">
                         <span class="text-[10px] lg:text-xs font-mono font-bold text-neutral-500">#${idx + 1}</span>
-                        <span class="text-xs lg:text-base font-bold text-neutral-200">${s.nama_tim}</span>
+                        <span class="text-xs lg:text-base font-bold text-neutral-200">${Utils.escapeHtml(s.nama_tim)}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-[10px] lg:text-xs font-mono font-bold text-emerald-400">${s.wins}W - ${s.losses}L</span>

@@ -11,7 +11,6 @@ use std::sync::Arc;
 use tmbilling_server::app::router;
 use tmbilling_server::config::Config;
 use tmbilling_server::models::user::hash_password;
-use tmbilling_server::repositories::settings as settings_repo;
 use tmbilling_server::state::AppState;
 use tower::ServiceExt;
 
@@ -300,4 +299,28 @@ async fn regenerate_token_memberi_token_panjang() {
         "{}",
         reply.body
     );
+}
+
+#[tokio::test]
+async fn migration_status_endpoint_admin() {
+    let (_dir, st) = state("mig_status").await;
+    let admin = login(st.clone(), "admin", "rahasia123").await;
+    let csrf = cookie_of(&admin.headers, "csrf_token").unwrap();
+    let cookie = format!(
+        "tm_session={}; csrf_token={csrf}",
+        cookie_of(&admin.headers, "tm_session").unwrap()
+    );
+    let reply = send(
+        st,
+        "GET",
+        "/api/v1/kasir/settings/migration/status",
+        &cookie,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(reply.status, StatusCode::OK, "{}", reply.body);
+    let val: Value = serde_json::from_str(&reply.body).unwrap();
+    assert_eq!(val["success"], true);
+    assert!(val.get("app_version").is_some());
 }

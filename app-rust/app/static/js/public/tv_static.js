@@ -40,7 +40,10 @@ class TVStaticSignage {
         setInterval(() => this.updateClock(), 1000);
 
         this.fetchData();
-        setInterval(() => this.fetchData(), 10000);
+        setInterval(() => {
+            if (typeof document !== 'undefined' && document.hidden) return;
+            this.fetchData();
+        }, 10000);
 
         // Window resize listener untuk menyesuaikan kapasitas batch layar (lebar & tinggi)
         window.addEventListener('resize', () => {

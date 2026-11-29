@@ -192,6 +192,7 @@ pub async fn process_metric(
     };
 
     let now = time::db_str(time::now_db());
+    let _guard = st.write().await;
     let row = hw_repo::get_by_pc_id(&st.pool, pc.id)
         .await
         .map_err(|e| (500, e.to_string()))?;
@@ -364,6 +365,7 @@ pub async fn process_metric(
             }
         }
     }
+    drop(_guard);
 
     st.metrics.set(
         pc.id,
@@ -496,6 +498,7 @@ pub async fn delete(st: &AppState, hardware_id: i64, operator: &str) -> Result<S
         .map(|p| p.0)
         .unwrap_or_else(|| "Unknown".into());
     st.metrics.forget(row.pc_id);
+    let _guard = st.write().await;
     hw_repo::delete_by_id(&st.pool, hardware_id)
         .await
         .map_err(|e| e.to_string())?;
@@ -517,6 +520,7 @@ pub async fn update_baseline(st: &AppState, pc_id: i64, operator: &str) -> Resul
         .clone()
         .ok_or("Belum ada data telemetry yang masuk dari PC ini untuk dijadikan baseline")?;
     let now = time::db_str(time::now_db());
+    let _guard = st.write().await;
     let k = hw_repo::Keamanan {
         baseline: Some(&specs),
         current_specs: Some(&specs),

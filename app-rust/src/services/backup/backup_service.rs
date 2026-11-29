@@ -7,7 +7,7 @@ use anyhow::{anyhow, Context, Result};
 use serde_json::{json, Value};
 use sqlx::SqlitePool;
 use std::fs;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 pub const MANUAL_PREFIX: &str = "manual_backup_";
@@ -48,16 +48,14 @@ pub async fn snapshot(pool: &SqlitePool, dest: &Path) -> Result<()> {
 }
 
 pub fn zip_db(src: &Path, dest: &Path) -> Result<()> {
-    let mut buf = Vec::new();
-    {
-        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(&mut buf));
-        let opt: zip::write::SimpleFileOptions = zip::write::SimpleFileOptions::default()
-            .compression_method(zip::CompressionMethod::Deflated);
-        zip.start_file("warnet.db", opt)?;
-        zip.write_all(&fs::read(src)?)?;
-        zip.finish()?;
-    }
-    fs::write(dest, buf)?;
+    let out_file = fs::File::create(dest)?;
+    let mut zip = zip::ZipWriter::new(out_file);
+    let opt: zip::write::SimpleFileOptions = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    zip.start_file("warnet.db", opt)?;
+    let mut src_file = fs::File::open(src)?;
+    std::io::copy(&mut src_file, &mut zip)?;
+    zip.finish()?;
     Ok(())
 }
 
@@ -70,12 +68,13 @@ pub fn unzip_db(archive: &Path, out: &Path) -> Result<()> {
         .find(|n| n.ends_with(".db"))
         .ok_or_else(|| anyhow!("Arsip tidak berisi database TMBilling"))?;
     let mut entry = zip.by_name(&name)?;
-    let mut buf = Vec::new();
-    let read_bytes = entry.by_ref().take(MAX_UNPACKED_SIZE + 1).read_to_end(&mut buf)?;
-    if read_bytes as u64 > MAX_UNPACKED_SIZE {
+    let mut out_file = fs::File::create(out)?;
+    let mut limited = (&mut entry).take(MAX_UNPACKED_SIZE + 1);
+    let copied = std::io::copy(&mut limited, &mut out_file)?;
+    if copied > MAX_UNPACKED_SIZE {
+        let _ = fs::remove_file(out);
         return Err(anyhow!("Ukuran berkas database melebihi batas aman 2GB"));
     }
-    fs::write(out, buf)?;
     Ok(())
 }
 
@@ -421,6 +420,7 @@ pub fn reachable(target: &str) -> bool {
 mod tests {
     use super::*;
     use crate::config::Config;
+    use std::io::Write;
     use std::net::TcpListener;
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::Arc;

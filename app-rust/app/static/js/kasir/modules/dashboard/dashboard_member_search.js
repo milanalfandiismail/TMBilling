@@ -155,19 +155,23 @@ Object.assign(window.Dashboard, {
             const sisa = Utils.formatDurasiFriendly(m.waktu_saved || m.waktu_tersimpan);
             const grupNama = (typeof m.grup === 'object' ? (m.grup.nama || 'Reguler') : (m.grup || 'Reguler'));
             const grupWarna = m.grup_warna || '#737373';
+            const initial = Utils.escapeHtml((m.username || '?').charAt(0).toUpperCase());
+            const safeUsername = Utils.escapeHtml(m.username || '');
+            const safeGrupNama = Utils.escapeHtml(grupNama);
+            const safeNamaLengkap = Utils.escapeHtml(m.nama_lengkap || '-');
             return `
                 <div onclick="Dashboard._pilihMember(${m.id})"
                     class="flex items-center justify-between p-3.5 sm:p-4 bg-[#141414] hover:bg-[#181818] border border-[#2a2a2a] hover:border-neutral-500 rounded-xl cursor-pointer transition-all gap-3 sm:gap-4 select-none group">
                     <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
                         <div class="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-[#2a2a2a] group-hover:border-neutral-500 flex items-center justify-center text-neutral-200 font-bold text-xs sm:text-sm font-mono shrink-0 shadow-inner transition-colors">
-                            ${(m.username || '?').charAt(0).toUpperCase()}
+                            ${initial}
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                                <span class="font-bold text-xs sm:text-sm md:text-base text-neutral-100 font-mono truncate">${m.username}</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold uppercase style-grup-badge shrink-0" style="border: 1px solid ${grupWarna}30; color: ${grupWarna}; background-color: ${grupWarna}15;">${grupNama}</span>
+                                <span class="font-bold text-xs sm:text-sm md:text-base text-neutral-100 font-mono truncate">${safeUsername}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold uppercase style-grup-badge shrink-0" style="border: 1px solid ${grupWarna}30; color: ${grupWarna}; background-color: ${grupWarna}15;">${safeGrupNama}</span>
                             </div>
-                            <div class="text-[11px] sm:text-xs text-neutral-400 truncate mt-0.5">${m.nama_lengkap || '-'}</div>
+                            <div class="text-[11px] sm:text-xs text-neutral-400 truncate mt-0.5">${safeNamaLengkap}</div>
                         </div>
                     </div>
                     <div class="text-right shrink-0 ml-2">

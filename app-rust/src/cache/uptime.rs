@@ -62,6 +62,20 @@ impl UptimeStore {
         hasil
     }
 
+    /// Hapus PC dari akumulator dan tick (misal saat PC dihapus/di-decommission).
+    pub fn remove_pc(&self, pc_id: i64) {
+        let mut map = self.inner.lock().unwrap();
+        map.remove(&pc_id);
+        let mut ticks = self.last_tick.lock().unwrap();
+        ticks.remove(&pc_id);
+    }
+
+    /// Bersihkan PC offline yang sudah lama tidak mengirim heartbeat (> 1 jam).
+    pub fn cleanup_stale_ticks(&self, now: i64, max_age_secs: i64) {
+        let mut ticks = self.last_tick.lock().unwrap();
+        ticks.retain(|_, last| now - *last <= max_age_secs);
+    }
+
     pub fn snapshot(&self) -> Vec<(i64, UptimeAcc)> {
         self.inner
             .lock()

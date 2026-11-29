@@ -472,6 +472,7 @@ window.ShiftCore = {
         }
 
         const isForceClose = (result.catatan || '').includes('[FORCE CLOSE');
+        Shift._lastHandoverResult = result;
 
         const modalHtml = `
             <div class="bg-[#111] border border-[#2a2a2a] rounded-xl w-full max-w-lg lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
@@ -607,7 +608,7 @@ window.ShiftCore = {
                 <!-- Footer Aksi -->
                 <div class="px-4 py-2.5 lg:px-5 lg:py-3 xl:px-6 xl:py-3.5 border-t border-[#2a2a2a] flex flex-wrap justify-between items-center gap-2 bg-[#0c0c0c] shrink-0">
                     <div class="flex gap-2">
-                        <button onclick="Shift.printHandover(${JSON.stringify(result).replace(/"/g, "'")})" 
+                        <button onclick="Shift.printHandover(Shift._lastHandoverResult)" 
                             class="px-2.5 py-1.5 lg:px-3 lg:py-1.5 xl:px-3.5 xl:py-2 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-300 text-xs lg:text-[10.5px] xl:text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                             Struk Browser

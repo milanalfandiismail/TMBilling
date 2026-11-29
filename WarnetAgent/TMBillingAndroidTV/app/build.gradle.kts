@@ -11,8 +11,8 @@ android {
         applicationId = "com.tmbilling.tv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 20003
+        versionName = "2.0.3"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -37,6 +37,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.11"

@@ -44,23 +44,27 @@ const MemberTable = {
                     <tbody class="divide-y divide-[#1c1c1c]">
                         ${members.map(m => {
                             const grupNama = (typeof m.grup === 'object' ? m.grup.nama : m.grup) || 'reguler';
+                            const safeUsername = Utils.escapeHtml(m.username || '');
+                            const safeInitial = Utils.escapeHtml((m.username || '?').charAt(0).toUpperCase());
+                            const safeGrupNama = Utils.escapeHtml(grupNama);
+                            const safeNamaLengkap = Utils.escapeHtml(m.nama_lengkap || '-');
                             return `
                                 <tr class="hover:bg-[#141414] transition-colors">
                                     <!-- Col 1: Member (and Grup badge on < sm) -->
                                     <td class="px-2.5 sm:px-3 py-2 text-left">
                                         <div class="flex items-center gap-2">
                                             <div class="w-7 h-7 sm:w-8 sm:h-8 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-200 font-bold text-xs shrink-0">
-                                                ${(m.username || '?').charAt(0).toUpperCase()}
+                                                ${safeInitial}
                                             </div>
                                             <div class="min-w-0">
-                                                <div class="font-bold text-neutral-200 text-xs sm:text-sm truncate max-w-[85px] sm:max-w-[140px] md:max-w-none" title="${m.username}">
-                                                    ${m.username}
+                                                <div class="font-bold text-neutral-200 text-xs sm:text-sm truncate max-w-[85px] sm:max-w-[140px] md:max-w-none" title="${safeUsername}">
+                                                    ${safeUsername}
                                                 </div>
                                                 <div class="flex items-center gap-1.5 mt-0.5">
                                                     <span class="sm:hidden px-1.5 py-0.2 rounded text-[9px] font-semibold uppercase shrink-0" style="background-color: ${m.grup_warna}15; color: ${m.grup_warna}; border: 1px solid ${m.grup_warna}30;">
-                                                        ${grupNama}
+                                                        ${safeGrupNama}
                                                     </span>
-                                                    <span class="hidden sm:inline text-[10px] text-neutral-500 truncate max-w-[120px] xl:max-w-[160px]">${m.nama_lengkap || '-'}</span>
+                                                    <span class="hidden sm:inline text-[10px] text-neutral-500 truncate max-w-[120px] xl:max-w-[160px]">${safeNamaLengkap}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -123,7 +127,7 @@ const MemberTable = {
                                             <button onclick="Member.archive(${m.id})" class="remote-hide-action w-7 h-7 sm:w-8 sm:h-8 rounded bg-[#171717] border border-[#262626] text-amber-400 hover:bg-amber-500 hover:text-black transition-colors flex items-center justify-center" title="Arsipkan">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7v13H4V7m16 0H4m16 0l-1.5-3h-13L4 7m5 5v5m6-5v5"></path></svg>
                                             </button>
-                                            <button onclick="Member.delete(${m.id}, '${Utils.escapeHtml(m.username || '')}')" class="remote-hide-action w-7 h-7 sm:w-8 sm:h-8 rounded bg-[#171717] border border-[#262626] text-red-400 hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center" title="Hapus permanen">
+                                            <button onclick="Member.delete(${m.id})" class="remote-hide-action w-7 h-7 sm:w-8 sm:h-8 rounded bg-[#171717] border border-[#262626] text-red-400 hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center" title="Hapus permanen">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                             </button>`}
                                         </div>

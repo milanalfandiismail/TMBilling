@@ -44,3 +44,12 @@ CREATE INDEX ix_maintenance_ticket_pc_status ON maintenance_ticket (pc_id, statu
 CREATE INDEX ix_transaksi_member_dibuat ON transaksi (member_id, dibuat_pada);
 CREATE INDEX ix_member_grup_id ON member (grup_id);
 CREATE INDEX ix_sesi_sesi_asal_id ON sesi (sesi_asal_id);
+CREATE INDEX ix_turnamen_match_turnamen_id ON turnamen_match (turnamen_id);
+CREATE INDEX ix_turnamen_tahap_turnamen_id ON turnamen_tahap (turnamen_id);
+CREATE INDEX ix_turnamen_tim_turnamen_id ON turnamen_tim (turnamen_id);
+CREATE INDEX ix_sesi_member_id ON sesi (member_id);
+CREATE INDEX ix_hardware_monitor_pc_id ON hardware_monitor (pc_id);
+CREATE INDEX ix_transaksi_menu_menu_id ON transaksi_menu (menu_id);
+CREATE INDEX ix_pc_uptime_log_pc_id ON pc_uptime_log (pc_id);
+CREATE INDEX ix_pc_grup_id ON pc (grup_id);
+CREATE INDEX ix_paket_grup_id ON paket (grup_id);

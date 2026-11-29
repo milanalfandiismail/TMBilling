@@ -439,7 +439,7 @@ const LaporanMenu = {
                             </div>
                             <div class="flex items-center justify-between pt-1 border-t border-[#1a1a1a]">
                                 <span class="text-[10px] text-neutral-400 font-medium">Kasir: <span class="text-neutral-300">${tm.kasir_nama || '-'}</span></span>
-                                <button onclick="LaporanMenu.printStruk(${tm.id})" class="px-2 py-0.5 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 text-[10px] font-bold rounded transition-colors inline-flex items-center gap-1">
+                                <button onclick="LaporanMenu.printStruk(${parseInt(tm.id, 10)})" class="px-2 py-0.5 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 text-[10px] font-bold rounded transition-colors inline-flex items-center gap-1">
                                     <span>Cetak</span>
                                 </button>
                             </div>
@@ -507,7 +507,7 @@ const LaporanMenu = {
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden text-right">
                                         <div class="flex flex-col items-end gap-1">
                                              <span class="text-neutral-300 font-medium text-xs xl:text-sm whitespace-nowrap">${tm.kasir_nama || '-'}</span>
-                                             <button onclick="LaporanMenu.printStruk(${tm.id})" class="px-2 py-0.5 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 text-[10px] xl:text-xs font-bold rounded transition-colors inline-flex items-center gap-1">
+                                             <button onclick="LaporanMenu.printStruk(${parseInt(tm.id, 10)})" class="px-2 py-0.5 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 text-[10px] xl:text-xs font-bold rounded transition-colors inline-flex items-center gap-1">
                                                  <span>Cetak</span>
                                              </button>
                                         </div>
@@ -545,7 +545,7 @@ const LaporanMenu = {
                                         ${tm.kasir_nama || '-'}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-2 2xl:px-2.5 py-1.5 text-center whitespace-nowrap align-middle">
-                                        <button onclick="LaporanMenu.printStruk(${tm.id})" class="px-2 py-0.5 xl:px-2.5 xl:py-1 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 hover:text-white text-[10px] xl:text-xs font-bold rounded transition-colors inline-flex items-center gap-1 shadow-sm">
+                                        <button onclick="LaporanMenu.printStruk(${parseInt(tm.id, 10)})" class="px-2 py-0.5 xl:px-2.5 xl:py-1 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 hover:text-white text-[10px] xl:text-xs font-bold rounded transition-colors inline-flex items-center gap-1 shadow-sm">
                                             <i class="fa-solid fa-print text-[10px] text-neutral-400"></i>
                                             <span>Cetak</span>
                                         </button>

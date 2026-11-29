@@ -207,23 +207,29 @@ pub async fn profile_update(
         },
         None => None,
     };
-    let hasil = sqlx::query(
-        "UPDATE member SET nama_lengkap = COALESCE(?, nama_lengkap), email = COALESCE(?, email),
-            no_hp = COALESCE(?, no_hp), password_hash = COALESCE(?, password_hash) WHERE id = ?",
-    )
-    .bind(nama_lengkap)
-    .bind(email)
-    .bind(no_hp)
-    .bind(hash)
-    .bind(id)
-    .execute(&st.pool)
-    .await;
+    let hasil = {
+        let _guard = st.write().await;
+        sqlx::query(
+            "UPDATE member SET nama_lengkap = COALESCE(?, nama_lengkap), email = COALESCE(?, email),
+                no_hp = COALESCE(?, no_hp), password_hash = COALESCE(?, password_hash) WHERE id = ?",
+        )
+        .bind(nama_lengkap)
+        .bind(email)
+        .bind(no_hp)
+        .bind(hash)
+        .bind(id)
+        .execute(&st.pool)
+        .await
+    };
     match hasil {
         Ok(_) => http::json(
             200,
             json!({"success": true, "message": "Profil berhasil diperbarui"}),
         ),
-        Err(e) => http::json(500, json!({"success": false, "error": e.to_string()})),
+        Err(e) => {
+            eprintln!("[member_portal] Gagal update_profile id {id}: {e}");
+            http::json(500, json!({"success": false, "error": "Gagal memperbarui profil"}))
+        }
     }
 }
 

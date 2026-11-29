@@ -577,8 +577,10 @@ const GameManagement = {
     // ==================== IMAGE CANVAS CROPPER & ZOOM (3:4 RATIO) ====================
 
     setupCropperEvents() {
+        if (this._cropperEventsBound) return;
         const viewport = document.getElementById('cropper-viewport-container');
         if (!viewport) return;
+        this._cropperEventsBound = true;
 
         const onStart = (e) => {
             if (!this.cropperState.image) return;

@@ -1,7 +1,7 @@
 # TMBilling: A Map for Agents & Dynamic Context Guide
 
 Sistem Manajemen Billing Warnet & Game Center Modern (Enterprise-Grade).
-Arsitektur **3-Layer Separation of Concerns (SoC)**: Backend Rust (axum + sqlx), Frontend Modular ES6 Vanilla JS, Client WarnetAgent Rust & Tauri 1.5, dan TightVNC Remote Control.
+Arsitektur **3-Layer Separation of Concerns (SoC)**: Backend Rust (axum + sqlx), Frontend Modular ES6 Vanilla JS, Client WarnetAgent Rust (GPUI) & Android TV (Compose), serta TightVNC Remote Control.
 
 Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](file:///c:/Project%20GIT/TMBilling/app-rust/DOCUMENTATION.md).
 
@@ -39,7 +39,7 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `README.md` | Ringkasan publik, sorotan fitur, dan quickstart server Rust. |
 | `docs/superpowers/plans/`, `docs/superpowers/specs/` | Rencana/desain agent; di-ignore Git, bukan runtime. |
 | `AGENTS.md` | Peta modul untuk AI agent (dokumen ini). |
-| `DOCUMENTATION.md` | Dokumentasi teknis lengkap (arsitektur, 248 route, 24 tabel, frontend, klien, operasional). |
+| `DOCUMENTATION.md` | Dokumentasi teknis lengkap (arsitektur, 254 route, 24 tabel, frontend, klien, operasional). |
 | `README.md` | Build, menjalankan server, rilis, troubleshooting. |
 | `LICENSE` | MIT License. |
 | `app/static/`, `app/templates/` | Aset frontend bersama yang di-embed ke biner Rust saat build. |
@@ -53,12 +53,12 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 - `app-rust/src/db/mod.rs`: buka pool SQLite (WAL, foreign key, busy timeout). `app-rust/src/db/migrate.rs`: `ensure_schema` aditif + snapshot + stempel revisi. `app-rust/src/db/write_lock.rs`: gerbang tulis (`WRITE_LOCK_SLOW` bila antre lama).
 
 #### B. Router (`app-rust/src/app.rs`)
-- 248 registrasi `.route(`; sumber kebenaran endpoint.
+- 254 registrasi `.route(`; sumber kebenaran endpoint.
 - Urutan guard: publik/client agent (tanpa guard) → `csrf` → `whitelist` → `admin_only`/`shift_required` pada domain sensitif.
 - `/static/{*path}` disajikan dari aset ter-embed dengan `Cache-Control: immutable`; `assets::cache_version()` (hash isi) dipakai sebagai `?v=`.
 - `/api/health` publik; halaman `/kasir/`, `/kasir/documentation`, `/kasir/login` dirender minijinja.
 
-#### C. Route Domain (`app-rust/src/routes/` — 27 domain, 63 file)
+#### C. Route Domain (`app-rust/src/routes/` — 27 domain, 64 file)
 | Domain | Tanggung Jawab |
 |---|---|
 | `auth/` | Login/logout kasir & admin, login member publik, cek sesi. |
@@ -217,7 +217,7 @@ node --check app/static/js/kasir/modules/dashboard/dashboard_compact.js
 ### 4. Konteks Khusus TMBilling
 - **Backend**: Rust 2.0.3 (axum 0.8, sqlx 0.8 SQLite WAL, tokio, minijinja, rust-embed).
 - **Frontend**: Vanilla ES6 modular, tanpa bundler runtime.
-- **Client**: Tauri 1.5 + C#/C++ watchdog.
+- **Client**: GPUI Rust (Desktop PC) + Android TV (Rental PS) + Rust Win32 Watchdog (MGCTM/mtm).
 - **Database**: SQLite (`app-rust/instance/warnet.db` produksi; DB terpisah per test).
 - **Single Source of Version**: `app-rust/Cargo.toml` (`version` = 2.0.3).
 - **Cache Transient**: data yang sering di-polling WAJIB lewat store di `app-rust/src/cache/`.

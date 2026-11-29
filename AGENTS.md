@@ -8,3 +8,7 @@ Dokumen acuan lengkap (WAJIB dibaca sebelum menyentuh kode):
 - `app-rust/DOCUMENTATION.md` — dokumentasi teknis lengkap (arsitektur, 248 route, 24 tabel, frontend, klien, operasional).
 - `app-rust/README.md` — build, menjalankan server, rilis, troubleshooting.
 - `docs/RUST_MIGRATION.md` — arsitektur, prosedur upgrade, dan rollback.
+
+## Aturan Eksekusi Multi-Agent & Audit (Wajib)
+- Saat user meminta audit, scanning, atau analisis skala codebase/banyak file (misal dengan kata "audit", "cek semua", "paralel", atau "100 agent"), JANGAN membaca file satu per satu secara sekuensial di chat UI tool loop.
+- Gunakan engine paralel RuFlo Swarm di `.claude-flow/ruflo-swarm-runner.mjs` yang membagi kerjaan serentak ke 100 virtual agent secara non-blocking (paralel multi-shard), lalu sajikan ringkasan temuan intinya.

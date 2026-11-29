@@ -62,6 +62,7 @@ pub async fn detail(st: &AppState, id: i64) -> Hasil<Value> {
 }
 
 pub async fn create(st: &AppState, data: &Value) -> Hasil<Value> {
+    let _guard = st.write().await;
     let title =
         validators::text_opt(data.get("title"), 3, 150, "Judul Panduan", true).map_err(salah)?;
     let category = match data
@@ -111,6 +112,7 @@ pub async fn create(st: &AppState, data: &Value) -> Hasil<Value> {
 }
 
 pub async fn update(st: &AppState, id: i64, data: &Value) -> Hasil<Value> {
+    let _guard = st.write().await;
     let title = match data.get("title").and_then(|v| v.as_str()) {
         Some(v) if !v.is_empty() => Some(
             validators::text_opt(
@@ -183,6 +185,7 @@ pub async fn update(st: &AppState, id: i64, data: &Value) -> Hasil<Value> {
 }
 
 pub async fn delete(st: &AppState, id: i64) -> Hasil<Value> {
+    let _guard = st.write().await;
     repo::get_by_id(&st.pool, id)
         .await
         .map_err(galat)?
@@ -199,6 +202,7 @@ pub async fn categories(st: &AppState) -> Hasil<Value> {
 }
 
 pub async fn delete_category(st: &AppState, nama: &str) -> Hasil<Value> {
+    let _guard = st.write().await;
     let jumlah = repo::delete_category(&st.pool, nama).await.map_err(galat)?;
     Ok(json!({
         "success": true,

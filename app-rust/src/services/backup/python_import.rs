@@ -209,6 +209,8 @@ pub async fn apply(st: &AppState, token: &str) -> Result<Value> {
     .await
     .map_err(|e| anyhow!("impor gagal dijalankan: {e}"))??;
 
+    drop(_g);
+
     st.settings.invalidate();
     st.pc_network.invalidate();
     crate::services::settings::ip_whitelist::seed_defaults(st).await?;

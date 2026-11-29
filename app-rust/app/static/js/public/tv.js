@@ -9,23 +9,36 @@ class TVSignage {
         this.progressInterval = null;
         this.slideDuration = 15000; // default 15s
         this.slideStartTime = 0;
+        this.clockInterval = null;
+        this.pollInterval = null;
 
         this.init();
     }
 
     async init() {
         this.updateClock();
-        setInterval(() => this.updateClock(), 1000);
+        this.clockInterval = setInterval(() => this.updateClock(), 1000);
 
         // Initial fetch
         await this.fetchData();
 
-        // Start polling background data
-        setInterval(() => this.fetchData(), 10000);
+        // Start polling background data (hormat jika tab hidden)
+        this.pollInterval = setInterval(() => {
+            if (typeof document !== 'undefined' && document.hidden) return;
+            this.fetchData();
+        }, 10000);
 
         // Start carousel rotation
         this.startCarousel();
 
+    }
+
+
+    destroy() {
+        if (this.clockInterval) { clearInterval(this.clockInterval); this.clockInterval = null; }
+        if (this.pollInterval) { clearInterval(this.pollInterval); this.pollInterval = null; }
+        if (this.slideInterval) { clearInterval(this.slideInterval); this.slideInterval = null; }
+        if (this.progressInterval) { clearInterval(this.progressInterval); this.progressInterval = null; }
     }
 
     updateClock() {
