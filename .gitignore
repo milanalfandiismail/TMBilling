@@ -644,6 +644,7 @@ tests/e2e/mcp/results/
 .env.*.local
 .claude-flow/
 .swarm/
+/tools/
 
 # Android TV & Gradle build artifacts
 .gradle/
