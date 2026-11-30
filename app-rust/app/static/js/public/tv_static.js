@@ -32,27 +32,29 @@ class TVStaticSignage {
 
         this.lastLayoutKey = getLayoutKey();
 
+        this.clockInterval = null;
+        this.pollInterval = null;
+        this.resizeHandler = null;
         this.init();
     }
 
     init() {
         this.updateClock();
-        setInterval(() => this.updateClock(), 1000);
+        this.clockInterval = setInterval(() => this.updateClock(), 1000);
 
         this.fetchData();
-        setInterval(() => {
+        this.pollInterval = setInterval(() => {
             if (typeof document !== 'undefined' && document.hidden) return;
             this.fetchData();
         }, 10000);
 
         // Window resize listener untuk menyesuaikan kapasitas batch layar (lebar & tinggi)
-        window.addEventListener('resize', () => {
+        this.resizeHandler = () => {
             const w = window.innerWidth;
             const h = window.innerHeight;
             const wKey = w >= 1536 ? '2xl' : (w >= 1280 ? 'xl' : (w >= 1024 ? 'lg' : 'sm'));
             const hKey = h < 850 ? 'low' : 'norm';
             const currentKey = `${wKey}-${hKey}`;
-
             if (currentKey !== this.lastLayoutKey) {
                 this.lastLayoutKey = currentKey;
                 if (this.data) {
@@ -60,7 +62,8 @@ class TVStaticSignage {
                     this.renderAll();
                 }
             }
-        });
+        };
+        window.addEventListener('resize', this.resizeHandler);
     }
 
     /**
@@ -118,6 +121,13 @@ class TVStaticSignage {
                 kantinCols: 'grid-cols-1'
             };
         }
+    }
+
+
+    destroy() {
+        if (this.clockInterval) { clearInterval(this.clockInterval); this.clockInterval = null; }
+        if (this.pollInterval) { clearInterval(this.pollInterval); this.pollInterval = null; }
+        if (this.resizeHandler) { window.removeEventListener('resize', this.resizeHandler); this.resizeHandler = null; }
     }
 
     updateClock() {

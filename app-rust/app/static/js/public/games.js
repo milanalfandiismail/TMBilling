@@ -162,10 +162,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     const visibleTags = katList.slice(0, 2);
                     const extraCount = katList.length - 2;
                     visibleTags.forEach(tag => {
-                        genreHtml += `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#1f1f1f]/80 backdrop-blur border border-[#2a2a2a] text-neutral-300 inline-block">${tag}</span> `;
+                        genreHtml += `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#1f1f1f]/80  border border-[#2a2a2a] text-neutral-300 inline-block">${tag}</span> `;
                     });
                     if (extraCount > 0) {
-                        genreHtml += `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#222]/80 backdrop-blur border border-[#333] text-neutral-400 inline-block">+${extraCount}</span>`;
+                        genreHtml += `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#222]/80  border border-[#333] text-neutral-400 inline-block">+${extraCount}</span>`;
                     }
                 }
 
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             
                             <!-- Top Right Type Badge -->
                             <div class="absolute top-2.5 right-2.5 z-10">
-                                <span class="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider backdrop-blur-md border ${tipeClass}">
+                                <span class="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider  border ${tipeClass}">
                                     ${tipeLabel}
                                 </span>
                             </div>

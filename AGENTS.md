@@ -10,5 +10,5 @@ Dokumen acuan lengkap (WAJIB dibaca sebelum menyentuh kode):
 - `docs/RUST_MIGRATION.md` — arsitektur, prosedur upgrade, dan rollback.
 
 ## Aturan Eksekusi Multi-Agent & Audit (Wajib)
-- Saat user meminta audit, scanning, atau analisis skala codebase/banyak file (misal dengan kata "audit", "cek semua", "paralel", atau "100 agent"), JANGAN membaca file satu per satu secara sekuensial di chat UI tool loop.
-- Gunakan engine paralel RuFlo Swarm di `.claude-flow/ruflo-swarm-runner.mjs` yang membagi kerjaan serentak ke 100 virtual agent secara non-blocking (paralel multi-shard), lalu sajikan ringkasan temuan intinya.
+- Saat user meminta audit, scanning, testing, build, atau eksekusi perintah skala codebase/banyak file (misal kata kunci: "audit", "cek semua", "paralel", "100 agent", "jalankan command", "test"), JANGAN membaca atau menjalankan command satu per satu secara sekuensial di chat UI tool loop.
+- Gunakan engine paralel RuFlo Swarm di `.claude-flow/ruflo-swarm-runner.mjs`. Seluruh 100 virtual agent memiliki kapabilitas otonom penuh (`fs:read`, `fs:write`, `fs:edit`, `exec:command`, `exec:terminal`, `test:run`) untuk membaca file, menulis patch/file, dan mengeksekusi shell/terminal command secara paralel multi-shard non-blocking, lalu sajikan ringkasan hasilnya.

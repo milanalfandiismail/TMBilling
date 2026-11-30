@@ -11,13 +11,13 @@ pub struct HardwareMetricsStore {
 
 impl HardwareMetricsStore {
     pub fn set(&self, pc_id: i64, v: Value) {
-        self.inner.lock().unwrap().insert(pc_id, v);
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).insert(pc_id, v);
     }
     pub fn get(&self, pc_id: i64) -> Option<Value> {
-        self.inner.lock().unwrap().get(&pc_id).cloned()
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).get(&pc_id).cloned()
     }
     pub fn forget(&self, pc_id: i64) {
-        self.inner.lock().unwrap().remove(&pc_id);
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).remove(&pc_id);
     }
 }
 
@@ -28,15 +28,15 @@ pub struct ProcessMemoryStore {
 
 impl ProcessMemoryStore {
     pub fn set(&self, pc_id: i64, list: Vec<Value>, stamp: i64) {
-        self.inner.lock().unwrap().insert(pc_id, (list, stamp));
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).insert(pc_id, (list, stamp));
     }
     pub fn get(&self, pc_id: i64) -> Option<(Vec<Value>, i64)> {
-        self.inner.lock().unwrap().get(&pc_id).cloned()
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).get(&pc_id).cloned()
     }
     pub fn last_updated(&self, pc_id: i64) -> i64 {
         self.inner
             .lock()
-            .unwrap()
+            .unwrap_or_else(|e| e.into_inner())
             .get(&pc_id)
             .map(|(_, t)| *t)
             .unwrap_or(0)
@@ -56,7 +56,7 @@ pub struct TelemetryHistoryStore {
 
 impl TelemetryHistoryStore {
     pub fn push(&self, pc_id: i64, cpu: f64, ram: f64, max_len: usize) {
-        let mut map = self.inner.lock().unwrap();
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let list = map.entry(pc_id).or_default();
         list.push(MetricSample {
             cpu_usage: cpu,
@@ -69,7 +69,7 @@ impl TelemetryHistoryStore {
     pub fn get(&self, pc_id: i64) -> Vec<MetricSample> {
         self.inner
             .lock()
-            .unwrap()
+            .unwrap_or_else(|e| e.into_inner())
             .get(&pc_id)
             .cloned()
             .unwrap_or_default()

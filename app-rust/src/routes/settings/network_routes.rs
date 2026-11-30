@@ -233,37 +233,47 @@ pub async fn toggle_tunnel(
                 json!({"success": false, "error": "Biner cloudflared.exe tidak ditemukan di folder bin"}),
             );
         }
-        let mut guard = st.cloudflared.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some(child) = guard.as_mut() {
-            match child.try_wait() {
-                Ok(None) => {
-                    return http::json(
-                        200,
-                        json!({"success": true, "message": "Tunnel sudah berjalan", "running": true}),
-                    );
-                }
-                _ => {
-                    *guard = None;
+        {
+            let mut guard = st.cloudflared.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(child) = guard.as_mut() {
+                match child.try_wait() {
+                    Ok(None) => {
+                        return http::json(
+                            200,
+                            json!({"success": true, "message": "Tunnel sudah berjalan", "running": true}),
+                        );
+                    }
+                    _ => {
+                        *guard = None;
+                    }
                 }
             }
         }
-        match std::process::Command::new(&exe)
-            .args(["tunnel", "--no-autoupdate", "run", "--token", &token])
-            .current_dir(
-                exe.parent()
-                    .map(|p| p.to_path_buf())
-                    .unwrap_or_else(|| st.cfg.root.clone()),
-            )
-            .spawn()
-        {
-            Ok(child) => {
+        let exe_c = exe.clone();
+        let token_c = token.clone();
+        let cur_dir = exe
+            .parent()
+            .map(|p| p.to_path_buf())
+            .unwrap_or_else(|| st.cfg.root.clone());
+        let spawn_res = tokio::task::spawn_blocking(move || {
+            std::process::Command::new(&exe_c)
+                .args(["tunnel", "--no-autoupdate", "run", "--token", &token_c])
+                .current_dir(cur_dir)
+                .spawn()
+        })
+        .await;
+
+        match spawn_res {
+            Ok(Ok(child)) => {
+                let mut guard = st.cloudflared.lock().unwrap_or_else(|e| e.into_inner());
                 *guard = Some(child);
                 http::json(
                     200,
                     json!({"success": true, "message": "Tunnel dijalankan", "running": true}),
                 )
             }
-            Err(e) => http::json(400, json!({"success": false, "error": e.to_string()})),
+            Ok(Err(e)) => http::json(400, json!({"success": false, "error": e.to_string()})),
+            Err(e) => http::json(500, json!({"success": false, "error": e.to_string()})),
         }
     } else {
         let mut guard = st.cloudflared.lock().unwrap_or_else(|e| e.into_inner());

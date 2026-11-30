@@ -34,39 +34,39 @@ pub struct VncRegistry {
 
 impl VncRegistry {
     pub fn get(&self, pc_id: i64) -> Option<Proxy> {
-        self.proxies.lock().unwrap().get(&pc_id).cloned()
+        self.proxies.lock().unwrap_or_else(|e| e.into_inner()).get(&pc_id).cloned()
     }
 
     pub fn reset(&self, pc_id: i64) {
-        self.ready.lock().unwrap().remove(&pc_id);
+        self.ready.lock().unwrap_or_else(|e| e.into_inner()).remove(&pc_id);
     }
 
     pub fn set_ready(&self, pc_id: i64, hasil: Result<(), String>) {
-        self.ready.lock().unwrap().insert(pc_id, hasil);
+        self.ready.lock().unwrap_or_else(|e| e.into_inner()).insert(pc_id, hasil);
     }
 
     /// `None` = belum ada kabar, `Some(Ok)` siap, `Some(Err)` gagal di agent.
     pub fn poll(&self, pc_id: i64) -> Option<Result<(), String>> {
-        self.ready.lock().unwrap().get(&pc_id).cloned()
+        self.ready.lock().unwrap_or_else(|e| e.into_inner()).get(&pc_id).cloned()
     }
 
     pub fn ids(&self) -> Vec<i64> {
-        self.proxies.lock().unwrap().keys().copied().collect()
+        self.proxies.lock().unwrap_or_else(|e| e.into_inner()).keys().copied().collect()
     }
 
     fn daftar_token(&self, token: &str, host: &str, port: u16) {
         self.tokens
             .lock()
-            .unwrap()
+            .unwrap_or_else(|e| e.into_inner())
             .insert(token.to_string(), (host.to_string(), port));
     }
 
     fn hapus_token(&self, token: &str) {
-        self.tokens.lock().unwrap().remove(token);
+        self.tokens.lock().unwrap_or_else(|e| e.into_inner()).remove(token);
     }
 
     fn target(&self, token: &str) -> Option<(String, u16)> {
-        self.tokens.lock().unwrap().get(token).cloned()
+        self.tokens.lock().unwrap_or_else(|e| e.into_inner()).get(token).cloned()
     }
 }
 
@@ -117,13 +117,13 @@ pub fn start_proxy(
         token: token.clone(),
         client_ip: host.to_string(),
     };
-    st.vnc.proxies.lock().unwrap().insert(pc_id, proxy.clone());
+    st.vnc.proxies.lock().unwrap_or_else(|e| e.into_inner()).insert(pc_id, proxy.clone());
     ensure_listener(st.clone());
     Ok(proxy)
 }
 
 pub fn stop_proxy(st: &Arc<crate::state::AppState>, pc_id: i64) {
-    if let Some(p) = st.vnc.proxies.lock().unwrap().remove(&pc_id) {
+    if let Some(p) = st.vnc.proxies.lock().unwrap_or_else(|e| e.into_inner()).remove(&pc_id) {
         st.vnc.hapus_token(&p.token);
     }
     st.vnc.reset(pc_id);

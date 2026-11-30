@@ -189,7 +189,7 @@ window.ShiftHistory = {
         const endIdx = Math.min(this.historyCurrentPage * this.historyPerPage, totalCount);
 
         if (pageInfo) {
-            pageInfo.innerHTML = `Menampilkan <span class="font-bold text-neutral-200">${startIdx}</span> - <span class="font-bold text-neutral-200">${endIdx}</span> dari <span class="font-bold text-neutral-200">${totalCount}</span> shift`;  // xss-reviewed: hanya penghitung angka
+            pageInfo.innerHTML = `Menampilkan <span class="font-bold text-neutral-200">${Number(startIdx)}</span> - <span class="font-bold text-neutral-200">${Number(endIdx)}</span> dari <span class="font-bold text-neutral-200">${Number(totalCount)}</span> shift`;
         }
 
         if (prevBtn) {
@@ -423,7 +423,7 @@ window.ShiftHistory = {
         const endIdx = Math.min(this.userLogsCurrentPage * this.userLogsPerPage, totalCount);
 
         if (pageInfo) {
-            pageInfo.innerHTML = `Menampilkan <span class="font-bold text-neutral-200">${startIdx}</span> - <span class="font-bold text-neutral-200">${endIdx}</span> dari <span class="font-bold text-neutral-200">${totalCount}</span> log`;  // xss-reviewed: hanya penghitung angka
+            pageInfo.innerHTML = `Menampilkan <span class="font-bold text-neutral-200">${Number(startIdx)}</span> - <span class="font-bold text-neutral-200">${Number(endIdx)}</span> dari <span class="font-bold text-neutral-200">${Number(totalCount)}</span> log`;
         }
 
         if (prevBtn) {

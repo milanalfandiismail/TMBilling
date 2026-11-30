@@ -1289,8 +1289,14 @@ const SettingsGeneral = {
         if (embedUrl) {
             statusBadge.textContent = 'Embed Aktif';
             statusBadge.className = 'text-[9px] font-mono text-emerald-400';
-            const safeEmbed = window.Utils && Utils.escapeHtml ? Utils.escapeHtml(embedUrl) : embedUrl.replace(/"/g, '&quot;');
-            iframeWrapper.innerHTML = `<iframe src="${safeEmbed}" class="w-full h-full border-0 rounded" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;  // xss-reviewed: URL sudah di-escape ke safeEmbed sebelum disisipkan
+            iframeWrapper.innerHTML = '';
+            const mapIframe = document.createElement('iframe');
+            mapIframe.src = embedUrl.startsWith('https://') ? embedUrl : 'about:blank';
+            mapIframe.className = 'w-full h-full border-0 rounded';
+            mapIframe.allowFullscreen = true;
+            mapIframe.loading = 'lazy';
+            mapIframe.referrerPolicy = 'no-referrer-when-downgrade';
+            iframeWrapper.appendChild(mapIframe);
         } else if (navUrl) {
             statusBadge.textContent = 'Link Navigasi';
             statusBadge.className = 'text-[9px] font-mono text-sky-400';

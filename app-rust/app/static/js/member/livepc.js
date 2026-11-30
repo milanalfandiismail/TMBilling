@@ -27,7 +27,7 @@ async function fetchPCStatus() {
         const vacant = allPCs.filter(pc => pc.status === 'kosong').length;
 
         counter.className = "px-3 py-2 bg-emerald-950/40 border border-emerald-800/30 text-emerald-400 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5";
-        counter.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${vacant} / ${total} PC Tersedia`;  // xss-reviewed: hanya angka hitungan status meja
+        counter.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${escapeHtml(String(vacant))} / ${escapeHtml(String(total))} PC Tersedia`;
     } catch (err) {
         console.error(err);
         const container = document.getElementById('pc-container');
@@ -177,7 +177,10 @@ function filterPCs(group) {
     renderPCs();
 }
 
-// Run fetch on load
-window.addEventListener('DOMContentLoaded', () => {
-    fetchPCStatus();
-});
+// Run fetch on load with bound guard
+if (!window._boundMemberLivePc) {
+    window._boundMemberLivePc = true;
+    window.addEventListener('DOMContentLoaded', () => {
+        fetchPCStatus();
+    });
+}

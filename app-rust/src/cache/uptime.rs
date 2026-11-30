@@ -18,13 +18,13 @@ pub struct UptimeStore {
 
 impl UptimeStore {
     pub fn set_billing(&self, pc_id: i64, active: bool) {
-        let mut map = self.inner.lock().unwrap();
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         map.entry(pc_id).or_default().billing_active = active;
     }
 
     /// Tambah satu detak (default 60 detik) ke akumulator PC.
     pub fn add(&self, pc_id: i64, seconds: i64) {
-        let mut map = self.inner.lock().unwrap();
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let acc = map.entry(pc_id).or_default();
         acc.online += seconds;
         if acc.billing_active {
@@ -35,11 +35,11 @@ impl UptimeStore {
     /// Satu detak telemetri: selisih waktu sejak detak terakhir (maks 60 s).
     pub fn heartbeat(&self, pc_id: i64, billing: bool, now: i64) {
         let prev = {
-            let mut ticks = self.last_tick.lock().unwrap();
+            let mut ticks = self.last_tick.lock().unwrap_or_else(|e| e.into_inner());
             let prev = ticks.insert(pc_id, now);
             prev
         };
-        let mut map = self.inner.lock().unwrap();
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let acc = map.entry(pc_id).or_default();
         acc.billing_active = billing;
         if let Some(p) = prev {
@@ -53,7 +53,7 @@ impl UptimeStore {
 
     /// Ambil akumulator lalu kosongkan (dipakai scheduler saat flush ke DB).
     pub fn drain(&self) -> Vec<(i64, UptimeAcc)> {
-        let mut map = self.inner.lock().unwrap();
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let hasil = map.iter().map(|(k, v)| (*k, *v)).collect();
         for acc in map.values_mut() {
             acc.online = 0;
@@ -64,22 +64,22 @@ impl UptimeStore {
 
     /// Hapus PC dari akumulator dan tick (misal saat PC dihapus/di-decommission).
     pub fn remove_pc(&self, pc_id: i64) {
-        let mut map = self.inner.lock().unwrap();
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         map.remove(&pc_id);
-        let mut ticks = self.last_tick.lock().unwrap();
+        let mut ticks = self.last_tick.lock().unwrap_or_else(|e| e.into_inner());
         ticks.remove(&pc_id);
     }
 
     /// Bersihkan PC offline yang sudah lama tidak mengirim heartbeat (> 1 jam).
     pub fn cleanup_stale_ticks(&self, now: i64, max_age_secs: i64) {
-        let mut ticks = self.last_tick.lock().unwrap();
+        let mut ticks = self.last_tick.lock().unwrap_or_else(|e| e.into_inner());
         ticks.retain(|_, last| now - *last <= max_age_secs);
     }
 
     pub fn snapshot(&self) -> Vec<(i64, UptimeAcc)> {
         self.inner
             .lock()
-            .unwrap()
+            .unwrap_or_else(|e| e.into_inner())
             .iter()
             .map(|(k, v)| (*k, *v))
             .collect()

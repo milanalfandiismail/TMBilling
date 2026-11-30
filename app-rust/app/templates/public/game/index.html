@@ -19,8 +19,8 @@
             <div class="absolute -top-20 -left-20 w-64 h-64 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none"></div>
             
             <div class="relative z-10 space-y-2">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neutral-800 bg-[#0c0c0c]/80 backdrop-blur-md text-xs font-mono text-neutral-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Katalog Software &amp; Gaming
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neutral-800 bg-[#0c0c0c]/98  text-xs font-mono text-neutral-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 "></span> Katalog Software &amp; Gaming
                 </div>
                 <h2 class="text-3xl lg:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-neutral-400 tracking-tight leading-tight">
                     Daftar Aplikasi &amp; Game
@@ -36,7 +36,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
                     <input type="text" id="search-game" placeholder="Cari aplikasi atau game..." 
-                        class="w-full pl-12 pr-4 py-3 bg-[#0a0a0a]/90 backdrop-blur-md border border-neutral-800 rounded-xl text-white placeholder-neutral-600 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all shadow-xl text-sm">
+                        class="w-full pl-12 pr-4 py-3 bg-[#0a0a0a]/98  border border-neutral-800 rounded-xl text-white placeholder-neutral-600 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all shadow-xl text-sm">
                 </div>
             </div>
         </div>
@@ -79,7 +79,7 @@
         <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4 md:gap-6 pt-2" id="game-grid">
             <!-- Skeletons while loading -->
             {% for i in range(12) %}
-            <div class="animate-pulse bg-[#0f0f0f] border border-[#1a1a1a] rounded-2xl overflow-hidden aspect-[3/4]"></div>
+            <div class=" bg-[#0f0f0f] border border-[#1a1a1a] rounded-2xl overflow-hidden aspect-[3/4]"></div>
             {% endfor %}
         </div>
 
