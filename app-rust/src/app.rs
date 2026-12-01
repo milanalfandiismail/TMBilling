@@ -171,6 +171,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         )
         .route("/api/v1/kasir/pc/batch", post(pc_routes::batch))
         .route("/api/v1/kasir/pc/wol", post(pc_routes::wol))
+        .route("/api/v1/kasir/pc/grup-aksi", post(pc_routes::grup_aksi))
         .route(
             "/api/v1/kasir/pc/{id}",
             get(pc_routes::get_one)

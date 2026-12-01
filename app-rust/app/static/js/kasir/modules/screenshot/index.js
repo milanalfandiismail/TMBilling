@@ -113,7 +113,6 @@ const Screenshot = {
                     groups = [...fallbackMap.values()].sort((a, b) => a.id - b.id);
                 }
                 this.groups = groups;
-                // shortcut: daftar grup di-cache sampai reload, grup baru muncul setelah refresh halaman
                 if (groups.length > 0) this._groupsCache = groups;
 
                 // 2. Set grup aktif default jika belum ada atau grup yang aktif terhapus

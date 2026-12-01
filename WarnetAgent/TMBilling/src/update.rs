@@ -38,8 +38,6 @@ pub(crate) fn catat(pesan: &str) {
 
 /// `TMBilling.old.exe` = cadangan exe sebelumnya, `TMBilling.new.exe` = paket terunduh,
 /// `TMBilling.update.exe` = salinan exe yang menjalankan swap setelah klien keluar.
-/// shortcut: tidak ada auto-rollback; kalau exe baru rusak, admin menyalin TMBilling.old.exe
-/// kembali ke TMBilling.exe lalu menulis ulang hash-nya.
 pub fn swap_paths(dir: &Path) -> [PathBuf; 4] {
     [
         dir.join("TMBilling.exe"),
@@ -134,12 +132,33 @@ pub fn apply(new: &Path, exe: &Path) -> Result<(), String> {
     apply_dengan(new, exe, 120, 250)
 }
 
+/// Kembalikan `TMBilling.old.exe` ke `TMBilling.exe` beserta hash-nya jika binary baru bermasalah.
+pub fn rollback_from_old(dir: &Path) -> Result<(), String> {
+    let [exe, old, _, _] = swap_paths(dir);
+    if !old.exists() {
+        return Err("cadangan TMBilling.old.exe tidak ditemukan".into());
+    }
+    std::fs::copy(&old, &exe).map_err(|e| format!("rollback copy: {e}"))?;
+    let h = security::hash_file(&exe)?;
+    security::set_hashes(&h, Some(&h))?;
+    catat("[update] rollback otomatis ke TMBilling.old.exe berhasil");
+    Ok(())
+}
+
 // [Thread-Safety Note] apply_dengan berjalan di thread/proses worker terisolasi saat binary swap
 fn apply_dengan(new: &Path, exe: &Path, percobaan: u32, jeda_ms: u64) -> Result<(), String> {
     let mut terakhir = String::new();
     for _ in 0..percobaan {
         match std::fs::rename(new, exe) {
             Ok(()) => {
+                let valid = std::fs::metadata(exe).map(|m| m.len() > 0).unwrap_or(false)
+                    && security::hash_file(exe).is_ok();
+                if !valid {
+                    if let Some(dir) = exe.parent() {
+                        let _ = rollback_from_old(dir);
+                    }
+                    return Err("exe hasil swap rusak, rollback dijalankan".into());
+                }
                 catat("[update] exe baru terpasang");
                 return Ok(());
             }

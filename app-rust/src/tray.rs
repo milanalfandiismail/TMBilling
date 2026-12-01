@@ -1,5 +1,5 @@
 //! Ikon tray Windows: buka dashboard di browser dan keluar.
-//! shortcut: ikon memakai ikon aplikasi bawaan; `tm.png` belum dikonversi ke HICON.
+//! System tray icon server (Windows): menggunakan ikon kustom aplikasi dengan fallback ikon bawaan.
 
 use std::sync::Arc;
 

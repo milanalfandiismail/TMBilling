@@ -19,6 +19,10 @@ async fn main() -> Result<()> {
     }
 
     let cfg = Config::load(&root)?;
+    if let Some(dir) = cfg.db_path.parent() {
+        tmbilling_server::services::auth::login_throttle::init_persistence(dir);
+        tmbilling_server::utils::idempotency::init_persistence(dir);
+    }
     let _kunci = tmbilling_server::utils::instance::acquire(&cfg.root)?;
     let state = AppState::new(cfg).await?;
 

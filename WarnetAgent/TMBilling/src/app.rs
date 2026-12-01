@@ -148,7 +148,6 @@ impl TmApp {
         if std::env::var("TM_INFO_TAB").ok().as_deref() == Some("1") {
             self.login.info_tab = 1;
         }
-        // shortcut: kredensial & base URL dibaca dari config.ini/registry di Task 12
         // Env wins so a dev machine can point at a sandbox server.
         let cfg = crate::platform::credentials::load();
         self.emergency_user = cfg.emergency_user;
