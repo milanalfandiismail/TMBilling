@@ -28,15 +28,17 @@ const CompactGrid = {
         groups.forEach(g => {
             const isActive = Dashboard.activeGrup === g;
             const customColor = meta[g]?.warna || '#737373';
+            const safeG = Utils.escapeHtml(g);
+            const safeColor = Utils.escapeHtml(customColor);
 
             html += `
-                <button onclick="Dashboard.setGrup('${g}')" 
+                <button data-grup="${safeG}" onclick="Dashboard.setGrup(this.dataset.grup)" 
                     class="px-3.5 py-1.5 rounded text-xs font-bold transition-all border flex items-center gap-1.5
                     ${isActive
                     ? 'bg-neutral-100 text-black border-neutral-100 font-extrabold'
                     : 'bg-[#0c0c0c] border-[#1c1c1c] text-neutral-400 hover:text-neutral-100 hover:bg-[#121212]'}">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${customColor}"></span>
-                    ${g.toUpperCase()}
+                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${safeColor}"></span>
+                    ${safeG.toUpperCase()}
                 </button>
             `;
         });

@@ -82,12 +82,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>
             `;
 
+            const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
             this.categories.forEach(c => {
                 const isActive = this.currentCategory === c.nama;
+                const safeCat = esc(c.nama);
                 html += `
-                    <button onclick="GameLauncher.setCategory('${c.nama}')" 
+                    <button data-cat="${safeCat}" onclick="GameLauncher.setCategory(this.dataset.cat)" 
                         class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${isActive ? 'bg-neutral-100 text-black shadow-[0_0_10px_rgba(255,255,255,0.2)]' : 'bg-[#0f0f0f] text-neutral-400 border border-[#1f1f1f] hover:text-white hover:border-neutral-700'}">
-                        ${c.nama}
+                        ${safeCat}
                     </button>
                 `;
             });
