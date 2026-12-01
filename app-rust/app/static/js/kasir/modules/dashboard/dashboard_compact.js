@@ -53,6 +53,8 @@ const CompactGrid = {
                         class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-emerald-300 transition-colors">Unlock Grup</button>
                     <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'restart')" title="Restart semua PC di grup ini"
                         class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-rose-300 transition-colors">Restart Grup</button>
+                    <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'screenshot')" title="Ambil screenshot semua PC di grup ini"
+                        class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-sky-300 transition-colors">Screenshot Grup</button>
                 </div>
             `;
         }

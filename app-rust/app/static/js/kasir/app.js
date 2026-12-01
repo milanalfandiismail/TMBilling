@@ -466,3 +466,5 @@ window.Tutorials = typeof Tutorials !== 'undefined' ? Tutorials : undefined;
 window.VNCClient = typeof VNCClient !== 'undefined' ? VNCClient : undefined;
 window.VNCSession = typeof VNCSession !== 'undefined' ? VNCSession : undefined;
 window.Catatan = typeof Catatan !== 'undefined' ? Catatan : undefined;
+window.closeStruk = () => document.getElementById('modalStruk')?.classList.add('hidden');
+window.printStrukNow = () => window.print();

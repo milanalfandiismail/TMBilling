@@ -614,6 +614,13 @@ const LaporanMenu = {
         const kasirId = document.getElementById('laporan-menu-kasir-select').value;
         const metodePembayaran = document.getElementById('laporan-menu-metode-pembayaran-select')?.value || '';
         window.location.href = `/api/v1/kasir/report/export/kantin?tanggal=${tanggal}&kasir_id=${kasirId}&metode_pembayaran=${metodePembayaran}`;
+    },
+
+    exportCSV() {
+        const tanggal = document.getElementById('laporan-menu-tanggal-select').value || '';
+        const kasirId = document.getElementById('laporan-menu-kasir-select').value;
+        const metodePembayaran = document.getElementById('laporan-menu-metode-pembayaran-select')?.value || '';
+        window.location.href = `/api/v1/kasir/report/export/kantin-csv?tanggal=${tanggal}&kasir_id=${kasirId}&metode_pembayaran=${metodePembayaran}`;
     }
 };
 

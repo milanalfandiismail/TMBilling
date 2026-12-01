@@ -957,3 +957,4 @@ const KategoriManagement = {
 };
 
 window.GameManagement = GameManagement;
+window.KategoriManagement = KategoriManagement;

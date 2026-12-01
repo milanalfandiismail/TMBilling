@@ -462,8 +462,16 @@ pub fn router(state: Arc<AppState>) -> Router {
             get(report_routes::export_billing),
         )
         .route(
+            "/api/v1/kasir/report/export/billing-csv",
+            get(report_routes::export_billing_csv),
+        )
+        .route(
             "/api/v1/kasir/report/export/kantin",
             get(report_routes::export_kantin),
+        )
+        .route(
+            "/api/v1/kasir/report/export/kantin-csv",
+            get(report_routes::export_kantin_csv),
         )
         .route(
             "/api/v1/kasir/report/export/pnl",

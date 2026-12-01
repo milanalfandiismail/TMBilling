@@ -440,6 +440,13 @@ const Laporan = {
         window.location.href = `/api/v1/kasir/report/export/billing?tanggal=${tanggal}&kasir_id=${kasirId}&metode_pembayaran=${metodePembayaran}`;
     },
 
+    exportCSV() {
+        const tanggal = document.getElementById('laporan-tanggal-select').value || '';
+        const kasirId = document.getElementById('laporan-kasir-select').value;
+        const metodePembayaran = document.getElementById('laporan-metode-pembayaran-select')?.value || '';
+        window.location.href = `/api/v1/kasir/report/export/billing-csv?tanggal=${tanggal}&kasir_id=${kasirId}&metode_pembayaran=${metodePembayaran}`;
+    },
+
     exportPnLPDF() {
         const tanggal = document.getElementById('laporan-tanggal-select').value || '';
         window.location.href = `/api/v1/kasir/report/export/pnl?tanggal=${tanggal}`;

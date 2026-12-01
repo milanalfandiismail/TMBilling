@@ -1,6 +1,12 @@
 /* app/static/js/member/peta.js */
 
 let allPCs = [];
+
+function escapeHtml(s) {
+    const div = document.createElement("div");
+    div.textContent = String(s ?? "");
+    return div.innerHTML;
+}
 let currentFilter = 'all';
 
 async function fetchPCStatus() {

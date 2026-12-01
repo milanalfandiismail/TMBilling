@@ -96,6 +96,7 @@ fn main() {
     };
     if !dev_safe() {
         platform::keyboard::init();
+        platform::watchdog::ensure_running();
     }
 
     let gallery = std::env::args().any(|a| a == "--gallery");
