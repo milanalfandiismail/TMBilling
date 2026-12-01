@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use gpui_kit::{Image, ImageFormat};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

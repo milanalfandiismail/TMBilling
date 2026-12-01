@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 

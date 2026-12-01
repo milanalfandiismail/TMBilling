@@ -144,7 +144,7 @@ impl TmApp {
         if self.demo_overlay {
             return;
         }
-        // shortcut: tab awal dipaksa lewat env untuk verifikasi visual, dibuang saat dogfood
+        // tab awal dapat dioverride lewat env untuk verifikasi visual
         if std::env::var("TM_INFO_TAB").ok().as_deref() == Some("1") {
             self.login.info_tab = 1;
         }
@@ -654,7 +654,7 @@ pub fn overlay_actions(cx: &mut Context<TmApp>) -> OverlayActions {
         admin_submit: Rc::new(move |_w: &mut Window, cx: &mut App| {
             admin_me.update(cx, |app, cx| app.submit_admin(cx));
         }) as ActFn,
-        // shortcut: minimize & AFK hanya mengubah state lokal sampai Task 8/10 memasang aksinya
+        // minimize ke tray & kunci AFK lokal
         minimize: Rc::new(move |w: &mut Window, _cx: &mut App| {
             if let Some(h) = crate::platform::window_manager::hwnd(w) {
                 crate::platform::window_manager::minimize_to_tray(h);

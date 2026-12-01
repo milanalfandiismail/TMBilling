@@ -64,5 +64,36 @@ async fn harian(st: &Arc<AppState>) -> anyhow::Result<()> {
         .to_string();
     let _guard = st.write().await;
     crate::repositories::uptime::prune(&st.pool, &batas).await?;
+    drop(_guard);
+    prune_old_files(&st.cfg.logs_dir, 30, None);
+    prune_old_files(&st.cfg.backup_dir, 30, Some("manual_backup_"));
     Ok(())
+}
+
+/// Hapus file log atau backup otomatis yang lebih tua dari `max_age_days`.
+fn prune_old_files(dir: &std::path::Path, max_age_days: u64, skip_prefix: Option<&str>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let cutoff = std::time::SystemTime::now()
+        .checked_sub(Duration::from_secs(max_age_days * 86_400))
+        .unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file() {
+            continue;
+        }
+        if let Some(prefix) = skip_prefix {
+            if path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(prefix)) {
+                continue;
+            }
+        }
+        if let Ok(meta) = entry.metadata() {
+            if let Ok(modified) = meta.modified() {
+                if modified < cutoff {
+                    let _ = std::fs::remove_file(&path);
+                }
+            }
+        }
+    }
 }

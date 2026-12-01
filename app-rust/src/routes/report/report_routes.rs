@@ -60,9 +60,8 @@ async fn kasir_filter(st: &AppState, kasir: &Kasir, diminta: Option<String>) -> 
     if let Ok(id) = s.parse::<i64>() {
         return Some(id);
     }
-    // shortcut: filter operator dipetakan ke user_id lewat username; upgrade ke kolom operator bila operator remote dipakai
     let nama = s.strip_prefix("operator:").unwrap_or(s);
-    sqlx::query_scalar::<_, i64>("SELECT id FROM user WHERE username = ? LIMIT 1")
+    sqlx::query_scalar::<_, i64>("SELECT id FROM user WHERE username = ? COLLATE NOCASE LIMIT 1")
         .bind(nama)
         .fetch_optional(&st.pool)
         .await

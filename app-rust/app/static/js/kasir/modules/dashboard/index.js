@@ -62,6 +62,28 @@ const Dashboard = {
         }
     },
 
+    async grupAksi(grupNama, aksi) {
+        if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
+        if ((aksi === 'restart' || aksi === 'shutdown') && !confirm(`Yakin jalankan ${aksi.toUpperCase()} untuk semua PC di grup "${grupNama}"?`)) {
+            return;
+        }
+        try {
+            const res = await fetch('/api/v1/kasir/pc/grup-aksi', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ grup_nama: grupNama, aksi }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.success) {
+                Utils.toast(`${aksi.toUpperCase()} dikirim ke ${data.total || 0} PC grup ${grupNama}`, 'success');
+            } else {
+                Utils.toast(data.error || 'Gagal menjalankan aksi grup', 'error');
+            }
+        } catch (err) {
+            Utils.toast('Koneksi gagal saat menjalankan aksi grup', 'error');
+        }
+    },
+
     showDetail(pcId) {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
         this._currentPcId = pcId;

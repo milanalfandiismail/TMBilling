@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 pub mod card;
 pub mod layout;
 
@@ -9,7 +10,7 @@ use crate::api::models::GameItem;
 use crate::theme::c;
 
 pub use card::{get_metrics_for_width, poster_card};
-pub use layout::{error_banner, footer, modal_error, modal_launching, navbar, subheader};
+pub use layout::{footer, navbar, subheader};
 
 /// View utama Launcher yang merangkai Navbar, Subheader, Poster Grid, dan Footer.
 pub fn launcher_view(

@@ -43,6 +43,19 @@ const CompactGrid = {
             `;
         });
 
+        if (Dashboard.activeGrup && Dashboard.activeGrup !== 'semua') {
+            const safeActG = Utils.escapeHtml(Dashboard.activeGrup);
+            html += `
+                <div class="ml-auto flex items-center gap-1 pl-2">
+                    <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'lock')" title="Kunci semua PC di grup ini"
+                        class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-amber-300 transition-colors">Lock Grup</button>
+                    <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'unlock')" title="Buka kunci semua PC di grup ini"
+                        class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-emerald-300 transition-colors">Unlock Grup</button>
+                    <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'restart')" title="Restart semua PC di grup ini"
+                        class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-rose-300 transition-colors">Restart Grup</button>
+                </div>
+            `;
+        }
         container.innerHTML = html;
     },
 

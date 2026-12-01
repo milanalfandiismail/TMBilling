@@ -280,10 +280,10 @@ const SettingsGeneral = {
             } else {
                 // xss-reviewed: nilai internal dari server/admin, bukan isian bebas pengguna
                 presetsEl.innerHTML = available.map(p => `
-                    <button type="button" onclick="Settings.addPaymentMethod('${p}')"
+                    <button type="button" data-method="${Utils.escapeHtml(p)}" onclick="Settings.addPaymentMethod(this.dataset.method)"
                         class="px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded bg-[#111] hover:bg-[#1f1f1f] border border-[#262626] hover:border-neutral-500 text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-medium text-neutral-300 hover:text-neutral-100 transition-all flex items-center gap-1 active:scale-95 shadow-sm">
                         <i class="fa-solid fa-plus text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400"></i>
-                        <span>${p}</span>
+                        <span>${Utils.escapeHtml(p)}</span>
                     </button>
                 `).join('');
             }

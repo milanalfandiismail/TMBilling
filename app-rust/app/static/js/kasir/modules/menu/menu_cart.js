@@ -197,7 +197,7 @@ window.MenuCart = {
         this._checkoutPcKode = pcKode;
         this._checkoutRequestId = Utils.requestId();
         const pecahanHtml = [1000, 2000, 5000, 10000, 20000, 50000, 100000].map(n =>
-            `<button type="button" onclick="Menu.setTunai(${n})" class="px-1.5 py-1.5 bg-[#141414] hover:bg-[#202020] border border-[#222] text-[10px] text-neutral-300 font-bold rounded transition-colors text-center font-mono">Rp${(n/1000).toFixed(0)}k</button>`
+            `<button type="button" data-nominal="${n}" onclick="Menu.setTunai(Number(this.dataset.nominal))" class="px-1.5 py-1.5 bg-[#141414] hover:bg-[#202020] border border-[#222] text-[10px] text-neutral-300 font-bold rounded transition-colors text-center font-mono">Rp${(n/1000).toFixed(0)}k</button>`
         ).join('');
 
         const modalHtml = `

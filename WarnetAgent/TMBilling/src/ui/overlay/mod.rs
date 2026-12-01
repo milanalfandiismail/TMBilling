@@ -28,7 +28,9 @@ pub struct OverlayActions {
     pub power_confirm: PowerConfirmFn,
     pub focus_pin: ActFn,
     pub focus_admin: FocusFn,
+    #[allow(dead_code)]
     pub launcher_tab: TabFn,
+    #[allow(dead_code)]
     pub launcher_launch: LaunchFn,
     pub open_launcher: ActFn,
 }

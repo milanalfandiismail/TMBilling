@@ -8,6 +8,7 @@ pub fn local_hhmm() -> String {
 }
 
 /// Ukuran Work Area monitor (area kerja dikurangi tinggi Taskbar).
+#[allow(dead_code)]
 pub fn work_area_bounds() -> (f32, f32) {
     #[cfg(windows)]
     {

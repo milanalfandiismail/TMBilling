@@ -5,7 +5,6 @@ pub const WARNING_5MIN: &[u8] = include_bytes!("../assets/sounds/warning_5min.mp
 pub const WARNING_1MIN: &[u8] = include_bytes!("../assets/sounds/warning_1min.mp3");
 
 /// Fire-and-forget warning chime.
-// shortcut: volume sistem tidak dipaksa 100% seperti klien Tauri; upgrade bila kasir melaporkan suara tidak terdengar
 pub fn play(bytes: &'static [u8]) {
     std::thread::spawn(move || {
         let Ok((_stream, handle)) = OutputStream::try_default() else {
@@ -15,6 +14,7 @@ pub fn play(bytes: &'static [u8]) {
             return;
         };
         if let Ok(source) = Decoder::new(std::io::Cursor::new(bytes)) {
+            sink.set_volume(1.0);
             sink.append(source);
             sink.sleep_until_end();
         }

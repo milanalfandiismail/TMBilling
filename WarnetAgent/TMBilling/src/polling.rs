@@ -15,9 +15,10 @@ pub enum AppEvent {
     Identified(IdentifyResponse),
     Status(StatusResponse),
     Config(WarnetConfig),
-    #[allow(dead_code)] // shortcut: dibaca Task 8 (tools) dan Task 12 (screenshot)
+    #[allow(dead_code)]
     Command(String),
     Qris(Option<std::sync::Arc<Image>>),
+    #[allow(dead_code)]
     Games(Vec<crate::api::models::GameItem>),
 }
 

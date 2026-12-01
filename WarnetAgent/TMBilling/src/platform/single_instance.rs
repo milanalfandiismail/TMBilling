@@ -163,6 +163,7 @@ pub fn focus_exe(target_exe: &str) -> bool {
 }
 
 /// Restores a hidden/tray window of the target executable and brings it to front.
+#[allow(dead_code)]
 pub fn restore_exe(target_exe: &str) -> bool {
     let mut finder = TargetFinder {
         target_exe,
