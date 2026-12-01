@@ -220,7 +220,7 @@ pub async fn wol(State(state): St, kasir: Kasir, body: Bytes) -> Response {
     for id in &ids {
         match pc_repo::get_by_id(&state.pool, *id).await {
             Ok(Some(pc)) => match pc.mac_address.clone() {
-                Some(mac) if !mac.is_empty() => match pc_service::send_magic_packet(&mac) {
+                Some(mac) if !mac.is_empty() => match pc_service::send_magic_packet_with_ip(&mac, pc.ip_address.as_deref()) {
                     Ok(()) => ok.push(pc.kode.clone()),
                     Err(e) => errors.push(format!("{}: {e}", pc.kode)),
                 },

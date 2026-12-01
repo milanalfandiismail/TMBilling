@@ -87,7 +87,7 @@ const Screenshot = {
         }
 
         try {
-            const needGroups = !this._groupsCache || this._groupsCache.length === 0;
+            const needGroups = !isSilent || !this._groupsCache || this._groupsCache.length === 0;
             const [data, grupResponse] = await Promise.all([
                 API.request('/api/v1/kasir/monitor/screenshot/all'),
                 needGroups && API.grup ? API.grup.list() : Promise.resolve(null)
