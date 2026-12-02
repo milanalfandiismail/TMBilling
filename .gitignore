@@ -656,3 +656,7 @@ local.properties
 *.dex
 .cxx/
 .externalNativeBuild/
+
+# Installer build outputs
+installer/output/
+installer/tools/

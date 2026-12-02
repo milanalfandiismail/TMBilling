@@ -35,6 +35,31 @@ async fn main() -> Result<()> {
         return Ok(());
     }
 
+    if let Some(pos) = args.iter().position(|a| a == "--init-admin") {
+        let username = args.get(pos + 1).map(|s| s.trim()).filter(|s| !s.is_empty());
+        let password = args.get(pos + 2).filter(|s| !s.is_empty());
+        let (Some(username), Some(password)) = (username, password) else {
+            anyhow::bail!("pemakaian: --init-admin <username> <password>");
+        };
+        let hash = tmbilling_server::models::user::hash_password(password);
+        let _guard = state.write().await;
+        sqlx::query(
+            "INSERT INTO user (username, password_hash, nama_lengkap, role, aktif, dibuat_pada)
+             VALUES (?, ?, ?, 'admin', 1, datetime('now'))
+             ON CONFLICT(username) DO UPDATE SET
+               password_hash = excluded.password_hash,
+               role = 'admin',
+               aktif = 1",
+        )
+        .bind(username)
+        .bind(&hash)
+        .bind(username)
+        .execute(&state.pool)
+        .await?;
+        println!("Admin '{}' siap di {}", username, state.cfg.db_path.display());
+        return Ok(());
+    }
+
     let port = std::env::var("PORT")
         .ok()
         .and_then(|p| p.parse::<u16>().ok())

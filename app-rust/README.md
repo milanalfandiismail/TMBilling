@@ -63,8 +63,9 @@ tmbilling-server.exe
 cargo build --release
 ```
 Artefak rilis: `tmbilling-server.exe`, `app-rust/packaging/install.bat`, `app-rust/packaging/update.bat`, dan `SHA256SUMS.txt`.
-- Instalasi dari checkout: salin `target\release\tmbilling-server.exe` ke `app-rust/packaging/`, lalu jalankan `install.bat` (menyalin biner ke folder induk dan mendaftarkan autostart login).
+- Instalasi dari checkout: jalankan `installer/build_manual_server.bat` (atau compile `installer/TMBilling-Server.iss` via Inno Setup 6), atau salin `target\release\tmbilling-server.exe` ke `app-rust/packaging/` lalu jalankan `install.bat`.
 - Instalasi dari ZIP rilis: ekstrak paket, jalankan `install.bat` di root hasil ekstrak.
+- Inisialisasi admin non-interaktif: `tmbilling-server.exe --init-admin <username> <password>` (otomatis membuat `.env` & `instance/warnet.db` bila belum ada).
 - Pembaruan: `update.bat "TMBilling_Server_vX.zip"` → `tmbilling-server.exe --apply-update`. Berkas `.env`, `instance/`, dan `backups/` tidak ditimpa.
 - Update klien (WarnetAgent): taruh `TMBilling.exe` baru di `<folder server>/client-update/`, lalu klik kanan PC di dashboard → **Update Klien**.
 ## Troubleshooting

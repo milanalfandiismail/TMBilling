@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/Version-v2.0.3-blue.svg?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/Version-v2.0.4-blue.svg?style=flat-square" />
   <img alt="Rust" src="https://img.shields.io/badge/Rust-stable-DEA584?style=flat-square&logo=rust" />
   <img alt="axum" src="https://img.shields.io/badge/axum-0.8-000000?style=flat-square" />
   <img alt="GPUI" src="https://img.shields.io/badge/Client-GPUI%20(Rust)-orange?style=flat-square" />
@@ -32,7 +32,7 @@
 
 ---
 
-## ✨ Sorotan Fitur Utama (v2.0.3)
+## ✨ Sorotan Fitur Utama (v2.0.4)
 
 - 🔐 **Zero-Config Out-of-the-Box Security**: Instalasi instan tanpa konfigurasi manual yang rumit. Server otomatis meng-generate `SECRET_KEY` kuat 64-hex persisten ke `.env`, membuat password superadmin acak sekali-pakai (`initial_admin.txt`), auto-generate password VNC unik, dan memproteksi pembaruan sistem via URL Whitelist anti-SSRF.
 - ☁️ **Cloudflare Tunnel & Remote Access**: Akses dashboard kasir & owner dari internet secara instan tanpa perlu port-forwarding router atau IP publik statis.
@@ -87,7 +87,7 @@ c:\Project GIT\TMBilling
 
 ### 1. Setup & Menjalankan Server Billing (Komputer Server / Kasir)
 1. **Unduh Paket Server**:
-   Unduh `TMBilling_Server_v2.0.3.zip` dari **[GitHub Releases](https://github.com/milanalfandiismail/TMBilling/releases)** lalu ekstrak di komputer server (contoh: `C:\TMBilling`).
+   Unduh `TMBilling_Server_v2.0.4.zip` dari **[GitHub Releases](https://github.com/milanalfandiismail/TMBilling/releases)** lalu ekstrak di komputer server (contoh: `C:\TMBilling`).
 2. **Instalasi Server 1-Klik**:
    ```cmd
    install.bat
@@ -99,7 +99,7 @@ c:\Project GIT\TMBilling
    ```
    > Server berjalan di `0.0.0.0:7015` (ikon tray tersedia). Buka **`http://localhost:7015`**.
    > Kredensial superadmin awal dibuat acak saat pertama kali jalan dan dicetak ke `initial_admin.txt` di root aplikasi. Login lalu segera ganti di **Manajemen Staff**.
-   > Jalankan `tmbilling-server.exe --init` bila hanya ingin menyiapkan `.env` dan `instance/` tanpa melayani request.
+   > Jalankan `tmbilling-server.exe --init` bila hanya ingin menyiapkan `.env` dan `instance/` tanpa melayani request, atau `tmbilling-server.exe --init-admin <username> <password>` untuk membuat/memperbarui akun admin awal secara non-interaktif.
 4. **Menghentikan Server**:
    Klik kanan ikon tray → **Keluar**, atau:
    ```powershell
@@ -109,7 +109,7 @@ c:\Project GIT\TMBilling
    - **1-Klik dari Dashboard**: menu **Pengaturan > Migrasi & Update** → cek GitHub → mulai update. Biner lama berhenti, ZIP ditukar (`--apply-update`), lalu server menyala lagi. `.env`, `instance/`, dan `backups/` tidak ditimpa.
    - **Manual via `update.bat`**:
      ```cmd
-     update.bat TMBilling_Server_v2.0.3.zip
+     update.bat TMBilling_Server_v2.0.4.zip
      ```
      atau drag-and-drop ZIP ke `update.bat`.
 

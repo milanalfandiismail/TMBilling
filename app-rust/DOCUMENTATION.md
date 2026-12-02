@@ -295,7 +295,7 @@ c:\Project GIT\TMBilling
   - Kemudahan akses bagi Owner untuk melihat laporan keuangan dan analitik dari mana saja melalui smartphone.
 
 ### 4.11 Centralized Versioning System (`Cargo.toml` Truth)
-- **Deskripsi**: Versi backend bersumber dari `app-rust/Cargo.toml` (`version = "2.0.3"`) dan menjadi satu-satunya versi rilis aktif.
+- **Deskripsi**: Versi backend bersumber dari `app-rust/Cargo.toml` (`version = "2.0.4"`) dan menjadi satu-satunya versi rilis aktif.
 - **Penyebaran Otomatis**: Versi dipakai endpoint `/api/health`, footer UI kasir, dan artefak rilis `tmbilling-server.exe`.
 
 ### 4.12 RBAC Kasir & Centralized Audit Log System
@@ -854,6 +854,8 @@ Repositori menyediakan skrip batch untuk instalasi server dan build aset:
 | **`install.bat`** | `WarnetAgent/Deploy/` | Instalasi otomatis klien PC warnet (konfigurasi IP server, registry, firewall, startup). |
 | **`uninstall.bat`** | `WarnetAgent/Deploy/` | Uninstalasi aman klien warnet via `TMBilling_Uninstaller.exe`. |
 | **`allow_firewall.bat`** | `WarnetAgent/Deploy/` | Konfigurasi aturan Windows Defender Firewall port 5900 TightVNC. |
+**Inisialisasi admin CLI:** `tmbilling-server.exe --init-admin <username> <password>` (menyiapkan `.env`, `instance/warnet.db`, dan upsert user admin).
+
 **Build server rilis:**
 ```powershell
 cd app-rust
