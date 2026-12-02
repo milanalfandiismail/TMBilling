@@ -116,13 +116,23 @@ pub fn set_hashes(current: &str, prev: Option<&str>) -> Result<(), String> {
 pub fn verify_file_integrity() -> Result<(), String> {
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    let subkey = hklm
-        .open_subkey("Software\\TMBilling")
-        .or_else(|_| hkcu.open_subkey("Software\\TMBilling"))
-        .map_err(|_| "Registry key not found")?;
-    let current: String = subkey
-        .get_value("Hash_TMBilling")
-        .map_err(|_| "Integrity hash not found in registry")?;
+    let hklm_key = hklm.open_subkey("Software\\TMBilling").ok();
+    let hkcu_key = hkcu.open_subkey("Software\\TMBilling").ok();
+    let (subkey, current): (RegKey, String) = match hklm_key {
+        Some(k) => match k.get_value::<String, _>("Hash_TMBilling") {
+            Ok(val) => (k, val),
+            Err(_) => {
+                let k2 = hkcu_key.ok_or("Integrity hash not found in registry")?;
+                let val = k2.get_value("Hash_TMBilling").map_err(|_| "Integrity hash not found in registry")?;
+                (k2, val)
+            }
+        },
+        None => {
+            let k2 = hkcu_key.ok_or("Registry key not found")?;
+            let val = k2.get_value("Hash_TMBilling").map_err(|_| "Integrity hash not found in registry")?;
+            (k2, val)
+        }
+    };
     let prev: Option<String> = subkey.get_value("Hash_TMBilling_prev").ok();
 
     let exe_path = std::env::current_exe().map_err(|e| format!("Cannot get exe path: {}", e))?;

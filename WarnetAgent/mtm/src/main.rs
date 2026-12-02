@@ -130,7 +130,8 @@ fn load_config() -> (String, String, String, String) {
     let mut ini_em_token = None;
     let mut ini_api_key_is_plain = false;
 
-    if let Ok(content) = fs::read_to_string("C:\\TMBILLING\\config.ini") {
+    let local_cfg = exe_dir().map(|d| d.join("config.ini")).unwrap_or_else(|| std::path::PathBuf::from("C:\\TMBILLING\\config.ini"));
+    if let Ok(content) = fs::read_to_string(&local_cfg).or_else(|_| fs::read_to_string("C:\\TMBILLING\\config.ini")) {
         for line in content.lines() {
             let line = line.trim();
             if line.starts_with(';') || line.starts_with('#') || line.is_empty() {
@@ -206,10 +207,14 @@ fn fetch_uninstall_token_from_api() -> Result<String, String> {
 
 // Cek apakah ada file token shutdown yang valid ditulis oleh uninstaller
 fn check_legal_shutdown() -> bool {
-    let mut possible_paths = vec![
+    let mut possible_paths = Vec::new();
+    if let Some(d) = exe_dir() {
+        possible_paths.push(d.join("stop.token"));
+    }
+    possible_paths.extend([
         std::path::PathBuf::from("C:\\TMBILLING\\stop.token"),
         std::path::PathBuf::from("stop.token"),
-    ];
+    ]);
     if let Ok(localappdata) = std::env::var("LOCALAPPDATA") {
         possible_paths.push(
             std::path::PathBuf::from(localappdata)
@@ -290,8 +295,16 @@ fn lock_executable_file() -> Result<File, std::io::Error> {
 #[cfg(not(debug_assertions))]
 static FILE_LOCK: OnceCell<File> = OnceCell::new();
 
+fn exe_dir() -> Option<std::path::PathBuf> {
+    std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf()))
+}
+
 fn locate_mgctm() -> (std::path::PathBuf, std::path::PathBuf) {
-    let mut candidates = vec![std::path::PathBuf::from(r"C:\TMBILLING")];
+    let mut candidates = Vec::new();
+    if let Some(d) = exe_dir() {
+        candidates.push(d);
+    }
+    candidates.push(std::path::PathBuf::from(r"C:\TMBILLING"));
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
         candidates.push(std::path::PathBuf::from(local).join("TMBilling"));
     }
@@ -305,7 +318,47 @@ fn locate_mgctm() -> (std::path::PathBuf, std::path::PathBuf) {
     (dir.join("MGCTM.exe"), dir)
 }
 
+#[cfg(not(debug_assertions))]
+fn verify_file_integrity() -> Result<(), String> {
+    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let hklm_key = hklm.open_subkey("Software\\TMBilling").ok();
+    let hkcu_key = hkcu.open_subkey("Software\\TMBilling").ok();
+    let expected_hash: String = match hklm_key {
+        Some(k) => match k.get_value::<String, _>("Hash_mtm") {
+            Ok(val) => val,
+            Err(_) => hkcu_key
+                .ok_or("Integrity hash not found in registry")?
+                .get_value("Hash_mtm")
+                .map_err(|_| "Integrity hash not found in registry")?,
+        },
+        None => hkcu_key
+            .ok_or("Registry key not found")?
+            .get_value("Hash_mtm")
+            .map_err(|_| "Integrity hash not found in registry")?,
+    };
+    let exe_path = std::env::current_exe().map_err(|e| format!("Cannot get exe path: {}", e))?;
+    let mut file = std::fs::File::open(&exe_path).map_err(|e| format!("Cannot open exe for hashing: {}", e))?;
+    let mut hasher = Sha256::new();
+    let mut buffer = vec![0u8; 8192];
+    loop {
+        let n = std::io::Read::read(&mut file, &mut buffer).map_err(|e| format!("Cannot read exe: {}", e))?;
+        if n == 0 { break; }
+        hasher.update(&buffer[..n]);
+    }
+    let current_hash = format!("{:X}", hasher.finalize());
+    if expected_hash.eq_ignore_ascii_case(&current_hash) {
+        Ok(())
+    } else {
+        Err("File integrity check failed - executable may have been modified".to_string())
+    }
+}
+
 fn main() {
+    #[cfg(not(debug_assertions))]
+    if verify_file_integrity().is_err() {
+        std::process::exit(1);
+    }
     // ========== FILE LOCK ==========
     #[cfg(not(debug_assertions))]
     {

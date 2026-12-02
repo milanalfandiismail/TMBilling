@@ -682,10 +682,15 @@ fn get_uninstall_token_from_temp() -> String {
 }
 
 fn check_stop_token_monitor() -> bool {
-    let mut possible_paths = vec![
+    let mut possible_paths = Vec::new();
+    if let Ok(mut exe_dir) = std::env::current_exe() {
+        exe_dir.pop();
+        possible_paths.push(exe_dir.join("stop.token"));
+    }
+    possible_paths.extend([
         std::path::PathBuf::from("stop.token"),
         std::path::PathBuf::from(r"C:\TMBILLING\stop.token"),
-    ];
+    ]);
     if let Ok(localappdata) = std::env::var("LOCALAPPDATA") {
         possible_paths.push(
             std::path::PathBuf::from(localappdata)
@@ -799,21 +804,21 @@ fn log_debug(msg: &str) {
 
     let log_line = format!("[{}] {}\n", now_str, msg);
 
-    // 1. Coba tulis ke direktori C:\TMBilling\agent_debug.log
+    // 1. Prioritaskan folder exe saat ini agar portable
+    if let Ok(mut exe_dir) = std::env::current_exe() {
+        exe_dir.pop();
+        let local_path = exe_dir.join("agent_debug.log");
+        if let Ok(mut file) = OpenOptions::new().create(true).write(true).append(true).open(&local_path) {
+            let _ = file.write_all(log_line.as_bytes());
+            return;
+        }
+    }
+
+    // 2. Fallback ke C:\TMBilling\agent_debug.log
     let primary_path = std::path::PathBuf::from(r"C:\TMBilling\agent_debug.log");
     if let Ok(mut file) = OpenOptions::new().create(true).write(true).append(true).open(&primary_path) {
         let _ = file.write_all(log_line.as_bytes());
         return;
-    }
-
-    // 2. Fallback ke folder exe saat ini
-    if let Ok(mut exe_dir) = std::env::current_exe() {
-        exe_dir.pop();
-        let fallback_path = exe_dir.join("agent_debug.log");
-        if let Ok(mut file) = OpenOptions::new().create(true).write(true).append(true).open(&fallback_path) {
-            let _ = file.write_all(log_line.as_bytes());
-            return;
-        }
     }
 
     // 3. Fallback ke folder Temp pengguna
@@ -871,6 +876,18 @@ fn write_vnc_password_to_registry(password: &str) -> Result<(), std::io::Error> 
 }
 
 fn find_tvnserver_path() -> Option<std::path::PathBuf> {
+    if let Ok(mut exe_dir) = std::env::current_exe() {
+        exe_dir.pop();
+        let local_tightvnc = exe_dir.join("TightVNC").join("tvnserver.exe");
+        if local_tightvnc.exists() {
+            return Some(local_tightvnc);
+        }
+        let same_dir = exe_dir.join("tvnserver.exe");
+        if same_dir.exists() {
+            return Some(same_dir);
+        }
+    }
+
     let candidates = [
         std::path::PathBuf::from(r"C:\TMBilling\TightVNC\tvnserver.exe"),
         std::path::PathBuf::from(r"C:\TMBilling\tvnserver.exe"),
@@ -881,18 +898,6 @@ fn find_tvnserver_path() -> Option<std::path::PathBuf> {
     for candidate in &candidates {
         if candidate.exists() {
             return Some(candidate.clone());
-        }
-    }
-
-    if let Ok(mut exe_dir) = std::env::current_exe() {
-        exe_dir.pop();
-        let local_tightvnc = exe_dir.join("TightVNC").join("tvnserver.exe");
-        if local_tightvnc.exists() {
-            return Some(local_tightvnc);
-        }
-        let same_dir = exe_dir.join("tvnserver.exe");
-        if same_dir.exists() {
-            return Some(same_dir);
         }
     }
     None
@@ -1314,7 +1319,47 @@ fn update_hardware_helper_interval(interval_secs: u64) {
     }
 }
 
+#[cfg(not(debug_assertions))]
+fn verify_file_integrity() -> Result<(), String> {
+    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let hklm_key = hklm.open_subkey("Software\\TMBilling").ok();
+    let hkcu_key = hkcu.open_subkey("Software\\TMBilling").ok();
+    let expected_hash: String = match hklm_key {
+        Some(k) => match k.get_value::<String, _>("Hash_TMMonitor") {
+            Ok(val) => val,
+            Err(_) => hkcu_key
+                .ok_or("Integrity hash not found in registry")?
+                .get_value("Hash_TMMonitor")
+                .map_err(|_| "Integrity hash not found in registry")?,
+        },
+        None => hkcu_key
+            .ok_or("Registry key not found")?
+            .get_value("Hash_TMMonitor")
+            .map_err(|_| "Integrity hash not found in registry")?,
+    };
+    let exe_path = std::env::current_exe().map_err(|e| format!("Cannot get exe path: {}", e))?;
+    let mut file = std::fs::File::open(&exe_path).map_err(|e| format!("Cannot open exe for hashing: {}", e))?;
+    let mut hasher = Sha256::new();
+    let mut buffer = vec![0u8; 8192];
+    loop {
+        let n = std::io::Read::read(&mut file, &mut buffer).map_err(|e| format!("Cannot read exe: {}", e))?;
+        if n == 0 { break; }
+        hasher.update(&buffer[..n]);
+    }
+    let current_hash = format!("{:X}", hasher.finalize());
+    if expected_hash.eq_ignore_ascii_case(&current_hash) {
+        Ok(())
+    } else {
+        Err("File integrity check failed - executable may have been modified".to_string())
+    }
+}
+
 fn main() {
+    #[cfg(not(debug_assertions))]
+    if verify_file_integrity().is_err() {
+        std::process::exit(1);
+    }
     log_debug("=========================================");
     log_debug("=== TMBilling Monitor Starting Up... ===");
     log_debug(&format!("Current exe: {:?}", std::env::current_exe()));

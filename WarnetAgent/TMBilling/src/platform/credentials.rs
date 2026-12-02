@@ -59,7 +59,13 @@ fn read_str(key: &RegKey, name: &str) -> Option<String> {
 }
 
 fn config_paths() -> Vec<PathBuf> {
-    let mut paths = vec![PathBuf::from("config.ini")];
+    let mut paths = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            paths.push(dir.join("config.ini"));
+        }
+    }
+    paths.push(PathBuf::from("config.ini"));
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
         paths.push(PathBuf::from(local).join("TMBilling").join("config.ini"));
     }

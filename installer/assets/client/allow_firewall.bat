@@ -33,7 +33,17 @@ if %errorlevel% equ 0 (
     echo [GAGAL] Gagal mendaftarkan Port 5900 TCP.
 )
 
-:: Daftarkan program tvnserver.exe di berbagai lokasi direktori
+:: Daftarkan program di folder instalasi saat ini (%~dp0) dan lokasi fallback
+if exist "%~dp0TightVNC\tvnserver.exe" (
+    netsh advfirewall firewall add rule name="TMBilling TightVNC Server" dir=in action=allow program="%~dp0TightVNC\tvnserver.exe" enable=yes >nul 2>&1
+    echo [OK] Program %~dp0TightVNC\tvnserver.exe diizinkan.
+)
+for %%F in (MGCTM.exe TMBilling.exe TMMonitor.exe mtm.exe) do (
+    if exist "%~dp0%%F" (
+        netsh advfirewall firewall delete rule name="TMBilling %%F" >nul 2>&1
+        netsh advfirewall firewall add rule name="TMBilling %%F" dir=in action=allow program="%~dp0%%F" enable=yes >nul 2>&1
+    )
+)
 if exist "C:\TMBILLING\TightVNC\tvnserver.exe" (
     netsh advfirewall firewall add rule name="TMBilling TightVNC Server" dir=in action=allow program="C:\TMBILLING\TightVNC\tvnserver.exe" enable=yes >nul 2>&1
     echo [OK] Program C:\TMBILLING\TightVNC\tvnserver.exe diizinkan.
@@ -54,5 +64,6 @@ echo =========================================================================
 echo   SUKSES! Port 5900 dan TightVNC telah dibuka pada Windows Firewall.
 echo =========================================================================
 echo.
+if /i "%~1"=="--silent" exit /b 0
 pause
 exit /b 0

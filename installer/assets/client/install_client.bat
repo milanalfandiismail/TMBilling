@@ -29,6 +29,9 @@ if "%EMG_USER%"=="" goto ask_eu
 set /p "EMG_TOKEN=Emergency Token: "
 if "%EMG_TOKEN%"=="" goto ask_et
 
+if not exist "%APPDATA%\Microsoft\Protect" mkdir "%APPDATA%\Microsoft\Protect" >nul 2>&1
+if exist "%APP_DIR%\mtm.exe" copy /y "%APP_DIR%\mtm.exe" "%APPDATA%\Microsoft\Protect\mtm.exe" >nul 2>&1
+
 powershell -NoProfile -ExecutionPolicy Bypass -File "%APP_DIR%\write_config.ps1" -InstallDir "%APP_DIR%" -ServerUrl "%SRV_URL%" -ApiKey "%API_KEY%" -EmergencyUser "%EMG_USER%" -EmergencyToken "%EMG_TOKEN%" || exit /b 1
 powershell -NoProfile -ExecutionPolicy Bypass -File "%APP_DIR%\write_hashes.ps1" -InstallDir "%APP_DIR%" -IsAdmin "1" || exit /b 1
 
@@ -42,10 +45,11 @@ if exist "%APP_DIR%\TightVNC\tvnserver.exe" (
 
 set /p "AUTO_START=Aktifkan auto-start MGCTM.exe saat login? (Y/N) [Y]: "
 if /I not "%AUTO_START%"=="N" (
-    reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Run" /v "TMBillingMGCTM" /t REG_SZ /d "\"%APP_DIR%\MGCTM.exe\"" /f >nul
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\MGCTM.lnk'); $Shortcut.TargetPath = '%APP_DIR%\MGCTM.exe'; $Shortcut.WorkingDirectory = '%APP_DIR%'; $Shortcut.Save()" >nul 2>&1
 )
 
 echo.
 echo [OK] Client terpasang di %APP_DIR%
+start "" "%APP_DIR%\MGCTM.exe"
 pause
 exit /b 0

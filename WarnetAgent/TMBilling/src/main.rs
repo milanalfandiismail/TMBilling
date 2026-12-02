@@ -1,3 +1,4 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #[allow(dead_code)]
 mod api;
 mod app;
@@ -77,11 +78,13 @@ fn main() {
         use platform::security;
         if let Err(e) = security::verify_process_name("TMBilling.exe") {
             eprintln!("[SECURITY] {e}");
+            update::catat(&format!("[SECURITY] {e}"));
             std::process::exit(1);
         }
         if let Err(e) = security::verify_file_integrity() {
             eprintln!("[SECURITY] {e}");
             eprintln!("[SECURITY] Please reinstall TMBilling Client");
+            update::catat(&format!("[SECURITY] {e}"));
             std::process::exit(1);
         }
         if let Ok(lock) = security::lock_executable_file() {

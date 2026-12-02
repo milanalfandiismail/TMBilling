@@ -51,12 +51,11 @@ try {
                 Set-ItemProperty -Path $hkcuPath -Name $keyName -Value $hashVal -Force -ErrorAction SilentlyContinue
                 & reg.exe add "HKCU\Software\TMBilling" /v $keyName /t REG_SZ /d $hashVal /f >$null 2>&1
 
-                # Selalu coba tulis ke HKLM & WOW6432Node
+                # Selalu coba tulis ke HKLM (64-bit)
                 try {
                     Set-ItemProperty -Path $hklmPath -Name $keyName -Value $hashVal -Force -ErrorAction SilentlyContinue
                 } catch {}
-                & reg.exe add "HKLM\Software\TMBilling" /v $keyName /t REG_SZ /d $hashVal /f >$null 2>&1
-                & reg.exe add "HKLM\Software\WOW6432Node\TMBilling" /v $keyName /t REG_SZ /d $hashVal /f >$null 2>&1
+                & reg.exe add "HKLM\Software\TMBilling" /v $keyName /t REG_SZ /d $hashVal /f /reg:64 >$null 2>&1
 
                 Write-Host "   [OK] $keyName = $hashVal"
             } catch {

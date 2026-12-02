@@ -66,12 +66,21 @@ fn verify_file_integrity() -> Result<(), String> {
     // Read expected hash from Registry (HKLM first, then HKCU)
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    let subkey = hklm.open_subkey("Software\\TMBilling")
-        .or_else(|_| hkcu.open_subkey("Software\\TMBilling"))
-        .map_err(|_| "Registry key not found")?;
-    
-    let expected_hash: String = subkey.get_value("Hash_MGCTM")
-        .map_err(|_| "Integrity hash not found in registry")?;
+    let hklm_key = hklm.open_subkey("Software\\TMBilling").ok();
+    let hkcu_key = hkcu.open_subkey("Software\\TMBilling").ok();
+    let expected_hash: String = match hklm_key {
+        Some(k) => match k.get_value::<String, _>("Hash_MGCTM") {
+            Ok(val) => val,
+            Err(_) => hkcu_key
+                .ok_or("Integrity hash not found in registry")?
+                .get_value("Hash_MGCTM")
+                .map_err(|_| "Integrity hash not found in registry")?,
+        },
+        None => hkcu_key
+            .ok_or("Registry key not found")?
+            .get_value("Hash_MGCTM")
+            .map_err(|_| "Integrity hash not found in registry")?,
+    };
     
     // Compute current file hash
     let exe_path = std::env::current_exe()
@@ -259,10 +268,15 @@ fn token_matches(content: &str, token: Option<&str>) -> bool {
 }
 
 fn check_stop_token() -> bool {
-    let mut possible_paths = vec![
+    let mut possible_paths = Vec::new();
+    if let Ok(mut exe_dir) = std::env::current_exe() {
+        exe_dir.pop();
+        possible_paths.push(exe_dir.join(TOKEN_FILE));
+    }
+    possible_paths.extend([
         std::path::PathBuf::from(TOKEN_FILE),
         std::path::PathBuf::from(r"C:\TMBILLING\stop.token"),
-    ];
+    ]);
     if let Ok(localappdata) = std::env::var("LOCALAPPDATA") {
         possible_paths.push(
             std::path::PathBuf::from(localappdata)
@@ -303,9 +317,13 @@ fn check_single_instance() -> bool {
 
         unsafe {
             let mutex_name = to_wstring("Global\\TMBilling_MGCTM_Mutex");
-            let handle = CreateMutexW(null_mut(), 0, mutex_name.as_ptr());
+            let mut handle = CreateMutexW(null_mut(), 0, mutex_name.as_ptr());
             if handle == null_mut() {
-                return false;
+                let local_name = to_wstring("Local\\TMBilling_MGCTM_Mutex");
+                handle = CreateMutexW(null_mut(), 0, local_name.as_ptr());
+                if handle == null_mut() {
+                    return false;
+                }
             }
             if GetLastError() == ERROR_ALREADY_EXISTS {
                 return false;

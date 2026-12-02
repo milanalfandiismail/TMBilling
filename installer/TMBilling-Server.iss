@@ -42,6 +42,14 @@ Filename: "{app}\{#MyAppExe}"; Parameters: "--init-admin ""{code:GetAdminUser}""
 Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""TMBilling Server"" dir=in action=allow protocol=TCP localport={code:GetPort}"; Flags: runhidden waituntilterminated; Tasks: firewall
 Filename: "{app}\{#MyAppExe}"; Description: "Jalankan TMBilling Server sekarang"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
 
+[UninstallRun]
+Filename: "taskkill.exe"; Parameters: "/F /IM tmbilling-server.exe"; Flags: runhidden; RunOnceId: "KillServer"
+Filename: "taskkill.exe"; Parameters: "/F /IM TMLHMService.exe"; Flags: runhidden; RunOnceId: "KillLHM"
+Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""TMBilling Server"""; Flags: runhidden; RunOnceId: "DelFirewall"
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}"
+
 [Code]
 var
   CfgPage: TInputQueryWizardPage;
