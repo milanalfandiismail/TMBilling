@@ -1,6 +1,6 @@
 ; TMBilling 2.0.4 Client Installer (Inno Setup 6)
 #ifnexist "output\manual\client\TMBilling.exe"
-  #if Exec("cmd.exe", "/c build_manual_client.bat", SourcePath, 1) != 0
+  #if Exec(GetEnv('ComSpec'), '/c ""' + RemoveBackslash(SourcePath) + '\build_manual_client.bat""', SourcePath, 1) != 0
     #error "Gagal menjalankan build_manual_client.bat"
   #endif
 #endif

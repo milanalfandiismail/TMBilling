@@ -15,7 +15,7 @@ cargo build --release
 if %ERRORLEVEL% NEQ 0 exit /b %ERRORLEVEL%
 copy /Y "%ROOT_DIR%\app-rust\target\release\tmbilling-server.exe" "%OUT_DIR%\tmbilling-server.exe" >nul || exit /b 1
 
-echo [2/2] Compile TMLHMService.cs (csc.exe) & salin server_monitor...
+echo [2/2] Compile TMLHMService.cs (csc.exe) dan salin server_monitor...
 set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not exist "%CSC_EXE%" set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 if exist "%CSC_EXE%" if exist "%MON_SRC%\TMLHMService.cs" (

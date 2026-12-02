@@ -7,7 +7,7 @@ set "WA_DIR=%ROOT_DIR%\WarnetAgent"
 
 if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 
-echo [1/6] Build TMBilling & TMGameLauncher (Rust GPUI)...
+echo [1/6] Build TMBilling dan TMGameLauncher (Rust GPUI)...
 cd /d "%WA_DIR%\TMBilling"
 cargo build --release || exit /b 1
 copy /Y "%WA_DIR%\TMBilling\target\release\TMBilling.exe" "%OUT_DIR%\TMBilling.exe" >nul || exit /b 1
@@ -33,7 +33,7 @@ cd /d "%WA_DIR%\mtm"
 cargo build --release || exit /b 1
 copy /Y "%WA_DIR%\mtm\target\release\mtm.exe" "%OUT_DIR%\mtm.exe" >nul || exit /b 1
 
-echo [6/6] Compile HardwareHelper.cs (csc.exe) & salin helper + TightVNC...
+echo [6/6] Compile HardwareHelper.cs (csc.exe) dan salin helper + TightVNC...
 set "MON_DIR=%WA_DIR%\TMBilling_Monitor"
 set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not exist "%CSC_EXE%" set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"

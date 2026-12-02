@@ -1,6 +1,6 @@
 ; TMBilling 2.0.4 Server Installer (Inno Setup 6)
 #ifnexist "output\manual\server\tmbilling-server.exe"
-  #if Exec("cmd.exe", "/c build_manual_server.bat", SourcePath, 1) != 0
+  #if Exec(GetEnv('ComSpec'), '/c ""' + RemoveBackslash(SourcePath) + '\build_manual_server.bat""', SourcePath, 1) != 0
     #error "Gagal menjalankan build_manual_server.bat"
   #endif
 #endif
@@ -53,7 +53,6 @@ var
 begin
   Chars := '0123456789abcdef';
   Result := '';
-  Randomize;
   for I := 1 to 32 do
     Result := Result + Chars[Random(16) + 1];
 end;
