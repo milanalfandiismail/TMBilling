@@ -36,9 +36,9 @@ window.MenuCrud = {
     // =========================================================================
 
     setupCropperEvents() {
-        if (this._cropperEventsBound) return;
         const viewport = document.getElementById('menu-cropper-viewport-container');
-        if (!viewport) return;
+        if (!viewport || viewport.dataset.cropperBound === '1') return;
+        viewport.dataset.cropperBound = '1';
 
         const onStart = (e) => {
             if (!this.cropperState.image) return;
@@ -65,14 +65,15 @@ window.MenuCrud = {
         };
 
         viewport.addEventListener('mousedown', onStart);
-        window.addEventListener('mousemove', onMove);
-        window.addEventListener('mouseup', onEnd);
-
         viewport.addEventListener('touchstart', onStart, { passive: true });
-        window.addEventListener('touchmove', onMove, { passive: false });
-        window.addEventListener('touchend', onEnd);
 
-        this._cropperEventsBound = true;
+        if (!this._cropperWindowBound) {
+            this._cropperWindowBound = true;
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        }
     },
 
     handleFileSelect(event) {
@@ -464,7 +465,8 @@ window.MenuCrud = {
         if (!this._lightboxEscBound) {
             this._lightboxEscBound = true;
             document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+                const activeModal = document.getElementById("menu-lightbox-modal");
+                if (e.key === "Escape" && activeModal && !activeModal.classList.contains("hidden")) {
                     this.closeLightbox();
                 }
             });
