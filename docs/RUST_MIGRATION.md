@@ -1,4 +1,4 @@
-# Backend Rust: Arsitektur, Upgrade, dan Rollback (2.0.3)
+# Backend Rust: Arsitektur, Upgrade, dan Rollback (2.0.4)
 Dokumen ini mencatat keputusan arsitektur biner `tmbilling-server` dan prosedur upgrade dari rilis lama ke 2.0.x.
 
 ## Keputusan arsitektur
@@ -19,7 +19,7 @@ Dokumen ini mencatat keputusan arsitektur biner `tmbilling-server` dan prosedur 
 ## Prosedur upgrade
 1. Hentikan `tmbilling-server.exe` dan pastikan port 7015 bebas.
 2. Salin `instance/warnet.db` (beserta `-wal`/`-shm` bila ada) ke `backups/`.
-3. Ekstrak `TMBilling_Server_v2.0.3.zip` ke root direktori server, atau jalankan `app-rust/packaging/update.bat`.
+3. Ekstrak `TMBilling_Server_v2.0.4.zip` ke root direktori server, atau jalankan `app-rust/packaging/update.bat`.
 4. Jalankan `tmbilling-server.exe`; migrasi aditif berjalan otomatis dan snapshot dibuat lebih dulu.
 5. Buka `http://localhost:7015/api/health`, login kasir, lalu uji satu sesi billing dan satu transaksi POS.
 6. Pembaruan berikutnya memakai tombol Migrasi & Update di dashboard atau `update.bat` dengan ZIP rilis.

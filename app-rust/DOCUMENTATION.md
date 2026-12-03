@@ -4,7 +4,7 @@
 
 # Master Dokumentasi Teknis & Operasional TMBilling (Single Source of Truth)
 
-> **Versi Rilis:** v2.0.3  
+> **Versi Rilis:** v2.0.4  
 > **Branch:** `rust` (rilis aktif)  
 > **Status:** Single Source of Truth Resmi Repositori TMBilling  
 > **Target Audiens:** Pengembang Backend/Frontend, Pengembang Rust/GPUI/Android TV, Operator/Kasir, dan Administrator Sistem Warnet & Game Center.
@@ -94,7 +94,7 @@ Sistem TMBilling dirancang dengan arsitektur pemisahan tanggung jawab 3 lapis (*
 - **Layer 3: WarnetAgent Client (PC Klien & TV)**: Klien PC warnet berbasis Rust GPUI native (`WarnetAgent/TMBilling/`) dengan low-level Win32 hooks dan TightVNC loopback port 5900, diawasi oleh Watchdog Service (MGCTM.exe & mtm.exe), serta klien TV rental PS berbasis Kotlin Jetpack Compose (`WarnetAgent/TMBillingAndroidTV/`).
 
 ### 2.1 Backend Server
-- **Stack**: Rust 2.0.3, axum 0.8 (+ws/multipart), sqlx 0.8 (SQLite WAL), tokio, minijinja + rust-embed, chrono-tz, ureq, printpdf, image.
+- **Stack**: Rust 2.0.4, axum 0.8 (+ws/multipart), sqlx 0.8 (SQLite WAL), tokio, minijinja + rust-embed, chrono-tz, ureq, printpdf, image.
 - **Struktur**: `app-rust/src/routes/` (HTTP tipis) → `services/` (aturan bisnis) → `repositories/` (SQL) → `models/`. Middleware `auth`, `csrf`, `whitelist`.
 - **Telemetry & VNC**: Telemetri dan screenshot memakai HTTP polling; relay RFB WebSocket berjalan di dalam biner yang sama (tanpa proses Websockify terpisah).
 - **Scheduler**: task internal tick 60 detik (flush uptime, deteksi blackout, cleanup sesi, reap VNC, backup harian, prune uptime 366 hari).
@@ -121,8 +121,8 @@ Sistem TMBilling dirancang dengan arsitektur pemisahan tanggung jawab 3 lapis (*
 
 ```text
 c:\Project GIT\TMBilling
-├── app-rust/                           # Backend Rust 2.0.3 (rilis aktif)
-│   ├── Cargo.toml                      # Single Source of Version (version = "2.0.3")
+├── app-rust/                           # Backend Rust 2.0.4 (rilis aktif)
+│   ├── Cargo.toml                      # Single Source of Version (version = "2.0.4")
 │   ├── AGENTS.md                       # Peta modul & aturan kerja untuk AI agent
 │   ├── DOCUMENTATION.md                # Master dokumentasi teknis (file ini)
 │   ├── README.md                       # Build, menjalankan, rilis, troubleshooting

@@ -55,15 +55,15 @@
 
 ```text
 c:\Project GIT\TMBilling
-├── app-rust/                   # Backend Rust 2.0.3 (biner tmbilling-server.exe)
-│   ├── Cargo.toml              # Single Source of Version (2.0.3)
+├── app-rust/                   # Backend Rust 2.0.4 (biner tmbilling-server.exe)
+│   ├── Cargo.toml              # Single Source of Version (2.0.4)
 │   ├── src/                    # 64 file route (254 route), 63 service, repositories, models, db
 │   ├── app/                    # Aset frontend yang di-embed ke biner (Vanilla ES6 + Jinja2)
 │   ├── migrations/             # Skema head 24 tabel + 12 indeks relasional & performa
 │   └── tests/                  # 14 suite contract + 6 suite unit (20 total)
 ├── WarnetAgent/                # Klien Aktif
-│   ├── TMBilling/              # Klien PC GPUI Modern (Rust 2.0.3, Zed GPUI framework)
-│   ├── TMBillingAndroidTV/     # Klien TV Rental PS (Kotlin + Jetpack Compose 2.0.3)
+│   ├── TMBilling/              # Klien PC GPUI Modern (Rust 2.0.4, Zed GPUI framework)
+│   ├── TMBillingAndroidTV/     # Klien TV Rental PS (Kotlin + Jetpack Compose 2.0.4)
 │   ├── MGCTM/ & mtm/           # Watchdog supervisor daemon
 │   └── TMBilling_Monitor/ & TMBilling_Uninstaller/
 ├── archive-1.6.5/              # Server Python 1.6.5 & Klien Tauri 1.6.5 (arsip referensi)

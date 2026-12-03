@@ -626,7 +626,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         )
         .route(
             "/api/v1/kasir/settings/database/import/preview",
-            post(database_routes::import_preview),
+            post(database_routes::import_preview).layer(DefaultBodyLimit::max(256 * 1024 * 1024)),
         )
         .route(
             "/api/v1/kasir/settings/database/import/apply",
@@ -646,7 +646,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         )
         .route(
             "/api/v1/kasir/settings/migration/upload",
-            post(migration_routes::upload),
+            post(migration_routes::upload).layer(DefaultBodyLimit::max(256 * 1024 * 1024)),
         )
         .route(
             "/api/v1/kasir/settings/ip-whitelist",

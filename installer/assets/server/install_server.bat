@@ -11,7 +11,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo ==============================================
-echo   TMBilling 2.0.3 - Manual Server Setup
+echo   TMBilling 2.0.4 - Manual Server Setup
 echo ==============================================
 set /p "SRV_PORT=Port Server [7015]: "
 if "%SRV_PORT%"=="" set "SRV_PORT=7015"

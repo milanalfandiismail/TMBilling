@@ -103,10 +103,10 @@ const DbMigration = {
                         body: JSON.stringify({ token })
                     });
                     const r = res.result || {};
-                    Toast.success(r.message + ' (' + (r.rows_imported ?? 0) + ' baris) - login ulang diperlukan');
+                    Toast.success(r.message + ' (' + (r.rows_imported ?? 0) + ' baris) — .env tidak ikut terbawa, pastikan CLIENT_API_KEY disamakan bila perlu');
                     document.getElementById('db-import-status').textContent =
                         'Selesai. Snapshot: ' + (r.safety_backup || '-') + '. Mengalihkan ke halaman login...';
-                    setTimeout(() => { window.location.href = '/kasir/login'; }, 1800);
+                    setTimeout(() => { window.location.href = '/kasir/login'; }, 2500);
                 } catch (e) {
                     Toast.error(e.message || 'Migrasi gagal');
                 }

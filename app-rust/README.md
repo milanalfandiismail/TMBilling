@@ -1,8 +1,8 @@
-# app-rust — Backend Rust TMBilling 2.0.3
+# app-rust — Backend Rust TMBilling 2.0.4
 Biner tunggal `tmbilling-server.exe`: backend produksi TMBilling sejak 2.0.0.
-Versi aktif dibaca dari `app-rust/Cargo.toml` (saat ini `2.0.3`) dan menjadi satu-satunya sumber versi backend.
+Versi aktif dibaca dari `app-rust/Cargo.toml` (saat ini `2.0.4`) dan menjadi satu-satunya sumber versi backend.
 ## Status
-- Backend aktif TMBilling 2.0.3: biner tunggal `tmbilling-server.exe` menangani HTTP, sesi, billing, VNC relay, dan scheduler dalam satu proses.
+- Backend aktif TMBilling 2.0.4: biner tunggal `tmbilling-server.exe` menangani HTTP, sesi, billing, VNC relay, dan scheduler dalam satu proses.
 - Frontend di-embed saat build dari `app/static/` dan `app/templates/` (path bersama, bukan aplikasi terpisah).
 - Tidak ada runtime atau server lain yang perlu dijalankan.
 ## Prasyarat

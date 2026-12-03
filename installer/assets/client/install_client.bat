@@ -11,7 +11,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo ==============================================
-echo   TMBilling 2.0.3 - Manual Client Setup
+echo   TMBilling 2.0.4 - Manual Client Setup
 echo ==============================================
 :ask_url
 set /p "SRV_URL=Server URL (mis. http://192.168.1.10:7015): "

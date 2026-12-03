@@ -311,3 +311,12 @@ async fn apply_dua_kali_berturut_turut_tetap_berhasil() {
         assert_eq!(status, StatusCode::OK, "terapkan {putaran}: {body}");
     }
 }
+#[tokio::test]
+async fn preview_menerima_payload_lebih_dari_2mb() {
+    let (_dir, st) = state("lebih-2mb").await;
+    let sesi = login(st.clone()).await;
+    let bytes = vec![0u8; 3 * 1024 * 1024];
+    let (status, _body) = preview(st, &sesi, &bytes).await;
+    assert_ne!(status, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
