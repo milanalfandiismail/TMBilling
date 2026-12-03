@@ -6,6 +6,162 @@ Format pencatatan mengikuti panduan [Keep a Changelog](https://keepachangelog.co
 
 ---
 
+## [2.0.10] - 2026-11-21
+
+### Fixed
+- Jam overlay tidak lagi berayun 15 ↔ 14 menit: polling mengirim menit, klien menyimpannya sebagai detik
+  (`TimeUpdate` dihapus; nilai server yang tertinggal diabaikan, top-up tetap diterima).
+- Audio peringatan berbunyi sekali per ambang (15/5/1 menit), tidak lagi berulang tiap poll.
+- Audio peringatan dievaluasi tiap detik dengan pita yang sama seperti klien Tauri (15/5/1 menit) dan diaktifkan lagi setelah top-up waktu.
+
+## [2.0.9] - 2026-11-22
+
+### Fixed
+- Klien: ketikan keyboard masuk lagi walau jalur IME/WM_CHAR tidak tersedia (fallback ke `keystroke.key`).
+- Klien: panggilan HTTP tidak lagi panic `there is no reactor running` (semua request berjalan di runtime Tokio proses).
+
+### Added
+- `tools/e2e/` suite 13 uji ujung-ke-ujung dengan server throwaway, PC terdaftar otomatis, dan screenshot.
+
+## [2.0.8] - 2026-11-22
+
+### Fixed
+- Jendela overlay dan kiosk kini selalu on-top, sehingga klik tombol (Logout, Lock/AFK, tab,
+  Batal) benar-benar sampai ke aplikasi walau ada jendela lain di atasnya.
+- Modal overlay memakai jalur resize gpui, jadi dialog berada di tengah dan tidak ada area putih
+  saat jendela membesar.
+- Tombol Masuk admin tidak lagi langsung kembali tanpa reaksi: field kosong menampilkan pesan
+  galat di dalam modal.
+- Tombol Masuk kiosk dengan field kosong menampilkan pesan, bukan diam.
+
+### Added
+- TM_DEV_SAFE=1 mematikan keyboard hook dan taskbar hiding saat menguji di desktop.
+- tools/harness.py menguji seluruh kontrol overlay dan kiosk terhadap server asli.
+
+## [2.0.7] - 2026-11-22
+
+### Fixed
+- Klik pada input di modal admin tidak lagi ikut memicu QRIS fullscreen: handler menghentikan
+  propagasi klik dan scrim memblokir mouse ke lapisan di bawahnya.
+- Timer tidak lagi mundur-naik tiap poll; nilai server hanya dipakai saat selisihnya lebih dari
+  satu menit atau saat top-up.
+- Peringatan suara 15/5/1 menit hanya berbunyi sekali per sesi, dan waktu habis kini logout
+  (bukan AFK) seperti klien Tauri.
+- Badge "Mati otomatis" tidak lagi menampilkan hitung mundur sisa ketika server mengirim
+  perintah lock tanpa shutdown_timer.
+- Area jendela yang baru diperbesar tidak lagi putih: HWND di-refresh setelah di-resize.
+- Tombol Masuk/Masuk-admin mengunci permintaan ganda dan modal admin tetap terbuka saat
+  kredensial ditolak, dengan pesan galat di dalam modal.
+
+## [2.0.6] - 2026-11-21
+
+### Fixed
+- Sisa waktu dibaca sebagai menit dari server dan ditampilkan dalam detik, jadi timer overlay
+  berjalan tiap detik (1 jam 30 menit) alih-alih macet di 0 menit.
+- Hitung mundur mati otomatis kini benar-benar mematikan PC saat mencapai nol.
+- Semua modal overlay memakai jendela penuh sehingga tidak terpotong, dan scrim menangkap klik
+  sehingga input PIN/admin bisa diklik (klik tidak lagi tembus ke tile QRIS kiosk).
+- Login kiosk menahan layar sampai server mengonfirmasi sesi (login_pending), plus log status
+  mentah untuk mendiagnosis respons server.
+- Transisi jendela: hide/show hanya saat pindah kiosk/overlay; perubahan tinggi kartu dan modal
+  penuh memakai SetWindowPos tanpa hide, menghilangkan kedip.
+
+---
+
+## [2.0.5] - 2026-11-21
+
+### Fixed
+- Kiosk mengikuti status server, bukan respons login: sesi baru tidak lagi membuat layar kiosk berkedip masuk lalu keluar.
+- Aturan warnet dirender dari HTML announcement server (warna, tebal, miring), bukan teks statis.
+- Timer overlay memakai format manusiawi (1 jam 24 menit) alih-alih 01:24:38.
+- Hitung mundur mati otomatis berjalan tiap detik dan berhenti di NONAKTIF.
+- Alat cepat kembali 1:1 dengan klien lama: Kunci/AFK, Volume, Mouse, Keyboard.
+- Alt+F4 di overlay mengecilkan jendela, di kiosk diabaikan; tombol minimize berfungsi.
+- Hook keyboard dipasang ulang tiap perpindahan mode sehingga kiosk kembali terkunci setelah sesi selesai.
+- Ketukan pada QRIS kiosk membuka tampilan penuh; perpindahan mode memakai hide/set/show agar jendela tidak menyisakan frame lama.
+- Tombol Masuk menampilkan galat spesifik (kredensial salah, waktu habis, server mati) tanpa keluar dari kiosk; modal F11 hanya muncul di kiosk dengan placeholder Admin Username/Password; konfirmasi Restart/Matikan memakai modal.
+
+---
+
+## [2.0.4] - 2026-11-20
+
+### Changed
+- Klien PC ditulis ulang di GPUI (`WarnetAgent/TMBilling`, versi 2.0.0) tanpa webview:
+  kiosk login/aturan/paket, kartu overlay + timer, panel Alat/QRIS, tujuh modal,
+  kiosk lock & taskbar, tray/single instance/security gate/keyboard hook,
+  screenshot upload, cache QRIS, dan kredensial darurat 1:1 dengan klien lama.
+- Klien Tauri 1.6.5 diarsipkan di `archive-1.6.5/WarnetAgent/TMBillingTauri/`;
+  watchdog `MGCTM` dan `mtm` tetap di `WarnetAgent/`, masih dibangun oleh
+  `build_and_deploy.bat`, dan mengawasi `TMBilling.exe` yang sama seperti
+  klien lama (tidak ada perubahan kode watchdog yang diperlukan). Langkah build
+  klien kini memakai `cargo build --release` GPUI lalu menyalinnya ke
+  `WarnetAgent/Deploy`.
+
+### Fixed
+- Watchdog `mtm` kini mencari `MGCTM.exe` di `C:\TMBILLING` **atau** `%LOCALAPPDATA%\TMBilling`, sehingga instalasi tanpa hak admin tidak kehilangan rantai watchdog.
+- `WebView2Loader.dll` (sisa Tauri) tidak lagi disalin oleh installer klien GPUI.
+
+## [2.0.3] - 2026-11-18
+
+### Fixed
+- Remote control (VNC) tidak pernah dieksekusi klien: `fast_poll` mengirim perintah
+  `{"type":"vnc_start",...}` sebagai string JSON, sehingga TMMonitor jatuh ke cabang
+  `as_str()` dan perintah VNC tidak dikenali. Perintah kini diparse lalu dikirim
+  sebagai objek JSON (perintah teks biasa seperti `screenshot`/`kill:` tetap string).
+- Dashboard menampilkan "Guest" untuk member tanpa `nama_lengkap`: SQL dashboard
+  memakai `COALESCE(nama_lengkap, username)` yang tidak menangani string kosong;
+  kini `COALESCE(NULLIF(TRIM(nama_lengkap), ''), username)`.
+
+## [2.0.2] - 2026-11-18
+
+### Fixed
+- CSRF: klien memakai cookie Path=/ (yang benar-benar terkirim ke /api/*), bukan cookie path sempit sisa versi lama; server menerima salah satu cookie csrf_token yang cocok.
+
+## [2.0.1] - 2026-11-18
+
+### Fixed
+- CSRF token basi di tab lama: header X-CSRFToken kini dibaca dari cookie csrf_token (double-submit), bukan meta yang bisa tertinggal setelah login ulang; versi cache aset dinaikkan agar browser memuat JS baru.
+
+## [2.0.0] - 2026-11-17 - Backend Rust
+
+### Rewrite backend penuh ke Rust (biner tunggal)
+
+- **Backend Rust (`app-rust/`)**: satu biner `tmbilling-server` berisi HTTP server (axum), SQLite
+  (sqlx), template (minijinja), aset embed (rust-embed), PDF (printpdf), dan WebSocket RFB proxy
+  pengganti websockify. 277 rute terdaftar, paritas dengan 257 endpoint Python diverifikasi
+  `scripts/rust_parity.py` (selisih 0).
+- **Kontrak yang dipertahankan**: bentuk JSON endpoint, pesan error, aturan uang/sesi/refund,
+  CSRF double-submit, whitelist IP, throttle login, screenshot privat admin-only, dan struktur ZIP
+  backup.
+- **Operasional**: tray Windows (buka dashboard/keluar), autostart login lewat `install.bat`,
+  scheduler 60 detik (flush uptime, blackout, cleanup sesi, reaper VNC, backup harian, prune uptime),
+  single instance lock, dan penerap pembaruan mandiri (`--apply-update` dari salinan `%TEMP%`).
+- **Jalur Python 1.6.5 dibekukan** sebagai acuan 1:1: `app/`, `run.py`, dan `install_scripts/*.py`
+  tetap ada untuk referensi/perbaikan darurat, tanpa pengembangan fitur baru.
+
+### Perbaikan hasil E2E Playwright (2026-11-17)
+
+- **Login & render dashboard**: `/kasir/login` kembali merender halaman HTML penuh (bukan teks
+  polos), `kasir/base.html` menerima konteks `session`, dan `url_for('static', filename=...)` serta
+  `mapping.get()` didukung minijinja (`app-rust/src/templates.rs`).
+- **Timestamp UTC**: `transaksi_menu.tanggal`, `menu_stock_log.created_at`, dan
+  `user.dibuat_pada` disimpan naive UTC seperti Python, sehingga rekap shift dan laporan harian F&B
+  tidak lagi kosong (`app-rust/src/services/menu/menu_service.rs`).
+- **Analitik Owner**: `/api/v1/kasir/dashboard/analytics` mengembalikan enam payload nyata
+  (pendapatan harian, heatmap jam, tren member, top paket, per kasir, refund rate) lewat
+  `app-rust/src/services/owner/analytics.rs`.
+- **Billboard TV**: `/api/v1/public/tv/data` kini mengisi `tournament` (tahap aktif, klasemen,
+  match) dan `promos` paket aktif; kunci pengumuman memakai `warnet_announcement`.
+- **Backup cloud**: unggah nyata ke Discord Webhook (multipart, batas 24 MB), WebDAV (PUT),
+  Google Drive (refresh token + multipart), dan NAS, plus tes koneksi HTTP sungguhan
+  (`app-rust/src/services/backup/cloud.rs`, dependensi `ureq`).
+- **Gate shift**: `shift_required` dipasang pada 20 endpoint uang/sesi (sesi, menu, blackout, PC)
+  yang sebelumnya hanya login.
+- **Reset mode admin** menutup sesi lewat `sesi_service::tutup_locked` sehingga nota `tutup_sesi`
+  tercatat dan perintah `lock` terkirim ke client.
+
+---
+
 ## [1.6.5] - 2026-11-16 - Autonomous Offline Studio
 
 ### Rilis Stabil: Audit, Pengerasan, dan Pengujian Menyeluruh (2026-11-16)

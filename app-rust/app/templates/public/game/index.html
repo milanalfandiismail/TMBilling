@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    {% set page_title = "Daftar Aplikasi & Game | " ~ warnet_title %}
+    {% include 'public/components/_head.html' %}
+</head>
+
+<body class="bg-[#050505] text-neutral-200 min-h-screen flex flex-col font-space-grotesk antialiased">
+
+    <!-- Navbar -->
+    {% include 'public/components/_navbar_public.html' %}
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-7xl 2xl:max-w-[1550px] mx-auto px-6 md:px-10 py-8 lg:py-12 space-y-8">
+        
+        <!-- Header & Search -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative">
+            <div class="absolute -top-20 -left-20 w-64 h-64 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+            
+            <div class="relative z-10 space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neutral-800 bg-[#0c0c0c]/98  text-xs font-mono text-neutral-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 "></span> Katalog Software &amp; Gaming
+                </div>
+                <h2 class="text-3xl lg:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-neutral-400 tracking-tight leading-tight">
+                    Daftar Aplikasi &amp; Game
+                </h2>
+                <p class="text-neutral-400 text-xs md:text-sm leading-relaxed">
+                    Jelajahi dan temukan aplikasi serta game favorit Anda sebelum bermain.
+                </p>
+            </div>
+            
+            <div class="relative z-10 flex-shrink-0 w-full md:w-80">
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-neutral-500 group-focus-within:text-emerald-400 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <input type="text" id="search-game" placeholder="Cari aplikasi atau game..." 
+                        class="w-full pl-12 pr-4 py-3 bg-[#0a0a0a]/98  border border-neutral-800 rounded-xl text-white placeholder-neutral-600 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all shadow-xl text-sm">
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Controls: Tipe & Kategori -->
+        <div class="space-y-4">
+            <!-- Tipe Filter (Semua, Game, Aplikasi) -->
+            <div class="flex flex-wrap items-center gap-2" id="tipe-filters">
+                <button onclick="GameLauncher.setType('all')" id="btn-tipe-all"
+                    class="px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                    Semua
+                </button>
+                <button onclick="GameLauncher.setType('game')" id="btn-tipe-game"
+                    class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-[#0f0f0f] text-neutral-400 border border-[#1f1f1f] hover:text-white hover:border-neutral-700">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
+                        <line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/>
+                        <rect width="20" height="12" x="2" y="6" rx="2"/>
+                    </svg>
+                    <span>Game</span>
+                </button>
+                <button onclick="GameLauncher.setType('aplikasi')" id="btn-tipe-aplikasi"
+                    class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-[#0f0f0f] text-neutral-400 border border-[#1f1f1f] hover:text-white hover:border-neutral-700">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                    <span>Aplikasi</span>
+                </button>
+            </div>
+
+            <!-- Categories / Genre Filters -->
+            <div class="relative z-10 flex flex-wrap items-center gap-2 overflow-x-auto pb-1 scrollbar-thin" id="kategori-filters">
+                <!-- Rendered by JS -->
+                <button class="px-4 py-1.5 rounded-full text-xs font-bold bg-neutral-100 text-black">Semua Genre</button>
+                <button class="px-4 py-1.5 rounded-full text-xs font-bold bg-[#0f0f0f] text-neutral-400 border border-[#1f1f1f]">Memuat...</button>
+            </div>
+        </div>
+
+        <!-- Grid Cards -->
+        <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4 md:gap-6 pt-2" id="game-grid">
+            <!-- Skeletons while loading -->
+            {% for i in range(12) %}
+            <div class=" bg-[#0f0f0f] border border-[#1a1a1a] rounded-2xl overflow-hidden aspect-[3/4]"></div>
+            {% endfor %}
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-28 text-neutral-500 bg-[#0a0a0a]/50 border border-dashed border-[#1f1f1f] rounded-2xl">
+            <svg class="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <p class="font-bold text-base md:text-lg text-neutral-300">Aplikasi atau Game Tidak Ditemukan</p>
+            <p class="text-xs md:text-sm mt-1 text-neutral-500">Coba ubah kata kunci pencarian atau ganti filter kategori.</p>
+        </div>
+        
+    </main>
+
+    <!-- Footer -->
+    {% set footer_label = "E-Sports & Gaming Arena" %}
+    {% include 'public/components/_footer.html' %}
+
+    <!-- Scripts -->
+    <script src="/static/js/public/games.js"></script>
+</body>
+
+</html>

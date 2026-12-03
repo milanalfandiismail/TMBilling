@@ -8,33 +8,37 @@ echo.
 
 set "CURRENT_DIR=%~dp0"
 
-echo [1/5] Memulai kompilasi Tauri Client (TMBilling)...
-cd /d "%CURRENT_DIR%WarnetAgent\TMBillingTauri"
-if not exist "%CURRENT_DIR%WarnetAgent\TMBillingTauri\node_modules\" (
-    echo [INFO] node_modules belum ditemukan di TMBillingTauri, menjalankan npm install...
-    call npm install
-    if %ERRORLEVEL% NEQ 0 (
-        echo [ERROR] Gagal melakukan npm install di TMBillingTauri!
-        pause
-        exit /b %ERRORLEVEL%
-    )
+where cargo >nul 2>&1
+if errorlevel 1 set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
+where cargo >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] cargo tidak ditemukan. Install Rust via rustup, atau tambahkan %USERPROFILE%\.cargo\bin ke PATH.
+    pause
+    exit /b 1
 )
-call npm run tauri build
+
+echo [1/5] Memulai kompilasi TMBilling Client (GPUI)...
+cd /d "%CURRENT_DIR%\WarnetAgent\TMBilling"
+cargo build --release
 if %ERRORLEVEL% NEQ 0 (
-    echo.
-    echo [ERROR] Gagal melakukan build Tauri Client!
+    echo [ERROR] Gagal melakukan build TMBilling Client!
     pause
     exit /b %ERRORLEVEL%
 )
-echo Menyalin file TMBilling.exe ke folder Deploy...
-copy /Y "%CURRENT_DIR%WarnetAgent\TMBillingTauri\src-tauri\target\release\TMBilling.exe" "%CURRENT_DIR%WarnetAgent\Deploy\TMBilling.exe"
+echo Menyalin file TMBilling.exe dan TMGameLauncher.exe ke folder Deploy...
+copy /Y "%CURRENT_DIR%\WarnetAgent\TMBilling\target\release\TMBilling.exe" "%CURRENT_DIR%\WarnetAgent\Deploy\TMBilling.exe"
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Gagal menyalin TMBilling.exe!
     pause
     exit /b %ERRORLEVEL%
 )
+copy /Y "%CURRENT_DIR%\WarnetAgent\TMBilling\target\release\TMGameLauncher.exe" "%CURRENT_DIR%\WarnetAgent\Deploy\TMGameLauncher.exe"
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERROR] Gagal menyalin TMGameLauncher.exe!
+    pause
+    exit /b %ERRORLEVEL%
+)
 
-echo.
 echo [2/5] Memulai kompilasi TMMonitor (Rust - TMBilling_Monitor)...
 cd /d "%CURRENT_DIR%WarnetAgent\TMBilling_Monitor"
 
@@ -54,6 +58,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 echo Menyalin file TMMonitor.exe ke folder Deploy...
 copy /Y "%CURRENT_DIR%WarnetAgent\TMBilling_Monitor\target\release\TMMonitor.exe" "%CURRENT_DIR%WarnetAgent\Deploy\TMMonitor.exe"
+copy /Y "%CURRENT_DIR%WarnetAgent\TMBilling_Monitor\HardwareHelper.sys"   "%CURRENT_DIR%WarnetAgent\Deploy\HardwareHelper.sys" >nul
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Gagal menyalin TMMonitor.exe!
     pause
@@ -62,7 +67,7 @@ if %ERRORLEVEL% NEQ 0 (
 
 echo.
 echo [2.5/5] Memulai kompilasi TMLHMService (C# Microservice untuk TMBilling Server)...
-cd /d "%CURRENT_DIR%app\services\server_monitor"
+cd /d "%CURRENT_DIR%app-rust\app\services\server_monitor"
 copy /Y "%CURRENT_DIR%WarnetAgent\TMBilling_Monitor\LibreHardwareMonitorLib.dll" ".\LibreHardwareMonitorLib.dll"
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:TMLHMService.exe /reference:LibreHardwareMonitorLib.dll /reference:System.Management.dll TMLHMService.cs
 if %ERRORLEVEL% NEQ 0 (

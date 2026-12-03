@@ -272,6 +272,11 @@ fn execute_uninstall(plain_password: &str) {
         .status();
 
     let _ = Command::new("taskkill")
+        .args(["/F", "/IM", "TMGameLauncher.exe"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .status();
+
+    let _ = Command::new("taskkill")
         .args(["/F", "/IM", "TMMonitor.exe"])
         .creation_flags(CREATE_NO_WINDOW)
         .status();
@@ -346,6 +351,7 @@ fn execute_uninstall(plain_password: &str) {
     let files_to_delete = vec![
         "MGCTM.exe",
         "TMBilling.exe",
+        "TMGameLauncher.exe",
         "TMMonitor.exe",
         "mtm.exe",
         "HardwareHelper.exe",
@@ -364,6 +370,7 @@ fn execute_uninstall(plain_password: &str) {
         "agent_debug.log",
         "C:\\TMBILLING\\MGCTM.exe",
         "C:\\TMBILLING\\TMBilling.exe",
+        "C:\\TMBILLING\\TMGameLauncher.exe",
         "C:\\TMBILLING\\TMMonitor.exe",
         "C:\\TMBILLING\\mtm.exe",
         "C:\\TMBILLING\\HardwareHelper.exe",
@@ -490,6 +497,11 @@ fn execute_uninstall(plain_password: &str) {
     let my_pid = std::process::id();
     let exe_path = std::env::current_exe().unwrap_or_default();
     let exe_str = exe_path.to_string_lossy().to_string();
+    let install_dir = exe_path
+        .parent()
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_else(|| r"C:\TMBILLING".to_string());
+    let install_dir_ps = install_dir.replace('\'', "''");
 
     let ps_script = format!(
         "$pidToWait = {pid};\
@@ -499,7 +511,7 @@ fn execute_uninstall(plain_password: &str) {
          }} catch {{}};\
          Start-Sleep -Seconds 2;\
          $targetExe = '{exe}';\
-         $targetDir = 'C:\\TMBILLING';\
+         $targetDir = '{install_dir_ps}';\
          $localDir = [System.IO.Path]::Combine($env:LOCALAPPDATA, 'TMBilling');\
          for ($i = 0; $i -lt 15; $i++) {{\
              if (Test-Path -LiteralPath $targetExe) {{\
@@ -774,14 +786,21 @@ fn verify_file_integrity() -> Result<(), String> {
     // Read expected hash from Registry (HKLM first, then HKCU)
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    let subkey = hklm
-        .open_subkey("Software\\TMBilling")
-        .or_else(|_| hkcu.open_subkey("Software\\TMBilling"))
-        .map_err(|_| "Registry key not found")?;
-
-    let expected_hash: String = subkey
-        .get_value("Hash_Uninstaller")
-        .map_err(|_| "Integrity hash not found in registry")?;
+    let hklm_key = hklm.open_subkey("Software\\TMBilling").ok();
+    let hkcu_key = hkcu.open_subkey("Software\\TMBilling").ok();
+    let expected_hash: String = match hklm_key {
+        Some(k) => match k.get_value::<String, _>("Hash_Uninstaller") {
+            Ok(val) => val,
+            Err(_) => hkcu_key
+                .ok_or("Integrity hash not found in registry")?
+                .get_value("Hash_Uninstaller")
+                .map_err(|_| "Integrity hash not found in registry")?,
+        },
+        None => hkcu_key
+            .ok_or("Registry key not found")?
+            .get_value("Hash_Uninstaller")
+            .map_err(|_| "Integrity hash not found in registry")?,
+    };
 
     // Compute current file hash
     let exe_path = std::env::current_exe().map_err(|e| format!("Cannot get exe path: {}", e))?;

@@ -71,10 +71,10 @@ backups/
 app/static/uploads/qris
 
 # Media assets (PNG, JPG) - user upload sendiri
-WarnetClient/TMBillingTauri/src/assets/*.png
-WarnetClient/TMBillingTauri/src/assets/*.jpg
-WarnetClient/TMBillingTauri/src/assets/qris/
-!WarnetClient/TMBillingTauri/src/assets/**/placeholder
+WarnetClient/TMBilling/src/assets/*.png
+WarnetClient/TMBilling/src/assets/*.jpg
+WarnetClient/TMBilling/src/assets/qris/
+!WarnetClient/TMBilling/src/assets/**/placeholder
 
 # logs
 logs/
@@ -573,7 +573,7 @@ $RECYCLE.BIN/
 # Binari hasil build (regenerasi via build_and_deploy.bat / rilis ZIP)
 /WarnetAgent/Deploy/*.exe
 /WarnetAgent/TMBilling_Monitor/HardwareHelper.exe
-/app/services/server_monitor/TMLHMService.exe
+/app-rust/app/services/server_monitor/TMLHMService.exe
 
 # Agent tracks & Walkthroughs
 walkthrough.md
@@ -617,8 +617,46 @@ tests/e2e/results/*
 audit-screenshots/
 *.png
 !app/static/img/*.png
+
+# Desain klien (FigCraft) - PNG hasil ekspor ikut di-commit
+!app-rust/figcraft/exports/**/*.png
 !tm.png
 
 # Pesan commit/tag sementara untuk rilis
 .commitmsg.txt
 .tagmsg.txt
+tests/e2e/mcp/results/
+
+# Arsip Python 1.6.5: artefak test & unggahan runtime
+/archive-1.6.5/tests/e2e/results/**
+/archive-1.6.5/tests/e2e/mcp/results/**
+/app-rust/app/static/uploads/qris/qris_*.jpg
+/WarnetAgent/TMBilling/target/
+/WarnetAgent/MGCTM/target/
+/WarnetAgent/mtm/target/
+/WarnetAgent/TMBilling_Monitor/target/
+/WarnetAgent/TMBilling_Uninstaller/target/
+/WarnetAgent/TMBilling/harness_out.txt
+/WarnetAgent/Deploy/HardwareHelper.sys
+
+# Ruflo local secrets and runtime data
+.env.local
+.env.*.local
+.claude-flow/
+.swarm/
+/tools/
+
+# Android TV & Gradle build artifacts
+.gradle/
+**/build/
+**/app/build/
+local.properties
+*.apk
+*.aab
+*.dex
+.cxx/
+.externalNativeBuild/
+
+# Installer build outputs
+installer/output/
+installer/tools/

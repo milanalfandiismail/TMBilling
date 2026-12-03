@@ -1,0 +1,93 @@
+<!-- ==================== SUB-TAB: MIGRASI DATABASE PYTHON ==================== -->
+<div id="subtab-db_migration" class="subtab-content hidden space-y-2.5 sm:space-y-3">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-2.5 sm:gap-3 items-start">
+        <!-- Unggah & pratinjau -->
+        <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 lg:p-4 space-y-3">
+            <div class="flex items-center gap-2 border-b border-[#1c1c1c] pb-2">
+                <div class="w-6 h-6 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-300">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 4 3h8c2.5 0 4-1 4-3V7c0-2-1.5-3-4-3H8C5.5 4 4 5 4 7zm4 1h8M8 12h8m-8 4h5"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xs sm:text-sm font-bold text-neutral-200 uppercase tracking-wider">Berkas Database Python 1.6.5</h3>
+            </div>
+            <p class="text-[11px] sm:text-xs text-neutral-400 leading-relaxed">
+                Unggah <span class="font-mono text-neutral-200">warnet.db</span> dari instalasi Python, atau ZIP yang berisi
+                <span class="font-mono text-neutral-200">warnet.db</span> beserta
+                <span class="font-mono text-neutral-200">warnet.db-wal</span> bila server lama belum dihentikan dengan bersih.
+            </p>
+            <div class="bg-amber-950/25 border border-amber-800/50 rounded p-2.5 text-[11px] sm:text-xs text-amber-200/90 leading-relaxed">
+                <span class="font-semibold text-amber-300">Catatan .env:</span> File <span class="font-mono">.env</span> tidak ikut terbawa saat migrasi database. Setelah migrasi, pastikan <span class="font-mono">CLIENT_API_KEY</span> di <span class="font-mono">.env</span> atau Pengaturan server baru disamakan dengan server lama agar client PC tetap terhubung.
+            </div>
+            <div id="db-import-dropzone" onclick="document.getElementById('db-import-file').click()"
+                ondragover="event.preventDefault()" ondrop="DbMigration.drop(event)"
+                class="border border-dashed border-[#262626] hover:border-neutral-500 rounded p-3 sm:p-4 text-center cursor-pointer transition-colors bg-[#080808]">
+                <div class="w-8 h-8 rounded-full bg-[#141414] border border-[#222] flex items-center justify-center mx-auto mb-1.5 text-neutral-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                </div>
+                <p class="text-[11px] sm:text-xs text-neutral-300 font-semibold">Klik atau seret berkas database ke sini</p>
+                <p class="text-[9px] text-neutral-500 mt-0.5">warnet.db atau .zip (warnet.db + warnet.db-wal)</p>
+                <input type="file" id="db-import-file" accept=".db,.zip" class="hidden" onchange="DbMigration.pick(this)">
+            </div>
+            <div id="db-import-file-preview" class="hidden bg-[#050505] border border-[#1c1c1c] rounded p-2 flex items-center justify-between gap-2">
+                <span id="db-import-file-name" class="text-[11px] text-neutral-200 font-mono break-all leading-tight"></span>
+                <button type="button" onclick="DbMigration.clearFile(event)" class="text-[10px] text-neutral-400 hover:text-red-400 shrink-0 font-medium">Batal</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" id="db-import-preview-btn" onclick="DbMigration.preview()"
+                    class="px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-black text-[11px] sm:text-xs font-bold rounded transition-colors">Pratinjau</button>
+                <button type="button" id="db-import-apply-btn" onclick="DbMigration.apply()" disabled
+                    class="px-3 py-2 bg-red-600 hover:bg-red-500 text-white text-[11px] sm:text-xs font-bold rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Terapkan Migrasi</button>
+            </div>
+            <div id="db-import-status" class="text-[11px] sm:text-xs text-neutral-400"></div>
+        </div>
+
+        <!-- Hasil pratinjau -->
+        <div id="db-import-preview" class="hidden bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 lg:p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-2">
+                <h3 class="text-xs sm:text-sm font-bold text-neutral-200 uppercase tracking-wider">Hasil Pratinjau</h3>
+                <span id="db-import-token-badge" class="px-2 py-0.5 rounded text-[9px] font-bold font-mono bg-neutral-800 text-neutral-400">-</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                    <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Tabel Terbaca</span>
+                    <span id="db-import-tables" class="text-sm font-mono font-bold text-neutral-200 block mt-0.5">-</span>
+                </div>
+                <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                    <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Total Baris</span>
+                    <span id="db-import-rows" class="text-sm font-mono font-bold text-neutral-200 block mt-0.5">-</span>
+                </div>
+                <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                    <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Revisi Python</span>
+                    <span id="db-import-revision" class="text-xs font-mono font-bold text-neutral-300 block mt-0.5">-</span>
+                </div>
+                <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                    <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Sesi Aktif Ganda</span>
+                    <span id="db-import-duplikat" class="text-xs font-mono font-bold text-neutral-300 block mt-0.5">-</span>
+                </div>
+            </div>
+            <div class="space-y-1.5">
+                <div>
+                    <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Tabel yang akan dibuat</span>
+                    <p id="db-import-missing-tables" class="text-[11px] font-mono text-amber-400 break-words">-</p>
+                </div>
+                <div>
+                    <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Kolom yang akan ditambahkan</span>
+                    <p id="db-import-missing-columns" class="text-[11px] font-mono text-neutral-300 break-words">-</p>
+                </div>
+                <div>
+                    <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Index yang akan dibuat</span>
+                    <p id="db-import-missing-indexes" class="text-[11px] font-mono text-neutral-300 break-words">-</p>
+                </div>
+            </div>
+            <div id="db-import-warning" class="hidden bg-red-950/40 border border-red-900 rounded p-2 text-[11px] text-red-300 leading-relaxed"></div>
+            <p class="text-[10px] sm:text-[11px] text-neutral-500 leading-relaxed border-t border-[#1c1c1c] pt-2">
+                Hentikan server Python terlebih dahulu. Data pada database Rust aktif akan digantikan seluruhnya;
+                snapshot <span class="font-mono">pre_import_*.db</span> dibuat otomatis sebelum penimpaan.
+                Semua pengguna harus login ulang setelah migrasi.
+            </p>
+        </div>
+    </div>
+</div>
