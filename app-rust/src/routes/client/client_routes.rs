@@ -22,9 +22,9 @@ pub(crate) fn kunci_sama(kirim: &str, harapan: &str) -> bool {
     if kirim.is_empty() || harapan.is_empty() {
         return false;
     }
-    let mut mac = Hmac::<Sha256>::new_from_slice(harapan.as_bytes()).unwrap();
+    let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(harapan.as_bytes()) else { return false; };
     mac.update(kirim.as_bytes());
-    let mut pembanding = Hmac::<Sha256>::new_from_slice(harapan.as_bytes()).unwrap();
+    let Ok(mut pembanding) = Hmac::<Sha256>::new_from_slice(harapan.as_bytes()) else { return false; };
     pembanding.update(harapan.as_bytes());
     mac.verify_slice(&pembanding.finalize().into_bytes())
         .is_ok()

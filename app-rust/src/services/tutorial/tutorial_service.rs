@@ -105,7 +105,7 @@ pub async fn create(st: &AppState, data: &Value) -> Hasil<Value> {
     )
     .await
     .map_err(galat)?;
-    let t = repo::get_by_id(&st.pool, id).await.map_err(galat)?.unwrap();
+    let t = repo::get_by_id(&st.pool, id).await.map_err(galat)?.ok_or_else(|| (500, "Panduan gagal dimuat setelah dibuat".to_string()))?;
     Ok(
         json!({ "success": true, "message": "Panduan berhasil ditambahkan", "tutorial": t.to_json() }),
     )

@@ -103,7 +103,7 @@ fn write_entry(
     });
     let line = format!("{entry}\n");
     let path = log_path();
-    let _guard = WRITE.lock().unwrap();
+    let _guard = WRITE.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(parent) = path.parent() {
         let _ = fs::create_dir_all(parent);
     }

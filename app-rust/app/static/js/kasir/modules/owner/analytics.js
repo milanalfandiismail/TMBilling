@@ -1,3 +1,4 @@
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Owner Analytics Dashboard — 7 Card Text KPI
 
 const OwnerAnalytics = {
@@ -57,7 +58,7 @@ const OwnerAnalytics = {
             const tp = d.top_paket;
             document.getElementById('kpi-paket').innerHTML = tp.labels.map((l,i) =>
                 `<div class="flex justify-between py-1.5 ${i>0?'border-t border-[#2a2a2a]':''}">
-                    <span><span class="text-neutral-600">${i+1}.</span> <span class="text-neutral-300">${l}</span></span>
+                    <span><span class="text-neutral-600">${i+1}.</span> <span class="text-neutral-300">${esc(l)}</span></span>
                     <span class="text-white font-semibold">${tp.data[i]}x</span>
                 </div>`
             ).join('') || '<div class="text-neutral-500 py-2">Belum ada data</div>';
@@ -66,7 +67,7 @@ const OwnerAnalytics = {
             const pk = d.pendapatan_per_kasir;
             document.getElementById('kpi-kasir').innerHTML = pk.labels.map((l,i) =>
                 `<div class="flex justify-between py-1.5 ${i>0?'border-t border-[#2a2a2a]':''}">
-                    <span class="text-neutral-400">${l}</span>
+                    <span class="text-neutral-400">${esc(l)}</span>
                     <span class="text-white font-semibold">Rp${pk.data[i].toLocaleString('id-ID')}</span>
                 </div>`
             ).join('') || '<div class="text-neutral-500 py-2">Belum ada data</div>';
@@ -97,7 +98,7 @@ const OwnerAnalytics = {
             const sorted = hm.data.map((v,i) => ({label: hm.labels[i], val: v})).sort((a,b) => b.val - a.val);
             document.getElementById('kpi-heatmap').innerHTML = sorted.slice(0,3).map((item, i) =>
                 `<div class="flex justify-between py-1.5 ${i>0?'border-t border-[#2a2a2a]':''}">
-                    <span class="text-neutral-400">${i+1}. ${item.label}</span>
+                    <span class="text-neutral-400">${i+1}. ${esc(item.label)}</span>
                     <span class="text-yellow-400 font-semibold">${item.val}%</span>
                 </div>`
             ).join('');
@@ -117,7 +118,7 @@ const OwnerAnalytics = {
             document.getElementById('analytics-cards').classList.remove('hidden');
         } catch (err) {
             document.getElementById('analytics-loading').innerHTML =
-                `<div class="text-red-400 text-sm">Gagal: ${err.message}</div>`;
+                `<div class="text-red-400 text-sm">Gagal: ${esc(err.message)}</div>`;
         }
     }
 };

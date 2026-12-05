@@ -171,8 +171,8 @@ fn load_config() -> (String, String, String, String) {
     // 3. Heuristic Gabungan Cerdas:
     let url = ini_url.clone().or(reg_url).unwrap_or_else(|| "http://127.0.0.1:7015".to_string());
     
-    let api_key = if ini_api_key_is_plain && ini_api_key.is_some() {
-        ini_api_key.unwrap()
+    let api_key = if ini_api_key_is_plain {
+        ini_api_key.or(reg_api_key).unwrap_or_else(|| "TM2026QWERTY-api-key".to_string())
     } else {
         reg_api_key.or(ini_api_key).unwrap_or_else(|| "TM2026QWERTY-api-key".to_string())
     };

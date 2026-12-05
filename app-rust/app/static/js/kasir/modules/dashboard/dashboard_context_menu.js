@@ -29,10 +29,10 @@ Object.assign(window.Dashboard, {
             menu.innerHTML = `
                 <div class="px-4 py-2 border-b border-[#222] mb-1">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs lg:text-base font-bold text-indigo-300 font-mono">${pc.kode}</span>
+                        <span class="text-xs lg:text-base font-bold text-indigo-300 font-mono">${Utils.escapeHtml(pc.kode)}</span>
                         <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-950 border border-indigo-700/50 text-indigo-300 font-bold tracking-wider">SYSTEM</span>
                     </div>
-                    <div class="text-[10px] lg:text-xs text-neutral-500 font-mono mt-0.5">${pc.ip_address || 'Tidak ada IP'}</div>
+                    <div class="text-[10px] lg:text-xs text-neutral-500 font-mono mt-0.5">${Utils.escapeHtml(pc.ip_address || 'Tidak ada IP')}</div>
                 </div>
 
                 <button class="ctx-item w-full flex items-center gap-3 px-4 py-2 text-xs lg:text-base text-neutral-300 hover:bg-[#1f1f1f] hover:text-white transition-colors text-left"
@@ -57,7 +57,7 @@ Object.assign(window.Dashboard, {
             // xss-reviewed: nilai internal dari server/admin, bukan isian bebas pengguna
             menu.innerHTML = `
                 <div class="px-4 py-2 border-b border-[#222] mb-1">
-                    <div class="text-xs lg:text-base font-bold text-neutral-200 font-mono">${pc.kode}</div>
+                    <div class="text-xs lg:text-base font-bold text-neutral-200 font-mono">${Utils.escapeHtml(pc.kode)}</div>
                     <div class="text-[10px] lg:text-base text-neutral-500 font-mono">${pc.ip_address || 'Tidak ada IP'}</div>
                 </div>
 
@@ -71,7 +71,7 @@ Object.assign(window.Dashboard, {
 
                 ${!pc.sesi_detail && !isAdminMode ? `
                 <button class="ctx-item remote-hide-action w-full flex items-center gap-3 px-4 py-2 text-xs lg:text-base text-neutral-300 hover:bg-[#1f1f1f] hover:text-white transition-colors text-left"
-                        onclick="Dashboard.closeContextMenu(); BukaModal.open('${pc.kode}', '${pc.grup}')">
+                        onclick="Dashboard.closeContextMenu(); BukaModal.open('${Utils.escapeHtml(pc.kode)}', '${pc.grup}')">
                     <svg class="w-3.5 h-3.5 text-neutral-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>

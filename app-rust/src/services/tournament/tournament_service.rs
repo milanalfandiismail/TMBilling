@@ -496,7 +496,7 @@ pub async fn create(st: &AppState, data: &Value, operator: &str) -> Hasil<Value>
             .await
             .map_err(galat)?;
             if !sisa.len().is_multiple_of(2) {
-                let bye = sisa.pop().unwrap();
+                if let Some(bye) = sisa.pop() {
                 let m = Match {
                     id: 0,
                     turnamen_id: t_id,
@@ -515,6 +515,7 @@ pub async fn create(st: &AppState, data: &Value, operator: &str) -> Hasil<Value>
                     .await
                     .map_err(galat)?;
                 nomor += 1;
+                }
             }
             let mut i = 0;
             while i + 1 < sisa.len() {

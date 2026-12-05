@@ -488,7 +488,8 @@ impl Render for LauncherApp {
 
 fn main() {
     let instance = SingleInstance::new("TMGameLauncher_SingleInstance");
-    if instance.is_ok() && !instance.unwrap().is_single() {
+    if let Ok(ref inst) = instance {
+        if !inst.is_single() {
         // Jika sudah berjalan, bawa ke depan dan keluar
         #[cfg(windows)]
         {
@@ -504,6 +505,7 @@ fn main() {
             }
         }
         return;
+        }
     }
 
     gpui_kit::application().run(move |cx: &mut App| {
@@ -522,12 +524,13 @@ fn main() {
             ..Default::default()
         };
 
-        cx.open_window(options, |window, cx| {
+        if let Err(e) = cx.open_window(options, |window, cx| {
             if let Some(h) = tmbilling_core::platform::window_manager::hwnd(window) {
                 tmbilling_core::platform::single_instance::activate_window(h);
             }
             cx.new(LauncherApp::new)
-        })
-            .unwrap();
+        }) {
+            eprintln!("[launcher] open_window gagal: {e}");
+        }
     });
 }

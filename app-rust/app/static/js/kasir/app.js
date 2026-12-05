@@ -186,7 +186,7 @@ const App = {
                 // xss-reviewed: nilai internal dari server/admin, bukan isian bebas pengguna
                 userInfo.innerHTML = `
                     <div class="w-9 h-9 rounded bg-neutral-100 flex items-center justify-center text-sm font-bold text-[#050505] shrink-0">
-                        ${displayName.charAt(0).toUpperCase()}
+                        ${Utils.escapeHtml(displayName.charAt(0).toUpperCase())}
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="text-sm font-semibold text-neutral-200 lg:truncate break-words whitespace-normal">${displayName}</div>
