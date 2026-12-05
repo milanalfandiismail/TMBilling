@@ -718,6 +718,25 @@ const GameManagement = {
 
     // ==================== SUBMIT & DELETE ====================
 
+    async browseLauncherPath() {
+        const btn = document.getElementById('btn-browse-game-path');
+        const input = document.getElementById('form-game-path');
+        if (btn) btn.disabled = true;
+        try {
+            const res = await API.request('/api/v1/kasir/game/browse-path', { method: 'POST' });
+            if (res && res.success && res.path && input) {
+                input.value = res.path;
+            } else if (res && !res.success && res.error) {
+                Toast.error(res.error);
+            }
+        } catch (err) {
+            console.error(err);
+            Toast.error(err?.message || 'Gagal membuka file picker');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    },
+
     async handleSubmit(e) {
         e.preventDefault();
         const id = document.getElementById('form-game-id').value;

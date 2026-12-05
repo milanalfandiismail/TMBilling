@@ -222,6 +222,10 @@ fn kasir_routes() -> Router<Arc<AppState>> {
             get(game_routes::list).post(game_routes::create),
         )
         .route(
+            "/api/v1/kasir/game/browse-path",
+            post(game_routes::browse_path),
+        )
+        .route(
             "/api/v1/kasir/game/kategori",
             get(game_routes::kategori_list).post(game_routes::kategori_create),
         )
