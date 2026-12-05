@@ -16,13 +16,13 @@ impl MismatchStore {
         if ip.is_empty() {
             return;
         }
-        let mut map = self.entries.lock().unwrap();
+        let mut map = self.entries.lock().unwrap_or_else(|e| e.into_inner());
         map.retain(|_, (_, at)| at.elapsed() < TTL);
         map.insert(ip.to_string(), (pc_id, Instant::now()));
     }
 
     pub fn clear(&self, ip: &str, pc_id: Option<i64>) {
-        let mut map = self.entries.lock().unwrap();
+        let mut map = self.entries.lock().unwrap_or_else(|e| e.into_inner());
         map.remove(ip);
         if let Some(id) = pc_id {
             map.retain(|_, (pc, _)| *pc != Some(id));
@@ -30,7 +30,7 @@ impl MismatchStore {
     }
 
     pub fn is_mismatch(&self, ip: &str) -> bool {
-        let mut map = self.entries.lock().unwrap();
+        let mut map = self.entries.lock().unwrap_or_else(|e| e.into_inner());
         map.retain(|_, (_, at)| at.elapsed() < TTL);
         map.contains_key(ip)
     }

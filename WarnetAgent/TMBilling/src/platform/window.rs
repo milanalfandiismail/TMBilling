@@ -42,9 +42,9 @@ pub struct OverlayGeometry {
 }
 
 /// Card size measured from the FigCraft overlay exports: 380x268 at 1920,
-/// 318x234 for the hand-made compact layout below 1280 wide.
+/// 318x234 for the hand-made compact layout at or below 1366 wide.
 pub fn overlay_geometry(viewport: (f32, f32)) -> OverlayGeometry {
-    let (width, height) = if viewport.0 < 1280.0 {
+    let (width, height) = if viewport.0 <= 1366.0 {
         (318.0, 234.0)
     } else {
         let scale = viewport.0 / 1920.0;

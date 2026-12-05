@@ -489,11 +489,10 @@ pub async fn reset_admin_mode(st: &AppState, id: i64, operator: &str) -> Result<
     Ok(())
 }
 
-pub async fn create_batch(
+async fn prepare_batch_plan(
     st: &AppState,
     data: &Value,
-    operator: &str,
-) -> Result<Vec<String>, String> {
+) -> Result<(Vec<(String, String)>, i64, String, String, String), String> {
     let prefix = data
         .get("prefix")
         .and_then(Value::as_str)
@@ -629,6 +628,16 @@ pub async fn create_batch(
         rencana.push((kode, ip));
     }
 
+    Ok((rencana, grup.id, grup_nama, ip_start, ip_end))
+}
+
+pub async fn create_batch(
+    st: &AppState,
+    data: &Value,
+    operator: &str,
+) -> Result<Vec<String>, String> {
+    let (rencana, grup_id, grup_nama, ip_start, ip_end) = prepare_batch_plan(st, data).await?;
+
     let _guard = st.write().await;
     let mut tx = st.pool.begin().await.map_err(|e| e.to_string())?;
     let mut added = Vec::new();
@@ -639,7 +648,7 @@ pub async fn create_batch(
         .bind(kode)
         .bind(kode)
         .bind(ip)
-        .bind(grup.id)
+        .bind(grup_id)
         .execute(&mut *tx)
         .await
         .map_err(|_| "Kode atau IP PC sudah dipakai".to_string())?;

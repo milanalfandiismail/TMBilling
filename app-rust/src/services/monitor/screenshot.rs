@@ -64,9 +64,7 @@ pub async fn status(st: &Arc<AppState>, pc_id: i64, kode: &str) -> Option<Status
     let _ = pc_id;
     let tz = time::tz(&st.cfg.timezone);
     let local = dt.and_local_timezone(tz).single().unwrap_or_else(|| {
-        dt.and_local_timezone(chrono::Utc)
-            .unwrap()
-            .with_timezone(&tz)
+        chrono::DateTime::<chrono::Utc>::from_naive_utc_and_offset(dt, chrono::Utc).with_timezone(&tz)
     });
     let today = time::today_local(&st.cfg.timezone);
     let display = if local.date_naive() == today {

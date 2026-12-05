@@ -77,6 +77,13 @@ pub fn router(state: Arc<AppState>) -> Router {
 
 fn kasir_routes() -> Router<Arc<AppState>> {
     Router::new()
+        .merge(kasir_auth_user_settings_routes())
+        .merge(kasir_master_routes())
+        .merge(kasir_ops_routes())
+}
+
+fn kasir_auth_user_settings_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route("/api/v1/kasir/auth/login", post(auth_kasir::login))
         .route("/api/v1/kasir/auth/logout", post(auth_kasir::logout))
         .route("/api/v1/kasir/auth/check", get(auth_kasir::check))
@@ -149,6 +156,10 @@ fn kasir_routes() -> Router<Arc<AppState>> {
             "/api/v1/kasir/settings/client-update/broadcast",
             post(client_update_routes::broadcast_update),
         )
+}
+
+fn kasir_master_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route(
             "/api/v1/kasir/grup",
             get(grup_routes::list).post(grup_routes::create),
@@ -287,6 +298,10 @@ fn kasir_routes() -> Router<Arc<AppState>> {
             "/api/v1/public/game/kategori",
             get(game_public_routes::kategori_list),
         )
+}
+
+fn kasir_ops_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route(
             "/api/v1/kasir/sesi/buka-guest",
             post(sesi_routes::buka_guest),

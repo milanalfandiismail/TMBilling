@@ -524,7 +524,9 @@ pub async fn tambah_waktu(
         .execute(&mut *tx)
         .await
         .map_err(|e| e.to_string())?;
-        rincian.last_mut().unwrap().0 = format!("{no_nota}|{}", rincian.last().unwrap().0);
+        if let Some(last) = rincian.last_mut() {
+            last.0 = format!("{no_nota}|{}", last.0);
+        }
     }
 
     sqlx::query("UPDATE member SET waktu_tersimpan = ?, kadaluarsa_pada = ? WHERE id = ?")

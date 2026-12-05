@@ -250,93 +250,15 @@ pub async fn status(
 
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let mut res = if pc.is_admin_mode.unwrap_or(false) {
-        let system = sesi
-            .as_ref()
-            .and_then(|s| s.nama_guest.clone())
-            .map(|n| n.trim().eq_ignore_ascii_case("SYSTEM"))
-            .unwrap_or(false);
-        json!({
-            "status": if system { "system" } else { "admin" },
-            "nama": sesi
-                .as_ref()
-                .and_then(|s| s.nama_guest.clone())
-                .filter(|n| !n.trim().is_empty())
-                .unwrap_or_else(|| "Admin".into()),
-            "grup": if system { "SYSTEM" } else { "ADMIN" },
-            "mulai": sesi
-                .as_ref()
-                .and_then(|s| s.mulai_pada.as_deref())
-                .and_then(parse_dt)
-                .map(|d| format_clock(d, &tz)),
-            "pc_kode": pc.kode,
-            "shutdown_timer": 0,
-        })
-    } else if sesi.is_none() {
+        build_admin_status_json(&pc, &sesi, &tz)
+    } else if let Some(sesi_aktif) = sesi.clone() {
+        build_active_sesi_status_json(st, &pc, sesi_aktif, role, now, &tz).await?
+    } else {
         json!({
             "status": "kosong",
             "pc_kode": pc.kode,
             "shutdown_timer": shutdown_timer(st).await,
         })
-    } else {
-        let sesi = sesi.clone().unwrap();
-        let due = match sesi.last_sync.as_deref().and_then(parse_dt) {
-            None => true,
-            Some(last) => (now - last).num_seconds() >= HEARTBEAT_PERSIST_SECONDS,
-        };
-        if due {
-            let batas = db_str(now - Duration::seconds(HEARTBEAT_PERSIST_SECONDS));
-            let _guard = st.write().await;
-            sqlx::query(
-                "UPDATE sesi SET last_sync = ? WHERE id = ? AND status = 'aktif' \
-                 AND (last_sync IS NULL OR last_sync <= ?)",
-            )
-            .bind(db_str(now))
-            .bind(sesi.id)
-            .bind(batas)
-            .execute(&st.pool)
-            .await
-            .map_err(|e| e.to_string())?;
-
-            if sesi.member_id.is_some() {
-                sesi_service::sync_waktu_member(st, &sesi).await;
-            }
-        }
-
-        let sisa = sesi.sisa_menit(now);
-        let sisa_detik = sesi.sisa_detik(now);
-        if sisa <= 0 {
-            let _ = sesi_service::tutup(st, sesi.id, "system").await;
-            json!({
-                "status": "kosong",
-                "message": "Waktu habis",
-                "pc_kode": pc.kode,
-                "shutdown_timer": shutdown_timer(st).await,
-            })
-        } else {
-            let mut body = json!({
-                "status": if role == Some("admin") { "admin" } else { "aktif" },
-                "sisa_waktu": sisa,
-                "sisa_detik": sisa_detik,
-                "nama": sesi.member_username.clone()
-                    .or_else(|| sesi.nama_guest.clone())
-                    .unwrap_or_else(|| "Guest".into()),
-                "grup": pc.grup_nama.clone().unwrap_or_else(|| "reguler".into()),
-                "pc_kode": pc.kode,
-                "mulai": sesi
-                    .mulai_pada
-                    .as_deref()
-                    .and_then(parse_dt)
-                    .map(|d| format_clock(d, &tz)),
-                "is_afk": sesi.is_afk,
-                "shutdown_timer": 0,
-            });
-            if let Value::Object(map) = sesi_json(&sesi, sisa, &tz) {
-                for (k, v) in map {
-                    map_insert(&mut body, k, v);
-                }
-            }
-            body
-        }
     };
 
     if let Value::Object(map) = &mut res {
@@ -356,6 +278,102 @@ pub async fn status(
         }
     }
     Ok(res)
+}
+
+fn build_admin_status_json(
+    pc: &crate::models::pc::Pc,
+    sesi: &Option<crate::models::sesi::Sesi>,
+    tz: &str,
+) -> Value {
+    let system = sesi
+        .as_ref()
+        .and_then(|s| s.nama_guest.clone())
+        .map(|n| n.trim().eq_ignore_ascii_case("SYSTEM"))
+        .unwrap_or(false);
+    json!({
+        "status": if system { "system" } else { "admin" },
+        "nama": sesi
+            .as_ref()
+            .and_then(|s| s.nama_guest.clone())
+            .filter(|n| !n.trim().is_empty())
+            .unwrap_or_else(|| "Admin".into()),
+        "grup": if system { "SYSTEM" } else { "ADMIN" },
+        "mulai": sesi
+            .as_ref()
+            .and_then(|s| s.mulai_pada.as_deref())
+            .and_then(parse_dt)
+            .map(|d| format_clock(d, tz)),
+        "pc_kode": pc.kode,
+        "shutdown_timer": 0,
+    })
+}
+
+async fn build_active_sesi_status_json(
+    st: &AppState,
+    pc: &crate::models::pc::Pc,
+    sesi: crate::models::sesi::Sesi,
+    role: Option<&str>,
+    now: chrono::NaiveDateTime,
+    tz: &str,
+) -> Result<Value, String> {
+    let due = match sesi.last_sync.as_deref().and_then(parse_dt) {
+        None => true,
+        Some(last) => (now - last).num_seconds() >= HEARTBEAT_PERSIST_SECONDS,
+    };
+    if due {
+        let batas = db_str(now - Duration::seconds(HEARTBEAT_PERSIST_SECONDS));
+        let _guard = st.write().await;
+        sqlx::query(
+            "UPDATE sesi SET last_sync = ? WHERE id = ? AND status = 'aktif' \
+             AND (last_sync IS NULL OR last_sync <= ?)",
+        )
+        .bind(db_str(now))
+        .bind(sesi.id)
+        .bind(batas)
+        .execute(&st.pool)
+        .await
+        .map_err(|e| e.to_string())?;
+
+        if sesi.member_id.is_some() {
+            sesi_service::sync_waktu_member(st, &sesi).await;
+        }
+    }
+
+    let sisa = sesi.sisa_menit(now);
+    let sisa_detik = sesi.sisa_detik(now);
+    if sisa <= 0 {
+        let _ = sesi_service::tutup(st, sesi.id, "system").await;
+        return Ok(json!({
+            "status": "kosong",
+            "message": "Waktu habis",
+            "pc_kode": pc.kode,
+            "shutdown_timer": shutdown_timer(st).await,
+        }));
+    }
+
+    let mut body = json!({
+        "status": if role == Some("admin") { "admin" } else { "aktif" },
+        "sisa_waktu": sisa,
+        "sisa_detik": sisa_detik,
+        "nama": sesi.member_username.clone()
+            .or_else(|| sesi.nama_guest.clone())
+            .unwrap_or_else(|| "Guest".into()),
+        "grup": pc.grup_nama.clone().unwrap_or_else(|| "reguler".into()),
+        "pc_kode": pc.kode,
+        "mulai": sesi
+            .mulai_pada
+            .as_deref()
+            .and_then(parse_dt)
+            .map(|d| format_clock(d, tz)),
+        "is_afk": sesi.is_afk,
+        "shutdown_timer": 0,
+    });
+    if let Value::Object(map) = sesi_json(&sesi, sisa, tz) {
+        for (k, v) in map {
+            map_insert(&mut body, k, v);
+        }
+    }
+    Ok(body)
 }
 
 fn map_insert(target: &mut Value, key: String, value: Value) {
