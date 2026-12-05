@@ -75,12 +75,12 @@ const Dashboard = {
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.success) {
-                Utils.toast(`${aksi.toUpperCase()} dikirim ke ${data.total || 0} PC grup ${grupNama}`, 'success');
+                Toast.success(`${aksi.toUpperCase()} dikirim ke ${data.total || 0} PC grup ${grupNama}`);
             } else {
-                Utils.toast(data.error || 'Gagal menjalankan aksi grup', 'error');
+                Toast.error(data.error || 'Gagal menjalankan aksi grup');
             }
         } catch (err) {
-            Utils.toast('Koneksi gagal saat menjalankan aksi grup', 'error');
+            Toast.error('Koneksi gagal saat menjalankan aksi grup');
         }
     },
 

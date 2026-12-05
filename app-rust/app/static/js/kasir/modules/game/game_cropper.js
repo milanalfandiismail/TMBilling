@@ -1,5 +1,4 @@
-window.Game = window.Game || {};
-Object.assign(window.Game, {
+Object.assign(GameManagement, {
     setupCropperEvents() {
         if (this._cropperEventsBound) return;
         const viewport = document.getElementById('cropper-viewport-container');

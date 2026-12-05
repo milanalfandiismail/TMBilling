@@ -87,7 +87,8 @@ if (!window._boundMemberDashboard) {
         const activeTab = sessionStorage.getItem('activeMemberTab') || 'dashboard';
         switchTab(activeTab);
     }
-});
+    });
+}
 
 function setTxFilter(jenis, btn) {
     const next = MemberHistoryState.tx.jenis === jenis ? 'all' : jenis;

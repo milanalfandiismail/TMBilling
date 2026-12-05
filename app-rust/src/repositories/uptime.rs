@@ -197,6 +197,7 @@ pub fn range_json(rows: &[Baris]) -> Value {
         })
     });
     json!({
+        "success": true,
         "summary": {
             "total_online_menit": menit(total_online),
             "total_billing_menit": menit(total_billing),
