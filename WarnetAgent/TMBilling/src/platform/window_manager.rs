@@ -14,8 +14,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 
-/// Tinggi kartu overlay dalam koordinat klien. Area di bawahnya transparan dan
-/// harus meneruskan klik ke desktop, bukan menahannya.
+// Tinggi kartu overlay dalam koordinat klien. Area di bawahnya transparan dan
+// harus meneruskan klik ke desktop, bukan menahannya.
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()

@@ -244,11 +244,10 @@ pub fn cleanup_temp(st: &AppState, konten: &str) -> usize {
     let mut dihapus = 0;
     for entri in daftar.flatten() {
         let nama = entri.file_name().to_string_lossy().to_string();
-        if !konten.contains(&nama) {
-            if std::fs::remove_file(entri.path()).is_ok() {
+        if !konten.contains(&nama)
+            && std::fs::remove_file(entri.path()).is_ok() {
                 dihapus += 1;
             }
-        }
     }
     dihapus
 }

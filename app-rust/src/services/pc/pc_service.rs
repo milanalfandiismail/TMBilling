@@ -671,7 +671,7 @@ pub fn send_magic_packet_with_ip(mac: &str, ip: Option<&str>) -> Result<(), Stri
     if mac.is_empty() {
         return Err("MAC Address tidak boleh kosong".into());
     }
-    let bersih = mac.replace(':', "").replace('-', "").to_uppercase();
+    let bersih = mac.replace([':', '-'], "").to_uppercase();
     if bersih.len() != 12 || !bersih.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err(format!("Format MAC Address tidak valid: {mac}"));
     }

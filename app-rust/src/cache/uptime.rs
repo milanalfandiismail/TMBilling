@@ -36,8 +36,8 @@ impl UptimeStore {
     pub fn heartbeat(&self, pc_id: i64, billing: bool, now: i64) {
         let prev = {
             let mut ticks = self.last_tick.lock().unwrap_or_else(|e| e.into_inner());
-            let prev = ticks.insert(pc_id, now);
-            prev
+            
+            ticks.insert(pc_id, now)
         };
         let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let acc = map.entry(pc_id).or_default();

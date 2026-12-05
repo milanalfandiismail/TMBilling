@@ -142,11 +142,10 @@ pub async fn pc_list(st: &AppState) -> Value {
             );
         }
         let nama_grup = pc.grup_nama.clone().unwrap_or_else(|| "reguler".into());
-        by_grup
+        if let Some(arr) = by_grup
             .entry(nama_grup.clone())
             .or_insert_with(|| json!([]))
-            .as_array_mut()
-            .map(|arr| arr.push(item.clone()));
+            .as_array_mut() { arr.push(item.clone()) }
         grup_meta.insert(
             nama_grup,
             json!({"warna": pc.grup_warna.clone().unwrap_or_else(|| "#888888".into()),

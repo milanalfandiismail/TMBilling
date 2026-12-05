@@ -1032,7 +1032,7 @@ fn kiosk_actions(cx: &mut Context<TmApp>) -> KioskActions {
 impl Render for TmApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.frames += 1;
-        if self.frames % 10 == 0 {
+        if self.frames.is_multiple_of(10) {
             wm::trace(format!("render #{} viewport={:?} target={:?}", self.frames, window.viewport_size(), self.repaint_target));
         }
         if !self.close_hooked {

@@ -202,7 +202,7 @@ fn scoped_close(actions: &OverlayActions) -> AnyElement {
 fn menu(app: &TmApp, actions: &OverlayActions) -> AnyElement {
     let items = app.cfg.as_ref().map(|c| c.menu.as_slice()).unwrap_or(&[]);
     let per_page = 4usize;
-    let total = (items.len() + per_page - 1) / per_page;
+    let total = items.len().div_ceil(per_page);
     let total = total.max(1);
     let page = app.menu_page.clamp(1, total);
     let start = (page - 1) * per_page;
@@ -295,7 +295,7 @@ fn menu(app: &TmApp, actions: &OverlayActions) -> AnyElement {
 pub fn paket(app: &TmApp, actions: &OverlayActions) -> AnyElement {
     let items = app.cfg.as_ref().map(|c| c.paket.as_slice()).unwrap_or(&[]);
     let per_page = 4usize;
-    let total = (items.len() + per_page - 1) / per_page;
+    let total = items.len().div_ceil(per_page);
     let total = total.max(1);
     let page = app.paket_page.clamp(1, total);
     let start = (page - 1) * per_page;

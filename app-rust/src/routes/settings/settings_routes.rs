@@ -69,7 +69,7 @@ pub async fn auto_shutdown(
     if let Err(e) =
         settings_service::set(&state, "auto_shutdown_timer_seconds", &timer.to_string()).await
     {
-        return http::err(500, &e.to_string());
+        return http::err(500, e.to_string());
     }
     audit(
         &kasir.user.username,
@@ -104,7 +104,7 @@ pub async fn client_polling_interval(
     if let Err(e) =
         settings_service::set(&state, "client_polling_interval_seconds", &new.to_string()).await
     {
-        return http::err(500, &e.to_string());
+        return http::err(500, e.to_string());
     }
     audit(
         &kasir.user.username,
@@ -178,7 +178,7 @@ pub async fn put_one(
     {
         return http::err(
             400,
-            &format!("Setting '{key}' tidak boleh diubah lewat endpoint generik"),
+            format!("Setting '{key}' tidak boleh diubah lewat endpoint generik"),
         );
     }
     let text = match value {
@@ -196,14 +196,14 @@ pub async fn put_one(
             if low != "tunai" && (low.contains("tunai") || low.contains("cash")) {
                 return http::err(
                     400,
-                    &format!("Metode '{method}' tidak valid. Uang fisik/cash sudah dikelola sebagai 'Tunai'. Tambahkan hanya metode digital/non-tunai."),
+                    format!("Metode '{method}' tidak valid. Uang fisik/cash sudah dikelola sebagai 'Tunai'. Tambahkan hanya metode digital/non-tunai."),
                 );
             }
         }
     }
     let old = settings_service::get_or(&state, &key, "-").await;
     if let Err(e) = settings_service::set(&state, &key, &text).await {
-        return http::err(500, &e.to_string());
+        return http::err(500, e.to_string());
     }
     let action = if key == "payment_methods" {
         "PAYMENT_METHOD_CONFIG"
@@ -235,10 +235,10 @@ pub async fn apikey(State(state): State<Arc<AppState>>, kasir: Kasir, body: Byte
         None => return http::err(400, "Client API Key harus 4 sampai 128 karakter"),
     };
     if let Err(e) = settings_service::set(&state, "client_api_key", &value).await {
-        return http::err(500, &e.to_string());
+        return http::err(500, e.to_string());
     }
     if let Err(e) = crate::config::write_env_value(&state.cfg.root, "CLIENT_API_KEY", &value) {
-        return http::err(500, &format!("Gagal menulis .env: {e}"));
+        return http::err(500, format!("Gagal menulis .env: {e}"));
     }
     audit(
         &kasir.user.username,
@@ -267,10 +267,10 @@ pub async fn timezone(State(state): State<Arc<AppState>>, kasir: Kasir, body: By
         return http::err(400, "Timezone wajib diisi");
     }
     if name.parse::<chrono_tz::Tz>().is_err() {
-        return http::err(400, &format!("Timezone '{name}' tidak valid"));
+        return http::err(400, format!("Timezone '{name}' tidak valid"));
     }
     if let Err(e) = settings_service::set(&state, "timezone", &name).await {
-        return http::err(500, &e.to_string());
+        return http::err(500, e.to_string());
     }
     audit(
         &kasir.user.username,
@@ -302,7 +302,7 @@ pub async fn regenerate_token(State(state): State<Arc<AppState>>, kasir: Kasir) 
                 json!({"success": true, "token": token, "version": version}),
             )
         }
-        Err(e) => http::err(500, &e.to_string()),
+        Err(e) => http::err(500, e.to_string()),
     }
 }
 

@@ -60,14 +60,8 @@ impl PcNetworkCache {
 
     /// Bangun snapshot baru lalu tukar sekaligus; error tidak mengosongkan snapshot lama.
     pub async fn reload(&self, pool: &SqlitePool) -> Result<()> {
-        let rows: Vec<(
-            i64,
-            String,
-            Option<String>,
-            Option<String>,
-            Option<i64>,
-            Option<i64>,
-        )> = sqlx::query_as(
+        type PcNetRow = (i64, String, Option<String>, Option<String>, Option<i64>, Option<i64>);
+        let rows: Vec<PcNetRow> = sqlx::query_as(
             "SELECT id, kode, ip_address, mac_address, is_admin_mode, grup_id FROM pc",
         )
         .fetch_all(pool)

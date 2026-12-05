@@ -148,15 +148,14 @@ pub async fn update(
     } else {
         user.active()
     };
-    if user.role() == "admin" && user.active() && (new_role != "admin" || !new_aktif) {
-        if user_repo::count_active_admins(&state.pool)
+    if user.role() == "admin" && user.active() && (new_role != "admin" || !new_aktif)
+        && user_repo::count_active_admins(&state.pool)
             .await
             .unwrap_or(0)
             <= 1
         {
             return Err("Tidak dapat menonaktifkan satu-satunya Admin tersisa!".into());
         }
-    }
 
     let mut username = user.username.clone();
     if !str_field(data, "username").is_empty() {

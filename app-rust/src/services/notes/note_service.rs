@@ -166,7 +166,7 @@ pub fn list(st: &AppState, q: Option<&str>) -> Vec<serde_json::Value> {
             }),
         ));
     }
-    items.sort_by(|a, b| b.0.cmp(&a.0));
+    items.sort_by_key(|b| std::cmp::Reverse(b.0));
     items.sort_by(|a, b| {
         if a.0 == b.0 {
             b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal)

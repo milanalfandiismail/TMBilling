@@ -39,9 +39,9 @@ pub fn close_action(overlay: bool) -> CloseAction {
     }
 }
 
-/// Hook keyboard wajib hidup di kiosk dan saat PIN AFK, mati di overlay.
-/// Overlay dapat memakai jendela transparan hanya bila DirectComposition aktif.
-/// gpui memakai jalur itu kecuali dimatikan lewat env, dan tanpa alpha layar
+// Hook keyboard wajib hidup di kiosk dan saat PIN AFK, mati di overlay.
+// Overlay dapat memakai jendela transparan hanya bila DirectComposition aktif.
+// gpui memakai jalur itu kecuali dimatikan lewat env, dan tanpa alpha layar
 
 pub fn hook_should_be_enabled(view: View, modal: Option<Modal>, is_afk: bool) -> bool {
     view == View::Kiosk || is_afk || modal == Some(Modal::AfkPin)

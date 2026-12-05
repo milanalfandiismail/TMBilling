@@ -29,12 +29,12 @@ fn parse_version(raw: &str) -> (u32, u32, u32, u32, u32) {
             for part in s.split('.') {
                 if let Ok(n) = part.parse::<u32>() {
                     num = n;
-                } else if part.starts_with("rc") {
+                } else if let Some(rest) = part.strip_prefix("rc") {
                     kind = 1;
-                    num = part[2..].parse().unwrap_or(0);
-                } else if part.starts_with("beta") {
+                    num = rest.parse().unwrap_or(0);
+                } else if let Some(rest) = part.strip_prefix("beta") {
                     kind = 0;
-                    num = part[4..].parse().unwrap_or(0);
+                    num = rest.parse().unwrap_or(0);
                 }
             }
             (major, minor, patch, kind, num)

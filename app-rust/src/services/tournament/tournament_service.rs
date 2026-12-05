@@ -381,9 +381,7 @@ pub async fn create(st: &AppState, data: &Value, operator: &str) -> Hasil<Value>
         .unwrap_or("playoff")
         .to_lowercase();
     if !["playoff", "swiss", "multi"].contains(&jalur.as_str()) {
-        return Err(salah(format!(
-            "Tipe Format Turnamen tidak valid. Pilihan yang tersedia: playoff, swiss, multi"
-        )));
+        return Err(salah("Tipe Format Turnamen tidak valid. Pilihan yang tersedia: playoff, swiss, multi".to_string()));
     }
     let bo = crate::utils::validators::int_opt(data.get("bo_format"), 1, 9, "Format BO")
         .map_err(salah)?;
@@ -497,7 +495,7 @@ pub async fn create(st: &AppState, data: &Value, operator: &str) -> Hasil<Value>
             .fetch_one(&st.pool)
             .await
             .map_err(galat)?;
-            if sisa.len() % 2 != 0 {
+            if !sisa.len().is_multiple_of(2) {
                 let bye = sisa.pop().unwrap();
                 let m = Match {
                     id: 0,

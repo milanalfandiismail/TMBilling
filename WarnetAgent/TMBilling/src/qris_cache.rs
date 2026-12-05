@@ -4,7 +4,8 @@ use std::sync::{Arc, Mutex};
 // QRIS terakhir per URL sumber. Hanya di RAM: restart = kosong (tanpa cache disk).
 static LAST_GOOD: Mutex<Option<(String, Vec<u8>)>> = Mutex::new(None);
 /// Gambar hasil decode terakhir; decode ulang hanya saat byte berubah.
-static DECODED: Mutex<Option<(String, Vec<u8>, Arc<Image>)>> = Mutex::new(None);
+type DecodedEntry = (String, Vec<u8>, Arc<Image>);
+static DECODED: Mutex<Option<DecodedEntry>> = Mutex::new(None);
 
 pub fn remember(url: &str, bytes: &[u8]) {
     if let Ok(mut slot) = LAST_GOOD.lock() {

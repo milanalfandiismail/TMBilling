@@ -7,7 +7,7 @@ use crate::services::settings::settings_service;
 use crate::state::AppState;
 use crate::utils::{logger, time};
 
-/// Grace period cold boot: mismatch hardware diabaikan selama proses booting.
+// Grace period cold boot: mismatch hardware diabaikan selama proses booting.
 
 fn metric_float(v: Option<&Value>, field: &str) -> Result<f64, String> {
     // Metrik yang tidak dikirim agent dianggap 0 (sama seperti Python), bukan galat.
@@ -197,7 +197,8 @@ pub async fn process_metric(
         .await
         .map_err(|e| (500, e.to_string()))?;
 
-    if row.is_none() {
+    match row.as_ref() {
+        None => {
         let id = hw_repo::insert_row(&st.pool, pc.id, &metrik)
             .await
             .map_err(|e| (500, e.to_string()))?;
@@ -218,8 +219,8 @@ pub async fn process_metric(
         hw_repo::set_keamanan(&st.pool, id, &keamanan)
             .await
             .map_err(|e| (500, e.to_string()))?;
-    } else {
-        let r = row.as_ref().unwrap();
+    }
+        Some(r) => {
         hw_repo::update_metrics(&st.pool, r.id, &metrik)
             .await
             .map_err(|e| (500, e.to_string()))?;
@@ -364,6 +365,7 @@ pub async fn process_metric(
                     .map_err(|e| (500, e.to_string()))?;
             }
         }
+    }
     }
     drop(_guard);
 

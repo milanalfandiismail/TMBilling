@@ -324,7 +324,7 @@ pub async fn report(st: &AppState, q: &Value) -> Hasil<Value> {
             .or_insert(0) += 1;
     }
     let mut teratas: Vec<(String, i64)> = per_pc.into_iter().collect();
-    teratas.sort_by(|a, b| b.1.cmp(&a.1));
+    teratas.sort_by_key(|b| std::cmp::Reverse(b.1));
     teratas.truncate(5);
 
     Ok(json!({

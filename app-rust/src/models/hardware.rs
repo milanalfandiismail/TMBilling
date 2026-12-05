@@ -51,7 +51,7 @@ impl HardwareMonitor {
             "gpu_name": self.gpu_name,
             "active_window": self.active_window,
             "last_update": self.last_update,
-            "last_update_ts": self.last_update.as_deref().and_then(|v| time::parse_dt(v)).map(|d| d.and_utc().timestamp_millis()),
+            "last_update_ts": self.last_update.as_deref().and_then(time::parse_dt).map(|d| d.and_utc().timestamp_millis()),
             "hardware_baseline": self.hardware_baseline,
             "hardware_current_specs": self.hardware_current_specs,
             "hardware_mismatch": self.hardware_mismatch.unwrap_or(false),

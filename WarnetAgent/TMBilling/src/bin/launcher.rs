@@ -280,12 +280,11 @@ impl LauncherApp {
 
                     // Menutup modal otomatis setelah 3 detik
                     let _ = this.update(cx, |app, cx| {
-                        if app.modal_epoch == current_epoch {
-                            if matches!(app.active_modal, Some(LauncherModal::Launching { .. })) {
+                        if app.modal_epoch == current_epoch
+                            && matches!(app.active_modal, Some(LauncherModal::Launching { .. })) {
                                 app.active_modal = None;
                                 cx.notify();
                             }
-                        }
                     });
                 }).detach();
             }
@@ -527,7 +526,7 @@ fn main() {
             if let Some(h) = tmbilling_core::platform::window_manager::hwnd(window) {
                 tmbilling_core::platform::single_instance::activate_window(h);
             }
-            cx.new(|cx| LauncherApp::new(cx))
+            cx.new(LauncherApp::new)
         })
             .unwrap();
     });

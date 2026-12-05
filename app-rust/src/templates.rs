@@ -119,7 +119,7 @@ fn env() -> &'static Environment<'static> {
             let s = n.unsigned_abs().to_string();
             let mut out = String::with_capacity(s.len() + s.len() / 3);
             for (i, c) in s.chars().enumerate() {
-                if i > 0 && (s.len() - i) % 3 == 0 {
+                if i > 0 && (s.len() - i).is_multiple_of(3) {
                     out.push('.');
                 }
                 out.push(c);
@@ -197,7 +197,7 @@ fn pisah_ribuan(angka: &str) -> String {
     let digit: String = angka.chars().filter(char::is_ascii_digit).collect();
     let mut out = String::new();
     for (i, c) in digit.chars().enumerate() {
-        if i > 0 && (digit.len() - i) % 3 == 0 {
+        if i > 0 && (digit.len() - i).is_multiple_of(3) {
             out.push(',');
         }
         out.push(c);
