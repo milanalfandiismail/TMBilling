@@ -77,16 +77,18 @@ async fn bentuk_json(st: &AppState, m: &Member, sisa: Option<i64>) -> Result<Val
     ))
 }
 
-pub async fn list(
-    st: &AppState,
-    q: Option<&str>,
-    grup: Option<&str>,
-    page: i64,
-    per_page: i64,
-    sort_by: &str,
-    order: &str,
-    include_arsip: bool,
-) -> Result<Value, String> {
+pub struct ListQuery<'a> {
+    pub q: Option<&'a str>,
+    pub grup: Option<&'a str>,
+    pub page: i64,
+    pub per_page: i64,
+    pub sort_by: &'a str,
+    pub order: &'a str,
+    pub include_arsip: bool,
+}
+
+pub async fn list(st: &AppState, params: ListQuery<'_>) -> Result<Value, String> {
+    let ListQuery { q, grup, page, per_page, sort_by, order, include_arsip } = params;
     let grup_id = match grup.map(str::trim).filter(|g| !g.is_empty()) {
         Some(raw) => match raw.parse::<i64>() {
             Ok(id) => Some(id),
@@ -221,15 +223,18 @@ pub async fn create(st: &AppState, body: &Value, operator: &str) -> Result<Value
     .ok_or("Grup member tidak valid")?;
 
     let hash = hash_password(&raw_password);
+    let now = db_str(now_db());
     let id = repo::insert(
         &st.pool,
-        &username,
-        &hash,
-        &nama,
-        email.as_deref(),
-        no_hp.as_deref(),
-        grup.id,
-        &db_str(now_db()),
+        repo::NewMember {
+            username: &username,
+            hash: &hash,
+            nama: &nama,
+            email: email.as_deref(),
+            no_hp: no_hp.as_deref(),
+            grup_id: grup.id,
+            dibuat_pada: &now,
+        },
     )
     .await
     .map_err(|e| {

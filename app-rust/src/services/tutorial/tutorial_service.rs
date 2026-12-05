@@ -165,13 +165,15 @@ pub async fn update(st: &AppState, id: i64, data: &Value) -> Hasil<Value> {
     let now = time::db_str(time::now_db());
     repo::update(
         &st.pool,
-        id,
-        title.as_deref(),
-        icon,
-        category.as_deref(),
-        content.as_deref(),
-        urutan,
-        &now,
+        repo::UpdateTutorial {
+            id,
+            title: title.as_deref(),
+            icon,
+            category: category.as_deref(),
+            content: content.as_deref(),
+            urutan,
+            now: &now,
+        },
     )
     .await
     .map_err(galat)?;

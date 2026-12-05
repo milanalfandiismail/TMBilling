@@ -158,6 +158,7 @@ impl FromRequestParts<Arc<AppState>> for Kasir {
 }
 
 /// Guard `@admin_required`.
+#[allow(clippy::result_large_err)]
 pub fn admin_only(kasir: &Kasir) -> Result<(), Response> {
     if kasir.user.role() == "admin" {
         Ok(())

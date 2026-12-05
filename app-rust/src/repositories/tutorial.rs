@@ -47,16 +47,17 @@ pub async fn insert(
     .await
 }
 
-pub async fn update(
-    pool: &SqlitePool,
-    id: i64,
-    title: Option<&str>,
-    icon: Option<&str>,
-    category: Option<&str>,
-    content: Option<&str>,
-    urutan: Option<i64>,
-    now: &str,
-) -> sqlx::Result<()> {
+pub struct UpdateTutorial<'a> {
+    pub id: i64,
+    pub title: Option<&'a str>,
+    pub icon: Option<&'a str>,
+    pub category: Option<&'a str>,
+    pub content: Option<&'a str>,
+    pub urutan: Option<i64>,
+    pub now: &'a str,
+}
+
+pub async fn update(pool: &SqlitePool, u: UpdateTutorial<'_>) -> sqlx::Result<()> {
     sqlx::query(
         "UPDATE system_tutorials SET
             title = COALESCE(?, title),
@@ -67,13 +68,13 @@ pub async fn update(
             updated_at = ?
           WHERE id = ?",
     )
-    .bind(title)
-    .bind(icon)
-    .bind(category)
-    .bind(content)
-    .bind(urutan)
-    .bind(now)
-    .bind(id)
+    .bind(u.title)
+    .bind(u.icon)
+    .bind(u.category)
+    .bind(u.content)
+    .bind(u.urutan)
+    .bind(u.now)
+    .bind(u.id)
     .execute(pool)
     .await?;
     Ok(())

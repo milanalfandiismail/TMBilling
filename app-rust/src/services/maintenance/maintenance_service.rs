@@ -83,13 +83,15 @@ pub async fn create(st: &AppState, data: &Value, reporter: &str) -> Hasil<Value>
         let _guard = st.write().await;
         let id = repo::insert(
             &st.pool,
-            pc_id,
-            reporter,
-            &kategori,
-            &prioritas,
-            &judul,
-            deskripsi.as_deref(),
-            &now,
+            repo::InsertTiket {
+                pc_id,
+                reporter,
+                kategori: &kategori,
+                prioritas: &prioritas,
+                judul: &judul,
+                deskripsi: deskripsi.as_deref(),
+                now: &now,
+            },
         )
         .await
         .map_err(galat)?;
@@ -194,13 +196,15 @@ pub async fn update_status(st: &AppState, id: i64, data: &Value, operator: &str)
         };
         repo::set_status(
             &st.pool,
-            id,
-            &status,
-            resolusi.as_deref(),
-            biaya,
-            resolved_by,
-            resolved_at,
-            &now,
+            repo::UpdateStatus {
+                id,
+                status: &status,
+                resolusi: resolusi.as_deref(),
+                biaya,
+                resolved_by,
+                resolved_at,
+                now: &now,
+            },
         )
         .await
         .map_err(galat)?;

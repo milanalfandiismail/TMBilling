@@ -108,13 +108,15 @@ pub async fn save_config(State(state): St, kasir: Kasir, body: Bytes) -> Respons
     let _guard = state.write().await;
     match cfg_repo::save(
         &state.pool,
-        cfg.id,
-        enabled,
-        &host,
-        port as i64,
-        &username,
-        password.as_deref(),
-        &profile,
+        cfg_repo::SaveConfig {
+            id: cfg.id,
+            enabled,
+            host: &host,
+            port: port as i64,
+            username: &username,
+            password: password.as_deref(),
+            profile: &profile,
+        },
     )
     .await
     {

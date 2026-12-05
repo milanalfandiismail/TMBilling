@@ -92,8 +92,11 @@ pub async fn billing(
     let member = trx_repo::pendapatan_kategori(&st.pool, "member", t, kasir_id, metode, &tz).await?;
 
     let offset = (page - 1) * per;
-    let (rows, total) =
-        trx_repo::history_paginated(&st.pool, t, kasir_id, metode, q, per, offset, &tz).await?;
+    let (rows, total) = trx_repo::history_paginated(
+        &st.pool,
+        trx_repo::HistoryQuery { tanggal: t, kasir_id, metode, q, limit: per, offset, tz_name: &tz },
+    )
+    .await?;
     let breakdown = trx_repo::breakdown_metode_summary(&st.pool, t, kasir_id, metode, q, &tz).await?;
 
     let mut breakdown_map = serde_json::Map::new();
@@ -369,13 +372,14 @@ pub async fn struk(st: &AppState, identifier: &str) -> Hasil<Value> {
     };
     let t = t.ok_or_else(|| Salah::baru(404, "Data transaksi tidak ditemukan"))?;
 
-    let detail: Option<(
+    type TxDetailRow = (
         Option<String>,
         Option<String>,
         Option<String>,
         Option<String>,
         Option<String>,
-    )> = sqlx::query_as(
+    );
+    let detail: Option<TxDetailRow> = sqlx::query_as(
         "SELECT m.nama_lengkap, m.username, s.nama_guest, s.tipe, p.kode
              FROM transaksi t
              LEFT JOIN member m ON m.id = t.member_id

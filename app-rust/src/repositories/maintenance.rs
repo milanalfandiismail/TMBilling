@@ -47,43 +47,45 @@ pub async fn get(pool: &SqlitePool, id: i64) -> sqlx::Result<Option<Tiket>> {
         .await
 }
 
-pub async fn insert(
-    pool: &SqlitePool,
-    pc_id: i64,
-    reporter: &str,
-    kategori: &str,
-    prioritas: &str,
-    judul: &str,
-    deskripsi: Option<&str>,
-    now: &str,
-) -> sqlx::Result<i64> {
+pub struct InsertTiket<'a> {
+    pub pc_id: i64,
+    pub reporter: &'a str,
+    pub kategori: &'a str,
+    pub prioritas: &'a str,
+    pub judul: &'a str,
+    pub deskripsi: Option<&'a str>,
+    pub now: &'a str,
+}
+
+pub async fn insert(pool: &SqlitePool, input: InsertTiket<'_>) -> sqlx::Result<i64> {
     sqlx::query_scalar(
         "INSERT INTO maintenance_ticket
            (pc_id, reporter, kategori, prioritas, judul, deskripsi, status, biaya, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, 'BARU', 0, ?, ?) RETURNING id",
     )
-    .bind(pc_id)
-    .bind(reporter)
-    .bind(kategori)
-    .bind(prioritas)
-    .bind(judul)
-    .bind(deskripsi)
-    .bind(now)
-    .bind(now)
+    .bind(input.pc_id)
+    .bind(input.reporter)
+    .bind(input.kategori)
+    .bind(input.prioritas)
+    .bind(input.judul)
+    .bind(input.deskripsi)
+    .bind(input.now)
+    .bind(input.now)
     .fetch_one(pool)
     .await
 }
 
-pub async fn set_status(
-    pool: &SqlitePool,
-    id: i64,
-    status: &str,
-    resolusi: Option<&str>,
-    biaya: i64,
-    resolved_by: Option<&str>,
-    resolved_at: Option<&str>,
-    now: &str,
-) -> sqlx::Result<()> {
+pub struct UpdateStatus<'a> {
+    pub id: i64,
+    pub status: &'a str,
+    pub resolusi: Option<&'a str>,
+    pub biaya: i64,
+    pub resolved_by: Option<&'a str>,
+    pub resolved_at: Option<&'a str>,
+    pub now: &'a str,
+}
+
+pub async fn set_status(pool: &SqlitePool, input: UpdateStatus<'_>) -> sqlx::Result<()> {
     sqlx::query(
         "UPDATE maintenance_ticket
             SET status = ?, resolusi = COALESCE(?, resolusi), biaya = ?,
@@ -91,13 +93,13 @@ pub async fn set_status(
                 updated_at = ?
           WHERE id = ?",
     )
-    .bind(status)
-    .bind(resolusi)
-    .bind(biaya)
-    .bind(resolved_by)
-    .bind(resolved_at)
-    .bind(now)
-    .bind(id)
+    .bind(input.status)
+    .bind(input.resolusi)
+    .bind(input.biaya)
+    .bind(input.resolved_by)
+    .bind(input.resolved_at)
+    .bind(input.now)
+    .bind(input.id)
     .execute(pool)
     .await?;
     Ok(())

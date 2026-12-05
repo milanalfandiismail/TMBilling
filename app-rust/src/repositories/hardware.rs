@@ -34,11 +34,13 @@ pub async fn get_by_id(pool: &SqlitePool, id: i64) -> Result<Option<HardwareMoni
     .await
 }
 
+type PcMetaRow = (String, Option<String>, Option<i64>, Option<String>);
+
 pub async fn pc_meta(
     pool: &SqlitePool,
     pc_id: i64,
 ) -> Result<Option<(String, String, i64, String)>, sqlx::Error> {
-    let row: Option<(String, Option<String>, Option<i64>, Option<String>)> = sqlx::query_as(
+    let row: Option<PcMetaRow> = sqlx::query_as(
         "SELECT p.kode, p.nama, p.grup_id, g.nama FROM pc p LEFT JOIN grup g ON g.id = p.grup_id WHERE p.id = ?",
     )
     .bind(pc_id)
@@ -195,8 +197,10 @@ pub async fn replace_processes(
     Ok(())
 }
 
+type PcProcessRow = (i64, i64, String, Option<String>, Option<String>);
+
 pub async fn processes(pool: &SqlitePool, pc_id: i64) -> Result<Vec<Value>, sqlx::Error> {
-    let rows: Vec<(i64, i64, String, Option<String>, Option<String>)> = sqlx::query_as(
+    let rows: Vec<PcProcessRow> = sqlx::query_as(
         "SELECT id, pc_id, name, title, last_update FROM pc_process WHERE pc_id = ? ORDER BY name",
     )
     .bind(pc_id)

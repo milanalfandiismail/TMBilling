@@ -38,13 +38,15 @@ pub async fn list(
     let include_arsip = q.get("include_arsip").map(|v| v == "1").unwrap_or(false);
     match member_service::list(
         &state,
-        q.get("q").map(String::as_str),
-        q.get("grup_id").map(String::as_str),
-        page,
-        per_page,
-        sort_by,
-        order,
-        include_arsip,
+        member_service::ListQuery {
+            q: q.get("q").map(String::as_str),
+            grup: q.get("grup_id").map(String::as_str),
+            page,
+            per_page,
+            sort_by,
+            order,
+            include_arsip,
+        },
     )
     .await
     {

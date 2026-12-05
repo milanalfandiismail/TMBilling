@@ -48,7 +48,35 @@ use std::sync::Arc;
 const IMMUTABLE: &str = "public, max-age=31536000, immutable";
 
 pub fn router(state: Arc<AppState>) -> Router {
-    let kasir_api = Router::new()
+    let guarded = Router::new()
+        .route("/kasir/", get(pages::kasir_index))
+        .route("/kasir", get(pages::kasir_index))
+        .route("/kasir/documentation", get(pages::documentation))
+        .route("/kasir/login", get(auth_kasir::login_page))
+        .merge(kasir_routes())
+        .merge(report_routes())
+        .merge(konten_routes())
+        .merge(ops_routes())
+        .layer(axum::middleware::from_fn_with_state(state.clone(), csrf::guard))
+        .layer(axum::middleware::from_fn_with_state(state.clone(), whitelist::guard));
+
+    let monitor = kasir_monitor_routes()
+        .layer(axum::middleware::from_fn_with_state(state.clone(), csrf::guard))
+        .layer(axum::middleware::from_fn_with_state(state.clone(), whitelist::guard));
+
+    Router::new()
+        .route("/api/health", get(health::health))
+        .merge(client_api_routes())
+        .merge(publik_routes())
+        .merge(monitor)
+        .merge(guarded)
+        .route("/favicon.ico", get(|| static_file(Path("favicon.ico".to_string()))))
+        .route("/static/{*path}", get(static_file))
+        .with_state(state)
+}
+
+fn kasir_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route("/api/v1/kasir/auth/login", post(auth_kasir::login))
         .route("/api/v1/kasir/auth/logout", post(auth_kasir::logout))
         .route("/api/v1/kasir/auth/check", get(auth_kasir::check))
@@ -400,10 +428,12 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route(
             "/api/v1/kasir/notes/{filename}/duplicate",
             post(note_routes::duplicate),
-        );
+        )
+}
 
-    // Laporan, struk, audit log (18 handler).
-    let report_api = Router::new()
+/// Laporan, struk, audit log (18 handler).
+fn report_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route(
             "/api/v1/kasir/report/laporan/billing",
             get(report_routes::laporan),
@@ -480,9 +510,11 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route(
             "/api/v1/kasir/report/export/audit-pdf",
             get(report_routes::export_audit_pdf),
-        );
+        )
+}
 
-    let konten_api = Router::new()
+fn konten_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route("/api/v1/kasir/dashboard/pc", get(dashboard_routes::pc_list))
         .route(
             "/api/v1/kasir/dashboard/server-metrics",
@@ -575,9 +607,11 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route(
             "/api/v1/kasir/tutorials/export-json",
             post(tutorial_routes::export_json),
-        );
+        )
+}
 
-    let ops_api = Router::new()
+fn ops_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route("/api/v1/kasir/backup/trigger", post(backup_routes::trigger))
         .route(
             "/api/v1/kasir/backup/manual/status",
@@ -695,27 +729,11 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route(
             "/api/v1/kasir/settings/uptime/flush",
             post(database_routes::uptime_flush),
-        );
+        )
+}
 
-    let guarded = Router::new()
-        .route("/kasir/", get(pages::kasir_index))
-        .route("/kasir", get(pages::kasir_index))
-        .route("/kasir/documentation", get(pages::documentation))
-        .route("/kasir/login", get(auth_kasir::login_page))
-        .merge(kasir_api)
-        .merge(report_api)
-        .merge(konten_api)
-        .merge(ops_api)
-        .layer(axum::middleware::from_fn_with_state(
-            state.clone(),
-            csrf::guard,
-        ))
-        .layer(axum::middleware::from_fn_with_state(
-            state.clone(),
-            whitelist::guard,
-        ));
-
-    let publik = Router::new()
+fn publik_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route("/", get(pages::landing))
         .route("/livepc", get(pages::livepc))
         .route("/paket", get(pages::paket))
@@ -738,9 +756,11 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/v1/public/auth/login", post(crate::routes::public::client_auth::login))
         .route("/api/v1/public/auth/logout", post(member_portal::logout))
         .route("/api/v1/public/auth/status", post(member_portal::status))
-        .route("/api/v1/public/member/history", get(member_portal::history));
+        .route("/api/v1/public/member/history", get(member_portal::history))
+}
 
-    let kasir_monitor = Router::new()
+fn kasir_monitor_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route("/api/v1/kasir/monitor/all", get(monitor_routes::all))
         .route(
             "/api/v1/kasir/monitor/hardware/{pc_id}",
@@ -850,9 +870,11 @@ pub fn router(state: Arc<AppState>) -> Router {
             get(server_monitor_routes::lhm_status),
         )
         .route("/api/v1/kasir/uptime/daily", get(uptime_routes::daily))
-        .route("/api/v1/kasir/uptime/range", get(uptime_routes::range));
+        .route("/api/v1/kasir/uptime/range", get(uptime_routes::range))
+}
 
-    let client_api = Router::new()
+fn client_api_routes() -> Router<Arc<AppState>> {
+    Router::new()
         .route("/api/v1/public/tv/data", get(tv_public_routes::data))
         .route("/api/v1/public/monitor/", post(monitor_routes::receive))
         .route("/api/v1/public/monitor", post(monitor_routes::receive))
@@ -909,27 +931,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route(
             "/api/v1/public/client/vnc_poll",
             post(client_routes::fast_poll),
-        );
-
-    Router::new()
-        .route("/api/health", get(health::health))
-        .merge(client_api)
-        .merge(publik)
-        .merge(
-            kasir_monitor
-                .layer(axum::middleware::from_fn_with_state(
-                    state.clone(),
-                    csrf::guard,
-                ))
-                .layer(axum::middleware::from_fn_with_state(
-                    state.clone(),
-                    whitelist::guard,
-                )),
         )
-        .merge(guarded)
-        .route("/favicon.ico", get(|| static_file(Path("favicon.ico".to_string()))))
-        .route("/static/{*path}", get(static_file))
-        .with_state(state)
 }
 
 async fn static_file(Path(path): Path<String>) -> Response {

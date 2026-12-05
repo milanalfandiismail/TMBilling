@@ -87,38 +87,13 @@ pub async fn process_metric(
         .as_object()
         .ok_or((400, "No JSON payload provided".to_string()))?;
 
-    let pc = match st.pc_network.resolve(&st.pool, client_ip, None).await {
-        Ok(Some(meta)) => pc_repo::get_by_id(&st.pool, meta.id).await.ok().flatten(),
-        _ => None,
-    };
-    let pc = match pc {
-        Some(p) => p,
-        None => match pc_repo::find_by_ip(&st.pool, client_ip).await {
-            Ok(Some(p)) => {
-                st.pc_network.invalidate();
-                p
-            }
-            _ => {
-                return Err((
-                    404,
-                    format!("PC dengan IP '{client_ip}' belum terdaftar di database kasir."),
-                ))
-            }
-        },
-    };
-
+    let pc = resolve_pc(st, client_ip).await?;
     let cpu_usage = metric_float(obj.get("CpuUsage").or_else(|| obj.get("cpu_usage")), "CPU")
         .map_err(|e| (400, e))?;
-    let cpu_temp = metric_float(
-        obj.get("CpuTemp").or_else(|| obj.get("cpu_temp")),
-        "CPU temp",
-    )
-    .map_err(|e| (400, e))?;
-    let gpu_temp = metric_float(
-        obj.get("GpuTemp").or_else(|| obj.get("gpu_temp")),
-        "GPU temp",
-    )
-    .map_err(|e| (400, e))?;
+    let cpu_temp = metric_float(obj.get("CpuTemp").or_else(|| obj.get("cpu_temp")), "CPU temp")
+        .map_err(|e| (400, e))?;
+    let gpu_temp = metric_float(obj.get("GpuTemp").or_else(|| obj.get("gpu_temp")), "GPU temp")
+        .map_err(|e| (400, e))?;
     let total_ram = text_of(obj, &["TotalRam", "total_ram"], "Unknown");
     let nic_speed = text_of(obj, &["NicSpeed", "nic_speed"], "Unknown");
     let motherboard = text_of(obj, &["Motherboard", "motherboard"], "Unknown");
@@ -126,52 +101,16 @@ pub async fn process_metric(
     let gpu_name = text_of(obj, &["GpuName", "gpu_name"], "Unknown");
     let active_window = text_of(obj, &["ActiveWindow", "active_window"], "");
 
-    let was_offline = !st.online.is_online(pc.id);
-    if was_offline {
+    if !st.online.is_online(pc.id) {
         st.online.touch(pc.id);
     }
-    let in_grace = false;
 
     if let Some(list) = obj
         .get("ProcessList")
         .or_else(|| obj.get("process_list"))
         .and_then(|v| v.as_array())
     {
-        let rows: Vec<(String, String)> = list
-            .iter()
-            .filter_map(|p| {
-                let name = p
-                    .get("name")
-                    .or_else(|| p.get("Name"))?
-                    .as_str()?
-                    .to_string();
-                let title = p
-                    .get("title")
-                    .or_else(|| p.get("Title"))
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .to_string();
-                Some((name, title))
-            })
-            .collect();
-        let mut nama_db = hw_repo::process_names(&st.pool, pc.id)
-            .await
-            .unwrap_or_default();
-        let mut nama_baru: Vec<String> = rows.iter().map(|(n, _)| n.clone()).collect();
-        nama_db.sort();
-        nama_baru.sort();
-        if nama_db != nama_baru {
-            let _guard = st.write().await;
-            let _ = hw_repo::replace_processes(&st.pool, pc.id, &rows).await;
-        }
-        let stamp = time::now_db().and_utc().timestamp_millis();
-        st.processes.set(
-            pc.id,
-            rows.iter()
-                .map(|(n, t)| json!({"name": n, "title": t, "last_update": time::db_str(time::now_db())}))
-                .collect(),
-            stamp,
-        );
+        sync_processes(st, pc.id, list).await;
     }
 
     let ram_pct = calculate_ram_pct(&total_ram, obj);
@@ -192,182 +131,7 @@ pub async fn process_metric(
     };
 
     let now = time::db_str(time::now_db());
-    let _guard = st.write().await;
-    let row = hw_repo::get_by_pc_id(&st.pool, pc.id)
-        .await
-        .map_err(|e| (500, e.to_string()))?;
-
-    match row.as_ref() {
-        None => {
-        let id = hw_repo::insert_row(&st.pool, pc.id, &metrik)
-            .await
-            .map_err(|e| (500, e.to_string()))?;
-        let specs = obj
-            .get("HardwareSerials")
-            .or_else(|| obj.get("hardware_serials"))
-            .and_then(|v| v.as_object())
-            .map(|serials| serde_json::to_string(serials).unwrap_or_else(|_| "{}".into()));
-        let keamanan = hw_repo::Keamanan {
-            baseline: specs.as_deref(),
-            current_specs: specs.as_deref(),
-            mismatch: false,
-            desc: None,
-            mismatch_time: None,
-            cctv_window: None,
-            last_sync: Some(&now),
-        };
-        hw_repo::set_keamanan(&st.pool, id, &keamanan)
-            .await
-            .map_err(|e| (500, e.to_string()))?;
-    }
-        Some(r) => {
-        hw_repo::update_metrics(&st.pool, r.id, &metrik)
-            .await
-            .map_err(|e| (500, e.to_string()))?;
-        if let Some(serials) = obj
-            .get("HardwareSerials")
-            .or_else(|| obj.get("hardware_serials"))
-            .and_then(|v| v.as_object())
-        {
-            let specs = serde_json::to_string(serials).unwrap_or_else(|_| "{}".into());
-            let mut reasons: Vec<String> = Vec::new();
-            let baseline: Option<Value> = r
-                .hardware_baseline
-                .as_ref()
-                .and_then(|b| serde_json::from_str(b).ok());
-            match baseline.as_ref().and_then(|b| b.as_object()) {
-                None => {}
-                Some(base) => {
-                    for (key, label) in [
-                        ("MotherboardSerial", "Serial Motherboard"),
-                        ("CpuId", "Processor ID"),
-                    ] {
-                        let b = serial_of(base, key).unwrap_or_default();
-                        let c = serial_of(serials, key).unwrap_or_default();
-                        if !kosong(&b) {
-                            if kosong(&c) {
-                                if !in_grace {
-                                    reasons.push(format!(
-                                        "{label} hilang/tidak terdeteksi (sebelumnya '{b}')"
-                                    ));
-                                }
-                            } else if b != c {
-                                let ket = if key == "CpuId" {
-                                    format!("Processor ID berubah (dari '{b}' ke '{c}')")
-                                } else {
-                                    format!("Motherboard berubah (dari '{b}' ke '{c}')")
-                                };
-                                reasons.push(ket);
-                            }
-                        }
-                    }
-                    let b_pnp = serial_of(base, "GpuPnpId").unwrap_or_default();
-                    let c_pnp = serial_of(serials, "GpuPnpId").unwrap_or_default();
-                    let b_nama = serial_of(base, "GpuName").unwrap_or_default();
-                    let c_nama = serial_of(serials, "GpuName").unwrap_or_else(|| gpu_name.clone());
-                    if !gpu_generik(&b_pnp, &b_nama) {
-                        if gpu_generik(&c_pnp, &c_nama) {
-                            if !in_grace {
-                                let prev = if !b_nama.is_empty() && b_nama != "Unknown" {
-                                    b_nama.clone()
-                                } else {
-                                    b_pnp.clone()
-                                };
-                                reasons.push(format!(
-                                    "GPU/VGA fisik dicopot atau hilang (sebelumnya '{prev}')"
-                                ));
-                            }
-                        } else if !kosong(&b_pnp) && !kosong(&c_pnp) && b_pnp != c_pnp {
-                            reasons.push("GPU/VGA ditukar (PNP Device ID berbeda)".into());
-                        }
-                    }
-                    if let Some(base_disks) = base.get("DiskSerials").and_then(|v| v.as_array()) {
-                        let base_set: Vec<String> = base_disks
-                            .iter()
-                            .filter_map(|v| v.as_str().map(|s| s.to_string()))
-                            .collect();
-                        let cur_set: Vec<String> = serials
-                            .get("DiskSerials")
-                            .and_then(|v| v.as_array())
-                            .map(|a| {
-                                a.iter()
-                                    .filter_map(|v| v.as_str().map(|s| s.to_string()))
-                                    .collect()
-                            })
-                            .unwrap_or_default();
-                        if !base_set.is_empty() {
-                            let hilang = base_set.iter().any(|d| !cur_set.contains(d));
-                            if hilang && (!in_grace || !cur_set.is_empty()) {
-                                reasons.push("Penyimpanan (SSD/HDD) dicopot/hilang".into());
-                            }
-                        }
-                    }
-                }
-            }
-
-            let sudah_mismatch = r.hardware_mismatch.unwrap_or(false);
-            if !reasons.is_empty() {
-                if !sudah_mismatch {
-                    let desc = reasons.join("; ");
-                    let window = cctv_window(&now, &now);
-                    let mut k = hw_repo::Keamanan {
-                        baseline: r.hardware_baseline.as_deref(),
-                        current_specs: Some(&specs),
-                        mismatch: true,
-                        desc: Some(&desc),
-                        mismatch_time: Some(&now),
-                        cctv_window: Some(&window),
-                        last_sync: r.hardware_last_sync.as_deref(),
-                    };
-                    if r.hardware_baseline.is_none() {
-                        k.baseline = Some(&specs);
-                    }
-                    hw_repo::set_keamanan(&st.pool, r.id, &k)
-                        .await
-                        .map_err(|e| (500, e.to_string()))?;
-                    logger::rec(
-                        "system",
-                        "HARDWARE_ALERT",
-                        &format!("PC {} terdeteksi mismatch: {desc} ({window})", pc.kode),
-                    );
-                }
-            } else if sudah_mismatch {
-                let mut k = hw_repo::Keamanan {
-                    baseline: r.hardware_baseline.as_deref(),
-                    current_specs: Some(&specs),
-                    mismatch: false,
-                    desc: None,
-                    mismatch_time: None,
-                    cctv_window: None,
-                    last_sync: Some(&now),
-                };
-                if r.hardware_baseline.is_none() {
-                    k.baseline = Some(&specs);
-                }
-                hw_repo::set_keamanan(&st.pool, r.id, &k)
-                    .await
-                    .map_err(|e| (500, e.to_string()))?;
-            } else {
-                let mut k = hw_repo::Keamanan {
-                    baseline: r.hardware_baseline.as_deref(),
-                    current_specs: Some(&specs),
-                    mismatch: false,
-                    desc: None,
-                    mismatch_time: None,
-                    cctv_window: None,
-                    last_sync: r.hardware_last_sync.as_deref(),
-                };
-                if r.hardware_baseline.is_none() {
-                    k.baseline = Some(&specs);
-                }
-                hw_repo::set_keamanan(&st.pool, r.id, &k)
-                    .await
-                    .map_err(|e| (500, e.to_string()))?;
-            }
-        }
-    }
-    }
-    drop(_guard);
+    sync_hardware_security(st, &pc, obj, &metrik, &gpu_name, &now).await?;
 
     st.metrics.set(
         pc.id,
@@ -388,6 +152,216 @@ pub async fn process_metric(
         kode: pc.kode,
         polling: settings_service::client_polling_interval(st).await,
     })
+}
+
+async fn resolve_pc(st: &AppState, client_ip: &str) -> Result<crate::models::pc::Pc, (u16, String)> {
+    if let Ok(Some(meta)) = st.pc_network.resolve(&st.pool, client_ip, None).await {
+        if let Ok(Some(pc)) = pc_repo::get_by_id(&st.pool, meta.id).await {
+            return Ok(pc);
+        }
+    }
+    match pc_repo::find_by_ip(&st.pool, client_ip).await {
+        Ok(Some(p)) => {
+            st.pc_network.invalidate();
+            Ok(p)
+        }
+        _ => Err((
+            404,
+            format!("PC dengan IP '{client_ip}' belum terdaftar di database kasir."),
+        )),
+    }
+}
+
+async fn sync_processes(st: &AppState, pc_id: i64, list: &[Value]) {
+    let rows: Vec<(String, String)> = list
+        .iter()
+        .filter_map(|p| {
+            let name = p.get("name").or_else(|| p.get("Name"))?.as_str()?.to_string();
+            let title = p
+                .get("title")
+                .or_else(|| p.get("Title"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            Some((name, title))
+        })
+        .collect();
+    let mut nama_db = hw_repo::process_names(&st.pool, pc_id).await.unwrap_or_default();
+    let mut nama_baru: Vec<String> = rows.iter().map(|(n, _)| n.clone()).collect();
+    nama_db.sort();
+    nama_baru.sort();
+    if nama_db != nama_baru {
+        let _guard = st.write().await;
+        let _ = hw_repo::replace_processes(&st.pool, pc_id, &rows).await;
+    }
+    let stamp = time::now_db().and_utc().timestamp_millis();
+    st.processes.set(
+        pc_id,
+        rows.iter()
+            .map(|(n, t)| json!({"name": n, "title": t, "last_update": time::db_str(time::now_db())}))
+            .collect(),
+        stamp,
+    );
+}
+
+async fn sync_hardware_security(
+    st: &AppState,
+    pc: &crate::models::pc::Pc,
+    obj: &Map<String, Value>,
+    metrik: &hw_repo::Metrik<'_>,
+    gpu_name: &str,
+    now: &str,
+) -> Result<(), (u16, String)> {
+    let _guard = st.write().await;
+    let row = hw_repo::get_by_pc_id(&st.pool, pc.id)
+        .await
+        .map_err(|e| (500, e.to_string()))?;
+
+    let serials_obj = obj
+        .get("HardwareSerials")
+        .or_else(|| obj.get("hardware_serials"))
+        .and_then(|v| v.as_object());
+
+    let Some(r) = row.as_ref() else {
+        let id = hw_repo::insert_row(&st.pool, pc.id, metrik)
+            .await
+            .map_err(|e| (500, e.to_string()))?;
+        let specs = serials_obj.map(|s| serde_json::to_string(s).unwrap_or_else(|_| "{}".into()));
+        let keamanan = hw_repo::Keamanan {
+            baseline: specs.as_deref(),
+            current_specs: specs.as_deref(),
+            mismatch: false,
+            desc: None,
+            mismatch_time: None,
+            cctv_window: None,
+            last_sync: Some(now),
+        };
+        return hw_repo::set_keamanan(&st.pool, id, &keamanan)
+            .await
+            .map_err(|e| (500, e.to_string()));
+    };
+
+    hw_repo::update_metrics(&st.pool, r.id, metrik)
+        .await
+        .map_err(|e| (500, e.to_string()))?;
+
+    let Some(serials) = serials_obj else {
+        return Ok(());
+    };
+
+    let specs = serde_json::to_string(serials).unwrap_or_else(|_| "{}".into());
+    let baseline: Option<Value> = r
+        .hardware_baseline
+        .as_ref()
+        .and_then(|b| serde_json::from_str(b).ok());
+    let reasons = baseline
+        .as_ref()
+        .and_then(|b| b.as_object())
+        .map(|base| detect_hardware_mismatch(base, serials, gpu_name, false))
+        .unwrap_or_default();
+
+    let sudah_mismatch = r.hardware_mismatch.unwrap_or(false);
+    let baseline_ref = r.hardware_baseline.as_deref().or(Some(&specs));
+
+    if !reasons.is_empty() && sudah_mismatch {
+        return Ok(());
+    }
+
+    let (mismatch, desc, mismatch_time, window, last_sync) = if !reasons.is_empty() {
+        let desc = reasons.join("; ");
+        let win = cctv_window(now, now);
+        logger::rec(
+            "system",
+            "HARDWARE_ALERT",
+            &format!("PC {} terdeteksi mismatch: {desc} ({win})", pc.kode),
+        );
+        (true, Some(desc), Some(now), Some(win), r.hardware_last_sync.as_deref())
+    } else if sudah_mismatch {
+        (false, None, None, None, Some(now))
+    } else {
+        (false, None, None, None, r.hardware_last_sync.as_deref())
+    };
+
+    let keamanan = hw_repo::Keamanan {
+        baseline: baseline_ref,
+        current_specs: Some(&specs),
+        mismatch,
+        desc: desc.as_deref(),
+        mismatch_time,
+        cctv_window: window.as_deref(),
+        last_sync,
+    };
+    hw_repo::set_keamanan(&st.pool, r.id, &keamanan)
+        .await
+        .map_err(|e| (500, e.to_string()))
+}
+
+fn detect_hardware_mismatch(
+    base: &Map<String, Value>,
+    serials: &Map<String, Value>,
+    gpu_name: &str,
+    in_grace: bool,
+) -> Vec<String> {
+    let mut reasons = Vec::new();
+    for (key, label) in [
+        ("MotherboardSerial", "Serial Motherboard"),
+        ("CpuId", "Processor ID"),
+    ] {
+        let b = serial_of(base, key).unwrap_or_default();
+        let c = serial_of(serials, key).unwrap_or_default();
+        if !kosong(&b) {
+            if kosong(&c) {
+                if !in_grace {
+                    reasons.push(format!("{label} hilang/tidak terdeteksi (sebelumnya '{b}')"));
+                }
+            } else if b != c {
+                let ket = if key == "CpuId" {
+                    format!("Processor ID berubah (dari '{b}' ke '{c}')")
+                } else {
+                    format!("Motherboard berubah (dari '{b}' ke '{c}')")
+                };
+                reasons.push(ket);
+            }
+        }
+    }
+
+    let b_pnp = serial_of(base, "GpuPnpId").unwrap_or_default();
+    let c_pnp = serial_of(serials, "GpuPnpId").unwrap_or_default();
+    let b_nama = serial_of(base, "GpuName").unwrap_or_default();
+    let c_nama = serial_of(serials, "GpuName").unwrap_or_else(|| gpu_name.to_string());
+    if !gpu_generik(&b_pnp, &b_nama) {
+        if gpu_generik(&c_pnp, &c_nama) {
+            if !in_grace {
+                let prev = if !b_nama.is_empty() && b_nama != "Unknown" {
+                    b_nama
+                } else {
+                    b_pnp
+                };
+                reasons.push(format!("GPU/VGA fisik dicopot atau hilang (sebelumnya '{prev}')"));
+            }
+        } else if !kosong(&b_pnp) && !kosong(&c_pnp) && b_pnp != c_pnp {
+            reasons.push("GPU/VGA ditukar (PNP Device ID berbeda)".into());
+        }
+    }
+
+    if let Some(base_disks) = base.get("DiskSerials").and_then(|v| v.as_array()) {
+        let base_set: Vec<String> = base_disks
+            .iter()
+            .filter_map(|v| v.as_str().map(str::to_string))
+            .collect();
+        let cur_set: Vec<String> = serials
+            .get("DiskSerials")
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+            .unwrap_or_default();
+        if !base_set.is_empty() {
+            let hilang = base_set.iter().any(|d| !cur_set.contains(d));
+            if hilang && (!in_grace || !cur_set.is_empty()) {
+                reasons.push("Penyimpanan (SSD/HDD) dicopot/hilang".into());
+            }
+        }
+    }
+    reasons
 }
 
 fn calculate_ram_pct(total_ram: &str, data: &Map<String, Value>) -> f64 {

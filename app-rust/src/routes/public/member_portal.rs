@@ -273,7 +273,8 @@ pub async fn history(
 
         let pages = ((total + per_page - 1) / per_page).max(1);
         let page = page_req.min(pages);
-        let rows: Vec<(Option<String>, String, Option<String>, String, i64)> = sqlx::query_as(
+        type PortalSesiRow = (Option<String>, String, Option<String>, String, i64);
+        let rows: Vec<PortalSesiRow> = sqlx::query_as(
             "SELECT p.kode, s.mulai_pada, s.selesai_pada, s.status,
                     CAST(MAX(0, CAST((julianday(COALESCE(s.selesai_pada, datetime('now'))) - julianday(COALESCE(s.waktu_mulai_sesi, s.mulai_pada))) * 1440 AS INTEGER) - COALESCE(s.menit_pause_total,0)) AS INTEGER)
              FROM sesi s LEFT JOIN pc p ON p.id = s.pc_id
@@ -346,7 +347,8 @@ pub async fn history(
            AND (? = '' OR LOWER(COALESCE(keterangan,'')) LIKE ? OR LOWER(COALESCE(no_nota,'')) LIKE ?)
          ORDER BY dibuat_pada DESC, id DESC LIMIT ? OFFSET ?"
     );
-    let rows: Vec<(String, i64, Option<String>, String, i64, i64, Option<String>)> = sqlx::query_as(&rows_sql)
+    type PortalTxRow = (String, i64, Option<String>, String, i64, i64, Option<String>);
+    let rows: Vec<PortalTxRow> = sqlx::query_as(&rows_sql)
         .bind(mid)
         .bind(&search)
         .bind(&like_pat)

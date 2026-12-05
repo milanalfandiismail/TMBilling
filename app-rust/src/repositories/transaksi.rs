@@ -257,16 +257,21 @@ pub async fn get_by_no_nota(pool: &SqlitePool, no_nota: &str) -> sqlx::Result<Op
         .await
 }
 
+pub struct HistoryQuery<'a> {
+    pub tanggal: Option<&'a str>,
+    pub kasir_id: Option<i64>,
+    pub metode: Option<&'a str>,
+    pub q: Option<&'a str>,
+    pub limit: i64,
+    pub offset: i64,
+    pub tz_name: &'a str,
+}
+
 pub async fn history_paginated(
     pool: &SqlitePool,
-    tanggal: Option<&str>,
-    kasir_id: Option<i64>,
-    metode: Option<&str>,
-    q: Option<&str>,
-    limit: i64,
-    offset: i64,
-    tz_name: &str,
+    params: HistoryQuery<'_>,
 ) -> sqlx::Result<(Vec<Transaksi>, i64)> {
+    let HistoryQuery { tanggal, kasir_id, metode, q, limit, offset, tz_name } = params;
     let (clause, binds) = filter_sql(tanggal, kasir_id, metode, q, tz_name);
     // Sama seperti Python: nota tutup sesi (no_nota NULL) bukan baris laporan billing.
     let total = scalar(

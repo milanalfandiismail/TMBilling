@@ -175,7 +175,8 @@ fn teks_atau_belum(raw: &str) -> &str {
 pub async fn specs(State(st): State<Arc<AppState>>) -> Response {
     let mut ctx = dasar(&st).await;
     let grup = grup_json(&st).await;
-    let mut pc: Vec<(i64, String, String, String, String, String, String, String, String)> = sqlx::query_as(
+    type PcSpecRow = (i64, String, String, String, String, String, String, String, String);
+    let mut pc: Vec<PcSpecRow> = sqlx::query_as(
         "SELECT pc.id, pc.kode, COALESCE(g.nama,'reguler'), COALESCE(g.warna,'#3b82f6'),
                 COALESCE(h.cpu_name,''), COALESCE(h.gpu_name,''), COALESCE(h.total_ram,''),
                 COALESCE(h.hardware_baseline,''), COALESCE(h.hardware_current_specs,'')
@@ -277,7 +278,8 @@ pub async fn member_dashboard(
     let Some(mid) = crate::routes::public::member_portal::sesi(&st, &headers) else {
         return Redirect::to("/member/login").into_response();
     };
-    let member: Option<(String, String, Option<String>, Option<String>, i64, Option<String>, String, Option<String>, bool)> =
+    type MemberPageRow = (String, String, Option<String>, Option<String>, i64, Option<String>, String, Option<String>, bool);
+    let member: Option<MemberPageRow> =
         sqlx::query_as(
             "SELECT m.username, m.nama_lengkap, m.email, m.no_hp, COALESCE(m.waktu_tersimpan,0),
                     m.kadaluarsa_pada, COALESCE(g.nama,'reguler'), m.dibuat_pada, COALESCE(m.aktif, 1)
@@ -314,7 +316,8 @@ pub async fn member_dashboard(
         .unwrap_or(0);
     let sesi_pages = ((total_sesi + 9) / 10).max(1);
     let sesi_page = sesi_page_req.min(sesi_pages);
-    let sesi: Vec<(Option<String>, String, Option<String>, String, i64)> = sqlx::query_as(
+    type MemberSesiRow = (Option<String>, String, Option<String>, String, i64);
+    let sesi: Vec<MemberSesiRow> = sqlx::query_as(
         "SELECT p.kode, s.mulai_pada, s.selesai_pada, s.status,
                 CAST(MAX(0, CAST((julianday(COALESCE(s.selesai_pada, datetime('now'))) - julianday(COALESCE(s.waktu_mulai_sesi, s.mulai_pada))) * 1440 AS INTEGER) - COALESCE(s.menit_pause_total,0)) AS INTEGER)
          FROM sesi s LEFT JOIN pc p ON p.id = s.pc_id
@@ -338,7 +341,8 @@ pub async fn member_dashboard(
         "SELECT jenis, jumlah, keterangan, COALESCE(dibuat_pada,''), COALESCE(is_refunded,0), COALESCE(menit,0), no_nota
          FROM transaksi WHERE member_id = ? AND {tx_filter} ORDER BY dibuat_pada DESC, id DESC LIMIT 10 OFFSET ?"
     );
-    let txs: Vec<(String, i64, Option<String>, String, i64, i64, Option<String>)> = sqlx::query_as(&txs_sql)
+    type MemberTxRow = (String, i64, Option<String>, String, i64, i64, Option<String>);
+    let txs: Vec<MemberTxRow> = sqlx::query_as(&txs_sql)
     .bind(mid)
     .bind((page - 1) * 10)
     .fetch_all(&st.pool)

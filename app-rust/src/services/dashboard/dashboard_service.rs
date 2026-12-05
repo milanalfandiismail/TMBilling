@@ -35,11 +35,12 @@ async fn omzet(st: &AppState) -> (i64, i64) {
     (billing, kantin)
 }
 
-async fn metrik(
-    pool: &SqlitePool,
-) -> std::collections::HashMap<i64, (Option<String>, Option<String>, i64, Option<String>)> {
+type MetrikMap = std::collections::HashMap<i64, (Option<String>, Option<String>, i64, Option<String>)>;
+type MetrikRow = (i64, Option<String>, Option<String>, Option<i64>, Option<String>);
+
+async fn metrik(pool: &SqlitePool) -> MetrikMap {
     // (active_window, nic_speed, mismatch flag, mismatch_desc)
-    let rows: Vec<(i64, Option<String>, Option<String>, Option<i64>, Option<String>)> = sqlx::query_as(
+    let rows: Vec<MetrikRow> = sqlx::query_as(
         "SELECT pc_id, active_window, nic_speed, hardware_mismatch, hardware_mismatch_desc FROM hardware_monitor",
     )
     .fetch_all(pool)

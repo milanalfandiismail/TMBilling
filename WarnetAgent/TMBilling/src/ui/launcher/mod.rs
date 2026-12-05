@@ -13,6 +13,7 @@ pub use card::{get_metrics_for_width, poster_card};
 pub use layout::{footer, navbar, subheader};
 
 /// View utama Launcher yang merangkai Navbar, Subheader, Poster Grid, dan Footer.
+#[allow(clippy::too_many_arguments)]
 pub fn launcher_view(
     viewport_w: f32,
     pc_kode: &str,

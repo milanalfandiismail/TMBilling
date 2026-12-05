@@ -98,21 +98,23 @@ pub async fn find_mac_exclude(pool: &SqlitePool, mac: &str, id: i64) -> anyhow::
 }
 
 /// Sesi aktif terbaru per PC, satu query untuk seluruh daftar (hindari N+1).
+type SesiMapRow = (
+    i64,
+    i64,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<i64>,
+    Option<bool>,
+    Option<String>,
+    Option<i64>,
+    Option<i64>,
+);
+
 pub async fn sesi_map(
     pool: &SqlitePool,
 ) -> anyhow::Result<std::collections::HashMap<i64, SesiRingkas>> {
-    let rows: Vec<(
-        i64,
-        i64,
-        Option<String>,
-        Option<String>,
-        Option<String>,
-        Option<i64>,
-        Option<bool>,
-        Option<String>,
-        Option<i64>,
-        Option<i64>,
-    )> = sqlx::query_as(
+    let rows: Vec<SesiMapRow> = sqlx::query_as(
         "SELECT s.pc_id, s.id, s.tipe, s.nama_guest, COALESCE(NULLIF(TRIM(m.nama_lengkap), ''), m.username), \
          s.waktu_tersimpan_awal, s.is_afk, s.mulai_pada, s.durasi_beli_menit, \
          CASE \
