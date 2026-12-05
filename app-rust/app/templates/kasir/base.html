@@ -359,6 +359,7 @@
     <script defer src="{{ url_for('static', filename='js/kasir/core/api.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/core/utils.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/core/skeleton.js') }}?v={{ v_cache }}"></script>
+    <script defer src="/static/js/kasir/core/skeleton_reports.js?v={{ asset_version }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/core/toast.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/core/modal.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/core/arsip_list.js') }}?v={{ v_cache }}"></script>
@@ -372,6 +373,7 @@
     <!-- Modules / Subfolders -->
     <script defer src="{{ url_for('static', filename='js/kasir/modules/dashboard/sidebar.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/remote/vnc_core.js') }}?v={{ v_cache }}"></script>
+    <script defer src="/static/js/kasir/modules/remote/vnc_clipboard.js?v={{ asset_version }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/remote/vnc_gestures.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/remote/vnc_keyboard.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/remote/vnc_client.js') }}?v={{ v_cache }}"></script>
@@ -379,6 +381,7 @@
         src="{{ url_for('static', filename='js/kasir/modules/dashboard/dashboard_selection.js') }}?v={{ v_cache }}"></script>
     <script defer
         src="{{ url_for('static', filename='js/kasir/modules/dashboard/dashboard_compact.js') }}?v={{ v_cache }}"></script>
+    <script defer src="/static/js/kasir/modules/dashboard/dashboard_compact_render.js?v={{ asset_version }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/dashboard/map_view.js') }}?v={{ v_cache }}"></script>
     <script defer
         src="{{ url_for('static', filename='js/kasir/modules/dashboard/dashboard_process_monitor.js') }}?v={{ v_cache }}"></script>
@@ -387,6 +390,7 @@
     <script defer src="{{ url_for('static', filename='js/kasir/modules/dashboard/detail_modal/modal_power.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/dashboard/detail_modal/modal_remote.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/dashboard/detail_modal/modal_hardware.js') }}?v={{ v_cache }}"></script>
+    <script defer src="/static/js/kasir/modules/dashboard/detail_modal/modal_hardware_render.js?v={{ asset_version }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/dashboard/dashboard_detail_modal.js') }}?v={{ v_cache }}"></script>
     <script defer
         src="{{ url_for('static', filename='js/kasir/modules/server_monitor/server_monitor.js') }}?v={{ v_cache }}"></script>
@@ -419,11 +423,13 @@
     <script defer src="{{ url_for('static', filename='js/kasir/modules/monitor/index.js') }}?v={{ v_cache }}"></script>
     <script defer
         src="{{ url_for('static', filename='js/kasir/modules/hardware_checker/index.js') }}?v={{ v_cache }}"></script>
+    <script defer src="/static/js/kasir/modules/hardware_checker/hardware_checker_render.js?v={{ asset_version }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/maintenance/index.js') }}?v={{ v_cache }}"></script>
     <script defer
         src="{{ url_for('static', filename='js/kasir/modules/laporan_maintenance/index.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/screenshot/index.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/blackout/index.js') }}?v={{ v_cache }}"></script>
+    <script defer src="/static/js/kasir/modules/blackout/blackout_actions.js?v={{ asset_version }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/settings/settings_general.js') }}?v={{ v_cache }}"></script>
 <script defer src="{{ url_for('static', filename='js/kasir/modules/settings/settings_backup_db.js') }}?v={{ v_cache }}"></script>
 <script defer src="{{ url_for('static', filename='js/kasir/modules/settings/settings_kiosk.js') }}?v={{ v_cache }}"></script>
@@ -441,6 +447,7 @@
 
     <!-- Shift Kasir & Serah Terima Handover -->
     <script defer src="{{ url_for('static', filename='js/kasir/modules/shift/shift_core.js') }}?v={{ v_cache }}"></script>
+    <script defer src="/static/js/kasir/modules/shift/shift_report.js?v={{ asset_version }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/shift/shift_history.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/shift/index.js') }}?v={{ v_cache }}"></script>
 
@@ -452,6 +459,7 @@
     <script defer src="{{ url_for('static', filename='js/kasir/modules/menu/stock_log.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/tournament/index.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/modules/game/index.js') }}?v={{ v_cache }}"></script>
+    <script defer src="/static/js/kasir/modules/game/game_tags_crud.js?v={{ asset_version }}"></script>
 <script defer src="{{ url_for('static', filename='js/kasir/modules/game/game_cropper.js') }}?v={{ v_cache }}"></script>
 
     <script defer src="{{ url_for('static', filename='js/kasir/modules/uptime/index.js') }}?v={{ v_cache }}"></script>
