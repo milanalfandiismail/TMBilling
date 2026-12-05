@@ -64,103 +64,6 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-fun KioskActivity.TvOutlinedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    placeholder: String = "",
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = true
-) {
-    var isEditing by remember { mutableStateOf(false) }
-    var isFocused by remember { mutableStateOf(false) }
-    val keyboardController = LocalSoftwareKeyboardController.current
-
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        readOnly = !isEditing,
-        label = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label, fontSize = 11.sp)
-                if (isFocused && !isEditing) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "• Tekan [OK] utk ketik",
-                        color = EmeraldAccent,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        },
-        placeholder = {
-            if (placeholder.isNotEmpty()) {
-                Text(placeholder, color = TextMuted, fontSize = 12.sp)
-            }
-        },
-        singleLine = singleLine,
-        visualTransformation = visualTransformation,
-        keyboardOptions = keyboardOptions,
-        keyboardActions = KeyboardActions(
-            onDone = {
-                isEditing = false
-                keyboardController?.hide()
-                keyboardActions.onDone?.invoke(this)
-            }
-        ),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = CardSurface,
-            unfocusedContainerColor = CardSurface,
-            focusedBorderColor = if (isEditing) EmeraldAccent else Color.White,
-            unfocusedBorderColor = CardBorder,
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            focusedLabelColor = if (isEditing) EmeraldAccent else Color.White,
-            unfocusedLabelColor = TextSecondary,
-            cursorColor = EmeraldAccent
-        ),
-        modifier = modifier
-            .onFocusChanged { state ->
-                isFocused = state.isFocused
-                if (!state.isFocused) {
-                    isEditing = false
-                    keyboardController?.hide()
-                }
-            }
-            .onPreviewKeyEvent { event ->
-                if (event.nativeKeyEvent.action == KeyEvent.ACTION_UP) {
-                    val code = event.nativeKeyEvent.keyCode
-                    if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
-                        if (!isEditing) {
-                            isEditing = true
-                            keyboardController?.show()
-                            true
-                        } else {
-                            false
-                        }
-                    } else if (code == KeyEvent.KEYCODE_BACK) {
-                        if (isEditing) {
-                            isEditing = false
-                            keyboardController?.hide()
-                            true
-                        } else {
-                            false
-                        }
-                    } else {
-                        false
-                    }
-                } else {
-                    false
-                }
-            }
-    )
-}
-
-@Composable
 fun KioskActivity.AdminSettingsDialog(
     isInitialSetup: Boolean,
     tvInputController: com.tmbilling.tv.controller.TvInputController,
@@ -202,93 +105,14 @@ fun KioskActivity.AdminSettingsDialog(
         )
     ) {
         if (!isUnlocked) {
-            // ==============================================================
-            // MODAL VERIFIKASI PIN ADMIN
-            // ==============================================================
-            Surface(
-                modifier = Modifier
-                    .width(460.dp)
-                    .wrapContentHeight()
-                    .border(1.dp, CardBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                color = DarkSurface
-            ) {
-                Column(
-                    modifier = Modifier.padding(28.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF1E1E1E),
-                        border = BorderStroke(1.dp, CardBorder)
-                    ) {
-                        Text(
-                            text = "🔒 KEAMANAN KIOSK",
-                            color = EmeraldAccent,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Text(
-                        text = "VERIFIKASI PIN ADMIN",
-                        color = TextPrimary,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = "Masukkan PIN administrator untuk membuka pengaturan kiosk (Default: 8888).",
-                        color = TextSecondary,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    TvOutlinedTextField(
-                        value = pinInput,
-                        onValueChange = { pinInput = it },
-                        label = "PIN Admin",
-                        placeholder = "Masukkan PIN (Default: 8888)",
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        TvButton(
-                            text = "Batal",
-                            onClick = onDismiss,
-                            isSecondary = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TvButton(
-                            text = "Masuk",
-                            onClick = {
-                                if (pinInput == prefs.adminPin || pinInput == prefs.emergencyPin) {
-                                    isUnlocked = true
-                                } else {
-                                    Toast.makeText(this@AdminSettingsDialog, "PIN salah!", Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
+            AdminPinLockModal(
+                pinInput = pinInput,
+                onPinChange = { pinInput = it },
+                onUnlock = { isUnlocked = true },
+                onDismiss = onDismiss,
+                adminPin = prefs.adminPin,
+                emergencyPin = prefs.emergencyPin
+            )
         } else {
             // ==============================================================
             // LANDSCAPE 16:9 DUAL-COLUMN SETUP CONSOLE
