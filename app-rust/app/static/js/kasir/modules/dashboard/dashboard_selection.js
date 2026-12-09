@@ -122,12 +122,12 @@ const DashboardSelection = {
         if (!this.isDesktopBreakpoint()) return;
         if (event.button !== 0) return; // Only left click
 
+        // If Alt is held on draggable card, leave it to HTML5 drag Pindah PC
+        if (event.altKey) return;
         // If Ctrl or Shift is held, leave it to click handler
         if (event.ctrlKey || event.metaKey || event.shiftKey) return;
 
-        // Prevent native browser text selection/drag ghost
         event.preventDefault();
-
         const card = document.querySelector(`.pc-card-item[data-pc-id="${pcId}"]`);
         const grup = card ? (card.dataset.pcGrup || '') : '';
 

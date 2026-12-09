@@ -43,22 +43,41 @@ const CompactGrid = {
             `;
         });
 
-        if (Dashboard.activeGrup && Dashboard.activeGrup !== 'semua') {
-            const safeActG = Utils.escapeHtml(Dashboard.activeGrup);
-            html += `
-                <div class="ml-auto flex items-center gap-1 pl-2">
-                    <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'lock')" title="Kunci semua PC di grup ini"
-                        class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-amber-300 transition-colors">Lock Grup</button>
-                    <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'unlock')" title="Buka kunci semua PC di grup ini"
-                        class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-emerald-300 transition-colors">Unlock Grup</button>
-                    <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'restart')" title="Restart semua PC di grup ini"
-                        class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-rose-300 transition-colors">Restart Grup</button>
-                    <button type="button" data-grup="${safeActG}" onclick="Dashboard.grupAksi(this.dataset.grup, 'screenshot')" title="Ambil screenshot semua PC di grup ini"
-                        class="px-2 py-1 rounded text-[11px] font-bold bg-[#111] hover:bg-[#1a1a1a] border border-[#242424] text-sky-300 transition-colors">Screenshot Grup</button>
-                </div>
-            `;
-        }
         container.innerHTML = html;
+        this.renderStatusFilters(data);
+    },
+
+    renderStatusFilters(data) {
+        const el = document.getElementById('dashboard-status-filters');
+        if (!el || !data) return;
+        const all = (data.pc_list || []).filter(p => Dashboard.activeGrup === 'semua' || p.grup === Dashboard.activeGrup);
+        const cur = Dashboard.activeStatusFilter || 'semua';
+        const items = [
+            { id: 'semua', label: 'Semua', count: all.length, cls: 'bg-neutral-100 text-black border-neutral-100' },
+            { id: 'aktif', label: 'Aktif', count: all.filter(p => Dashboard.matchesStatusFilter(p, 'aktif')).length, cls: 'bg-sky-500/20 text-sky-300 border-sky-500/50' },
+            { id: 'kosong', label: 'Kosong', count: all.filter(p => Dashboard.matchesStatusFilter(p, 'kosong')).length, cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' },
+            { id: 'hampir_habis', label: 'Hampir Habis ≤5m', count: all.filter(p => Dashboard.matchesStatusFilter(p, 'hampir_habis')).length, cls: 'bg-amber-500/20 text-amber-300 border-amber-500/50' },
+            { id: 'offline', label: 'Offline', count: all.filter(p => Dashboard.matchesStatusFilter(p, 'offline')).length, cls: 'bg-rose-500/20 text-rose-300 border-rose-500/50' }
+        ];
+        const filtersHtml = items.map(it => {
+            const active = cur === it.id;
+            const style = active ? `${it.cls} font-extrabold` : 'bg-[#121212] text-neutral-400 border-[#222] hover:border-neutral-500 hover:text-neutral-200';
+            return `<button type="button" onclick="Dashboard.setStatusFilter('${it.id}')" class="px-2 py-1 text-[10px] sm:px-2.5 sm:py-1 sm:text-[11px] md:px-3 md:py-1.5 md:text-xs lg:px-2.5 lg:py-1 lg:text-[11px] xl:px-3 xl:py-1.5 xl:text-xs 2xl:px-3 2xl:py-1.5 2xl:text-xs rounded font-semibold border transition-all flex items-center gap-1.5 whitespace-nowrap ${style}">
+                <span>${it.label}</span><span class="font-mono opacity-80">(${it.count})</span>
+            </button>`;
+        }).join('');
+        const keyCls = 'text-amber-300 font-semibold';
+        el.innerHTML = `<div class="flex flex-wrap items-center gap-1.5 sm:gap-2">${filtersHtml}</div>
+            <div class="hidden lg:inline-flex lg:self-start 2xl:self-auto lg:flex-wrap 2xl:flex-nowrap lg:items-center lg:gap-x-2 lg:gap-y-1 lg:px-2.5 lg:py-1 lg:text-[11px] xl:gap-x-2.5 xl:px-3 xl:py-1 xl:text-xs 2xl:gap-x-2.5 2xl:px-3 2xl:py-1.5 2xl:text-xs rounded border-l-2 border-amber-400 bg-amber-500/10 select-none pointer-events-none text-neutral-300">
+                <span class="text-amber-400 font-bold uppercase tracking-wider lg:text-[10px] xl:text-[11px] 2xl:text-[11px]">Tips:</span>
+                <span class="whitespace-nowrap"><span class="${keyCls}">Klik Kiri / Kanan PC</span> = Menu</span>
+                <span class="text-neutral-600">|</span>
+                <span class="whitespace-nowrap"><span class="${keyCls}">Tahan Klik Kiri + Tarik</span> = Pilih Banyak PC</span>
+                <span class="text-neutral-600">|</span>
+                <span class="whitespace-nowrap"><span class="${keyCls}">Ctrl + Klik Kiri</span> = Pilih Satu-Satu</span>
+                <span class="text-neutral-600">|</span>
+                <span class="whitespace-nowrap"><span class="${keyCls}">Alt + Tahan Klik Kiri &amp; Tarik PC</span> = Pindah PC</span>
+            </div>`;
     },
 
     _getGridSize(grup) {
@@ -391,15 +410,26 @@ const CompactGrid = {
             row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-neutral-400 truncate mt-0.5" title="${activeAppName || '-'}">${activeAppName || '-'}</div>`;
         }
 
+        const canDragMove = isActive && sesi && sesi.tipe !== 'admin' && (typeof Shift === 'undefined' || Shift.canOperate());
+        const canDropHere = !isActive && !isKeyMismatch && pc.status === 'kosong';
+        const dropAttrs = canDropHere
+            ? `ondragover="CompactGrid._onCardDragOver(event, this)" ondragleave="CompactGrid._onCardDragLeave(this)" ondrop="CompactGrid._onCardDrop(event, this)"`
+            : '';
+        const dragAttrs = canDragMove
+            ? `data-can-drag="1" draggable="false" title="Klik Kiri / Kanan: Menu | Tahan Klik + Tarik: Pilih Banyak PC | Alt + Tarik Card: Pindah PC" ondragstart="CompactGrid._onCardDragStart(event, ${sesi.id}, '${Utils.escapeHtml(pc.kode)}', '${Utils.escapeHtml(pc.grup || '')}', this)" ondragend="CompactGrid._onCardDragEnd()"`
+            : `ondragstart="return false"`;
+        const cursorClass = 'cursor-pointer';
+
         return `
-            <div class="pc-card-item relative ${cardBorderClass} ${cardBgClass} ${cardOpacityClass} ${selectionClasses} rounded-xl p-2 lg:p-2 xl:p-2.5 2xl:p-3 cursor-pointer transition-colors hover:border-neutral-500 flex flex-col justify-between text-left min-h-[96px] lg:min-h-[102px] xl:min-h-[108px] 2xl:min-h-[120px] h-auto w-full shadow-lg select-none" 
+            <div class="pc-card-item relative ${cardBorderClass} ${cardBgClass} ${cardOpacityClass} ${selectionClasses} rounded-xl p-2 lg:p-2 xl:p-2.5 2xl:p-3 ${cursorClass} transition-colors hover:border-neutral-500 flex flex-col justify-between text-left min-h-[96px] lg:min-h-[102px] xl:min-h-[108px] 2xl:min-h-[120px] h-auto w-full shadow-lg select-none" 
                  data-pc-id="${pc.id}"
                  data-pc-kode="${pc.kode}"
                  data-pc-grup="${pc.grup || ''}"
                  data-pos-x="${pc.pos_x !== undefined && pc.pos_x !== null ? pc.pos_x : -1}"
                  data-pos-y="${pc.pos_y !== undefined && pc.pos_y !== null ? pc.pos_y : -1}"
                  ${borderAttr}
-                 ondragstart="return false"
+                 ${dropAttrs}
+                 ${dragAttrs}
                  onmousedown="event.button === 0 && window.DashboardSelection && DashboardSelection.handleCardMouseDown(event, ${pc.id})"
                  onclick="event.preventDefault(); event.stopPropagation(); (window.DashboardSelection ? DashboardSelection.handleCardClick(event, ${pc.id}) : Dashboard.showContextMenu(event, ${pc.id}))"
                  oncontextmenu="event.preventDefault(); event.stopPropagation(); (window.DashboardSelection ? DashboardSelection.handleCardContextMenu(event, ${pc.id}) : Dashboard.showContextMenu(event, ${pc.id}))">
@@ -424,6 +454,56 @@ const CompactGrid = {
                 </div>
             </div>
         `;
+    },
+
+    _onCardDragStart(event, sesiId, pcKode, grup, cardEl) {
+        if (window.DashboardSelection) DashboardSelection.isMouseDown = false;
+        Dashboard._dragSource = { sesiId, pcKode, grup };
+        if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', pcKode);
+            if (cardEl && event.dataTransfer.setDragImage) {
+                event.dataTransfer.setDragImage(cardEl, 24, 24);
+            }
+        }
+    },
+
+    _onCardDragOver(event, cardEl) {
+        const src = Dashboard._dragSource;
+        if (!src || !cardEl) return;
+        const targetGrup = cardEl.dataset.pcGrup || '';
+        if (targetGrup === src.grup) {
+            event.preventDefault();
+            if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+            cardEl.classList.add('ring-2', 'ring-emerald-400');
+        }
+    },
+
+    _onCardDragLeave(cardEl) {
+        if (cardEl) cardEl.classList.remove('ring-2', 'ring-emerald-400');
+    },
+
+    _onCardDrop(event, cardEl) {
+        if (cardEl) cardEl.classList.remove('ring-2', 'ring-emerald-400');
+        const src = Dashboard._dragSource;
+        Dashboard._dragSource = null;
+        if (!src || !cardEl) return;
+        const targetGrup = cardEl.dataset.pcGrup || '';
+        const targetKode = cardEl.dataset.pcKode || '';
+        if (targetGrup !== src.grup) {
+            Toast.error('Pindah PC hanya bisa dalam satu grup zona yang sama');
+            return;
+        }
+        event.preventDefault();
+        Dashboard.confirmDragPindah(src.sesiId, src.pcKode, targetKode);
+    },
+
+    _onCardDragEnd() {
+        Dashboard._dragSource = null;
+        document.querySelectorAll('.pc-card-item').forEach(el => {
+            el.classList.remove('ring-2', 'ring-emerald-400', 'cursor-grab', 'active:cursor-grabbing');
+            if (el.dataset.canDrag === '1') el.draggable = false;
+        });
     },
 
     syncLiveCards(data) {
@@ -617,3 +697,18 @@ window.addEventListener('resize', () => {
         window.CompactGrid.adjustGridScale();
     }
 });
+
+;(function() {
+    if (window._boundAltDragToggle) return;
+    window._boundAltDragToggle = true;
+    const setAltDrag = (on) => {
+        document.querySelectorAll('.pc-card-item[data-can-drag="1"]').forEach(el => {
+            el.draggable = on;
+            el.classList.toggle('cursor-grab', on);
+            el.classList.toggle('active:cursor-grabbing', on);
+        });
+    };
+    window.addEventListener('keydown', (e) => { if (e.key === 'Alt') setAltDrag(true); });
+    window.addEventListener('keyup', (e) => { if (e.key === 'Alt') setAltDrag(false); });
+    window.addEventListener('blur', () => setAltDrag(false));
+})();

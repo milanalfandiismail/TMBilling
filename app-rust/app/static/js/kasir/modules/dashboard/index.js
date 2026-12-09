@@ -9,6 +9,8 @@ const Dashboard = {
     refreshInterval: null,
     isSidebarMini: false,
     activeGrup: 'semua',
+    activeStatusFilter: 'semua',
+    _dragSource: null,
     lastData: null,
     _currentPcId: null,
     _searchMembers: [],
@@ -62,26 +64,26 @@ const Dashboard = {
         }
     },
 
-    async grupAksi(grupNama, aksi) {
-        if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
-        if ((aksi === 'restart' || aksi === 'shutdown') && !confirm(`Yakin jalankan ${aksi.toUpperCase()} untuk semua PC di grup "${grupNama}"?`)) {
-            return;
+    setStatusFilter(status) {
+        this.activeStatusFilter = status || 'semua';
+        if (this.lastData) {
+            this._render(this.lastData, true);
         }
-        try {
-            const res = await fetch('/api/v1/kasir/pc/grup-aksi', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ grup_nama: grupNama, aksi }),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data.success) {
-                Toast.success(`${aksi.toUpperCase()} dikirim ke ${data.total || 0} PC grup ${grupNama}`);
-            } else {
-                Toast.error(data.error || 'Gagal menjalankan aksi grup');
-            }
-        } catch (err) {
-            Toast.error('Koneksi gagal saat menjalankan aksi grup');
+    },
+
+    matchesStatusFilter(pc, filter = this.activeStatusFilter) {
+        if (!filter || filter === 'semua') return true;
+        if (filter === 'aktif') return pc.status === 'terpakai';
+        if (filter === 'kosong') return pc.status === 'kosong';
+        if (filter === 'hampir_habis') {
+            return pc.status === 'terpakai' && pc.sesi_detail &&
+                pc.sesi_detail.tipe !== 'unlimited' && pc.sesi_detail.tipe !== 'admin' &&
+                Number(pc.sesi_detail.sisa_detik || 0) > 0 && Number(pc.sesi_detail.sisa_detik || 0) <= 300;
         }
+        if (filter === 'offline') {
+            return pc.status_koneksi === 'offline' || pc.status_koneksi === 'no_heartbeat';
+        }
+        return true;
     },
 
     showDetail(pcId) {
@@ -138,6 +140,24 @@ const Dashboard = {
 
     pindahSesi(sesiId, tipe, grup) {
         this.pindahPc(sesiId, tipe, grup);
+    },
+
+    confirmDragPindah(sesiId, fromKode, toKode) {
+        if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
+        const f = Utils.escapeHtml(fromKode || '');
+        const t = Utils.escapeHtml(toKode || '');
+        Modal.confirm(
+            `Pindahkan sesi aktif dari <strong>${f}</strong> ke <strong>${t}</strong>?`,
+            async () => {
+                try {
+                    await API.sesi.pindahPC(sesiId, toKode);
+                    Toast.success(`Sesi dipindah ke ${toKode}`);
+                    this.load();
+                } catch (err) {
+                    Toast.error(err.message || 'Gagal memindahkan sesi');
+                }
+            }
+        );
     },
 
 
@@ -333,7 +353,7 @@ const Dashboard = {
         for (let i = 0; i < newData.pc_list.length; i++) {
             const newPc = newData.pc_list[i];
             const oldPc = oldMap[newPc.id];
-            if (!oldPc || oldPc.grup !== newPc.grup || oldPc.pos_x !== newPc.pos_x || oldPc.pos_y !== newPc.pos_y) {
+            if (!oldPc || oldPc.grup !== newPc.grup || oldPc.pos_x !== newPc.pos_x || oldPc.pos_y !== newPc.pos_y || oldPc.status !== newPc.status) {
                 return true;
             }
         }
@@ -348,7 +368,12 @@ const Dashboard = {
 
         const prev = previousData || this._prevRenderedData || this.lastData;
         const hasRenderedCards = Boolean(document.querySelector('.pc-card-item'));
-        const structureChanged = forceFull || !hasRenderedCards || this._hasStructureChanged(prev, data);
+        const filterKey = this.activeStatusFilter === 'semua'
+            ? 'semua'
+            : `${this.activeStatusFilter}:${(data.pc_list || []).filter(p => this.matchesStatusFilter(p)).map(p => p.id).join(',')}`;
+        const filterChanged = this._lastFilterKey !== filterKey;
+        this._lastFilterKey = filterKey;
+        const structureChanged = forceFull || !hasRenderedCards || filterChanged || this._hasStructureChanged(prev, data);
 
         if (structureChanged) {
             this.render(data);
@@ -369,6 +394,7 @@ const Dashboard = {
         this.updateStats();
 
         // Live In-Place Sync ke modal detail PC dan modal tambah waktu jika sedang terbuka
+        if (this.renderStatusFilters) this.renderStatusFilters(data);
         if (typeof DashboardDetailModal !== 'undefined' && DashboardDetailModal.syncLive) {
             DashboardDetailModal.syncLive(data.pc_list);
         }

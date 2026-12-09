@@ -22,11 +22,14 @@ Object.assign(CompactGrid, {
         const capacity = this._getScreenCapacity();
 
         groupsToRender.forEach(grupKey => {
-            const pcs = data.by_grup[grupKey] || [];
+            const rawPcs = data.by_grup[grupKey] || [];
+            const pcs = (Dashboard.activeStatusFilter && Dashboard.activeStatusFilter !== 'semua')
+                ? rawPcs.filter(p => Dashboard.matchesStatusFilter(p))
+                : [...rawPcs];
             if (pcs.length === 0) return;
 
-            // Mobile strictly enforces Auto-Sort
-            const isAutoSort = isMobile || (localStorage.getItem('map_autosort_' + grupKey) === 'true');
+            // Mobile strictly enforces Auto-Sort (or when status filter is active, show compactly)
+            const isAutoSort = isMobile || (Dashboard.activeStatusFilter && Dashboard.activeStatusFilter !== 'semua') || (localStorage.getItem('map_autosort_' + grupKey) === 'true');
 
             // Sorting logic for Auto-Sort
             if (isAutoSort) {
@@ -183,7 +186,16 @@ Object.assign(CompactGrid, {
                 </div>
             `;
         });
-        const emptyStateHtml = `
+        const hasAnyPc = (data.pc_list || []).length > 0;
+        const filterLabels = { aktif: 'Aktif', kosong: 'Kosong', hampir_habis: 'Hampir Habis ≤5m', offline: 'Offline' };
+        const activeFilterLabel = filterLabels[Dashboard.activeStatusFilter];
+        const emptyStateHtml = (hasAnyPc && activeFilterLabel) ? `
+            <div class="flex flex-col items-center justify-center py-16 sm:py-20 text-neutral-500 w-full px-4">
+                <p class="text-xs sm:text-sm lg:text-base font-bold uppercase tracking-wider text-neutral-300 text-center">Tidak Ada PC dengan Status ${activeFilterLabel}</p>
+                <p class="text-[11px] lg:text-xs text-neutral-500 mt-1 text-center">Tidak ditemukan unit PC yang sesuai filter saat ini.</p>
+                <button type="button" onclick="Dashboard.setStatusFilter('semua')" class="mt-3 px-3 py-1.5 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs font-semibold transition-colors">Tampilkan Semua PC</button>
+            </div>
+        ` : `
             <div class="flex flex-col items-center justify-center py-24 text-neutral-500 w-full">
                 <div class="w-12 h-12 rounded-full bg-[#141414] border border-[#222] flex items-center justify-center mb-3 text-neutral-500 text-xl">
                     🖥️
