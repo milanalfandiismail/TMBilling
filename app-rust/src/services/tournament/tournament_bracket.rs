@@ -197,7 +197,7 @@ pub(super) fn acak(mut urutan: Vec<i64>) -> Vec<i64> {
 
 /// Ronde Swiss berikutnya: tim dengan rekor mirip dipasangkan, hindari ulangan.
 pub(super) async fn pair_swiss(pool: &SqlitePool, tahap_id: i64, round: i64, bo: i64) -> sqlx::Result<()> {
-    let stage = repo::get_stage(pool, tahap_id).await?.expect("stage");
+    let stage = repo::get_stage(pool, tahap_id).await?.ok_or(sqlx::Error::RowNotFound)?;
     let mut daftar = standings(pool, tahap_id).await?;
 
     let mut bye: Option<i64> = None;
