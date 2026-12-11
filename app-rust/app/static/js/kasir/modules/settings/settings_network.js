@@ -39,12 +39,12 @@ const SettingsNetwork = {
                             <i class="fa-solid fa-link text-blue-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
                             <span class="truncate">Akses HP &amp; Remote (via Tunnel)</span>
                         </h3>
-                        <span class="px-1.5 sm:px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
-                            Token LAN/WAN
+                        <span class="px-1.5 sm:px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0" title="Token dipakai HP untuk login ke billing">
+                            Token Akses HP
                         </span>
                     </div>
                     <div>
-                        <label for="wlPublicUrl" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block mb-1">Domain Publik</label>
+                        <label for="wlPublicUrl" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block mb-1" title="Alamat domain/IP yang dipakai HP kasir untuk membuka halaman billing">Domain Publik</label>
                         <div class="flex flex-col sm:flex-row gap-1.5">
                             <input type="text" id="wlPublicUrl" placeholder="https://billing.warnetanda.com"
                                 class="w-full sm:flex-1 min-w-0 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 transition-colors font-mono">
@@ -64,7 +64,7 @@ const SettingsNetwork = {
                             </div>
                             <div class="p-3 sm:p-3.5 xl:p-4 flex-1 flex flex-col justify-center gap-2 xl:gap-3 min-w-0">
                                 <div class="min-w-0">
-                                    <p class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 uppercase font-bold mb-1">URL Token</p>
+                                    <p class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 uppercase font-bold mb-1" title="Link lengkap (domain + token) untuk login HP kasir">Link Login HP</p>
                                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
                                         <code id="wlUrlDisplay" class="flex-1 bg-[#0a0a0a] border border-[#1c1c1c] rounded px-2.5 py-1.5 xl:py-2 2xl:py-2.5 text-xs xl:text-sm 2xl:text-base text-neutral-300 font-mono break-all min-w-0">-</code>
                                         <button onclick="Settings._wlCopyUrl()" class="w-full sm:w-auto shrink-0 p-2 sm:px-2.5 sm:py-1.5 xl:py-2 xl:px-3 2xl:py-2.5 2xl:px-4 bg-[#141414] hover:bg-[#202020] border border-[#252525] hover:border-neutral-500 rounded text-xs xl:text-sm 2xl:text-base text-neutral-300 transition-colors active:scale-95 shadow-sm text-center flex items-center justify-center gap-1.5" title="Salin URL Token">
@@ -218,7 +218,7 @@ const SettingsNetwork = {
 
     async _wlAddIp() {
         const ip = document.getElementById('wlNewIp').value.trim();
-        if (!ip) { alert('Masukkan IP address.'); return; }
+        if (!ip) { Toast.warning('Masukkan IP address.'); return; }
         const label = document.getElementById('wlNewLabel').value.trim();
         try {
             await this._wlFetch('POST', '/api/v1/kasir/settings/ip-whitelist', { ip, label });
@@ -262,7 +262,7 @@ const SettingsNetwork = {
         if (!confirm('Regenerate token? Token lama akan invalidate semua sesi yang sedang aktif.')) return;
         try {
             const data = await this._wlFetch('POST', '/api/v1/kasir/settings/ip-whitelist/regenerate-token');
-            alert('Token baru: ' + data.token);
+            Toast.info('Token baru: ' + data.token, 10000);
             await this._loadWhitelistStatus();
         } catch (e) { }
     },
@@ -282,28 +282,7 @@ const SettingsNetwork = {
         const el = document.getElementById('wlUrlDisplay');
         const text = el ? (el.textContent || '') : '';
         if (!text || text === '-') {
-            alert('URL token belum tersedia.');
-            return;
-        }
-        try {
-            navigator.clipboard.writeText(text);
-            Toast.success('URL token disalin!');
-        } catch (e) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-        }
-    },
-
-    _wlCopyUrl() {
-        const el = document.getElementById('wlUrlDisplay');
-        const text = el ? (el.textContent || '') : '';
-        if (!text || text === '-') {
-            alert('URL token belum tersedia.');
+            Toast.warning('URL token belum tersedia.');
             return;
         }
         try {
@@ -318,7 +297,7 @@ const SettingsNetwork = {
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            alert('URL token disalin!');
+            Toast.success('URL token disalin!');
         }
     },
 

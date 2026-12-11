@@ -76,6 +76,25 @@ const SettingsGeneral = {
             console.error('Gagal inisialisasi CKEditor di Settings:', e);
         }
     },
+    async _runSaveButton(buttonId, task) {
+        const btn = document.getElementById(buttonId);
+        const original = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-[11px]"></i><span>Menyimpan...</span>';
+        }
+        try {
+            return await task();
+        } finally {
+            if (btn) {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                }, 400);
+            }
+        }
+    },
+
     async saveAutoShutdown() {
         const rawVal = document.getElementById('shutdown-timer')?.value;
         const val = parseInt(rawVal, 10);
@@ -83,12 +102,14 @@ const SettingsGeneral = {
             Toast.error('Timer auto-shutdown harus antara 30 s/d 600 detik (10 menit)');
             return;
         }
-        try {
-            await API.settings.updateAutoShutdown(val);
-            Toast.success('Pengaturan auto-shutdown disimpan');
-        } catch (err) {
-            Toast.error('Gagal menyimpan: ' + err.message);
-        }
+        await this._runSaveButton('btn-save-shutdown', async () => {
+            try {
+                await API.settings.updateAutoShutdown(val);
+                Toast.success('Pengaturan auto-shutdown disimpan');
+            } catch (err) {
+                Toast.error('Gagal menyimpan: ' + err.message);
+            }
+        });
     },
 
     switchGeneralMobileView(view) {
@@ -232,15 +253,17 @@ const SettingsGeneral = {
 
     async saveUninstallToken() {
         const val = document.getElementById('uninstall-token-input').value;
-        try {
-            await API.request('/api/v1/kasir/settings/uninstall_token', {
-                method: 'PUT',
-                body: JSON.stringify({ value: val })
-            });
-            Toast.success('Token uninstall client disimpan');
-        } catch (err) {
-            Toast.error('Gagal menyimpan token: ' + err.message);
-        }
+        await this._runSaveButton('btn-save-uninstall-token', async () => {
+            try {
+                await API.request('/api/v1/kasir/settings/uninstall_token', {
+                    method: 'PUT',
+                    body: JSON.stringify({ value: val })
+                });
+                Toast.success('Token uninstall client disimpan');
+            } catch (err) {
+                Toast.error('Gagal menyimpan token: ' + err.message);
+            }
+        });
     },
 
     async savePaymentMethods(silent = false) {
@@ -508,15 +531,17 @@ const SettingsGeneral = {
             Toast.error('Client API Key minimal 4 karakter dan maksimal 128 karakter');
             return;
         }
-        try {
-            await API.request('/api/v1/kasir/settings/apikey', {
-                method: 'PUT',
-                body: JSON.stringify({ value: cleanVal })
-            });
-            Toast.success('API Key berhasil disimpan ke .env server');
-        } catch (err) {
-            Toast.error('Gagal menyimpan API Key: ' + err.message);
-        }
+        await this._runSaveButton('btn-save-apikey', async () => {
+            try {
+                await API.request('/api/v1/kasir/settings/apikey', {
+                    method: 'PUT',
+                    body: JSON.stringify({ value: cleanVal })
+                });
+                Toast.success('API Key berhasil disimpan ke .env server');
+            } catch (err) {
+                Toast.error('Gagal menyimpan API Key: ' + err.message);
+            }
+        });
     },
 
 };

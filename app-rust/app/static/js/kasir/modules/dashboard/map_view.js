@@ -173,7 +173,7 @@ const MapView = {
             var maxCapacity = nc * nr;
 
             if (maxCapacity < totalPC) {
-                alert('Gagal mengubah grid! Kapasitas grid baru (' + nc + 'x' + nr + ' = ' + maxCapacity + ' cell) tidak cukup untuk menampung ' + totalPC + ' unit PC di zona ini.');
+                Toast.error('Gagal mengubah grid! Kapasitas grid baru (' + nc + 'x' + nr + ' = ' + maxCapacity + ' cell) tidak cukup untuk menampung ' + totalPC + ' unit PC di zona ini.');
                 return;
             }
             

@@ -117,19 +117,41 @@ Object.assign(window.SettingsGeneral, {
         }
     },
 
+    _backupFiles: [],
+    _backupPage: 1,
+
     async loadBackupFiles() {
         const tbody = document.getElementById('backup-files-table-body');
         if (!tbody) return;
-
         try {
             const res = await API.request('/api/v1/kasir/backup/list');
             if (res.success) {
-                if (res.backups.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-neutral-400 text-xs xl:text-sm 2xl:text-base font-sans">Tidak ada berkas backup di server.</td></tr>`;
-                    return;
-                }
+                this._backupFiles = Array.isArray(res.backups) ? res.backups : [];
+                this._backupPage = 1;
+                this.renderBackupPage();
+            }
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-red-500 font-sans">Gagal memuat berkas: ${Utils.escapeHtml(err.message)}</td></tr>`;
+        }
+    },
 
-                tbody.innerHTML = res.backups.map(b => `
+    renderBackupPage() {
+        const tbody = document.getElementById('backup-files-table-body');
+        if (!tbody) return;
+        const files = Array.isArray(this._backupFiles) ? this._backupFiles : [];
+        const pageSize = 5;
+        const totalPages = Math.max(1, Math.ceil(files.length / pageSize));
+        this._backupPage = Math.min(Math.max(1, this._backupPage || 1), totalPages);
+        const page = this._backupPage;
+        const start = (page - 1) * pageSize;
+        const pageFiles = files.slice(start, start + pageSize);
+
+        if (!pageFiles.length) {
+            tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-neutral-400 text-xs xl:text-sm 2xl:text-base font-sans">Tidak ada berkas backup di server.</td></tr>`;
+            return;
+        }
+
+        const rows = pageFiles.map(b => `
                     <tr class="border-b border-[#1c1c1c] hover:bg-[#070707] transition-colors">
                         <td class="py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4 text-neutral-200">
                             <div class="flex items-center gap-2 min-w-0">
@@ -155,24 +177,49 @@ Object.assign(window.SettingsGeneral, {
                         <td class="py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4 text-right whitespace-nowrap shrink-0">
                             <div class="flex items-center justify-end gap-1 sm:gap-1.5 xl:gap-2">
                                 <button onclick="Settings.downloadBackup('${Utils.escapeHtml(b.filename)}')" class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-neutral-200 hover:bg-neutral-300 text-black text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 shadow-sm inline-flex items-center gap-1.5" title="Unduh Berkas Backup">
-                                    <i class="fa-solid fa-download text-[11px] xl:text-xs"></i>
+                                    <i class="fa-solid fa-download text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span class="hidden md:inline">Unduh</span>
                                 </button>
                                 <button onclick="Settings.restoreBackup('${Utils.escapeHtml(b.filename)}')" class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 inline-flex items-center gap-1.5" title="Restore Database dari Berkas Ini">
-                                    <i class="fa-solid fa-rotate-left text-[11px] xl:text-xs"></i>
+                                    <i class="fa-solid fa-rotate-left text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span class="hidden md:inline">Restore</span>
                                 </button>
                                 <button onclick="Settings.deleteBackup('${Utils.escapeHtml(b.filename)}')" class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-red-950/40 hover:bg-red-900/40 border border-red-900/50 text-red-400 text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 inline-flex items-center gap-1.5" title="Hapus Berkas Backup">
-                                    <i class="fa-solid fa-trash-can text-[11px] xl:text-xs"></i>
+                                    <i class="fa-solid fa-trash-can text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span class="hidden md:inline">Hapus</span>
                                 </button>
                             </div>
                         </td>
                     </tr>`).join('');
-            }
-        } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-red-500 font-sans">Gagal memuat berkas: ${Utils.escapeHtml(err.message)}</td></tr>`;
-        }
+
+        const from = start + 1;
+        const to = start + pageFiles.length;
+        const pager = `
+                    <tr class="border-t border-[#1c1c1c] bg-[#070707]">
+                        <td colspan="4" class="py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 font-sans">
+                                <span class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-500">
+                                    Menampilkan <span class="text-neutral-300 font-mono">${from}–${to}</span> dari <span class="text-neutral-300 font-mono">${files.length}</span> berkas
+                                </span>
+                                <div class="flex items-center gap-1.5 sm:gap-2">
+                                    <button type="button" onclick="Settings.setBackupPage(-1)" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 xl:py-1.5 rounded border border-[#262626] bg-[#111] text-[10px] sm:text-xs xl:text-sm font-bold text-neutral-300 hover:bg-[#171717] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1">
+                                        <i class="fa-solid fa-chevron-left text-[10px] sm:text-xs"></i><span>Sebelumnya</span>
+                                    </button>
+                                    <span class="px-1.5 text-[10px] sm:text-xs xl:text-sm font-mono text-neutral-400"><span class="text-neutral-200">${page}</span> / ${totalPages}</span>
+                                    <button type="button" onclick="Settings.setBackupPage(1)" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 xl:py-1.5 rounded border border-[#262626] bg-[#111] text-[10px] sm:text-xs xl:text-sm font-bold text-neutral-300 hover:bg-[#171717] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1">
+                                        <span>Berikutnya</span><i class="fa-solid fa-chevron-right text-[10px] sm:text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>`;
+        tbody.innerHTML = rows + pager;
+    },
+
+    setBackupPage(delta) {
+        const totalPages = Math.max(1, Math.ceil(((this._backupFiles || []).length) / 5));
+        this._backupPage = Math.min(Math.max(1, (this._backupPage || 1) + delta), totalPages);
+        this.renderBackupPage();
     },
 
     downloadBackup(filename) {
@@ -231,8 +278,8 @@ Object.assign(window.SettingsGeneral, {
                 if (elStatus) {
                     elStatus.textContent = s.status === 'optimal' ? 'Optimal' : 'Perlu Pemeliharaan';
                     elStatus.className = s.status === 'optimal'
-                        ? 'px-1.5 py-0.2 rounded text-[8px] sm:text-[9px] font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0'
-                        : 'px-1.5 py-0.2 rounded text-[8px] sm:text-[9px] font-mono font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0';
+                        ? 'px-1.5 py-0.2 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0'
+                        : 'px-1.5 py-0.2 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-mono font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0';
                 }
                 if (elHistory) elHistory.textContent = (s.total_history_rows || 0).toLocaleString('id-ID');
                 if (elLastArchive) {
@@ -264,7 +311,7 @@ Object.assign(window.SettingsGeneral, {
         document.querySelectorAll('.db-retention-pill').forEach(btn => {
             const m = btn.getAttribute('data-months');
             if (m === months.toString()) {
-                btn.className = 'db-retention-pill px-2.5 py-1.5 rounded text-[10px] sm:text-xs font-semibold border transition-all text-center bg-white text-black border-white shadow-sm font-bold';
+                btn.className = 'db-retention-pill px-2.5 py-1.5 rounded text-[10px] sm:text-xs font-semibold border transition-all text-center bg-neutral-200 text-black border-neutral-200 shadow-sm font-bold';
             } else {
                 btn.className = 'db-retention-pill px-2.5 py-1.5 rounded text-[10px] sm:text-xs font-semibold border transition-all text-center bg-[#171717] text-neutral-300 border-[#262626] hover:bg-[#222]';
             }
@@ -341,7 +388,7 @@ Object.assign(window.SettingsGeneral, {
                 check.addEventListener('change', () => {
                     btn.disabled = !check.checked;
                     if (check.checked) {
-                        btn.className = 'px-4 py-1.5 rounded text-xs font-bold bg-white text-black hover:bg-neutral-200 transition-all flex items-center gap-1.5 shadow-sm';
+                        btn.className = 'px-4 py-1.5 rounded text-xs font-bold bg-neutral-200 text-black hover:bg-neutral-300 transition-all flex items-center gap-1.5 shadow-sm';
                     } else {
                         btn.className = 'px-4 py-1.5 rounded text-xs font-bold bg-neutral-600 text-neutral-300 cursor-not-allowed transition-all flex items-center gap-1.5';
                     }
@@ -351,20 +398,27 @@ Object.assign(window.SettingsGeneral, {
     },
 
     async startPurgeProcess(retentionMonths) {
+        if (this._purging) return;
+        this._purging = true;
         const btn = document.getElementById('btn-do-purge');
+        const originalHtml = btn ? btn.innerHTML : '';
         if (btn) {
             btn.disabled = true;
             btn.innerHTML = '<svg class="animate-spin w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Memproses Backup &amp; VACUUM...</span>';
         }
 
-        Toast.info('Sedang membuat backup &amp; membersihkan histori...');
+        Toast.info('Sedang membuat backup & membersihkan histori...');
 
         try {
-            const res = await API.request('/api/v1/kasir/settings/database/purge-and-vacuum', {
+            const req = API.request('/api/v1/kasir/settings/database/purge-and-vacuum', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ retention_months: parseInt(retentionMonths, 10) })
             });
+            const res = await Promise.race([
+                req,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Pembersihan melebihi 3 menit. Cek log server.')), 180000))
+            ]);
 
             Modal.closeModal();
 
@@ -377,7 +431,18 @@ Object.assign(window.SettingsGeneral, {
                     ? Object.values(res.deleted_summary).reduce((a, b) => a + b, 0)
                     : 0;
 
-                Toast.success('Pembersihan &amp; pemeliharaan database berhasil diselesaikan!');
+                const vacuumFailed = res.vacuum_ok === false;
+                const warnHtml = vacuumFailed ? `
+                        <div class="p-2.5 bg-amber-950/40 border border-amber-800/60 rounded text-[11px] leading-relaxed text-amber-300">
+                            Optimasi ukuran (VACUUM) belum berhasil${res.vacuum_error ? ': ' + res.vacuum_error : ''}.
+                            Data sudah dibersihkan dan diarsipkan; ulangi pembersihan sekali lagi untuk menyusutkan file.
+                        </div>` : '';
+
+                if (vacuumFailed) {
+                    Toast.info('Data dibersihkan, tetapi optimasi ukuran belum berhasil. Coba lagi.');
+                } else {
+                    Toast.success('Pembersihan & pemeliharaan database berhasil diselesaikan!');
+                }
 
                 const tableRowsHtml = res.deleted_summary
                     ? Object.entries(res.deleted_summary).map(([tbl, count]) => `
@@ -422,6 +487,8 @@ Object.assign(window.SettingsGeneral, {
                             </div>
                         </div>
 
+                        ${warnHtml}
+
                         <div class="space-y-1.5">
                             <span class="text-[10px] text-neutral-400 uppercase font-bold tracking-wider">Rincian Data Yang Dibersihkan:</span>
                             <div class="bg-[#080808] border border-[#222] rounded overflow-hidden max-h-40 overflow-y-auto">
@@ -461,6 +528,12 @@ Object.assign(window.SettingsGeneral, {
         } catch (err) {
             Modal.closeModal();
             Toast.error('Terjadi kesalahan: ' + err.message);
+        } finally {
+            this._purging = false;
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
         }
     },
 });

@@ -102,9 +102,16 @@ const SettingsClientUpdate = {
         if (btnBroadcast) btnBroadcast.disabled = false;
     },
 
+    _setDropzoneBusy(busy) {
+        const zone = document.getElementById('client-update-dropzone');
+        if (!zone) return;
+        zone.classList.toggle('pointer-events-none', busy);
+        zone.classList.toggle('opacity-60', busy);
+    },
+
     uploadFile(file) {
         if (!file.name.toLowerCase().endsWith('.exe')) {
-            alert('File harus berformat biner Windows (.exe)');
+            Toast.error('File harus berformat biner Windows (.exe)');
             return;
         }
 
@@ -121,6 +128,7 @@ const SettingsClientUpdate = {
         if (filenameEl) filenameEl.innerText = file.name;
 
         this.isUploading = true;
+        this._setDropzoneBusy(true);
 
         const xhr = new XMLHttpRequest();
         xhr.open('POST', '/api/v1/kasir/settings/client-update/upload');
@@ -146,6 +154,7 @@ const SettingsClientUpdate = {
 
         xhr.onload = () => {
             this.isUploading = false;
+            this._setDropzoneBusy(false);
             resetFileInput();
             if (xhr.status >= 200 && xhr.status < 300) {
                 if (progressStatus) progressStatus.innerText = '✓ Biner berhasil disimpan ke server!';
@@ -161,20 +170,22 @@ const SettingsClientUpdate = {
                     const resp = JSON.parse(xhr.responseText);
                     if (resp.error) errText = resp.error;
                 } catch (_) {}
-                alert('Upload gagal: ' + errText);
+                Toast.error('Upload gagal: ' + errText);
                 if (progressContainer) progressContainer.classList.add('hidden');
             }
         };
 
         xhr.onerror = () => {
             this.isUploading = false;
+            this._setDropzoneBusy(false);
             resetFileInput();
-            alert('Terjadi kesalahan jaringan saat mengunggah file');
+            Toast.error('Terjadi kesalahan jaringan saat mengunggah file');
             if (progressContainer) progressContainer.classList.add('hidden');
         };
 
         xhr.onabort = () => {
             this.isUploading = false;
+            this._setDropzoneBusy(false);
             resetFileInput();
             if (progressContainer) progressContainer.classList.add('hidden');
         };
@@ -202,10 +213,10 @@ const SettingsClientUpdate = {
                 if (res && res.success) {
                     this.refresh();
                 } else {
-                    alert('Gagal menghapus: ' + (res.error || 'Unknown error'));
+                    Toast.error('Gagal menghapus: ' + (res.error || 'Unknown error'));
                 }
             })
-            .catch(err => alert('Error: ' + err.message));
+            .catch(err => Toast.error('Error: ' + err.message));
     },
 
     confirmBroadcast() {
@@ -213,12 +224,12 @@ const SettingsClientUpdate = {
         API.request('/api/v1/kasir/settings/client-update/broadcast', { method: 'POST', body: JSON.stringify({}) })
             .then(res => {
                 if (res && res.success) {
-                    alert(res.message);
+                    Toast.success(res.message || 'Sinyal update dikirim ke semua PC online.');
                 } else {
-                    alert('Gagal: ' + (res.error || 'Unknown error'));
+                    Toast.error('Gagal: ' + (res.error || 'Unknown error'));
                 }
             })
-            .catch(err => alert('Error: ' + err.message));
+            .catch(err => Toast.error('Error: ' + err.message));
     }
 };
 

@@ -77,15 +77,17 @@ Object.assign(window.SettingsGeneral, {
 
     async saveTimezone() {
         const val = document.getElementById('timezone-select').value;
-        try {
-            await API.request('/api/v1/kasir/settings/timezone', {
-                method: 'PUT',
-                body: JSON.stringify({ value: val })
-            });
-            Toast.success('Timezone berhasil diperbarui');
-        } catch (err) {
-            Toast.error('Gagal menyimpan timezone: ' + err.message);
-        }
+        await this._runSaveButton('btn-save-timezone', async () => {
+            try {
+                await API.request('/api/v1/kasir/settings/timezone', {
+                    method: 'PUT',
+                    body: JSON.stringify({ value: val })
+                });
+                Toast.success('Timezone berhasil diperbarui');
+            } catch (err) {
+                Toast.error('Gagal menyimpan timezone: ' + err.message);
+            }
+        });
     },
     switchKioskPill(view) {
         const views = [

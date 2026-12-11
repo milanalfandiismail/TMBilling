@@ -62,11 +62,11 @@ const SettingsScheduler = {
                     .replace(/border-\[#222\]/g, '')
                     .replace(/hover:bg-\[#1a1a1a\]/g, '')
                     .trim();
-                if (!pill.classList.contains('bg-white')) {
-                    pill.classList.add('bg-white', 'text-black', 'border-white', 'font-bold');
+                if (!pill.classList.contains('bg-neutral-200')) {
+                    pill.classList.add('bg-neutral-200', 'text-black', 'border-neutral-200', 'font-bold');
                 }
             } else {
-                pill.classList.remove('bg-white', 'text-black', 'border-white', 'font-bold');
+                pill.classList.remove('bg-neutral-200', 'text-black', 'border-neutral-200', 'font-bold');
                 if (!pill.classList.contains('text-neutral-400')) {
                     pill.classList.add('bg-[#141414]', 'text-neutral-400', 'border-[#222]', 'hover:bg-[#1a1a1a]', 'font-medium');
                 }
@@ -123,8 +123,8 @@ const SettingsScheduler = {
         if (sStatus) {
             sStatus.textContent = sEnabled ? 'Aktif' : 'Nonaktif';
             sStatus.className = sEnabled 
-                ? 'px-1.5 py-0.2 rounded text-[8px] sm:text-[9px] font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
-                : 'px-1.5 py-0.2 rounded text-[8px] sm:text-[9px] font-mono font-semibold bg-neutral-900 text-neutral-500 border border-neutral-800';
+                ? 'px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+                : 'px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-mono font-semibold bg-neutral-900 text-neutral-500 border border-neutral-800';
         }
 
         const sValEl = document.getElementById('scheduler-screenshot-value');
@@ -182,11 +182,7 @@ const SettingsScheduler = {
         const screenshotUnit = document.getElementById('scheduler-screenshot-unit')?.value;
 
         if (!backupValue || parseInt(backupValue) < 1 || !cleanupValue || parseInt(cleanupValue) < 1 || !screenshotValue || parseInt(screenshotValue) < 1) {
-            if (typeof Toast !== 'undefined') {
-                Toast.error('Semua nilai interval harus berupa angka positif.');
-            } else {
-                alert('Semua nilai interval harus berupa angka positif.');
-            }
+            Toast.error('Semua nilai interval harus berupa angka positif.');
             return;
         }
 
@@ -222,11 +218,7 @@ const SettingsScheduler = {
                 throw new Error(res?.message || 'Gagal menyimpan konfigurasi scheduler');
             }
         } catch (err) {
-            if (typeof Toast !== 'undefined') {
-                Toast.error('Gagal menyimpan scheduler: ' + (err.message || err));
-            } else {
-                alert('Gagal menyimpan scheduler: ' + (err.message || err));
-            }
+            Toast.error('Gagal menyimpan scheduler: ' + (err.message || err));
         } finally {
             if (btn) {
                 setTimeout(() => {

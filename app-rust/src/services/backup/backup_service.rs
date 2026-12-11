@@ -325,7 +325,17 @@ pub fn list(st: &AppState) -> Vec<Value> {
 
 /// Buat backup manual (`manual_backup_<ts>.zip`) dan kembalikan nama berkas.
 pub async fn create(st: &AppState, manual: bool) -> Result<String> {
-    let _write_guard = st.write().await;
+    let name = {
+        let _write_guard = st.write().await;
+        create_locked(st, manual).await?
+    };
+    upload_named(st, &name).await;
+    Ok(name)
+}
+
+/// Sama seperti `create`, tetapi pemanggil sudah memegang gerbang tulis.
+/// Jangan panggil `st.write()` lagi di dalam sini (mutex non-reentrant).
+pub async fn create_locked(st: &AppState, manual: bool) -> Result<String> {
     let prefix = if manual { MANUAL_PREFIX } else { "backup_" };
     let name = format!(
         "{prefix}{}.zip",
@@ -338,6 +348,12 @@ pub async fn create(st: &AppState, manual: bool) -> Result<String> {
     let _ = fs::remove_file(&tmp);
     zip_res?;
     logger::rec("SYSTEM", "DATABASE_BACKUP", &format!("File: {name}"));
+    Ok(name)
+}
+
+/// Unggah berkas backup yang sudah jadi ke semua provider cloud (tanpa memegang lock).
+pub async fn upload_named(st: &AppState, name: &str) {
+    let dest = dir(st).join(name);
     let (unggah, gagal) = super::cloud::upload(st, &dest).await;
     for nama in &unggah {
         logger::rec(
@@ -353,7 +369,6 @@ pub async fn create(st: &AppState, manual: bool) -> Result<String> {
             &format!("Gagal mengunggah ke {nama}"),
         );
     }
-    Ok(name)
 }
 
 /// Nama provider mengikuti Python: Discord Webhook / WebDAV / Google Drive / NAS.
