@@ -44,30 +44,14 @@ const CompactGrid = {
         });
 
         container.innerHTML = html;
-        this.renderStatusFilters(data);
+        this.renderTips();
     },
 
-    renderStatusFilters(data) {
+    renderTips() {
         const el = document.getElementById('dashboard-status-filters');
-        if (!el || !data) return;
-        const all = (data.pc_list || []).filter(p => Dashboard.activeGrup === 'semua' || p.grup === Dashboard.activeGrup);
-        const cur = Dashboard.activeStatusFilter || 'semua';
-        const items = [
-            { id: 'semua', label: 'Semua', count: all.length, cls: 'bg-neutral-100 text-black border-neutral-100' },
-            { id: 'aktif', label: 'Aktif', count: all.filter(p => Dashboard.matchesStatusFilter(p, 'aktif')).length, cls: 'bg-sky-500/20 text-sky-300 border-sky-500/50' },
-            { id: 'kosong', label: 'Kosong', count: all.filter(p => Dashboard.matchesStatusFilter(p, 'kosong')).length, cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' },
-            { id: 'hampir_habis', label: 'Hampir Habis ≤5m', count: all.filter(p => Dashboard.matchesStatusFilter(p, 'hampir_habis')).length, cls: 'bg-amber-500/20 text-amber-300 border-amber-500/50' },
-            { id: 'offline', label: 'Offline', count: all.filter(p => Dashboard.matchesStatusFilter(p, 'offline')).length, cls: 'bg-rose-500/20 text-rose-300 border-rose-500/50' }
-        ];
-        const filtersHtml = items.map(it => {
-            const active = cur === it.id;
-            const style = active ? `${it.cls} font-extrabold` : 'bg-[#121212] text-neutral-400 border-[#222] hover:border-neutral-500 hover:text-neutral-200';
-            return `<button type="button" onclick="Dashboard.setStatusFilter('${it.id}')" class="px-2 py-1 text-[10px] sm:px-2.5 sm:py-1 sm:text-[11px] md:px-3 md:py-1.5 md:text-xs lg:px-2.5 lg:py-1 lg:text-[11px] xl:px-3 xl:py-1.5 xl:text-xs 2xl:px-3 2xl:py-1.5 2xl:text-xs rounded font-semibold border transition-all flex items-center gap-1.5 whitespace-nowrap ${style}">
-                <span>${it.label}</span><span class="font-mono opacity-80">(${it.count})</span>
-            </button>`;
-        }).join('');
+        if (!el) return;
         const keyCls = 'text-amber-300 font-semibold';
-        el.innerHTML = `<div class="flex flex-wrap items-center gap-1.5 sm:gap-2">${filtersHtml}</div>
+        el.innerHTML = `
             <div class="hidden lg:inline-flex lg:self-start 2xl:self-auto lg:flex-wrap 2xl:flex-nowrap lg:items-center lg:gap-x-2 lg:gap-y-1 lg:px-2.5 lg:py-1 lg:text-[11px] xl:gap-x-2.5 xl:px-3 xl:py-1 xl:text-xs 2xl:gap-x-2.5 2xl:px-3 2xl:py-1.5 2xl:text-xs rounded border-l-2 border-amber-400 bg-amber-500/10 select-none pointer-events-none text-neutral-300">
                 <span class="text-amber-400 font-bold uppercase tracking-wider lg:text-[10px] xl:text-[11px] 2xl:text-[11px]">Tips:</span>
                 <span class="whitespace-nowrap"><span class="${keyCls}">Klik Kiri / Kanan PC</span> = Menu</span>

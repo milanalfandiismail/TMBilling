@@ -9,7 +9,6 @@ const Dashboard = {
     refreshInterval: null,
     isSidebarMini: false,
     activeGrup: 'semua',
-    activeStatusFilter: 'semua',
     _dragSource: null,
     lastData: null,
     _currentPcId: null,
@@ -62,28 +61,6 @@ const Dashboard = {
         if (this.lastData) {
             this._render(this.lastData, true);
         }
-    },
-
-    setStatusFilter(status) {
-        this.activeStatusFilter = status || 'semua';
-        if (this.lastData) {
-            this._render(this.lastData, true);
-        }
-    },
-
-    matchesStatusFilter(pc, filter = this.activeStatusFilter) {
-        if (!filter || filter === 'semua') return true;
-        if (filter === 'aktif') return pc.status === 'terpakai';
-        if (filter === 'kosong') return pc.status === 'kosong';
-        if (filter === 'hampir_habis') {
-            return pc.status === 'terpakai' && pc.sesi_detail &&
-                pc.sesi_detail.tipe !== 'unlimited' && pc.sesi_detail.tipe !== 'admin' &&
-                Number(pc.sesi_detail.sisa_detik || 0) > 0 && Number(pc.sesi_detail.sisa_detik || 0) <= 300;
-        }
-        if (filter === 'offline') {
-            return pc.status_koneksi === 'offline' || pc.status_koneksi === 'no_heartbeat';
-        }
-        return true;
     },
 
     showDetail(pcId) {
@@ -368,12 +345,7 @@ const Dashboard = {
 
         const prev = previousData || this._prevRenderedData || this.lastData;
         const hasRenderedCards = Boolean(document.querySelector('.pc-card-item'));
-        const filterKey = this.activeStatusFilter === 'semua'
-            ? 'semua'
-            : `${this.activeStatusFilter}:${(data.pc_list || []).filter(p => this.matchesStatusFilter(p)).map(p => p.id).join(',')}`;
-        const filterChanged = this._lastFilterKey !== filterKey;
-        this._lastFilterKey = filterKey;
-        const structureChanged = forceFull || !hasRenderedCards || filterChanged || this._hasStructureChanged(prev, data);
+        const structureChanged = forceFull || !hasRenderedCards || this._hasStructureChanged(prev, data);
 
         if (structureChanged) {
             this.render(data);
@@ -394,7 +366,6 @@ const Dashboard = {
         this.updateStats();
 
         // Live In-Place Sync ke modal detail PC dan modal tambah waktu jika sedang terbuka
-        if (this.renderStatusFilters) this.renderStatusFilters(data);
         if (typeof DashboardDetailModal !== 'undefined' && DashboardDetailModal.syncLive) {
             DashboardDetailModal.syncLive(data.pc_list);
         }
