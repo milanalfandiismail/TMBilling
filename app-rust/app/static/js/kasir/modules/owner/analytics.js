@@ -9,7 +9,7 @@ const OwnerAnalytics = {
         return this.load(true);
     },
 
-    async load(isSilent = false) {
+    async load(isSilent = false, force = false) {
         const s = document.getElementById('filter-start');
         const e = document.getElementById('filter-end');
         if (!s.value || !e.value) {
@@ -30,6 +30,7 @@ const OwnerAnalytics = {
 
         try {
             const p = new URLSearchParams({start: s.value, end: e.value});
+            if (force) p.set('refresh', '1');
             const res = await API.request('/api/v1/kasir/dashboard/analytics?' + p);
             if (!res.success) throw new Error(res.error);
             const d = res.data;

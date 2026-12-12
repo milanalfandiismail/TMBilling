@@ -70,6 +70,7 @@ pub fn router(state: Arc<AppState>) -> Router {
 
     Router::new()
         .route("/api/health", get(health::health))
+        .route("/api/v1/public/health", get(health::health))
         .merge(app_routes::client_api_routes())
         .merge(app_routes::publik_routes())
         .merge(monitor)

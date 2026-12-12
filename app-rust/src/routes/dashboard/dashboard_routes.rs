@@ -38,7 +38,8 @@ pub async fn analytics(
     if let Err(res) = admin_only(&kasir) {
         return res;
     }
-    match owner::analytics::analytics(&state, q.get("start").map(String::as_str), q.get("end").map(String::as_str)).await {
+    let refresh = q.get("refresh").map(|v| v == "1" || v == "true").unwrap_or(false);
+    match owner::analytics::analytics(&state, q.get("start").map(String::as_str), q.get("end").map(String::as_str), refresh).await {
         Ok(data) => http::json(200, json!({"success": true, "data": data})),
         Err(pesan) => http::json(400, json!({"success": false, "error": pesan})),
     }

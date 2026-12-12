@@ -53,7 +53,11 @@ path = "tests/contract/sesi_test.rs"
 
 [[test]]
 name = "master_data_test"
+
 path = "tests/contract/master_data_test.rs"
+[[test]]
+name = "money_flow_test"
+path = "tests/contract/money_flow_test.rs"
 
 [dependencies]
 printpdf = "0.7"

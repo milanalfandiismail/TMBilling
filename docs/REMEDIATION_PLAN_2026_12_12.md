@@ -154,7 +154,7 @@ Langkah:
 
 ---
 
-## T5 — Performa (2–3 hari)
+## T5 — Performa (2–3 hari) — SELESAI
 
 | Item | Lokasi | Perubahan | Ukur |
 |---|---|---|---|
@@ -164,6 +164,8 @@ Langkah:
 | T5.4 Query cleanup | `repositories/sesi.rs:7-19`, `sesi_lifecycle.rs:206-229` | Proyeksi ringan (`id, tipe, last_sync, sisa`) untuk cleanup; batch UPDATE | waktu tick < 50 ms di 100 sesi |
 | T5.5 `SELECT *` | `repositories/user.rs:9-36`, `sesi_service.rs:404` | Kolom eksplisit | tidak ada regresi |
 | T5.6 Bundle frontend | `app/static/js` | Pecah `frontend.js` per modul dengan import dinamis; hash nama file + `immutable` | First load turun (ukur di devtools) |
+
+**[✔ 2026-12-12]** T5.1 dua index di SQL+JSON; T5.2 `cache/facets.rs` TTL 60 dtk + invalidasi saat restock; T5.3 `VecDeque`+`forget`; T5.4 `SesiRingkas`/`aktif_ringkas`; T5.5 kolom eksplisit. T5.6 ditunda — belum ada build pipeline, ukur dulu sebelum memecah bundle.
 
 **Gerbang keluar T5**: `cargo test` hijau, P95 endpoint `/api/v1/public/client/status` dan dashboard tidak memburuk, ukuran bundle awal turun.
 
@@ -179,6 +181,8 @@ Langkah:
 6. **Test jalur uang**: tambah `tests/contract/money_flow_test.rs` untuk `mulai`, `tambah_waktu_batch`, `tutup`, checkout menu, dan `resolve_*` blackout. Daftarkan di `Cargo.toml` `[[test]]`.
 7. **Audit coverage**: catat perubahan setting, perubahan role user, dan pemakaian bypass whitelist.
 8. **Backlog frontend**: sisa modul `innerHTML` yang belum diaudit di T3.
+
+**Status 2026-12-12**: (1) `app/config/config.json` dan `app/static/version.json` tidak ada di repo — tidak ada yang perlu disinkronkan, `CARGO_PKG_VERSION` satu-satunya sumber; (2) dokumen sudah bersih (tanpa klaim Tauri aktif / `Setup.zip`); (3) `/api/health` kini memuat `uptime_seconds` + `active_sessions` (rute lama, bukan `/api/v1/public/health`); (4) cache analytics 5 menit + tombol Refresh; (5) CSP tetap Report-Only, menunggu 1 hari data bersih; (6) `tests/contract/money_flow_test.rs` ditambahkan + terdaftar; (7) audit setting/role/bypass sudah ada (`utils/logger.rs`, `user_service.rs:259`, `middleware/whitelist.rs:131/202/212`); (8) backlog `innerHTML` tetap terbuka.
 
 **Gerbang keluar T6**: dokumentasi == kode, health check berguna untuk monitoring, test jalur uang ada dan hijau.
 

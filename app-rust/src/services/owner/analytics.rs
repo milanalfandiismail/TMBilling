@@ -22,7 +22,7 @@ fn hari_lokal(raw: Option<&str>, tzname: &str) -> Option<NaiveDate> {
     )
 }
 
-pub async fn analytics(st: &AppState, start: Option<&str>, end: Option<&str>) -> Result<Value, String> {
+pub async fn analytics(st: &AppState, start: Option<&str>, end: Option<&str>, refresh: bool) -> Result<Value, String> {
     let tzname = settings_service::get_or(st, "timezone", time::DEFAULT_TZ).await;
     let hari_ini = time::today_local(&tzname);
     let akhir = match end {
@@ -38,6 +38,13 @@ pub async fn analytics(st: &AppState, start: Option<&str>, end: Option<&str>) ->
     }
     if (akhir - awal).num_days() > 366 {
         return Err("Rentang tanggal maksimal 366 hari".into());
+    }
+
+    let kunci = format!("{}|{}", awal, akhir);
+    if !refresh {
+        if let Some(cached) = st.analytics_cache.get(&kunci) {
+            return Ok(cached);
+        }
     }
 
     // Batas query UTC: tengah malam lokal tanggal awal sampai sehari setelah tanggal akhir.
@@ -191,12 +198,15 @@ pub async fn analytics(st: &AppState, start: Option<&str>, end: Option<&str>) ->
         0.0
     };
 
-    Ok(json!({
+    let hasil = json!({
         "pendapatan_harian": {"labels": labels, "billing": billing, "kantin": kantin},
         "heatmap_jam_sibuk": {"labels": jam_labels, "data": jam_data},
         "member_trend": {"labels": labels, "baru": baru, "kadaluarsa": keluar},
         "top_paket": {"labels": paket_labels, "data": paket_data, "colors": paket_warna},
         "pendapatan_per_kasir": {"labels": kasir_labels, "data": kasir_data},
         "refund_rate": {"total": total, "refund": refund, "refund_rate": rate},
-    }))
+    });
+
+    st.analytics_cache.set(&kunci, hasil.clone());
+    Ok(hasil)
 }
