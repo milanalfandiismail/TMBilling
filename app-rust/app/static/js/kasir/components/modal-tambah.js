@@ -143,8 +143,8 @@ const TambahModal = {
 
             const titleHeader = this.isBatch ? `Tambah Waktu Bersama (${this.pcList.length} Sesi)` : 'Tambah Waktu Sesi';
             const subTitleHeader = this.isBatch 
-                ? `${this.pcList.length} PC Aktif &middot; ${grupName}`
-                : `${pcKode} &middot; <span class="text-neutral-300 font-bold">${targetName}</span> &middot; ${grupName}`;
+                ? `${this.pcList.length} PC Aktif &middot; ${Utils.escapeHtml(grupName)}`
+                : `${pcKode} &middot; <span class="text-neutral-300 font-bold">${Utils.escapeHtml(targetName)}</span> &middot; ${Utils.escapeHtml(grupName)}`;
 
             const targetDisplayCard = this.isBatch ? `
                 <div class="bg-[#171717] border border-[#262626] rounded p-3.5 sm:p-4 space-y-2">
@@ -168,7 +168,7 @@ const TambahModal = {
                             ${this._sesiInfo?.tipe === 'member' ? 'MEMBER' : 'GUEST'}
                         </span>
                     </div>
-                    <div class="font-bold text-xs lg:max-xl:text-sm xl:text-base text-neutral-100 mt-1 break-words font-mono">${targetName}</div>
+                    <div class="font-bold text-xs lg:max-xl:text-sm xl:text-base text-neutral-100 mt-1 break-words font-mono">${Utils.escapeHtml(targetName)}</div>
                     
                     <div class="border-t border-[#262626] my-2.5"></div>
                     

@@ -96,7 +96,7 @@ const MemberModal = {
                                     </div>
                                     <div>
                                         <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">Nama Lengkap</div>
-                                        <div class="font-bold text-neutral-200">${member.nama_lengkap || '-'}</div>
+                                        <div class="font-bold text-neutral-200">${Utils.escapeHtml(member.nama_lengkap || '-')}</div>
                                     </div>
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-[#1c1c1c]">

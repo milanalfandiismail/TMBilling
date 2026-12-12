@@ -6,6 +6,7 @@ use axum::middleware::Next;
 use axum::response::Response;
 
 /// CSP report-only: tidak memblokir selama fase audit, hanya mencatat pelanggaran.
+/// Enforce ditahan: `app/templates` masih memakai 200+ `onclick=` dan blok `<script>` inline.
 pub const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
 const CSP_HEADER: header::HeaderName =

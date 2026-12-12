@@ -264,8 +264,8 @@ const Member = {
                             ${username.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                            <div class="font-bold text-neutral-200 text-sm">${username}</div>
-                            <div class="text-[11px] text-neutral-500">${m.nama_lengkap || '-'}</div>
+                            <div class="font-bold text-neutral-200 text-sm">${Utils.escapeHtml(username)}</div>
+                            <div class="text-[11px] text-neutral-500">${Utils.escapeHtml(m.nama_lengkap || '-')}</div>
                         </div>
                     </div>
                     <span class="text-[10px] px-2 py-0.5 rounded font-bold uppercase" style="background-color: ${m.grup_warna}20; color: ${m.grup_warna}; border: 1px solid ${m.grup_warna}40;">

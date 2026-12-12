@@ -184,6 +184,8 @@ Langkah:
 
 **Status 2026-12-12**: (1) `app/config/config.json` dan `app/static/version.json` tidak ada di repo — tidak ada yang perlu disinkronkan, `CARGO_PKG_VERSION` satu-satunya sumber; (2) dokumen sudah bersih (tanpa klaim Tauri aktif / `Setup.zip`); (3) `/api/health` kini memuat `uptime_seconds` + `active_sessions` (rute lama, bukan `/api/v1/public/health`); (4) cache analytics 5 menit + tombol Refresh; (5) CSP tetap Report-Only, menunggu 1 hari data bersih; (6) `tests/contract/money_flow_test.rs` ditambahkan + terdaftar; (7) audit setting/role/bypass sudah ada (`utils/logger.rs`, `user_service.rs:259`, `middleware/whitelist.rs:131/202/212`); (8) backlog `innerHTML` tetap terbuka.
 
+**Status 2026-12-12 (lanjutan)**: (5) CSP **tidak di-enforce**: `app/templates` masih memakai 200+ `onclick=` (23 file), 39 `onchange=`, 11 `onsubmit=`, dan blok `<script>` inline — enforce akan mematikan seluruh UI; tetap Report-Only sampai handler dipindah ke `addEventListener`. (8) audit `innerHTML` tahap 2: `member/index.js` (`username`, `nama_lengkap`), `member_modal.js` (`nama_lengkap`), `struk_preview.js` (`r.keterangan`), `grup/index.js` (argumen `onclick` → JSON+escape), `modal-tambah.js` (`targetName`, `grupName`) — sudah di-escape dan lolos `node --check`.
+
 **Gerbang keluar T6**: dokumentasi == kode, health check berguna untuk monitoring, test jalur uang ada dan hijau.
 
 ---

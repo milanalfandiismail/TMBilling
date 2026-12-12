@@ -132,7 +132,7 @@ const StrukPreview = {
 
         const rincianHtml = (data.rincian || []).map(r =>
             `<div style="margin-bottom:6px;">
-                <div style="font-weight:bold;">${r.keterangan}</div>
+                <div style="font-weight:bold;">${escape(r.keterangan)}</div>
                 <div style="font-size:10px;margin:2px 0;">${data.tipe === 'kantin' ? 'Jumlah: ' + r.durasi : r.durasi + ' menit'}</div>
                 <div style="font-weight:bold;">${Utils.formatRupiah(r.harga)}</div>
             </div>`
