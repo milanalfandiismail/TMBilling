@@ -306,6 +306,55 @@ async fn tambah_waktu_batch_menambah_durasi_sekali_commit() {
 }
 
 #[tokio::test]
+async fn tambah_waktu_bersamaan_tidak_kehilangan_durasi() {
+    let (_dir, st) = state("tambah_race").await;
+    let (cookies, csrf) = admin_session(st.clone()).await;
+    let (paket_id, _pc_id) = siapkan(st.clone(), &cookies, &csrf).await;
+    let (sesi_id, _) = buka_guest(st.clone(), &cookies, &csrf, paket_id).await;
+
+    let kirim = |req: &'static str| {
+        let st = st.clone();
+        let cookies = cookies.clone();
+        let csrf = csrf.clone();
+        async move {
+            send(
+                st,
+                "POST",
+                "/api/v1/kasir/sesi/tambah-waktu-batch",
+                &cookies,
+                Some(&csrf),
+                Some(json!({
+                    "sesi_ids": [sesi_id],
+                    "selections": [{"paket_id": paket_id, "qty": 1}],
+                    "metode_pembayaran": "Tunai",
+                    "client_request_id": req
+                })),
+            )
+            .await
+        }
+    };
+
+    let (a, b) = tokio::join!(kirim("race-a"), kirim("race-b"));
+    assert_eq!(a.status, StatusCode::OK, "{}", a.body);
+    assert_eq!(b.status, StatusCode::OK, "{}", b.body);
+
+    let durasi = hitung(
+        &st,
+        "SELECT durasi_beli_menit FROM sesi WHERE id = ?",
+        sesi_id,
+    )
+    .await;
+    assert_eq!(durasi, 180, "satu tambahan hilang saat dua permintaan bersamaan");
+    let menit = hitung(
+        &st,
+        "SELECT COALESCE(SUM(menit), 0) FROM transaksi WHERE sesi_id = ? AND jenis = 'tambah_waktu_guest'",
+        sesi_id,
+    )
+    .await;
+    assert_eq!(menit, 120);
+}
+
+#[tokio::test]
 async fn refund_paket_memotong_durasi_dan_menandai_refund() {
     let (_dir, st) = state("refund").await;
     let (cookies, csrf) = admin_session(st.clone()).await;

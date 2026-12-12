@@ -251,10 +251,11 @@ Test baru:
 
 - `app-rust/tests/unit/scheduler_test.rs` — `flush_uptime_tidak_menulis_ganda_dan_delta_bertahan_saat_gagal`.
 - `app-rust/tests/contract/sesi_test.rs` — `kandidat_blackout_mengabaikan_sesi_admin`.
+- `app-rust/tests/contract/sesi_test.rs` — `tambah_waktu_bersamaan_tidak_kehilangan_durasi` (dua request paralel, durasi akhir 180, total transaksi 120 menit).
 
 Verifikasi: `cargo check --all-targets` bersih; `scheduler_test`, `sesi_test`, `client_agent_test`, `ops_test`, `report_test` hijau. T1.1 belum punya test konkurensi otomatis — masuk uji manual gerbang T1.
 
-Temuan sampingan: kolom `sesi.is_blackout_suspect` bertipe `BOOLEAN DEFAULT '0'` sehingga baris yang mengandalkan default tersimpan sebagai teks `'0'` dan tidak cocok dengan `= 0`. Semua jalur produksi mengisi kolom ini eksplisit, jadi tidak berbahaya sekarang, tapi layak dirapikan di T6.
+Temuan sampingan: kolom `sesi.is_blackout_suspect` sempat dicatat bertipe `BOOLEAN DEFAULT '0'`. Verifikasi ulang 2026-12-12: `migrations/0001_schema_head.sql:14` dan `migrations/0001_schema.json:1247` menyatakan `is_blackout_suspect BOOLEAN` **tanpa DEFAULT**, dan semua `INSERT` mengisi kolom ini eksplisit (`src/services/sesi/sesi_service.rs:50`, `src/services/blackout/blackout_service.rs:260`). Tidak ada yang perlu diubah.
 
 ## 7. Log Implementasi T2 — 12 Des 2026
 
