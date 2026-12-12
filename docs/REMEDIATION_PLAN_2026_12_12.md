@@ -133,22 +133,22 @@ Langkah:
 
 ---
 
-## T4 — Backup & I/O (2 hari)
+## T4 — Backup & I/O (2 hari) — SELESAI
 
 ### T4.1 Backoff backup otomatis
 - **Lokasi**: `app-rust/src/scheduler.rs:56-60`; `app-rust/src/services/backup/cloud.rs:132-140`.
 - **Perubahan**: simpan `last_attempt_at` + `last_error` di state (atau file JSON kecil); jangan coba lagi sebelum 10 menit setelah gagal; permukaan status "provider gagal" ke halaman backup. Untuk Discord >24 MB, tandai `false` dengan alasan eksplisit, bukan hanya pesan webhook.
-- **Test**: unit test `latest_age_hours` + logika backoff murni.
+- **Test**: unit test `latest_age_hours` + logika backoff murni. **[✔ 2026-12-12]** `AutoStatus` di `state.rs`, `backup_service::auto_run`, status `auto` di halaman backup, Discord >24 MB mengembalikan error eksplisit; test backoff di `backup_service_tests.rs`.
 
 ### T4.2 I/O sinkron di jalur async
 - **Lokasi**: `services/game/game_service.rs:35-43`, `services/menu/menu_service.rs:77-90`, `services/tutorial/tutorial_service.rs:231-275`, `routes/settings/migration_routes.rs:86-127`, `services/monitor/screenshot.rs:42`, `routes/server_monitor/server_monitor_routes.rs:41`.
-- **Perubahan**: `tokio::fs` untuk operasi kecil; `spawn_blocking` untuk zip/backup/scan direktori. Hapus `block_in_place` di server monitor, ganti `tokio::fs::read_to_string`.
+- **Perubahan**: `tokio::fs` untuk operasi kecil; `spawn_blocking` untuk zip/backup/scan direktori. Hapus `block_in_place` di server monitor, ganti `tokio::fs::read_to_string`. **[✔ 2026-12-12]** game/menu/tutorial/migration/screenshot/server-monitor dipindah ke async; bonus perbaikan bug: `menit_pause_total` kini diperhitungkan di `Sesi`/`sisa.rs`/`MENIT_TERPAKAI_SQL` (test `landing_gmaps_specs_dan_pc_status` hijau).
 - **Batas tahap**: jangan sentuh `backup_service.rs` (sudah `spawn_blocking`) kecuali streaming di T4.3.
 
 ### T4.3 Streaming upload backup
 - **Lokasi**: `services/backup/cloud.rs:125-186`.
 - **Perubahan**: hindari `std::fs::read` penuh + body multipart di memori; kirim file sebagai stream (`ureq` reader) atau kurangi ke satu salinan. Untuk NAS tetap `std::fs::copy` (murah).
-- **Acceptance**: backup 200 MB tidak menaikkan RSS > 300 MB.
+- **Acceptance**: backup 200 MB tidak menaikkan RSS > 300 MB. **[✔ 2026-12-12]** `Target::upload` streaming via `send_streamed`; tanpa `std::fs::read` penuh.
 
 **Gerbang keluar T4**: backup manual & otomatis sukses, gagal provider tidak retry tiap menit.
 

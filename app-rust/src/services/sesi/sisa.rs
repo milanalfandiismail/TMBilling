@@ -17,6 +17,8 @@ pub struct BasisSisa<'a> {
     pub selesai_pada: Option<&'a str>,
     pub waktu_mulai_sesi: Option<&'a str>,
     pub durasi_beli_menit: i64,
+    /// Menit yang dikembalikan akibat pause blackout.
+    pub menit_pause_total: i64,
     pub waktu_tersimpan_awal: i64,
     pub member_waktu_tersimpan: Option<i64>,
 }
@@ -49,7 +51,8 @@ pub fn hitung_sisa_pada(b: &BasisSisa<'_>, acuan: NaiveDateTime) -> i64 {
         b.durasi_beli_menit
     };
     let terpakai = (acuan - awal).num_seconds() / 60;
-    (modal - terpakai).max(0)
+    // Modal ditambah pause: menit selama blackout tidak dipakai.
+    (modal + b.menit_pause_total - terpakai).max(0)
 }
 
 /// Menit terpakai efektif sampai `selesai_pada` (atau `now` bila berjalan).
@@ -61,7 +64,8 @@ pub fn menit_terpakai(b: &BasisSisa<'_>, now: NaiveDateTime) -> i64 {
     };
     let Some(awal) = awal else { return 0 };
     let akhir = dt(b.selesai_pada).unwrap_or(now);
-    ((akhir - awal).num_seconds() / 60).max(0)
+    let raw = ((akhir - awal).num_seconds() / 60).max(0);
+    (raw - b.menit_pause_total).max(0)
 }
 
 /// Sisa menit real-time (dipakai dashboard & daftar sesi).
@@ -72,7 +76,8 @@ pub fn sisa_menit(b: &BasisSisa<'_>, now: NaiveDateTime) -> i64 {
     if let Some(awal) = dt(b.waktu_mulai_sesi) {
         if b.waktu_tersimpan_awal > 0 {
             let akhir = dt(b.selesai_pada).unwrap_or(now);
-            let terpakai = ((akhir - awal).num_seconds() / 60).max(0);
+            let raw = ((akhir - awal).num_seconds() / 60).max(0);
+            let terpakai = (raw - b.menit_pause_total).max(0);
             return (b.waktu_tersimpan_awal - terpakai).max(0);
         }
     }
@@ -85,7 +90,8 @@ pub fn sisa_detik(b: &BasisSisa<'_>, now: NaiveDateTime) -> i64 {
         return b.member_waktu_tersimpan.unwrap_or(0) * 60;
     };
     let akhir = dt(b.selesai_pada).unwrap_or(now);
-    let terpakai = (akhir - awal).num_seconds().max(0);
+    let raw = (akhir - awal).num_seconds().max(0);
+    let terpakai = (raw - b.menit_pause_total * 60).max(0);
     let dasar = if b.tipe == "guest" {
         b.durasi_beli_menit * 60
     } else if b.waktu_tersimpan_awal > 0 {
@@ -112,6 +118,7 @@ mod tests {
             selesai_pada: None,
             waktu_mulai_sesi: None,
             durasi_beli_menit: durasi,
+            menit_pause_total: 0,
             waktu_tersimpan_awal: 0,
             member_waktu_tersimpan: None,
         }
@@ -133,6 +140,7 @@ mod tests {
             selesai_pada: None,
             waktu_mulai_sesi: Some("2025-01-01 10:00:00"),
             durasi_beli_menit: 0,
+            menit_pause_total: 0,
             waktu_tersimpan_awal: 30,
             member_waktu_tersimpan: Some(30),
         };
@@ -148,6 +156,7 @@ mod tests {
             selesai_pada: None,
             waktu_mulai_sesi: Some("2025-01-01 10:00:00"),
             durasi_beli_menit: 60,
+            menit_pause_total: 0,
             waktu_tersimpan_awal: 0,
             member_waktu_tersimpan: Some(45),
         };

@@ -6,7 +6,7 @@ use crate::models::sesi::Sesi;
 
 const SELECT: &str = "SELECT s.id, s.tipe, s.member_id, s.user_id, s.pc_id, s.paket_id, \
     s.sesi_asal_id, s.nama_guest, s.token_sesi, s.mulai_pada, s.selesai_pada, \
-    s.durasi_beli_menit, s.total_bayar, s.status, s.is_admin, s.waktu_mulai_sesi, \
+    s.durasi_beli_menit, s.menit_pause_total, s.total_bayar, s.status, s.is_admin, s.waktu_mulai_sesi, \
     s.waktu_tersimpan_awal, s.last_sync, s.sisa_menit_saat_mati, \
     s.is_blackout_suspect, s.is_blackout_resolved, s.waktu_resolved, s.is_afk, s.afk_pin, \
     s.afk_sejak, pc.kode AS pc_kode, pc.grup_id AS pc_grup_id, g.nama AS pc_grup_nama, \

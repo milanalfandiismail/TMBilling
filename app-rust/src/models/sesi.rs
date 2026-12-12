@@ -21,6 +21,7 @@ pub struct Sesi {
     pub mulai_pada: Option<String>,
     pub selesai_pada: Option<String>,
     pub durasi_beli_menit: i64,
+    pub menit_pause_total: i64,
     pub total_bayar: i64,
     pub status: String,
     pub is_admin: bool,
@@ -61,6 +62,7 @@ impl Sesi {
             selesai_pada: self.selesai_pada.as_deref(),
             waktu_mulai_sesi: self.waktu_mulai_sesi.as_deref(),
             durasi_beli_menit: self.durasi_beli_menit,
+            menit_pause_total: self.menit_pause_total,
             waktu_tersimpan_awal: self.waktu_tersimpan_awal,
             member_waktu_tersimpan: self.member_waktu_tersimpan,
         }

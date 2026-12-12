@@ -4,6 +4,7 @@
 use crate::services::settings::settings_service as settings;
 use crate::state::AppState;
 use serde_json::{json, Value};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -79,24 +80,58 @@ async fn targets(st: &AppState) -> Vec<Target> {
     out
 }
 
-fn multipart(boundary: &str, fields: &[(&str, &str)], file: Option<(&Path, &[u8])>) -> Vec<u8> {
-    let mut body: Vec<u8> = Vec::new();
+fn multipart_head(boundary: &str, fields: &[(&str, &str)], nama_berkas: Option<&str>) -> Vec<u8> {
+    let mut head: Vec<u8> = Vec::new();
     for (k, v) in fields {
-        body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n").as_bytes());
+        head.extend_from_slice(
+            format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n")
+                .as_bytes(),
+        );
     }
-    if let Some((path, bytes)) = file {
-        let name = path.file_name().unwrap_or_default().to_string_lossy();
-        body.extend_from_slice(
+    if let Some(nama) = nama_berkas {
+        head.extend_from_slice(
             format!(
-                "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\nContent-Type: application/zip\r\n\r\n"
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{nama}\"\r\nContent-Type: application/zip\r\n\r\n"
             )
             .as_bytes(),
         );
-        body.extend_from_slice(bytes);
-        body.extend_from_slice(b"\r\n");
     }
-    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+    head
+}
+
+fn multipart_footer(boundary: &str) -> Vec<u8> {
+    format!("\r\n--{boundary}--\r\n").into_bytes()
+}
+
+fn multipart(boundary: &str, fields: &[(&str, &str)], file: Option<(&Path, &[u8])>) -> Vec<u8> {
+    let nama = file.map(|(path, _)| {
+        path.file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string()
+    });
+    let mut body = multipart_head(boundary, fields, nama.as_deref());
+    if let Some((_, bytes)) = file {
+        body.extend_from_slice(bytes);
+        body.extend_from_slice(&multipart_footer(boundary));
+    } else {
+        body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+    }
     body
+}
+
+/// Rangkai head + isi berkas + tail menjadi satu aliran tanpa menyalin arsip ke memori.
+fn send_streamed(req: ureq::Request, head: &[u8], path: &Path, tail: &[u8]) -> Result<(), String> {
+    let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let ukuran = file.metadata().map_err(|e| e.to_string())?.len();
+    let total = head.len() as u64 + ukuran + tail.len() as u64;
+    let body = std::io::Cursor::new(head.to_vec())
+        .chain(file)
+        .chain(std::io::Cursor::new(tail.to_vec()));
+    req.set("Content-Length", &total.to_string())
+        .send(body)
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }
 
 fn webhook_post(agent: &ureq::Agent, url: &str, isi: &str) -> bool {
@@ -122,34 +157,35 @@ fn gdrive_token(agent: &ureq::Agent, id: &str, secret: &str, refresh: &str) -> O
 }
 
 impl Target {
-    fn upload(&self, path: &Path) -> bool {
-        let Ok(bytes) = std::fs::read(path) else {
-            return false;
-        };
+    fn upload(&self, path: &Path) -> Result<(), String> {
         let nama = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+        let ukuran = std::fs::metadata(path).map_err(|e| e.to_string())?.len();
         let agent = agent();
         match self {
             Target::Webhook(url) => {
-                if bytes.len() as u64 > BATAS_DISCORD {
+                if ukuran > BATAS_DISCORD {
                     let pesan = format!(
                         "⚠️ **TMBilling Backup Alert**\nDatabase backup file (`{nama}`) is too large for Discord attachment ({:.2}MB). Please download it manually from the cashier dashboard.",
-                        bytes.len() as f64 / (1024.0 * 1024.0)
+                        ukuran as f64 / (1024.0 * 1024.0)
                     );
                     let _ = webhook_post(&agent, url, &pesan);
-                    return false;
+                    return Err(format!(
+                        "berkas {:.2} MB melebihi batas 24 MB Discord",
+                        ukuran as f64 / (1024.0 * 1024.0)
+                    ));
                 }
                 let boundary = format!("----tm{}", hex::encode(rand::random::<[u8; 8]>()));
-                let body = multipart(
+                let head = multipart_head(
                     &boundary,
                     &[("content", &format!("📅 **TMBilling Auto-Backup**\nFile: `{nama}`"))],
-                    Some((path, &bytes)),
+                    Some(&nama),
                 );
-                agent
+                let tail = multipart_footer(&boundary);
+                let req = agent
                     .post(url)
-                    .set("Content-Type", &format!("multipart/form-data; boundary={boundary}"))
                     .set("User-Agent", "TMBilling-Backup-Agent/1.0")
-                    .send_bytes(&body)
-                    .is_ok()
+                    .set("Content-Type", &format!("multipart/form-data; boundary={boundary}"));
+                send_streamed(req, &head, path, &tail)
             }
             Target::Webdav { url, user, pass } => {
                 let base = if url.ends_with('/') { url.clone() } else { format!("{url}/") };
@@ -158,32 +194,30 @@ impl Target {
                     let auth = basic(user, pass);
                     req = req.set("Authorization", &auth);
                 }
-                req.send_bytes(&bytes).is_ok()
+                send_streamed(req, &[], path, &[])
             }
             Target::Gdrive { id, secret, refresh, folder } => {
-                let Some(token) = gdrive_token(&agent, id, secret, refresh) else {
-                    return false;
-                };
+                let token = gdrive_token(&agent, id, secret, refresh)
+                    .ok_or_else(|| "gagal memperoleh access token Google".to_string())?;
                 let meta = if folder.is_empty() {
                     json!({ "name": nama })
                 } else {
                     json!({ "name": nama, "parents": [folder] })
                 };
                 let boundary = format!("tm{}", hex::encode(rand::random::<[u8; 8]>()));
-                let mut body = format!(
+                let head = format!(
                     "--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n--{boundary}\r\nContent-Type: application/zip\r\n\r\n"
-                )
-                .into_bytes();
-                body.extend_from_slice(&bytes);
-                body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
-                agent
+                );
+                let tail = format!("\r\n--{boundary}--\r\n");
+                let req = agent
                     .post("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart")
                     .set("Authorization", &format!("Bearer {token}"))
-                    .set("Content-Type", &format!("multipart/related; boundary={boundary}"))
-                    .send_bytes(&body)
-                    .is_ok()
+                    .set("Content-Type", &format!("multipart/related; boundary={boundary}"));
+                send_streamed(req, head.as_bytes(), path, tail.as_bytes())
             }
-            Target::Nas(dir) => std::fs::copy(path, dir.join(&nama)).is_ok(),
+            Target::Nas(dir) => std::fs::copy(path, dir.join(&nama))
+                .map(|_| ())
+                .map_err(|e| e.to_string()),
         }
     }
 
@@ -221,10 +255,9 @@ pub async fn upload(st: &AppState, path: &Path) -> (Vec<String>, Vec<String>) {
     tokio::task::spawn_blocking(move || {
         let (mut ok, mut gagal) = (Vec::new(), Vec::new());
         for t in &daftar {
-            if t.upload(&path) {
-                ok.push(t.name().to_string());
-            } else {
-                gagal.push(t.name().to_string());
+            match t.upload(&path) {
+                Ok(()) => ok.push(t.name().to_string()),
+                Err(e) => gagal.push(format!("{}: {e}", t.name())),
             }
         }
         (ok, gagal)

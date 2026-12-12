@@ -59,7 +59,7 @@ fn nama_berkas_aman(raw: &str) -> String {
 }
 
 /// Validasi isi gambar (pengganti `PIL.Image.verify`) lalu simpan ke `static/uploads/menu`.
-fn simpan_gambar(st: &AppState, upload: &Upload) -> Result<String, String> {
+async fn simpan_gambar(st: &AppState, upload: &Upload) -> Result<String, String> {
     let nama = nama_berkas_aman(&upload.filename);
     let ext = nama.rsplit('.').next().unwrap_or("").to_lowercase();
     if !nama.contains('.') || !EXT_GAMBAR.contains(&ext.as_str()) {
@@ -68,26 +68,32 @@ fn simpan_gambar(st: &AppState, upload: &Upload) -> Result<String, String> {
             upload.filename
         ));
     }
-    // shortcut: dekode penuh sekali (Pillow hanya verify); cukup untuk berkas menu.
-    let gambar = image::load_from_memory(&upload.bytes).map_err(|_| "File gambar tidak valid")?;
-    if u64::from(gambar.width()) * u64::from(gambar.height()) > MAX_PIKSEL {
-        return Err("Gambar terlalu besar (maksimum 40 megapiksel)".into());
-    }
+    // Dekode tetap penuh (Pillow hanya verify), tetapi di luar runtime async.
+    let cek = upload.bytes.clone();
+    tokio::task::spawn_blocking(move || {
+        let gambar = image::load_from_memory(&cek).map_err(|_| "File gambar tidak valid")?;
+        if u64::from(gambar.width()) * u64::from(gambar.height()) > MAX_PIKSEL {
+            return Err("Gambar terlalu besar (maksimum 40 megapiksel)".to_string());
+        }
+        Ok::<(), String>(())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
     let folder = st.cfg.root.join("app/static/uploads/menu");
-    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    tokio::fs::create_dir_all(&folder).await.map_err(|e| e.to_string())?;
     let unik = format!(
         "{}_{:08x}.{}",
         nama.rsplit_once('.').map(|(b, _)| b).unwrap_or(&nama),
         rand::random::<u32>(),
         ext
     );
-    std::fs::write(folder.join(&unik), &upload.bytes).map_err(|e| e.to_string())?;
+    tokio::fs::write(folder.join(&unik), &upload.bytes).await.map_err(|e| e.to_string())?;
     Ok(format!("{GAMBAR_PREFIX}{unik}"))
 }
 
-fn hapus_gambar(st: &AppState, path: &str) {
+async fn hapus_gambar(st: &AppState, path: &str) {
     let nama = nama_berkas_aman(path);
-    let _ = std::fs::remove_file(st.cfg.root.join("app/static/uploads/menu").join(nama));
+    let _ = tokio::fs::remove_file(st.cfg.root.join("app/static/uploads/menu").join(nama)).await;
 }
 
 async fn menu_aktif(st: &AppState, id: i64) -> Result<MenuItem, String> {
@@ -125,7 +131,7 @@ pub async fn create(
     operator: &str,
 ) -> Result<MenuItem, String> {
     let gambar_path = match upload {
-        Some(u) => Some(simpan_gambar(st, u)?),
+        Some(u) => Some(simpan_gambar(st, u).await?),
         None => validasi_gambar_path(data.get("gambar_path"))?,
     };
     let nama = validators::text(
@@ -242,21 +248,21 @@ pub async fn update(
 
     let mut gambar_path = menu.gambar_path.clone();
     if let Some(u) = upload {
-        let baru = simpan_gambar(st, u)?;
+        let baru = simpan_gambar(st, u).await?;
         if let Some(lama) = gambar_path.as_deref() {
-            hapus_gambar(st, lama);
+            hapus_gambar(st, lama).await;
         }
         gambar_path = Some(baru);
     } else if hapus {
         if let Some(lama) = gambar_path.as_deref() {
-            hapus_gambar(st, lama);
+            hapus_gambar(st, lama).await;
         }
         gambar_path = None;
     } else if data.get("gambar_path").is_some() {
         let baru = validasi_gambar_path(data.get("gambar_path"))?;
         if gambar_path != baru {
             if let Some(lama) = gambar_path.as_deref() {
-                hapus_gambar(st, lama);
+                hapus_gambar(st, lama).await;
             }
         }
         gambar_path = baru;
@@ -444,7 +450,7 @@ pub async fn hard_delete(st: &AppState, id: i64, operator: &str) -> Result<(Stri
         .await
         .map_err(|e| e.to_string())?;
     if let Some(path) = menu.gambar_path.as_deref() {
-        hapus_gambar(st, path);
+        hapus_gambar(st, path).await;
     }
     logger::audit_json(
         operator,

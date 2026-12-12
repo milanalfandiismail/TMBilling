@@ -120,8 +120,15 @@ pub async fn cleanup_temp(State(state): St, kasir: Kasir, body: Bytes) -> Respon
         return res;
     }
     let data: Value = http::parse_json(&body);
-    let konten = data.get("content").and_then(|v| v.as_str()).unwrap_or("");
-    let dihapus = svc::cleanup_temp(&state, konten);
+    let konten = data
+        .get("content")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let st = std::sync::Arc::clone(&state);
+    let dihapus = tokio::task::spawn_blocking(move || svc::cleanup_temp(&st, &konten))
+        .await
+        .unwrap_or(0);
     http::json(200, json!({"success": true, "removed": dihapus}))
 }
 

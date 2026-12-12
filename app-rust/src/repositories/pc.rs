@@ -110,6 +110,7 @@ type SesiMapRow = (
     Option<i64>,
     Option<String>,
     Option<i64>,
+    i64,
 );
 
 pub async fn sesi_map(
@@ -118,7 +119,7 @@ pub async fn sesi_map(
     let rows: Vec<SesiMapRow> = sqlx::query_as(
         "SELECT s.pc_id, s.id, s.tipe, s.nama_guest, COALESCE(NULLIF(TRIM(m.nama_lengkap), ''), m.username), \
          s.waktu_tersimpan_awal, s.is_afk, s.mulai_pada, s.durasi_beli_menit, \
-         s.waktu_mulai_sesi, COALESCE(m.waktu_tersimpan, 0) \
+         s.waktu_mulai_sesi, COALESCE(m.waktu_tersimpan, 0), s.menit_pause_total \
          FROM sesi s LEFT JOIN member m ON m.id = s.member_id \
          WHERE s.status = 'aktif' AND s.pc_id IS NOT NULL ORDER BY s.id DESC",
     )
@@ -138,6 +139,7 @@ pub async fn sesi_map(
         durasi_beli_menit,
         waktu_mulai_sesi,
         member_waktu_tersimpan,
+        menit_pause_total,
     ) in rows
     {
         let basis = crate::services::sesi::sisa::BasisSisa {
@@ -146,6 +148,7 @@ pub async fn sesi_map(
             selesai_pada: None,
             waktu_mulai_sesi: waktu_mulai_sesi.as_deref(),
             durasi_beli_menit: durasi_beli_menit.unwrap_or(0),
+            menit_pause_total,
             waktu_tersimpan_awal: waktu_awal.unwrap_or(0),
             member_waktu_tersimpan,
         };

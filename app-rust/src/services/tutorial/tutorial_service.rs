@@ -224,16 +224,20 @@ pub async fn upload_image(st: &AppState, berkas: &crate::utils::http::Upload) ->
             "Format file tidak didukung (.png, .jpg, .jpeg, .webp, .gif)",
         ));
     }
-    if image::load_from_memory(&berkas.bytes).is_err() {
+    let cek = berkas.bytes.clone();
+    let valid = tokio::task::spawn_blocking(move || image::load_from_memory(&cek).is_ok())
+        .await
+        .unwrap_or(false);
+    if !valid {
         return Err(salah("File gambar tidak valid"));
     }
     let folder = st.cfg.root.join("app/static/assets/tutorials/temp");
-    std::fs::create_dir_all(&folder).map_err(|e| (500, e.to_string()))?;
+    tokio::fs::create_dir_all(&folder).await.map_err(|e| (500, e.to_string()))?;
     let nama = format!(
         "{}.{ext}",
         crate::services::vnc::vnc_service::token_baru().replace(['-', '_'], "")
     );
-    std::fs::write(folder.join(&nama), &berkas.bytes).map_err(|e| (500, e.to_string()))?;
+    tokio::fs::write(folder.join(&nama), &berkas.bytes).await.map_err(|e| (500, e.to_string()))?;
     Ok(json!({ "url": format!("/static/assets/tutorials/temp/{nama}"), "uploaded": true }))
 }
 
@@ -269,10 +273,10 @@ pub async fn export_json(st: &AppState) -> Hasil<Value> {
         })
         .collect();
     let folder = st.cfg.root.join("app/data");
-    std::fs::create_dir_all(&folder).map_err(|e| (500, e.to_string()))?;
+    tokio::fs::create_dir_all(&folder).await.map_err(|e| (500, e.to_string()))?;
     let berkas = folder.join("seed_tutorials.json");
     let teks = serde_json::to_string_pretty(&isi).map_err(|e| (500, e.to_string()))?;
-    std::fs::write(&berkas, teks).map_err(|e| (500, e.to_string()))?;
+    tokio::fs::write(&berkas, teks).await.map_err(|e| (500, e.to_string()))?;
     Ok(json!({
         "success": true,
         "message": format!("Berhasil mengekspor {} tutorial ke JSON", isi.len()),

@@ -262,7 +262,13 @@ pub async fn screenshot_upload(
     if body.is_empty() {
         return gagal(400, "Data gambar kosong");
     }
-    if let Err(e) = screenshot::simpan(&state, &pc.kode, &body) {
+    let st = std::sync::Arc::clone(&state);
+    let kode = pc.kode.clone();
+    let isi = body.to_vec();
+    let hasil = tokio::task::spawn_blocking(move || screenshot::simpan(&st, &kode, &isi))
+        .await
+        .unwrap_or_else(|e| Err(e.to_string()));
+    if let Err(e) = hasil {
         logger::rec(
             "system",
             "SCREENSHOT_UPLOAD_ERROR",

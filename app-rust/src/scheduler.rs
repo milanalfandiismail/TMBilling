@@ -62,7 +62,11 @@ pub async fn flush_uptime(st: &Arc<AppState>) -> anyhow::Result<()> {
 async fn harian(st: &Arc<AppState>) -> anyhow::Result<()> {
     let basi = services::backup::backup_service::latest_age_hours(st);
     if basi.map(|jam| jam >= 24.0).unwrap_or(true) {
-        services::backup::backup_service::create(st, false).await?;
+        match services::backup::backup_service::auto_run(st).await {
+            Ok(Some(nama)) => tracing::info!("backup otomatis dibuat: {nama}"),
+            Ok(None) => {}
+            Err(e) => tracing::warn!("backup otomatis gagal: {e}"),
+        }
     }
     let tz = services::settings::settings_service::active_timezone(st).await;
     let batas = (crate::utils::time::today_local(&tz) - chrono::Duration::days(366))
@@ -71,8 +75,13 @@ async fn harian(st: &Arc<AppState>) -> anyhow::Result<()> {
     let _guard = st.write().await;
     crate::repositories::uptime::prune(&st.pool, &batas).await?;
     drop(_guard);
-    prune_old_files(&st.cfg.logs_dir, 30, None);
-    prune_old_files(&st.cfg.backup_dir, 30, Some("manual_backup_"));
+    let logs = st.cfg.logs_dir.clone();
+    let backup = st.cfg.backup_dir.clone();
+    let _ = tokio::task::spawn_blocking(move || {
+        prune_old_files(&logs, 30, None);
+        prune_old_files(&backup, 30, Some("manual_backup_"));
+    })
+    .await;
     Ok(())
 }
 

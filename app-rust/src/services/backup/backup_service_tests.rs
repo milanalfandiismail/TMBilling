@@ -369,3 +369,25 @@
         assert!(!reachable("invalid host name:::"));
         assert!(!reachable("http://example.invalid"));
     }
+
+    #[test]
+    fn auto_status_menahan_retry_selama_backoff_dan_terbuka_setelahnya() {
+        let mut s = AutoStatus::default();
+        let now = chrono::Utc::now();
+        assert!(s.can_attempt(now));
+
+        s.start_attempt(now);
+        s.finish(Some("jaringan mati".into()));
+        assert!(!s.can_attempt(now + chrono::Duration::seconds(599)));
+        assert!(s.can_attempt(now + chrono::Duration::seconds(600)));
+
+        let v = s.json(now + chrono::Duration::seconds(60));
+        assert_eq!(v["last_error"], "jaringan mati");
+        assert_eq!(v["next_retry_in_secs"], 540);
+
+        s.start_attempt(now);
+        s.finish(None);
+        let v = s.json(now);
+        assert!(v["last_error"].is_null());
+        assert!(v["next_retry_in_secs"].is_null());
+    }

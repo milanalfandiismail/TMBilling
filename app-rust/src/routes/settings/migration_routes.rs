@@ -78,8 +78,8 @@ fn server_asset(data: &Value) -> Option<Value> {
         .cloned()
 }
 
-fn tulis_paket(st: &AppState, payload: &[u8]) -> Result<(), String> {
-    let path = st.cfg.root.join("instance").join("temp_update.zip");
+fn tulis_paket(root: &std::path::Path, payload: &[u8]) -> Result<(), String> {
+    let path = root.join("instance").join("temp_update.zip");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
@@ -128,6 +128,14 @@ fn tulis_paket(st: &AppState, payload: &[u8]) -> Result<(), String> {
         return Err("Berkas ZIP bukan paket rilis TMBilling yang valid".into());
     }
     Ok(())
+}
+
+/// Jalankan penulisan dan validasi ZIP di luar runtime async.
+async fn tulis_paket_async(st: &AppState, payload: Vec<u8>) -> Result<(), String> {
+    let root = st.cfg.root.clone();
+    tokio::task::spawn_blocking(move || tulis_paket(&root, &payload))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 pub async fn status(State(st): State<Arc<AppState>>, k: Kasir) -> Response {
@@ -263,10 +271,13 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
     let cmd = format!(
         "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri '{safe_url}' -OutFile '{out_file_str}'"
     );
-    let hasil = ps(&cmd)
-        .await
-        .and_then(|_| std::fs::read(&path).map_err(|e| e.to_string()))
-        .and_then(|bytes| tulis_paket(&st, &bytes));
+    let hasil = match ps(&cmd).await {
+        Ok(_) => match tokio::fs::read(&path).await {
+            Ok(bytes) => tulis_paket_async(&st, bytes).await,
+            Err(e) => Err(e.to_string()),
+        },
+        Err(e) => Err(e),
+    };
     crate::utils::idempotency::release("update_zip");
     match hasil {
         Ok(_) => {
@@ -315,7 +326,7 @@ pub async fn upload(
             json!({"error": "Pembaruan lain sedang berjalan. Tunggu hingga selesai lalu ulangi."}),
         );
     }
-    let hasil = tulis_paket(&st, &payload);
+    let hasil = tulis_paket_async(&st, payload).await;
     crate::utils::idempotency::release("update_zip");
     match hasil {
         Ok(_) => {

@@ -22,7 +22,7 @@ fn nama_berkas_aman(raw: &str) -> String {
         .collect()
 }
 
-fn simpan_icon(st: &AppState, upload: &Upload) -> Result<String, String> {
+async fn simpan_icon(st: &AppState, upload: &Upload) -> Result<String, String> {
     let nama = nama_berkas_aman(&upload.filename);
     let ext = nama.rsplit('.').next().unwrap_or("").to_lowercase();
     if !nama.contains('.') || !EXT_ICON.contains(&ext.as_str()) {
@@ -32,15 +32,15 @@ fn simpan_icon(st: &AppState, upload: &Upload) -> Result<String, String> {
         ));
     }
     let folder = st.cfg.root.join("app/static/uploads/games");
-    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    tokio::fs::create_dir_all(&folder).await.map_err(|e| e.to_string())?;
     let unik = format!("{}_{}", chrono::Utc::now().timestamp(), nama);
-    std::fs::write(folder.join(&unik), &upload.bytes).map_err(|e| e.to_string())?;
+    tokio::fs::write(folder.join(&unik), &upload.bytes).await.map_err(|e| e.to_string())?;
     Ok(unik)
 }
 
-fn hapus_icon(st: &AppState, nama: &str) {
+async fn hapus_icon(st: &AppState, nama: &str) {
     let base = nama_berkas_aman(nama);
-    let _ = std::fs::remove_file(st.cfg.root.join("app/static/uploads/games").join(base));
+    let _ = tokio::fs::remove_file(st.cfg.root.join("app/static/uploads/games").join(base)).await;
 }
 
 fn normalize_kategori(raw: Option<&Value>) -> Result<Option<String>, String> {
@@ -109,7 +109,7 @@ pub async fn create(
         true,
     )?;
     let icon = match upload {
-        Some(u) => Some(simpan_icon(st, u)?),
+        Some(u) => Some(simpan_icon(st, u).await?),
         None => None,
     };
     let kategori = normalize_kategori(data.get("kategori"))?;
@@ -223,14 +223,14 @@ pub async fn update(
         .unwrap_or(false);
     if hapus {
         if let Some(old) = game.icon.clone() {
-            hapus_icon(st, &old);
+            hapus_icon(st, &old).await;
             game.icon = None;
         }
     } else if let Some(u) = upload {
         if let Some(old) = game.icon.clone() {
-            hapus_icon(st, &old);
+            hapus_icon(st, &old).await;
         }
-        game.icon = Some(simpan_icon(st, u)?);
+        game.icon = Some(simpan_icon(st, u).await?);
     }
 
     game.updated_at = Some(sekarang());
@@ -319,7 +319,7 @@ pub async fn delete(st: &AppState, game_id: i64, operator: &str) -> Result<Strin
         .map_err(|e| e.to_string())?
         .ok_or("Game tidak ditemukan")?;
     if let Some(icon) = game.icon.clone() {
-        hapus_icon(st, &icon);
+        hapus_icon(st, &icon).await;
     }
     let _guard = st.write().await;
     game_repo::delete(&st.pool, game_id)

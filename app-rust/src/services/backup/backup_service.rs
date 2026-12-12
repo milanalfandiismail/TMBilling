@@ -31,6 +31,51 @@ impl ManualStatus {
     }
 }
 
+/// Jeda minimum sebelum backup otomatis dicoba lagi setelah gagal.
+pub const RETRY_BACKOFF_SECS: i64 = 600;
+
+/// Status backup otomatis: percobaan terakhir, error, dan provider yang gagal.
+#[derive(Clone, Default)]
+pub struct AutoStatus {
+    pub last_attempt_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub last_error: Option<String>,
+    pub providers_failed: Vec<String>,
+}
+
+impl AutoStatus {
+    /// Kegagalan menahan percobaan berikutnya selama RETRY_BACKOFF_SECS.
+    pub fn can_attempt(&self, now: chrono::DateTime<chrono::Utc>) -> bool {
+        if self.last_error.is_none() {
+            return true;
+        }
+        match self.last_attempt_at {
+            Some(t) => (now - t).num_seconds() >= RETRY_BACKOFF_SECS,
+            None => true,
+        }
+    }
+
+    pub fn start_attempt(&mut self, now: chrono::DateTime<chrono::Utc>) {
+        self.last_attempt_at = Some(now);
+    }
+
+    pub fn finish(&mut self, error: Option<String>) {
+        self.last_error = error;
+    }
+
+    pub fn json(&self, now: chrono::DateTime<chrono::Utc>) -> Value {
+        let sisa = match (&self.last_error, self.last_attempt_at) {
+            (Some(_), Some(t)) => Some((RETRY_BACKOFF_SECS - (now - t).num_seconds()).max(0)),
+            _ => None,
+        };
+        json!({
+            "last_attempt_at": self.last_attempt_at.map(|t| t.to_rfc3339()),
+            "last_error": self.last_error,
+            "providers_failed": self.providers_failed,
+            "next_retry_in_secs": sisa,
+        })
+    }
+}
+
 pub fn dir(st: &AppState) -> PathBuf {
     let d = st.cfg.backup_dir.clone();
     let _ = fs::create_dir_all(&d);
@@ -255,8 +300,18 @@ pub async fn salin_tabel(pool: &SqlitePool, unpacked: &Path) -> Result<()> {
 }
 
 pub fn status(st: &AppState) -> Value {
-    let guard = st.backup_status.lock().unwrap_or_else(|e| e.into_inner());
-    guard.json()
+    let mut v = {
+        let guard = st.backup_status.lock().unwrap_or_else(|e| e.into_inner());
+        guard.json()
+    };
+    let auto = {
+        let guard = st.backup_auto.lock().unwrap_or_else(|e| e.into_inner());
+        guard.json(chrono::Utc::now())
+    };
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("auto".into(), auto);
+    }
+    v
 }
 
 /// Jalankan backup manual di background; 409 bila masih berjalan.
@@ -323,6 +378,25 @@ pub fn list(st: &AppState) -> Vec<Value> {
     out
 }
 
+/// Jalankan backup otomatis bila jeda backoff setelah kegagalan sudah lewat.
+pub async fn auto_run(st: &AppState) -> Result<Option<String>> {
+    let now = chrono::Utc::now();
+    {
+        let mut guard = st.backup_auto.lock().unwrap_or_else(|e| e.into_inner());
+        if !guard.can_attempt(now) {
+            return Ok(None);
+        }
+        guard.start_attempt(now);
+    }
+    let hasil = create(st, false).await;
+    let error = hasil.as_ref().err().map(|e| e.to_string());
+    st.backup_auto
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .finish(error);
+    hasil.map(Some)
+}
+
 /// Buat backup manual (`manual_backup_<ts>.zip`) dan kembalikan nama berkas.
 pub async fn create(st: &AppState, manual: bool) -> Result<String> {
     let name = {
@@ -352,7 +426,7 @@ pub async fn create_locked(st: &AppState, manual: bool) -> Result<String> {
 }
 
 /// Unggah berkas backup yang sudah jadi ke semua provider cloud (tanpa memegang lock).
-pub async fn upload_named(st: &AppState, name: &str) {
+pub async fn upload_named(st: &AppState, name: &str) -> (Vec<String>, Vec<String>) {
     let dest = dir(st).join(name);
     let (unggah, gagal) = super::cloud::upload(st, &dest).await;
     for nama in &unggah {
@@ -369,6 +443,11 @@ pub async fn upload_named(st: &AppState, name: &str) {
             &format!("Gagal mengunggah ke {nama}"),
         );
     }
+    st.backup_auto
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .providers_failed = gagal.clone();
+    (unggah, gagal)
 }
 
 /// Nama provider mengikuti Python: Discord Webhook / WebDAV / Google Drive / NAS.

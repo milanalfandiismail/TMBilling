@@ -30,18 +30,22 @@ pub async fn metrics(State(state): St, kasir: Kasir) -> Response {
     let _ = kasir;
     let path = lhm_path(&state);
     // JSON LHM lebih tua dari 5 detik dianggap offline.
-    let data = tokio::fs::metadata(&path)
+    let segar = tokio::fs::metadata(&path)
         .await
         .ok()
         .and_then(|m| m.modified().ok())
         .and_then(|t| t.elapsed().ok())
-        .filter(|umur| umur.as_secs() <= 5)
-        .and_then(|_| {
-            let p = path.clone();
-            tokio::task::block_in_place(|| std::fs::read_to_string(p).ok())
-        })
-        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
-        .unwrap_or_else(offline);
+        .map(|umur| umur.as_secs() <= 5)
+        .unwrap_or(false);
+    let data = if segar {
+        tokio::fs::read_to_string(&path)
+            .await
+            .ok()
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+    } else {
+        None
+    }
+    .unwrap_or_else(offline);
     http::json(200, json!({"success": true, "data": data}))
 }
 
