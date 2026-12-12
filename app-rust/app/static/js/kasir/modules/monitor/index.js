@@ -280,7 +280,7 @@ const Monitor = {
                             <span class="text-[11px] xl:text-xs font-mono ${updateClass}">${formattedDate}</span>
                         </td>
                         <td class="px-0.5 sm:px-1.5 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center w-8 sm:w-12 whitespace-nowrap">
-                            <button onclick="window.Monitor.deleteData(${m.id}, '${m.pc_kode}')" 
+                            <button  data-on-click="window.Monitor.deleteData" data-on-click-args='${JSON.stringify([m.id, m.pc_kode]).split("'").join("&#39;")}' 
                                     class="p-1 sm:p-1.5 rounded text-neutral-500 hover:text-red-400 hover:bg-[#121212] transition-all" 
                                     title="Hapus Data Sensor PC ${m.pc_kode} (Terakhir: ${formattedDate})">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

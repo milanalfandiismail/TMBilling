@@ -122,7 +122,7 @@ const Grup = {
                         <h3 class="text-xs sm:text-sm font-bold text-neutral-100 uppercase tracking-wider">Tambah Grup Baru</h3>
                         <p class="text-[10px] sm:text-xs text-neutral-500">Buat zona / kelompok PC baru</p>
                     </div>
-                    <button onclick="Modal.closeModal()" class="w-6 h-6 rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:text-white flex items-center justify-center text-xs">&times;</button>
+                    <button  data-on-click="Modal.closeModal" class="w-6 h-6 rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:text-white flex items-center justify-center text-xs">&times;</button>
                 </div>
                 <div class="space-y-3">
                     <div>
@@ -143,8 +143,8 @@ const Grup = {
                     </div>
                 </div>
                 <div class="flex gap-2 justify-end mt-4 pt-3 border-t border-[#1c1c1c]">
-                    <button onclick="Modal.closeModal()" class="px-3 py-1.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-400 text-xs font-bold rounded transition-colors">Batal</button>
-                    <button onclick="Grup.add()" class="px-3 py-1.5 bg-neutral-100 hover:bg-white text-black text-xs font-bold rounded transition-colors flex items-center gap-1.5">
+                    <button  data-on-click="Modal.closeModal" class="px-3 py-1.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-400 text-xs font-bold rounded transition-colors">Batal</button>
+                    <button  data-on-click="Grup.add" class="px-3 py-1.5 bg-neutral-100 hover:bg-white text-black text-xs font-bold rounded transition-colors flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Simpan Grup
                     </button>
@@ -187,7 +187,7 @@ const Grup = {
                         <h3 class="text-xs sm:text-sm font-bold text-neutral-100 uppercase tracking-wider">Edit Grup PC</h3>
                         <p class="text-[10px] sm:text-xs text-neutral-500">Perbarui informasi grup <strong class="text-neutral-300 font-mono">${Utils.escapeHtml(nama)}</strong></p>
                     </div>
-                    <button onclick="Modal.closeModal()" class="w-6 h-6 rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:text-white flex items-center justify-center text-xs">&times;</button>
+                    <button  data-on-click="Modal.closeModal" class="w-6 h-6 rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:text-white flex items-center justify-center text-xs">&times;</button>
                 </div>
                 <div class="space-y-3">
                     <div>
@@ -208,8 +208,8 @@ const Grup = {
                     </div>
                 </div>
                 <div class="flex gap-2 justify-end mt-4 pt-3 border-t border-[#1c1c1c]">
-                    <button onclick="Modal.closeModal()" class="px-3 py-1.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-400 text-xs font-bold rounded transition-colors">Batal</button>
-                    <button onclick="Grup.edit(${id})" class="px-3 py-1.5 bg-neutral-100 hover:bg-white text-black text-xs font-bold rounded transition-colors flex items-center gap-1.5">
+                    <button  data-on-click="Modal.closeModal" class="px-3 py-1.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-400 text-xs font-bold rounded transition-colors">Batal</button>
+                    <button  data-on-click="Grup.edit" data-on-click-args='${JSON.stringify([id]).split("'").join("&#39;")}' class="px-3 py-1.5 bg-neutral-100 hover:bg-white text-black text-xs font-bold rounded transition-colors flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         Simpan Perubahan
                     </button>
@@ -362,17 +362,17 @@ const Grup = {
                     <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right remote-hide-action">
                         ${isKasir ? '' : `
                         <div class="flex items-center justify-end gap-1 sm:gap-1.5 remote-hide-action">
-                            <button onclick="Grup.showEditModal(${g.id}, ${Utils.escapeHtml(JSON.stringify(g.nama))}, ${Utils.escapeHtml(JSON.stringify(g.keterangan || ''))}, '${color}')" 
+                            <button  data-on-click="Grup.showEditModal" data-on-click-args='${JSON.stringify([g.id, Utils.escapeHtml(JSON.stringify(g.nama)), Utils.escapeHtml(JSON.stringify(g.keterangan || '')), color]).split("'").join("&#39;")}' 
                                 class="w-6 h-6 sm:w-7 sm:h-7 2xl:w-8 2xl:h-8 rounded bg-[#171717] border border-[#262626] text-blue-400 hover:bg-blue-600 hover:text-white transition-colors flex items-center justify-center shrink-0" 
                                 title="Edit Grup">
                                 <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             </button>
-                            <button onclick="Grup.archive(${g.id}, '${safeNama}')" 
+                            <button  data-on-click="Grup.archive" data-on-click-args='${JSON.stringify([g.id, safeNama]).split("'").join("&#39;")}' 
                                 class="w-6 h-6 sm:w-7 sm:h-7 2xl:w-8 2xl:h-8 rounded bg-[#171717] border border-[#262626] text-amber-400 hover:bg-amber-500 hover:text-black transition-colors flex items-center justify-center shrink-0" 
                                 title="Arsipkan">
                                 <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7v13H4V7m16 0H4m16 0l-1.5-3h-13L4 7m5 5v5m6-5v5"></path></svg>
                             </button>
-                            <button onclick="Grup.delete(${g.id}, '${safeNama}')" 
+                            <button  data-on-click="Grup.delete" data-on-click-args='${JSON.stringify([g.id, safeNama]).split("'").join("&#39;")}' 
                                 class="w-6 h-6 sm:w-7 sm:h-7 2xl:w-8 2xl:h-8 rounded bg-[#171717] border border-[#262626] text-red-400 hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center shrink-0" 
                                 title="Hapus permanen">
                                 <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -387,14 +387,14 @@ const Grup = {
         if (totalPages > 1) {
             paginationHtml = `
                 <div class="flex items-center justify-between py-1.5 2xl:py-2 px-2.5 2xl:px-4 mt-2 2xl:mt-3 bg-[#050505] border border-[#1c1c1c] rounded text-xs 2xl:text-sm font-mono">
-                    <button onclick="Grup.changePage(${safePage - 1})" 
+                    <button  data-on-click="Grup.changePage" data-on-click-args='${JSON.stringify([safePage - 1]).split("'").join("&#39;")}' 
                         ${safePage <= 1 ? 'disabled class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded text-neutral-600 cursor-not-allowed"' : 'class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded text-neutral-300 hover:text-white hover:bg-[#161616] transition-colors"'}>
                         &larr; Prev
                     </button>
                     <span class="text-neutral-400 text-[10px] sm:text-xs 2xl:text-sm">
                         Hal <strong class="text-neutral-100">${safePage}</strong> dari <strong class="text-neutral-100">${totalPages}</strong> (${total} Grup)
                     </span>
-                    <button onclick="Grup.changePage(${safePage + 1})" 
+                    <button  data-on-click="Grup.changePage" data-on-click-args='${JSON.stringify([safePage + 1]).split("'").join("&#39;")}' 
                         ${safePage >= totalPages ? 'disabled class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded text-neutral-600 cursor-not-allowed"' : 'class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded text-neutral-300 hover:text-white hover:bg-[#161616] transition-colors"'}>
                         Next &rarr;
                     </button>

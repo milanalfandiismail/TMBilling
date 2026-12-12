@@ -303,7 +303,7 @@ const SettingsGeneral = {
             } else {
                 // xss-reviewed: nilai internal dari server/admin, bukan isian bebas pengguna
                 presetsEl.innerHTML = available.map(p => `
-                    <button type="button" data-method="${Utils.escapeHtml(p)}" onclick="Settings.addPaymentMethod(this.dataset.method)"
+                    <button type="button" data-method="${Utils.escapeHtml(p)}"  data-on-click="Settings.addPaymentMethod" data-on-click-args='${JSON.stringify([this.dataset.method]).split("'").join("&#39;")}'
                         class="px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded bg-[#111] hover:bg-[#1f1f1f] border border-[#262626] hover:border-neutral-500 text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-medium text-neutral-300 hover:text-neutral-100 transition-all flex items-center gap-1 active:scale-95 shadow-sm">
                         <i class="fa-solid fa-plus text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400"></i>
                         <span>${Utils.escapeHtml(p)}</span>
@@ -341,7 +341,7 @@ const SettingsGeneral = {
                     <i class="fa-solid ${icon} text-xs xl:text-sm 2xl:text-base shrink-0"></i>
                     <span class="truncate">${method}</span>
                 </span>
-                <button type="button" onclick="Settings.confirmRemovePaymentMethod(${index})"
+                <button type="button"  data-on-click="Settings.confirmRemovePaymentMethod" data-on-click-args='${JSON.stringify([index]).split("'").join("&#39;")}'
                     class="text-neutral-500 hover:text-red-400 p-0.5 transition-colors shrink-0"
                     title="Hapus ${method}">
                     <i class="fa-solid fa-trash-can text-[11px] xl:text-xs 2xl:text-sm"></i>
@@ -375,7 +375,7 @@ const SettingsGeneral = {
                             Konfirmasi Hapus Metode
                         </h3>
                     </div>
-                    <button type="button" onclick="Modal.closeModal()" class="text-neutral-500 hover:text-neutral-300 text-lg leading-none transition-colors">&times;</button>
+                    <button type="button"  data-on-click="Modal.closeModal" class="text-neutral-500 hover:text-neutral-300 text-lg leading-none transition-colors">&times;</button>
                 </div>
 
                 <!-- Body / Target Method Badge -->
@@ -408,11 +408,11 @@ const SettingsGeneral = {
 
                 <!-- Footer Actions -->
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#1c1c1c]">
-                    <button type="button" id="modal-cancel-delete-method" onclick="Modal.closeModal()"
+                    <button type="button" id="modal-cancel-delete-method"  data-on-click="Modal.closeModal"
                         class="px-3.5 py-2 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs font-bold rounded transition-colors focus:ring-1 focus:ring-neutral-400">
                         Batal
                     </button>
-                    <button type="button" id="modal-confirm-delete-method" onclick="Settings.removePaymentMethod(${index})"
+                    <button type="button" id="modal-confirm-delete-method"  data-on-click="Settings.removePaymentMethod" data-on-click-args='${JSON.stringify([index]).split("'").join("&#39;")}'
                         class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded transition-colors flex items-center gap-1.5 shadow-sm active:scale-95">
                         <i class="fa-solid fa-trash-can text-[11px]"></i>
                         <span>Hapus Metode</span>

@@ -95,7 +95,7 @@ const DashboardProcessMonitor = {
                     <div class="font-bold text-xs lg:text-sm text-neutral-100 truncate">${typeof escapeHtml === 'function' ? escapeHtml(p.name) : p.name}</div>
                     <div class="text-[10px] lg:text-xs text-neutral-400 truncate mt-0.5">${typeof escapeHtml === 'function' ? escapeHtml(p.title || '-') : (p.title || '-')}</div>
                 </div>
-                <button onclick="DashboardProcessMonitor.killProcess(${pcId}, decodeURIComponent('${encodeURIComponent(p.name || '').replace(/'/g, '%27')}'))" class="px-3 py-1.5 bg-red-950/40 hover:bg-red-900 border border-red-800/40 hover:border-red-700 text-red-400 hover:text-red-200 text-xs font-bold rounded-lg transition-all font-mono uppercase tracking-wider shrink-0">
+                <button  data-on-click="DashboardProcessMonitor.killProcess" data-on-click-args='[pcId, p.name]' class="px-3 py-1.5 bg-red-950/40 hover:bg-red-900 border border-red-800/40 hover:border-red-700 text-red-400 hover:text-red-200 text-xs font-bold rounded-lg transition-all font-mono uppercase tracking-wider shrink-0">
                     Akhiri
                 </button>
             </div>

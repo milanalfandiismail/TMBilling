@@ -39,7 +39,7 @@ Object.assign(Blackout, {
                             <svg class="w-7 h-7 mb-1.5 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             <p class="text-xs font-bold uppercase tracking-wider text-neutral-400">Sesi Tidak Ditemukan</p>
                             <p class="text-[10px] text-neutral-500 mt-0.5">Tidak ada sesi yang cocok dengan kriteria filter saat ini.</p>
-                            <button onclick="Blackout.resetFilters()" class="mt-2 px-2.5 py-1 bg-neutral-100 hover:bg-white text-black text-xs font-bold rounded transition-colors shadow-sm">Reset Filter</button>
+                            <button  data-on-click="Blackout.resetFilters" class="mt-2 px-2.5 py-1 bg-neutral-100 hover:bg-white text-black text-xs font-bold rounded transition-colors shadow-sm">Reset Filter</button>
                         </div>
                     </td>
                 </tr>`;
@@ -91,13 +91,13 @@ Object.assign(Blackout, {
         } else if (isMember) {
             actionHtml = `
                 <div class="inline-flex items-center rounded overflow-hidden border border-neutral-700/60 divide-x divide-neutral-700/60 shadow-sm shrink-0 whitespace-nowrap">
-                    <button onclick="Blackout.resolveMember(${s.id}, ${this._jsArg(s.username)}, ${s.sisa_waktu_mati})"
+                    <button  data-on-click="Blackout.resolveMember" data-on-click-args='${JSON.stringify([s.id, this._jsArg(s.username), s.sisa_waktu_mati]).split("'").join("&#39;")}'
                         class="px-2 sm:px-2.5 py-0.5 md:py-1 bg-neutral-100 hover:bg-white text-black text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap"
                         title="Kembalikan sisa durasi ke saldo member">
                         <span class="sm:hidden">+${s.sisa_waktu_mati}m</span>
                         <span class="hidden sm:inline">Refund ${s.sisa_waktu_mati}m</span>
                     </button>
-                    <button onclick="Blackout.resolveGuestTutup(${s.id}, ${this._jsArg(s.username)})"
+                    <button  data-on-click="Blackout.resolveGuestTutup" data-on-click-args='${JSON.stringify([s.id, this._jsArg(s.username)]).split("'").join("&#39;")}'
                         class="min-w-[24px] sm:min-w-[28px] px-2 sm:px-2.5 py-0.5 md:py-1 bg-[#2d1215] hover:bg-red-600 text-red-400 hover:text-white text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap text-center"
                         title="Tutup sesi tanpa pengembalian">
                         ✕
@@ -106,17 +106,17 @@ Object.assign(Blackout, {
         } else {
             actionHtml = `
                 <div class="inline-flex items-center rounded overflow-hidden border border-[#262626] divide-x divide-[#262626] shadow-sm shrink-0 whitespace-nowrap">
-                    <button onclick="Blackout.resolveGuestSama(${s.id}, ${this._jsArg(s.username)})"
+                    <button  data-on-click="Blackout.resolveGuestSama" data-on-click-args='${JSON.stringify([s.id, this._jsArg(s.username)]).split("'").join("&#39;")}'
                         class="px-1.5 sm:px-2 md:px-2.5 py-0.5 md:py-1 bg-[#171717] hover:bg-[#222] text-neutral-300 hover:text-white text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap"
                         title="Lanjutkan sesi di PC yang sama">
                         Sama
                     </button>
-                    <button onclick="Blackout.showLanjutModal(${s.id}, ${this._jsArg(s.username)}, ${this._jsArg(s.grup ?? '')})"
+                    <button  data-on-click="Blackout.showLanjutModal" data-on-click-args='${JSON.stringify([s.id, this._jsArg(s.username), this._jsArg(s.grup ?? '')]).split("'").join("&#39;")}'
                         class="px-1.5 sm:px-2 md:px-2.5 py-0.5 md:py-1 bg-neutral-100 hover:bg-white text-black text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap"
                         title="Pindahkan sesi ke PC kosong lain">
                         Pindah
                     </button>
-                    <button onclick="Blackout.resolveGuestTutup(${s.id}, ${this._jsArg(s.username)})"
+                    <button  data-on-click="Blackout.resolveGuestTutup" data-on-click-args='${JSON.stringify([s.id, this._jsArg(s.username)]).split("'").join("&#39;")}'
                         class="min-w-[24px] sm:min-w-[28px] px-2 sm:px-2.5 py-0.5 md:py-1 bg-[#2d1215] hover:bg-red-600 text-red-400 hover:text-white text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap text-center"
                         title="Tutup sesi">
                         ✕
@@ -288,7 +288,7 @@ Object.assign(Blackout, {
                             <h3 class="text-xs sm:text-sm font-bold text-neutral-100 uppercase tracking-wider">Pindahkan Sesi</h3>
                             <p class="text-[10px] sm:text-xs text-neutral-500 mt-0.5">Guest: ${Utils.escapeHtml(namaGuest)} &middot; ${Utils.escapeHtml((grup || '').toUpperCase())}</p>
                         </div>
-                        <button onclick="Modal.closeModal()" class="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800 text-xl leading-none" title="Tutup">&times;</button>
+                        <button  data-on-click="Modal.closeModal" class="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800 text-xl leading-none" title="Tutup">&times;</button>
                     </div>
                     <!-- Modal Body (Scrollable internal) -->
                     <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 min-h-0">
@@ -296,7 +296,7 @@ Object.assign(Blackout, {
                     </div>
                     <!-- Modal Footer (Fixed / Sticky - Always Visible) -->
                     <div class="shrink-0 flex justify-end p-3 sm:p-4 border-t border-[#1c1c1c] bg-[#080808]">
-                        <button onclick="Modal.closeModal()" class="px-3.5 sm:px-4 py-1.5 sm:py-2 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 hover:text-white text-xs font-bold rounded transition-colors shadow-sm">Batal</button>
+                        <button  data-on-click="Modal.closeModal" class="px-3.5 sm:px-4 py-1.5 sm:py-2 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 hover:text-white text-xs font-bold rounded transition-colors shadow-sm">Batal</button>
                     </div>
                 </div>
             `);

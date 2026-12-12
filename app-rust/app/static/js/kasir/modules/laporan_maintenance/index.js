@@ -170,7 +170,7 @@ const LaporanMaintenance = {
                     </div>
                 </td>
                 <td class="py-1.5 lg:py-1 xl:py-1.5 2xl:py-2 px-1 sm:px-2.5 xl:px-3 2xl:px-4 text-center whitespace-nowrap">
-                    <button type="button" onclick="LaporanMaintenance.openDetailModal('${this.escapeHtml(t.id || '')}', ${idx})"
+                    <button type="button"  data-on-click="LaporanMaintenance.openDetailModal" data-on-click-args='${JSON.stringify([this.escapeHtml(t.id || ''), idx]).split("'").join("&#39;")}'
                         class="inline-flex items-center gap-1 p-1 sm:px-2 sm:py-0.5 lg:px-2 lg:py-0.5 xl:px-2.5 xl:py-1 2xl:px-3.5 2xl:py-1.5 bg-[#171717] hover:bg-[#242424] border border-[#2a2a2a] hover:border-neutral-500 text-neutral-300 hover:text-white rounded text-xs lg:text-[9px] xl:text-xs 2xl:text-sm font-semibold transition-colors shadow-sm" title="Lihat detail laporan">
                         <svg class="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

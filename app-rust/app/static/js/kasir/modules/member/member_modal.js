@@ -37,7 +37,7 @@ const MemberModal = {
                                 <div class="text-right flex items-center gap-2.5 shrink-0">
                                     <span class="text-xs lg:text-sm font-mono font-bold text-neutral-300">${Utils.formatRupiah(t.harga)}</span>
                                     ${(t.jenis === 'beli_paket_member' || t.jenis === 'tambah_waktu_sesi') ? `
-                                        <button onclick="Member.refund(${member.id}, ${t.id}, '${t.nama.replace(/'/g, "\\'")}', ${t.durasi_menit}, '${t.dibuat_pada}', ${member.waktu_saved || member.waktu_tersimpan || 0})" 
+                                        <button  data-on-click="Member.refund" data-on-click-args='${JSON.stringify([member.id, t.id, t.nama, t.durasi_menit, t.dibuat_pada, member.waktu_saved || member.waktu_tersimpan || 0]).split("'").join("&#39;")}' 
                                             class="remote-hide-action px-2.5 py-1 text-[9px] lg:text-xs font-bold bg-[#3b1216] border border-[#ef4444]/30 text-red-200 hover:bg-red-600 hover:text-white rounded transition-colors uppercase shrink-0 font-mono">
                                             REFUND
                                         </button>
@@ -69,7 +69,7 @@ const MemberModal = {
                                 <p class="text-[9px] lg:text-base text-neutral-500 mt-0.5">Profil & Riwayat Transaksi</p>
                             </div>
                         </div>
-                        <button onclick="Modal.closeModal()" class="text-neutral-500 hover:text-neutral-300 text-xl leading-none">&times;</button>
+                        <button  data-on-click="Modal.closeModal" class="text-neutral-500 hover:text-neutral-300 text-xl leading-none">&times;</button>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -179,7 +179,7 @@ const MemberModal = {
                         <h3 class="text-sm font-bold text-neutral-100 tracking-wide">Tambah Member Baru</h3>
                         <p class="text-[10px] lg:text-xs xl:text-sm text-neutral-500 mt-0.5">Daftarkan akun member warnet</p>
                     </div>
-                    <button onclick="Modal.closeModal()" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
+                    <button  data-on-click="Modal.closeModal" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
                 </div>
                 <div class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -217,8 +217,8 @@ const MemberModal = {
                     </div>
                 </div>
                 <div class="flex gap-3 justify-end mt-6 pt-4 border-t border-[#2a2a2a]">
-                    <button onclick="Modal.closeModal()" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
-                    <button onclick="Member.add()" class="px-5 py-2.5 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors flex items-center gap-2">
+                    <button  data-on-click="Modal.closeModal" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
+                    <button  data-on-click="Member.add" class="px-5 py-2.5 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors flex items-center gap-2">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Tambah Member
                     </button>
@@ -244,7 +244,7 @@ const MemberModal = {
                             <p class="text-[10px] lg:text-xs xl:text-sm text-neutral-500 font-mono mt-0.5">${Utils.escapeHtml(member.username)}</p>
                         </div>
                     </div>
-                    <button onclick="Modal.closeModal()" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
+                    <button  data-on-click="Modal.closeModal" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
                 </div>
                 <div class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -270,8 +270,8 @@ const MemberModal = {
                     </div>
                 </div>
                 <div class="flex gap-3 justify-end mt-6 pt-4 border-t border-[#2a2a2a]">
-                    <button onclick="Modal.closeModal()" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
-                    <button onclick="Member.doEdit(${member.id})" class="px-5 py-2.5 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors">Simpan</button>
+                    <button  data-on-click="Modal.closeModal" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
+                    <button  data-on-click="Member.doEdit" data-on-click-args='${JSON.stringify([member.id]).split("'").join("&#39;")}' class="px-5 py-2.5 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors">Simpan</button>
                 </div>
             </div>`;
         Modal.show(formHtml, null, { disableBackdropClose: true });

@@ -109,7 +109,7 @@ window.MenuCart = {
                             <h5 class="text-xs lg:text-xs xl:text-sm font-bold text-neutral-200 line-clamp-1 truncate" title="${Utils.escapeHtml(c.menu.nama)}">${Utils.escapeHtml(c.menu.nama)}</h5>
                             <span class="text-[10px] xl:text-xs text-neutral-500 font-mono block">${Utils.formatRupiah(c.menu.harga)} <span class="text-neutral-600">/ pcs</span></span>
                         </div>
-                        <button onclick="Menu.removeFromCart(${c.menu.id})" 
+                        <button  data-on-click="Menu.removeFromCart" data-on-click-args='${JSON.stringify([c.menu.id]).split("'").join("&#39;")}' 
                             class="text-neutral-500 hover:text-red-400 p-1 rounded hover:bg-red-950/30 transition-colors shrink-0" title="Hapus">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         </button>
@@ -119,12 +119,12 @@ window.MenuCart = {
                     <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#181818]">
                         <!-- Stepper Kuantitas -->
                         <div class="flex items-center shrink-0 bg-[#111] border border-[#222] rounded-lg p-0.5">
-                            <button onclick="Menu.updateCartQty(${c.menu.id}, ${c.jumlah - 1})" 
+                            <button  data-on-click="Menu.updateCartQty" data-on-click-args='${JSON.stringify([c.menu.id, c.jumlah - 1]).split("'").join("&#39;")}' 
                                 class="w-5 h-5 bg-[#1a1a1a] hover:bg-[#252525] rounded flex items-center justify-center text-xs font-bold text-neutral-400 hover:text-white transition-colors">-</button>
                             <input type="text" inputmode="numeric" pattern="[0-9]*" value="${c.jumlah}" 
-                                onchange="Menu.updateCartQty(${c.menu.id}, this.value)"
+                                 data-on-change="Menu.updateCartQty" data-on-change-args='${JSON.stringify([c.menu.id]).split("'").join("&#39;")}' data-on-change-val="value"
                                 class="w-7 text-center text-xs font-mono font-bold bg-transparent text-neutral-200 focus:outline-none tabular-nums select-all">
-                            <button onclick="Menu.updateCartQty(${c.menu.id}, ${c.jumlah + 1})" 
+                            <button  data-on-click="Menu.updateCartQty" data-on-click-args='${JSON.stringify([c.menu.id, c.jumlah + 1]).split("'").join("&#39;")}' 
                                 class="w-5 h-5 bg-[#1a1a1a] hover:bg-[#252525] rounded flex items-center justify-center text-xs font-bold text-neutral-400 hover:text-white transition-colors">+</button>
                         </div>
 
@@ -197,7 +197,7 @@ window.MenuCart = {
         this._checkoutPcKode = pcKode;
         this._checkoutRequestId = Utils.requestId();
         const pecahanHtml = [1000, 2000, 5000, 10000, 20000, 50000, 100000].map(n =>
-            `<button type="button" data-nominal="${n}" onclick="Menu.setTunai(Number(this.dataset.nominal))" class="px-1.5 py-1.5 bg-[#141414] hover:bg-[#202020] border border-[#222] text-[10px] text-neutral-300 font-bold rounded transition-colors text-center font-mono">Rp${(n/1000).toFixed(0)}k</button>`
+            `<button type="button" data-nominal="${n}"  data-on-click="Menu.setTunai" data-on-click-args='${JSON.stringify([Number(this.dataset.nominal)]).split("'").join("&#39;")}' class="px-1.5 py-1.5 bg-[#141414] hover:bg-[#202020] border border-[#222] text-[10px] text-neutral-300 font-bold rounded transition-colors text-center font-mono">Rp${(n/1000).toFixed(0)}k</button>`
         ).join('');
 
         const modalHtml = `
@@ -213,7 +213,7 @@ window.MenuCart = {
                             <p class="text-[10px] text-neutral-400 font-medium">${targetDest}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="Modal.closeModal()" class="w-7 h-7 rounded-lg bg-[#1a1a1a] hover:bg-[#252525] border border-[#2a2a2a] text-neutral-400 hover:text-white flex items-center justify-center text-base leading-none transition-colors">&times;</button>
+                    <button type="button"  data-on-click="Modal.closeModal" class="w-7 h-7 rounded-lg bg-[#1a1a1a] hover:bg-[#252525] border border-[#2a2a2a] text-neutral-400 hover:text-white flex items-center justify-center text-base leading-none transition-colors">&times;</button>
                 </div>
 
                 <!-- 2 Column Layout -->
@@ -245,7 +245,7 @@ window.MenuCart = {
                         <!-- Metode Bayar -->
                         <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded-lg p-2.5">
                             <label for="payment-method-select" class="text-[10px] uppercase font-bold text-neutral-400 tracking-wider block mb-1">Metode Bayar</label>
-                            <select id="payment-method-select" onchange="Menu.onPaymentMethodChange()" 
+                            <select id="payment-method-select"  data-on-change="Menu.onPaymentMethodChange" 
                                 class="w-full px-2.5 py-1.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs text-neutral-200 font-bold focus:outline-none focus:border-neutral-500">
                                 ${paymentMethods.map(m => `<option value="${m}">${m}</option>`).join('')}
                             </select>
@@ -261,13 +261,13 @@ window.MenuCart = {
                                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500 font-bold text-xs">Rp</span>
                                 <input type="text" inputmode="numeric" id="payment-tunai-input" 
                                     class="w-full pl-8 pr-3 py-1.5 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-100 text-base font-mono font-bold text-right focus:outline-none focus:border-neutral-400"
-                                    placeholder="0" oninput="Utils.formatInputRupiah(this); Menu.hitungKembalian()" autofocus />
+                                    placeholder="0"  data-on-input='DOM.chain' data-on-input-args='${JSON.stringify([["Utils.formatInputRupiah", []], ["Menu.hitungKembalian", []]]).split("'").join("&#39;")}' autofocus />
                             </div>
 
                             <!-- Pecahan Cepat -->
                             <div id="payment-shortcut-container" class="grid grid-cols-4 gap-1 pt-1 transition-opacity">
                                 ${pecahanHtml}
-                                <button type="button" onclick="Menu.setTunaiPas()" class="px-1.5 py-1.5 bg-[#161616] hover:bg-[#222] border border-[#262626] text-[10px] text-emerald-400 font-bold rounded transition-colors text-center font-mono">Uang Pas</button>
+                                <button type="button"  data-on-click="Menu.setTunaiPas" class="px-1.5 py-1.5 bg-[#161616] hover:bg-[#222] border border-[#262626] text-[10px] text-emerald-400 font-bold rounded transition-colors text-center font-mono">Uang Pas</button>
                             </div>
                         </div>
 
@@ -281,8 +281,8 @@ window.MenuCart = {
 
                 <!-- Footer Action Buttons -->
                 <div class="flex items-center justify-end gap-2 pt-3 mt-3 border-t border-[#1c1c1c]">
-                    <button type="button" onclick="Modal.closeModal()" class="px-3 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs font-bold rounded transition-colors">Batal</button>
-                    <button type="button" onclick="Menu.submitPembayaran()" id="btn-submit-payment" disabled 
+                    <button type="button"  data-on-click="Modal.closeModal" class="px-3 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs font-bold rounded transition-colors">Batal</button>
+                    <button type="button"  data-on-click="Menu.submitPembayaran" id="btn-submit-payment" disabled 
                         class="px-4 py-1.5 bg-neutral-100 hover:bg-white disabled:bg-[#1a1a1a] disabled:text-neutral-500 disabled:cursor-not-allowed text-black text-xs font-bold rounded transition-colors flex items-center gap-1.5 shadow">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                         <span>Proses &amp; Cetak</span>

@@ -362,11 +362,11 @@ const ArsipList = {
             : { base: `${size} rounded bg-[#171717] border border-[#262626] transition-colors flex items-center justify-center shrink-0 shadow-sm`, icon: iconSize };
         const arg = this.jsString(label);
         return `<div class="flex items-center justify-end gap-1 sm:gap-1.5">
-            <button type="button" onclick="ArsipList.restore('${res}', ${item.id}, '${arg}')"
+            <button type="button"  data-on-click="ArsipList.restore" data-on-click-args='${JSON.stringify([res, item.id, arg]).split("'").join("&#39;")}'
                 class="${shell.base} text-amber-400 hover:bg-amber-500 hover:text-black" title="Pulihkan">
                 <svg class="${shell.icon}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a5 5 0 015 5v1M3 10l4-4M3 10l4 4"></path></svg>
             </button>
-            <button type="button" onclick="ArsipList.hapus('${res}', ${item.id}, '${arg}')"
+            <button type="button"  data-on-click="ArsipList.hapus" data-on-click-args='${JSON.stringify([res, item.id, arg]).split("'").join("&#39;")}'
                 class="${shell.base} text-red-400 hover:bg-red-600 hover:text-white" title="Hapus permanen">
                 <svg class="${shell.icon}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             </button>

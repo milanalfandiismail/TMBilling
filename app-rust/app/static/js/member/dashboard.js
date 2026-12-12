@@ -219,10 +219,10 @@ function renderPaginationBar(kind, pag) {
     const prevNum = parseInt(pag.prev_num, 10) || 1;
     const nextNum = parseInt(pag.next_num, 10) || 1;
     const prevBtn = pag.has_prev
-        ? `<a href="/member/dashboard?${qParam}=${prevNum}" onclick="event.preventDefault(); loadHistory('${escapeHtml(kind)}', ${prevNum})" class="px-2.5 py-1 bg-[#121212] border border-[#262626] hover:border-neutral-500 hover:text-neutral-100 rounded text-neutral-300 transition-colors">&larr; Prev</a>`
+        ? `<a href="/member/dashboard?${qParam}=${prevNum}"  data-on-click="loadHistory" data-on-click-args='${JSON.stringify([escapeHtml(kind), prevNum]).split("'").join("&#39;")}' data-on-click-prevent class="px-2.5 py-1 bg-[#121212] border border-[#262626] hover:border-neutral-500 hover:text-neutral-100 rounded text-neutral-300 transition-colors">&larr; Prev</a>`
         : `<span class="px-2.5 py-1 bg-[#0a0a0a] border border-[#1c1c1c] text-neutral-600 rounded cursor-not-allowed">&larr; Prev</span>`;
     const nextBtn = pag.has_next
-        ? `<a href="/member/dashboard?${qParam}=${nextNum}" onclick="event.preventDefault(); loadHistory('${escapeHtml(kind)}', ${nextNum})" class="px-2.5 py-1 bg-[#121212] border border-[#262626] hover:border-neutral-500 hover:text-neutral-100 rounded text-neutral-300 transition-colors">Next &rarr;</a>`
+        ? `<a href="/member/dashboard?${qParam}=${nextNum}"  data-on-click="loadHistory" data-on-click-args='${JSON.stringify([escapeHtml(kind), nextNum]).split("'").join("&#39;")}' data-on-click-prevent class="px-2.5 py-1 bg-[#121212] border border-[#262626] hover:border-neutral-500 hover:text-neutral-100 rounded text-neutral-300 transition-colors">Next &rarr;</a>`
         : `<span class="px-2.5 py-1 bg-[#0a0a0a] border border-[#1c1c1c] text-neutral-600 rounded cursor-not-allowed">Next &rarr;</span>`;
 
     bar.innerHTML = `

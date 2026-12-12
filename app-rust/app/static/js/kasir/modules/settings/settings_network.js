@@ -26,7 +26,7 @@ const SettingsNetwork = {
                             <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 mt-0.5">Lindungi dashboard kasir &amp; batasi hak akses hanya untuk IP terdaftar</p>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer shrink-0" for="wlToggle">
-                            <input type="checkbox" id="wlToggle" class="sr-only peer" onchange="Settings._wlToggle(this.checked)">
+                            <input type="checkbox" id="wlToggle" class="sr-only peer"  data-on-change="Settings._wlToggle" data-on-change-val="checked">
                             <div class="w-10 h-5 lg:w-11 lg:h-6 bg-neutral-700 peer-checked:bg-emerald-600 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 lg:after:h-5 lg:after:w-5 after:transition-all"></div>
                         </label>
                     </div>
@@ -48,7 +48,7 @@ const SettingsNetwork = {
                         <div class="flex flex-col sm:flex-row gap-1.5">
                             <input type="text" id="wlPublicUrl" placeholder="https://billing.warnetanda.com"
                                 class="w-full sm:flex-1 min-w-0 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 transition-colors font-mono">
-                            <button onclick="Settings._wlSavePublicUrl()"
+                            <button  data-on-click="Settings._wlSavePublicUrl"
                                 class="w-full sm:w-auto px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors shrink-0 active:scale-95 shadow-sm text-center">
                                 Simpan
                             </button>
@@ -67,7 +67,7 @@ const SettingsNetwork = {
                                     <p class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 uppercase font-bold mb-1" title="Link lengkap (domain + token) untuk login HP kasir">Link Login HP</p>
                                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
                                         <code id="wlUrlDisplay" class="flex-1 bg-[#0a0a0a] border border-[#1c1c1c] rounded px-2.5 py-1.5 xl:py-2 2xl:py-2.5 text-xs xl:text-sm 2xl:text-base text-neutral-300 font-mono break-all min-w-0">-</code>
-                                        <button onclick="Settings._wlCopyUrl()" class="w-full sm:w-auto shrink-0 p-2 sm:px-2.5 sm:py-1.5 xl:py-2 xl:px-3 2xl:py-2.5 2xl:px-4 bg-[#141414] hover:bg-[#202020] border border-[#252525] hover:border-neutral-500 rounded text-xs xl:text-sm 2xl:text-base text-neutral-300 transition-colors active:scale-95 shadow-sm text-center flex items-center justify-center gap-1.5" title="Salin URL Token">
+                                        <button  data-on-click="Settings._wlCopyUrl" class="w-full sm:w-auto shrink-0 p-2 sm:px-2.5 sm:py-1.5 xl:py-2 xl:px-3 2xl:py-2.5 2xl:px-4 bg-[#141414] hover:bg-[#202020] border border-[#252525] hover:border-neutral-500 rounded text-xs xl:text-sm 2xl:text-base text-neutral-300 transition-colors active:scale-95 shadow-sm text-center flex items-center justify-center gap-1.5" title="Salin URL Token">
                                             <i class="fa-solid fa-copy text-xs xl:text-sm 2xl:text-base"></i>
                                             <span class="sm:hidden font-sans font-semibold">Salin URL</span>
                                         </button>
@@ -79,7 +79,7 @@ const SettingsNetwork = {
                     </div>
 
                     <div class="flex items-center gap-2 pt-1">
-                        <button onclick="Settings._wlRegenerate()" class="w-full sm:w-auto px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded text-xs xl:text-sm 2xl:text-base text-red-400 transition-colors font-bold inline-flex items-center justify-center gap-1.5 active:scale-95">
+                        <button  data-on-click="Settings._wlRegenerate" class="w-full sm:w-auto px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded text-xs xl:text-sm 2xl:text-base text-red-400 transition-colors font-bold inline-flex items-center justify-center gap-1.5 active:scale-95">
                             <i class="fa-solid fa-arrows-rotate text-[11px] xl:text-xs 2xl:text-sm"></i>
                             <span>Regenerate Token</span>
                         </button>
@@ -103,7 +103,7 @@ const SettingsNetwork = {
                         <label for="wlNewLabel" class="sr-only">Label IP Baru (Opsional)</label>
                         <input type="text" id="wlNewLabel" placeholder="Label (opsional)"
                             class="w-full sm:w-44 xl:w-48 min-w-0 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500">
-                        <button onclick="Settings._wlAddIp()" class="w-full sm:w-auto px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors shrink-0 active:scale-95 shadow-sm text-center">Tambah</button>
+                        <button  data-on-click="Settings._wlAddIp" class="w-full sm:w-auto px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors shrink-0 active:scale-95 shadow-sm text-center">Tambah</button>
                     </div>
                     <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 mt-1.5 font-normal font-sans">Format IPv4 valid (contoh: 192.168.1.50) dan label pengenal opsional</p>
                 </div>
@@ -206,7 +206,7 @@ const SettingsNetwork = {
                         <td class="py-2.5 px-2 sm:px-3 text-neutral-400 text-xs xl:text-sm 2xl:text-base truncate max-w-[85px] sm:max-w-[120px] xl:max-w-[160px]">${this._esc(e.label || '-')}</td>
                         <td class="py-2.5 px-2 sm:px-3 text-neutral-400 text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-mono whitespace-nowrap">${d}</td>
                         <td class="py-2.5 px-2 sm:px-3 text-right whitespace-nowrap">
-                            <button onclick="Settings._wlRemove('${this._esc(e.ip)}')" class="p-1 sm:px-2 sm:py-1 xl:px-2.5 xl:py-1.5 text-neutral-400 hover:text-red-400 hover:bg-red-950/30 rounded text-xs xl:text-sm 2xl:text-base font-medium transition-colors inline-flex items-center justify-center active:scale-95" title="Hapus IP">
+                            <button  data-on-click="Settings._wlRemove" data-on-click-args='${JSON.stringify([this._esc(e.ip)]).split("'").join("&#39;")}' class="p-1 sm:px-2 sm:py-1 xl:px-2.5 xl:py-1.5 text-neutral-400 hover:text-red-400 hover:bg-red-950/30 rounded text-xs xl:text-sm 2xl:text-base font-medium transition-colors inline-flex items-center justify-center active:scale-95" title="Hapus IP">
                                 <i class="fa-solid fa-trash-can text-[11px] xl:text-xs 2xl:text-sm"></i>
                             </button>
                         </td>

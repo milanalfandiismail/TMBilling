@@ -203,18 +203,18 @@ const Blackout = {
         const st = this.currentStatusFilter;
         // xss-reviewed: hanya angka dan kelas CSS dari state internal
         container.innerHTML = `
-            <button type="button" onclick="Blackout.setStatusFilter('all')" data-status="all"
+            <button type="button"  data-on-click="Blackout.setStatusFilter" data-on-click-args='${JSON.stringify(["all"]).split("'").join("&#39;")}' data-status="all"
                 class="blackout-status-pill px-2 py-0.5 sm:px-2.5 sm:py-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${st === 'all' ? 'bg-[#161616] text-white border border-neutral-400 shadow-sm' : 'bg-[#0a0a0a] text-neutral-400 border border-[#1f1f1f] hover:border-[#333] hover:text-neutral-200'}">
                 <span>Semua</span>
                 <span class="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full ${st === 'all' ? 'bg-neutral-800 text-neutral-200' : 'bg-[#161616] text-neutral-500'} font-mono">${allCount}</span>
             </button>
-            <button type="button" onclick="Blackout.setStatusFilter('pending')" data-status="pending"
+            <button type="button"  data-on-click="Blackout.setStatusFilter" data-on-click-args='${JSON.stringify(["pending"]).split("'").join("&#39;")}' data-status="pending"
                 class="blackout-status-pill px-2 py-0.5 sm:px-2.5 sm:py-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${st === 'pending' ? 'bg-[#161616] text-white border border-red-500/60 shadow-sm' : 'bg-[#0a0a0a] text-neutral-400 border border-[#1f1f1f] hover:border-[#333] hover:text-neutral-200'}">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
                 <span>Menunggu</span>
                 <span class="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full ${st === 'pending' ? 'bg-red-950 text-red-300' : 'bg-[#161616] text-neutral-500'} font-mono">${pendingCount}</span>
             </button>
-            <button type="button" onclick="Blackout.setStatusFilter('resolved')" data-status="resolved"
+            <button type="button"  data-on-click="Blackout.setStatusFilter" data-on-click-args='${JSON.stringify(["resolved"]).split("'").join("&#39;")}' data-status="resolved"
                 class="blackout-status-pill px-2 py-0.5 sm:px-2.5 sm:py-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${st === 'resolved' ? 'bg-[#161616] text-white border border-emerald-500/60 shadow-sm' : 'bg-[#0a0a0a] text-neutral-400 border border-[#1f1f1f] hover:border-[#333] hover:text-neutral-200'}">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>Selesai</span>
@@ -390,7 +390,7 @@ const Blackout = {
                     <span class="hidden sm:inline">Menampilkan <strong class="text-neutral-200">${startItem}-${endItem}</strong> dari <strong class="text-neutral-200">${totalRecords}</strong> Sesi</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button onclick="Blackout.gotoPage(${this.currentPage - 1})"
+                    <button  data-on-click="Blackout.gotoPage" data-on-click-args='${JSON.stringify([this.currentPage - 1]).split("'").join("&#39;")}'
                         class="px-2 sm:px-2.5 py-0.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 font-bold rounded transition-colors ${!hasPrev ? 'opacity-30 cursor-not-allowed' : ''}" ${!hasPrev ? 'disabled' : ''}
                         title="Halaman Sebelumnya">
                         <span class="sm:hidden font-bold">&lsaquo;</span>
@@ -399,7 +399,7 @@ const Blackout = {
                     <span class="px-1.5 sm:px-2 py-0.5 bg-[#0c0c0c] border border-[#1c1c1c] rounded text-neutral-200 font-mono font-bold text-[10px] sm:text-xs">
                         ${this.currentPage}/${this.totalPages}
                     </span>
-                    <button onclick="Blackout.gotoPage(${this.currentPage + 1})"
+                    <button  data-on-click="Blackout.gotoPage" data-on-click-args='${JSON.stringify([this.currentPage + 1]).split("'").join("&#39;")}'
                         class="px-2 sm:px-2.5 py-0.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 font-bold rounded transition-colors ${!hasNext ? 'opacity-30 cursor-not-allowed' : ''}" ${!hasNext ? 'disabled' : ''}
                         title="Halaman Berikutnya">
                         <span class="sm:hidden font-bold">&rsaquo;</span>

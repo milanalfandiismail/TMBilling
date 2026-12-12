@@ -8,6 +8,7 @@
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}?v={{ v_cache }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/logo.png') }}?v={{ v_cache }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}?v={{ v_cache }}">
+    <script defer src="{{ url_for('static', filename='js/kasir/core/delegation.js') }}?v={{ v_cache }}"></script>
 </head>
 <body class="bg-[#050505] text-neutral-200 min-h-screen flex items-center justify-center p-4 font-space-grotesk">
     <div class="w-full max-w-sm">
@@ -29,7 +30,7 @@
                 <span id="error-text" class="text-xs text-red-400"></span>
             </div>
 
-            <form onsubmit="doLogin(event)" class="space-y-4">
+            <form data-on-submit="doLogin" data-on-submit-args="[event]" class="space-y-4">
                 <div>
                     <label class="text-xs font-semibold text-neutral-400 mb-1.5 block">Username</label>
                     <input type="text" id="username" placeholder="Masukkan username" required

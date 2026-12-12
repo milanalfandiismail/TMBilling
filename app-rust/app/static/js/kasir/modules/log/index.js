@@ -512,7 +512,7 @@ const Log = {
                         </td>
                         <!-- Kolom 3: Tombol Detail (15%) -->
                         <td class="px-1.5 py-1.5 text-center align-middle overflow-hidden">
-                            <button onclick="Log.openDetail(${globalIndex})" title="Lihat Detail Log"
+                            <button  data-on-click="Log.openDetail" data-on-click-args='${JSON.stringify([globalIndex]).split("'").join("&#39;")}' title="Lihat Detail Log"
                                 class="px-2 py-1 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-[9.5px] font-semibold transition-colors">
                                 Detail
                             </button>
@@ -563,7 +563,7 @@ const Log = {
                     </td>
                     <!-- 8. Tombol Detail -->
                     <td class="px-1.5 py-1.5 text-center whitespace-nowrap overflow-hidden">
-                        <button onclick="Log.openDetail(${globalIndex})" title="Lihat Metadata & Detail JSON"
+                        <button  data-on-click="Log.openDetail" data-on-click-args='${JSON.stringify([globalIndex]).split("'").join("&#39;")}' title="Lihat Metadata & Detail JSON"
                             class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 hover:text-white text-[9px] sm:text-[10px] lg:text-[9px] xl:text-xs font-semibold transition-colors">
                             Detail
                         </button>

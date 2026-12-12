@@ -33,7 +33,7 @@ Object.assign(window.Dashboard, {
                                 </div>
                                 <div class="text-right flex items-center gap-3">
                                     <span class="text-xs lg:text-base font-mono font-bold text-neutral-300">${Utils.formatRupiah(t.harga)}</span>
-                                    <button onclick="Dashboard.refundGuestPaket(${sesiId}, ${t.id}, '${t.nama.replace(/'/g, "\\'")}', ${t.durasi_menit}, '${t.dibuat_pada}', ${sesi.sisa_waktu || 0})" 
+                                    <button  data-on-click="Dashboard.refundGuestPaket" data-on-click-args='${JSON.stringify([sesiId, t.id, t.nama, t.durasi_menit, t.dibuat_pada, sesi.sisa_waktu || 0]).split("'").join("&#39;")}' 
                                         class="px-2 py-1 text-[9px] lg:text-xs font-bold bg-[#3b1216] border border-[#ef4444]/30 text-red-200 hover:bg-red-600 hover:text-white rounded transition-colors uppercase shrink-0 font-mono">
                                         REFUND
                                     </button>
@@ -51,13 +51,13 @@ Object.assign(window.Dashboard, {
                             <h3 class="text-xs lg:text-base font-bold text-neutral-200 uppercase tracking-wider font-mono">Refund Paket Guest</h3>
                             <p class="text-[9px] lg:text-base text-neutral-500 mt-0.5">Riwayat Pembelian Paket Sesi Ini</p>
                         </div>
-                        <button onclick="Modal.closeModal()" class="text-neutral-500 hover:text-neutral-300 text-xl leading-none">&times;</button>
+                        <button  data-on-click="Modal.closeModal" class="text-neutral-500 hover:text-neutral-300 text-xl leading-none">&times;</button>
                     </div>
                     <div class="bg-[#050505] border border-[#1c1c1c] rounded p-4">
                         ${riwayatHtml}
                     </div>
                     <div class="flex gap-3 justify-end mt-6 pt-4 border-t border-[#1c1c1c]">
-                        <button onclick="Modal.closeModal()" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors font-mono">Tutup</button>
+                        <button  data-on-click="Modal.closeModal" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors font-mono">Tutup</button>
                     </div>
                 </div>`;
             Modal.show(detailHtml);
@@ -148,7 +148,7 @@ Object.assign(window.Dashboard, {
                                 </div>
                                 <div class="text-right flex items-center gap-3">
                                     <span class="text-xs lg:text-base font-mono font-bold text-neutral-300">${Utils.formatRupiah(t.harga)}</span>
-                                    <button onclick="Dashboard.refundMemberPaket(${memberId}, ${t.id}, '${t.nama.replace(/'/g, "\\'")}', ${t.durasi_menit}, '${t.dibuat_pada}', ${member.waktu_saved || member.waktu_tersimpan || 0})" 
+                                    <button  data-on-click="Dashboard.refundMemberPaket" data-on-click-args='${JSON.stringify([memberId, t.id, t.nama, t.durasi_menit, t.dibuat_pada, member.waktu_saved || member.waktu_tersimpan || 0]).split("'").join("&#39;")}' 
                                         class="px-2 py-1 text-[9px] lg:text-xs font-bold bg-[#3b1216] border border-[#ef4444]/30 text-red-200 hover:bg-red-600 hover:text-white rounded transition-colors uppercase shrink-0 font-mono">
                                         REFUND
                                     </button>
@@ -166,13 +166,13 @@ Object.assign(window.Dashboard, {
                             <h3 class="text-xs lg:text-base font-bold text-neutral-200 uppercase tracking-wider font-mono">Refund Paket Member</h3>
                             <p class="text-[9px] lg:text-base text-neutral-500 mt-0.5">Riwayat Pembelian Paket Member Ini</p>
                         </div>
-                        <button onclick="Modal.closeModal()" class="text-neutral-500 hover:text-neutral-300 text-xl leading-none">&times;</button>
+                        <button  data-on-click="Modal.closeModal" class="text-neutral-500 hover:text-neutral-300 text-xl leading-none">&times;</button>
                     </div>
                     <div class="bg-[#050505] border border-[#1c1c1c] rounded p-4">
                         ${riwayatHtml}
                     </div>
                     <div class="flex gap-3 justify-end mt-6 pt-4 border-t border-[#1c1c1c]">
-                        <button onclick="Modal.closeModal()" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors font-mono">Tutup</button>
+                        <button  data-on-click="Modal.closeModal" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors font-mono">Tutup</button>
                     </div>
                 </div>`;
             Modal.show(detailHtml);

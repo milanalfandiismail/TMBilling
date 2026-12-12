@@ -40,7 +40,7 @@ const MemberRefill = {
                 return `
                     <div class="flex items-center justify-between p-3 md:p-3.5 bg-[#141414] border border-[#2a2a2a] rounded-xl transition-all gap-4 select-item relative hover:border-neutral-500" data-paket-id="${p.id}">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
-                            <input type="checkbox" id="mem-chk-paket-${p.id}" value="${p.id}" onchange="MemberRefill.togglePaketSelection(${p.id})" class="w-4 h-4 rounded text-neutral-100 border-[#2a2a2a] focus:ring-neutral-500 bg-[#050505] focus:ring-2 cursor-pointer shrink-0">
+                            <input type="checkbox" id="mem-chk-paket-${p.id}" value="${p.id}"  data-on-change="MemberRefill.togglePaketSelection" data-on-change-args='${JSON.stringify([p.id]).split("'").join("&#39;")}' class="w-4 h-4 rounded text-neutral-100 border-[#2a2a2a] focus:ring-neutral-500 bg-[#050505] focus:ring-2 cursor-pointer shrink-0">
                             <label for="mem-chk-paket-${p.id}" class="cursor-pointer min-w-0 flex-1 select-none flex flex-col justify-center py-0.5">
                                 <span class="font-bold text-xs lg:text-base text-neutral-200 break-words whitespace-normal" title="${p.nama}">${p.nama}</span>
                                 <span class="font-mono text-[10px] lg:text-xs text-neutral-400 flex items-center gap-1.5 mt-0.5">
@@ -52,9 +52,9 @@ const MemberRefill = {
                         </div>
                         <!-- Qty input for this package -->
                         <div class="flex items-center bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg overflow-hidden h-8 opacity-45 pointer-events-none transition-all shrink-0" id="mem-qty-container-${p.id}">
-                            <button onclick="MemberRefill.adjustPaketQty(${p.id}, -1)" class="w-7 h-full bg-[#1a1a1a] hover:bg-[#222] text-neutral-300 font-bold text-xs lg:text-base transition-colors flex items-center justify-center select-none" type="button">-</button>
+                            <button  data-on-click="MemberRefill.adjustPaketQty" data-on-click-args='${JSON.stringify([p.id, -1]).split("'").join("&#39;")}' class="w-7 h-full bg-[#1a1a1a] hover:bg-[#222] text-neutral-300 font-bold text-xs lg:text-base transition-colors flex items-center justify-center select-none" type="button">-</button>
                             <input type="number" id="mem-qty-paket-${p.id}" value="1" min="1" max="100" readonly class="no-spinners w-10 h-full text-center bg-transparent border-none text-xs lg:text-base font-mono font-bold focus:ring-0 focus:outline-none p-0 !border-0 cursor-default select-none pointer-events-none" style="background-color: transparent !important; border: 0 !important;">
-                            <button onclick="MemberRefill.adjustPaketQty(${p.id}, 1)" class="w-7 h-full bg-[#1a1a1a] hover:bg-[#222] text-neutral-300 font-bold text-xs lg:text-base transition-colors flex items-center justify-center select-none" type="button">+</button>
+                            <button  data-on-click="MemberRefill.adjustPaketQty" data-on-click-args='${JSON.stringify([p.id, 1]).split("'").join("&#39;")}' class="w-7 h-full bg-[#1a1a1a] hover:bg-[#222] text-neutral-300 font-bold text-xs lg:text-base transition-colors flex items-center justify-center select-none" type="button">+</button>
                         </div>
                     </div>
                 `;
@@ -73,7 +73,7 @@ const MemberRefill = {
                                 <p class="text-[9px] lg:text-base text-neutral-500 mt-0.5">Tambah saldo member (Multiple Paket)</p>
                             </div>
                         </div>
-                        <button onclick="Modal.closeModal()" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
+                        <button  data-on-click="Modal.closeModal" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
                     </div>
                     
                     <!-- Body (2-Column on lg/xl/2xl) -->
@@ -122,8 +122,8 @@ const MemberRefill = {
                     
                     <!-- Footer Actions -->
                     <div class="flex gap-3 justify-end mt-4 pt-3 border-t border-[#2a2a2a] shrink-0">
-                        <button onclick="Modal.closeModal()" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
-                        <button onclick="Member.doAddWaktu(${memberId})" class="px-5 py-2.5 bg-neutral-100 hover:bg-[#e5e5e5] text-black text-xs lg:text-base font-bold rounded-lg transition-colors font-bold">Tambah Waktu</button>
+                        <button  data-on-click="Modal.closeModal" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
+                        <button  data-on-click="Member.doAddWaktu" data-on-click-args='${JSON.stringify([memberId]).split("'").join("&#39;")}' class="px-5 py-2.5 bg-neutral-100 hover:bg-[#e5e5e5] text-black text-xs lg:text-base font-bold rounded-lg transition-colors font-bold">Tambah Waktu</button>
                     </div>
                 </div>`;
             

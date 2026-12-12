@@ -66,7 +66,7 @@ window.ShiftCore = {
                             </div>
                             <span class="text-[10px] font-mono text-neutral-400">${startTime}</span>
                         </div>
-                        <button onclick="Shift.showAdminForceCloseModal()" class="w-full py-1.5 px-2 bg-[#161616] hover:bg-[#202020] text-amber-400 hover:text-amber-300 font-bold text-[10px] rounded border border-neutral-700/60 flex items-center justify-center gap-1 transition-colors">
+                        <button  data-on-click="Shift.showAdminForceCloseModal" class="w-full py-1.5 px-2 bg-[#161616] hover:bg-[#202020] text-amber-400 hover:text-amber-300 font-bold text-[10px] rounded border border-neutral-700/60 flex items-center justify-center gap-1 transition-colors">
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                             Kelola / Force Close
                         </button>
@@ -97,7 +97,7 @@ window.ShiftCore = {
                         <span class="text-[10px] font-mono text-neutral-400">${startTime}</span>
                     </div>
                     <div class="text-[11px] text-neutral-400 font-mono mb-2">Modal: ${Utils.formatRupiah(this.activeShift.modal_awal || 0)}</div>
-                    <button onclick="Shift.showTutupShiftModal()" class="w-full py-1.5 px-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-200 hover:text-white font-bold text-[10px] rounded border border-[#262626] transition-colors flex items-center justify-center gap-1">
+                    <button  data-on-click="Shift.showTutupShiftModal" class="w-full py-1.5 px-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-200 hover:text-white font-bold text-[10px] rounded border border-[#262626] transition-colors flex items-center justify-center gap-1">
                         <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
                         Akhiri Shift
                     </button>
@@ -110,7 +110,7 @@ window.ShiftCore = {
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <span class="text-amber-400 font-bold text-[11px]">Belum Buka Shift</span>
                     </div>
-                    <button onclick="Shift.showBukaShiftModal()" class="w-full py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] rounded transition-colors flex items-center justify-center gap-1 shadow-sm">
+                    <button  data-on-click="Shift.showBukaShiftModal" class="w-full py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] rounded transition-colors flex items-center justify-center gap-1 shadow-sm">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         Buka Shift Kasir
                     </button>
@@ -140,7 +140,7 @@ window.ShiftCore = {
                         </h3>
                         <p class="text-[10px] lg:max-xl:text-xs xl:text-sm text-neutral-400 mt-1">Tutup paksa shift kasir darurat / berhalangan</p>
                     </div>
-                    <button onclick="Modal.closeModal()" class="text-neutral-500 hover:text-white transition-colors">
+                    <button  data-on-click="Modal.closeModal" class="text-neutral-500 hover:text-white transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -171,9 +171,9 @@ window.ShiftCore = {
                     </div>
                 </div>
                 <div class="px-6 py-4 border-t border-[#2a2a2a] flex justify-end gap-2 bg-[#0c0c0c]">
-                    <button onclick="Modal.closeModal()" 
+                    <button  data-on-click="Modal.closeModal" 
                         class="px-4 py-2 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:max-xl:text-xs xl:text-sm font-bold rounded-lg transition-colors">Batal</button>
-                    <button onclick="Shift.submitForceClose(${shift.id})" 
+                    <button  data-on-click="Shift.submitForceClose" data-on-click-args='${JSON.stringify([shift.id]).split("'").join("&#39;")}' 
                         class="px-5 py-2 bg-red-600 hover:bg-red-500 text-white text-xs lg:max-xl:text-xs xl:text-sm font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                         Tutup Paksa Shift
@@ -220,7 +220,7 @@ window.ShiftCore = {
                         <label for="modal-awal-input" class="text-xs lg:max-xl:text-xs xl:text-sm font-bold text-neutral-400 uppercase tracking-wider block mb-2">Modal Awal (Rp)</label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 font-bold text-sm lg:max-xl:text-sm xl:text-base">Rp</span>
-                            <input type="text" id="modal-awal-input" value="0" inputmode="numeric" oninput="Utils.formatInputRupiah(this)" onfocus="this.select()"
+                            <input type="text" id="modal-awal-input" value="0" inputmode="numeric"  data-on-input="Utils.formatInputRupiah" data-on-input-el  data-on-focus="this.select"
                                 class="w-full pl-10 pr-4 py-3 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-neutral-200 text-sm lg:max-xl:text-sm xl:text-base font-mono focus:border-neutral-500 transition-colors"
                                 placeholder="0" />
                         </div>
@@ -228,9 +228,9 @@ window.ShiftCore = {
                     </div>
                 </div>
                 <div class="px-6 py-4 border-t border-[#2a2a2a] flex justify-end gap-2">
-                    <button onclick="Shift.cancelBukaShift()" 
+                    <button  data-on-click="Shift.cancelBukaShift" 
                         class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:max-xl:text-xs xl:text-sm font-bold rounded-lg transition-colors">Tutup</button>
-                    <button onclick="Shift.submitBukaShift()" 
+                    <button  data-on-click="Shift.submitBukaShift" 
                         class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs lg:max-xl:text-xs xl:text-sm font-bold rounded-lg transition-colors">Mulai Shift</button>
                 </div>
             </div>
@@ -317,7 +317,7 @@ window.ShiftCore = {
                         <label for="uang-fisik-input" class="text-xs lg:max-xl:text-xs xl:text-sm font-bold text-neutral-400 uppercase tracking-wider block mb-2">Uang Tunai Fisik di Laci (Rp)</label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 font-bold text-sm lg:max-xl:text-sm xl:text-base">Rp</span>
-                            <input type="text" id="uang-fisik-input" value="0" inputmode="numeric" oninput="Utils.formatInputRupiah(this)" onfocus="this.select()"
+                            <input type="text" id="uang-fisik-input" value="0" inputmode="numeric"  data-on-input="Utils.formatInputRupiah" data-on-input-el  data-on-focus="this.select"
                                 class="w-full pl-10 pr-4 py-3 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-neutral-200 text-sm lg:max-xl:text-sm xl:text-base font-mono focus:border-neutral-500 transition-colors"
                                 placeholder="0" autofocus />
                         </div>
@@ -335,9 +335,9 @@ window.ShiftCore = {
                     </div>
                 </div>
                 <div class="px-6 py-4 border-t border-[#2a2a2a] flex justify-end gap-2">
-                    <button onclick="Modal.closeModal()" 
+                    <button  data-on-click="Modal.closeModal" 
                         class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:max-xl:text-xs xl:text-sm font-bold rounded-lg transition-colors">Batal</button>
-                    <button onclick="Shift.submitTutupShift()" 
+                    <button  data-on-click="Shift.submitTutupShift" 
                         class="px-6 py-2.5 bg-red-600 hover:bg-red-500 text-white text-xs lg:max-xl:text-xs xl:text-sm font-bold rounded-lg transition-colors">Akhiri Shift</button>
                 </div>
             </div>

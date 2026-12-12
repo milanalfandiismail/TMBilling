@@ -39,7 +39,7 @@
                     </span>
                     <input type="text" id="filter-log" placeholder="Cari aksi, user, IP, atau keterangan..."
                         class="w-full pl-7 pr-6 py-1 sm:py-1.5 bg-[#050505] border border-[#1c1c1c] rounded text-[11px] sm:text-xs text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 transition-colors"
-                        onkeyup="if(event.key==='Enter') Log.filter()">
+                        data-on-keyup="Log.filter" data-on-keyup-key="Enter">
                     <button id="btn-clear-log-search" data-on-click="DOM.reset" data-on-click-args='["filter-log","Log.filter",[]]'
                         class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 text-[10px] font-bold">✕</button>
                 </div>

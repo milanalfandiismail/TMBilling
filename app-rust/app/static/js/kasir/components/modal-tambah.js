@@ -120,7 +120,7 @@ const TambahModal = {
                 return `
                     <div class="flex items-center justify-between p-3 md:p-3.5 bg-[#171717] border border-[#262626] rounded transition-all gap-4 select-item relative hover:border-neutral-500" data-paket-id="${p.id}">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
-                            <input type="checkbox" id="chk-paket-${p.id}" value="${p.id}" onchange="TambahModal.togglePaketSelection(${p.id})" class="w-4 h-4 rounded text-neutral-100 border-[#262626] focus:ring-neutral-500 bg-[#050505] focus:ring-2 cursor-pointer shrink-0">
+                            <input type="checkbox" id="chk-paket-${p.id}" value="${p.id}"  data-on-change="TambahModal.togglePaketSelection" data-on-change-args='${JSON.stringify([p.id]).split("'").join("&#39;")}' class="w-4 h-4 rounded text-neutral-100 border-[#262626] focus:ring-neutral-500 bg-[#050505] focus:ring-2 cursor-pointer shrink-0">
                             <label for="chk-paket-${p.id}" class="cursor-pointer min-w-0 flex-1 select-none flex flex-col justify-center py-0.5">
                                 <span class="font-bold text-xs lg:max-xl:text-sm xl:text-base text-neutral-200 break-words whitespace-normal" title="${p.nama}">${p.nama}</span>
                                 <span class="font-mono text-[10px] lg:max-xl:text-xs xl:text-sm text-neutral-400 flex items-center gap-1.5 mt-0.5">
@@ -133,9 +133,9 @@ const TambahModal = {
                         </div>
                         <!-- Qty input for this package -->
                         <div class="flex items-center bg-[#050505] border border-[#262626] rounded overflow-hidden h-8 lg:max-xl:h-9 xl:h-10 opacity-45 pointer-events-none transition-all shrink-0" id="qty-container-${p.id}">
-                            <button onclick="TambahModal.adjustPaketQty(${parseInt(p.id, 10)}, -1)" class="w-7 lg:max-xl:w-8 xl:w-9 h-full bg-[#1a1a1a] hover:bg-[#222] text-neutral-300 font-bold text-xs lg:max-xl:text-xs xl:text-base transition-colors flex items-center justify-center select-none" type="button">-</button>
+                            <button  data-on-click="TambahModal.adjustPaketQty" data-on-click-args='${JSON.stringify([parseInt(p.id, 10), -1]).split("'").join("&#39;")}' class="w-7 lg:max-xl:w-8 xl:w-9 h-full bg-[#1a1a1a] hover:bg-[#222] text-neutral-300 font-bold text-xs lg:max-xl:text-xs xl:text-base transition-colors flex items-center justify-center select-none" type="button">-</button>
                             <input type="number" id="qty-paket-${p.id}" value="1" min="1" max="100" readonly class="no-spinners w-10 lg:max-xl:w-12 xl:w-14 h-full text-center bg-transparent border-none text-xs lg:max-xl:text-xs xl:text-base font-mono font-bold focus:ring-0 focus:outline-none p-0 !border-0 cursor-default select-none pointer-events-none" style="background-color: transparent !important; border: 0 !important;">
-                            <button onclick="TambahModal.adjustPaketQty(${parseInt(p.id, 10)}, 1)" class="w-7 lg:max-xl:w-8 xl:w-9 h-full bg-[#1a1a1a] hover:bg-[#222] text-neutral-300 font-bold text-xs lg:max-xl:text-xs xl:text-base transition-colors flex items-center justify-center select-none" type="button">+</button>
+                            <button  data-on-click="TambahModal.adjustPaketQty" data-on-click-args='${JSON.stringify([parseInt(p.id, 10), 1]).split("'").join("&#39;")}' class="w-7 lg:max-xl:w-8 xl:w-9 h-full bg-[#1a1a1a] hover:bg-[#222] text-neutral-300 font-bold text-xs lg:max-xl:text-xs xl:text-base transition-colors flex items-center justify-center select-none" type="button">+</button>
                         </div>
                     </div>
                 `;
@@ -200,7 +200,7 @@ const TambahModal = {
                                 </p>
                             </div>
                         </div>
-                        <button onclick="Modal.closeModal()" class="w-8 h-8 lg:max-xl:w-9 lg:max-xl:h-9 xl:w-10 xl:h-10 rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
+                        <button  data-on-click="Modal.closeModal" class="w-8 h-8 lg:max-xl:w-9 lg:max-xl:h-9 xl:w-10 xl:h-10 rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
                     </div>
 
                     <!-- Body (2-Column on lg/xl/2xl) -->
@@ -243,8 +243,8 @@ const TambahModal = {
 
                     <!-- Footer: Action Buttons -->
                     <div class="flex gap-3 justify-end mt-4 pt-3 border-t border-[#1c1c1c] shrink-0">
-                        <button onclick="Modal.closeModal()" class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-200 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Batal</button>
-                        <button onclick="TambahModal.submit()" class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">
+                        <button  data-on-click="Modal.closeModal" class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-200 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Batal</button>
+                        <button  data-on-click="TambahModal.submit" class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">
                             ${this.isBatch ? `Tambah Waktu (${this.pcList.length} Sesi)` : 'Konfirmasi Penambahan'}
                         </button>
                     </div>

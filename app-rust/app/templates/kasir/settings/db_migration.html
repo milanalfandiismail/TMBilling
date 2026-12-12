@@ -29,7 +29,7 @@
                 </div>
                 <p class="text-[11px] sm:text-xs text-neutral-300 font-semibold">Klik atau seret berkas database ke sini</p>
                 <p class="text-[9px] text-neutral-500 mt-0.5">warnet.db atau .zip (warnet.db + warnet.db-wal)</p>
-                <input type="file" id="db-import-file" accept=".db,.zip" class="hidden" onchange="DbMigration.pick(this)">
+                <input type="file" id="db-import-file" accept=".db,.zip" class="hidden" data-on-change="DbMigration.pick" data-on-change-args="[this]">
             </div>
             <div id="db-import-file-preview" class="hidden bg-[#050505] border border-[#1c1c1c] rounded p-2 flex items-center justify-between gap-2">
                 <span id="db-import-file-name" class="text-[11px] text-neutral-200 font-mono break-all leading-tight"></span>

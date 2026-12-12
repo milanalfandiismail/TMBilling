@@ -315,7 +315,7 @@ const UptimeTracker = {
             const safeG = Utils.escapeHtml(g);
             const label = g === 'Semua' ? 'SEMUA' : safeG.toUpperCase();
             return `
-                <button type="button" data-group="${safeG}" onclick="UptimeTracker.filterByGroup(this.dataset.group)"
+                <button type="button" data-group="${safeG}"  data-on-click="UptimeTracker.filterByGroup" data-on-click-args='${JSON.stringify([this.dataset.group]).split("'").join("&#39;")}'
                     class="uptime-group-btn px-2 sm:px-2.5 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs transition-all whitespace-nowrap flex items-center gap-1.5 ${activeCls}">
                     <span class="uppercase">${label}</span>
                     <span class="px-1.5 py-0.2 rounded-full text-[9px] ${isActive ? 'bg-black/20 text-black font-bold' : 'bg-[#262626] text-neutral-400'} font-mono">${count}</span>
@@ -393,7 +393,7 @@ const UptimeTracker = {
                 // Prev button
                 const prevDisabled = this.currentPage <= 1;
                 buttonsHtml += `
-                    <button type="button" onclick="UptimeTracker.goToPage(${this.currentPage - 1})" ${prevDisabled ? 'disabled' : ''}
+                    <button type="button"  data-on-click="UptimeTracker.goToPage" data-on-click-args='${JSON.stringify([this.currentPage - 1]).split("'").join("&#39;")}' ${prevDisabled ? 'disabled' : ''}
                         class="px-2.5 py-1 rounded text-[10px] sm:text-xs font-bold transition-all bg-[#161616] border border-[#262626] text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#222]">
                         &larr;
                     </button>
@@ -403,7 +403,7 @@ const UptimeTracker = {
                 for (let p = 1; p <= totalPages; p++) {
                     const isCur = p === this.currentPage;
                     buttonsHtml += `
-                        <button type="button" onclick="UptimeTracker.goToPage(${p})"
+                        <button type="button"  data-on-click="UptimeTracker.goToPage" data-on-click-args='${JSON.stringify([p]).split("'").join("&#39;")}'
                             class="px-2.5 py-1 rounded text-[10px] sm:text-xs font-bold transition-all ${isCur ? 'bg-neutral-100 text-black shadow-sm' : 'bg-[#161616] hover:bg-[#222] text-neutral-300 border border-[#262626]'}">
                             ${p}
                         </button>
@@ -413,7 +413,7 @@ const UptimeTracker = {
                 // Next button
                 const nextDisabled = this.currentPage >= totalPages;
                 buttonsHtml += `
-                    <button type="button" onclick="UptimeTracker.goToPage(${this.currentPage + 1})" ${nextDisabled ? 'disabled' : ''}
+                    <button type="button"  data-on-click="UptimeTracker.goToPage" data-on-click-args='${JSON.stringify([this.currentPage + 1]).split("'").join("&#39;")}' ${nextDisabled ? 'disabled' : ''}
                         class="px-2.5 py-1 rounded text-[10px] sm:text-xs font-bold transition-all bg-[#161616] border border-[#262626] text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#222]">
                         &rarr;
                     </button>

@@ -361,7 +361,7 @@ window.DashboardModalHardware = {
                         <div class="py-16 text-center text-red-400 text-xs lg:text-sm font-mono space-y-2">
                             <p class="font-bold">Gagal memuat data hardware PC ${pcKode}</p>
                             <p class="text-neutral-500 text-[11px]">${Utils.escapeHtml(err.message || 'Koneksi ke server terputus')}</p>
-                            <button onclick="DashboardDetailModal.loadHardwareData(${pcId}, '${pcKode}', false)" class="mt-2 px-3 py-1.5 bg-[#1a1a1a] hover:bg-[#252525] border border-[#333] text-neutral-200 text-xs rounded-lg transition-colors font-mono">
+                            <button  data-on-click="DashboardDetailModal.loadHardwareData" data-on-click-args='${JSON.stringify([pcId, pcKode, false]).split("'").join("&#39;")}' class="mt-2 px-3 py-1.5 bg-[#1a1a1a] hover:bg-[#252525] border border-[#333] text-neutral-200 text-xs rounded-lg transition-colors font-mono">
                                 Coba Lagi
                             </button>
                         </div>

@@ -49,7 +49,7 @@ const Dashboard = {
         } catch (err) {
             console.error('[Dashboard] Error:', err);
             if (container && !this.lastData) {
-                container.innerHTML = `<div class="text-center py-20 text-red-400 text-sm">Gagal memuat dashboard: ${Utils.escapeHtml(err.message)}<br><button onclick="Dashboard.load()" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs lg:text-base font-semibold">Coba Lagi</button></div>`;
+                container.innerHTML = `<div class="text-center py-20 text-red-400 text-sm">Gagal memuat dashboard: ${Utils.escapeHtml(err.message)}<br><button  data-on-click="Dashboard.load" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs lg:text-base font-semibold">Coba Lagi</button></div>`;
             }
         } finally {
             this._loading = false;
@@ -167,11 +167,11 @@ const Dashboard = {
                             <h3 class="text-xs lg:text-base font-bold text-neutral-200 uppercase tracking-wider">Pindah Sesi</h3>
                             <p class="text-[9px] lg:text-base text-neutral-500 mt-1">Pilih PC tujuan di grup ${pcGrup.toUpperCase()}</p>
                         </div>
-                        <button onclick="Modal.closeModal()" class="text-neutral-500 hover:text-neutral-300 text-xl leading-none">&times;</button>
+                        <button  data-on-click="Modal.closeModal" class="text-neutral-500 hover:text-neutral-300 text-xl leading-none">&times;</button>
                     </div>
                     ${cardsHtml}
                     <div class="flex justify-end mt-4">
-                        <button onclick="Modal.closeModal()" class="px-4 py-2 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded transition-colors">Batal</button>
+                        <button  data-on-click="Modal.closeModal" class="px-4 py-2 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded transition-colors">Batal</button>
                     </div>
                 </div>
             `;
@@ -416,7 +416,7 @@ const Dashboard = {
                 ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-300 shadow-md shadow-emerald-950/20"
                 : "border-[#1c1c1c] bg-[#141414] text-neutral-400 hover:border-neutral-500";
             return `
-                <button type="button" onclick="Dashboard.setPollingInterval(${item.ms})" id="btn-poll-${item.ms}"
+                <button type="button"  data-on-click="Dashboard.setPollingInterval" data-on-click-args='${JSON.stringify([item.ms]).split("'").join("&#39;")}' id="btn-poll-${item.ms}"
                     class="px-3 sm:px-3.5 py-2.5 sm:py-3 rounded border text-xs sm:text-sm lg:max-xl:text-xs xl:text-base font-semibold transition-all text-center flex flex-col items-center justify-center gap-0.5 ${activeClasses}">
                     <span class="font-bold">${item.label}</span>
                     <span class="text-[9px] sm:text-[11px] ${item.subClass} font-mono font-normal">${item.sub}</span>
@@ -440,7 +440,7 @@ const Dashboard = {
                             <p class="text-[9px] lg:max-xl:text-xs xl:text-base text-neutral-500 mt-0.5">Konfigurasi visual, alert hardware, dan interval update</p>
                         </div>
                     </div>
-                    <button onclick="Modal.closeModal()"
+                    <button  data-on-click="Modal.closeModal"
                         class="text-neutral-500 hover:text-neutral-300 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -457,7 +457,7 @@ const Dashboard = {
                                 <span>🌐</span> Deteksi LAN Drop (&lt; 1 Gbps)
                             </label>
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="setting-nic-drop-toggle" class="sr-only peer" ${nicDropEnabled ? 'checked' : ''} onchange="Dashboard.toggleNicDropDetection(this.checked)">
+                                <input type="checkbox" id="setting-nic-drop-toggle" class="sr-only peer" ${nicDropEnabled ? 'checked' : ''}  data-on-change="Dashboard.toggleNicDropDetection" data-on-change-val="checked">
                                 <div class="w-10 h-5 sm:w-11 sm:h-6 bg-[#171717] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-neutral-100 after:rounded-full after:h-4 after:w-4 sm:after:h-5 sm:after:w-5 after:transition-all peer-checked:bg-neutral-100 peer-checked:after:bg-black"></div>
                             </label>
                         </div>
@@ -483,7 +483,7 @@ const Dashboard = {
 
                 <!-- Footer -->
                 <div class="flex justify-end pt-3 sm:pt-4 border-t border-[#1c1c1c]">
-                    <button onclick="Modal.closeModal()"
+                    <button  data-on-click="Modal.closeModal"
                         class="px-4 lg:max-xl:px-5 xl:px-6 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors uppercase tracking-wider">
                         Selesai
                     </button>

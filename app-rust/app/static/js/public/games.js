@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!container) return;
 
             let html = `
-                <button onclick="GameLauncher.setCategory('all')" 
+                <button  data-on-click="GameLauncher.setCategory" data-on-click-args='${JSON.stringify(["all"]).split("'").join("&#39;")}' 
                     class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${this.currentCategory === 'all' ? 'bg-neutral-100 text-black shadow-[0_0_10px_rgba(255,255,255,0.2)]' : 'bg-[#0f0f0f] text-neutral-400 border border-[#1f1f1f] hover:text-white hover:border-neutral-700'}">
                     Semua Genre
                 </button>
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isActive = this.currentCategory === c.nama;
                 const safeCat = esc(c.nama);
                 html += `
-                    <button data-cat="${safeCat}" onclick="GameLauncher.setCategory(this.dataset.cat)" 
+                    <button data-cat="${safeCat}"  data-on-click="GameLauncher.setCategory" data-on-click-args='${JSON.stringify([this.dataset.cat]).split("'").join("&#39;")}' 
                         class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${isActive ? 'bg-neutral-100 text-black shadow-[0_0_10px_rgba(255,255,255,0.2)]' : 'bg-[#0f0f0f] text-neutral-400 border border-[#1f1f1f] hover:text-white hover:border-neutral-700'}">
                         ${safeCat}
                     </button>

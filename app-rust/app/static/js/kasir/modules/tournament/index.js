@@ -97,7 +97,7 @@ const Tournament = {
                     <div class="col-span-full py-16 border border-dashed border-[#2a2a2a] rounded-xl flex flex-col items-center justify-center text-center">
                         <p class="text-xs lg:text-base text-neutral-500">Belum ada turnamen yang dibuat.</p>
                         ${this.isKasir() ? '' : `
-                        <button onclick="Tournament.openCreateModal()" class="mt-4 px-4 py-2.5 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-all">
+                        <button  data-on-click="Tournament.openCreateModal" class="mt-4 px-4 py-2.5 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-all">
                             Buat Turnamen Pertama
                         </button>`}
                     </div>
@@ -136,12 +136,12 @@ const Tournament = {
                             <span class="text-[10px] lg:text-xs text-neutral-500 font-mono">${t.teams_count} Tim Terdaftar</span>
                             <div class="flex gap-2">
                                 ${this.isKasir() ? '' : `
-                                <button onclick="Tournament.deleteTournament(${t.id})" class="p-2 text-neutral-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors remote-hide-action" title="Hapus Turnamen">
+                                <button  data-on-click="Tournament.deleteTournament" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}' class="p-2 text-neutral-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors remote-hide-action" title="Hapus Turnamen">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                     </svg>
                                 </button>`}
-                                <button onclick="Tournament.showDetailView(${t.id})" class="px-3.5 py-2 bg-[#0f0f0f] border border-[#2a2a2a] hover:bg-[#151515] text-neutral-200 text-xs lg:text-sm font-bold rounded-lg transition-colors">
+                                <button  data-on-click="Tournament.showDetailView" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}' class="px-3.5 py-2 bg-[#0f0f0f] border border-[#2a2a2a] hover:bg-[#151515] text-neutral-200 text-xs lg:text-sm font-bold rounded-lg transition-colors">
                                     Buka Turnamen
                                 </button>
                             </div>
@@ -209,7 +209,7 @@ const Tournament = {
                             ? 'bg-neutral-800 text-neutral-100 font-bold' 
                             : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#121212]';
                         return `
-                            <button onclick="Tournament.switchStage(${s.id})" class="px-3.5 py-2 rounded-md text-xs lg:text-sm transition-colors ${tabClass}">
+                            <button  data-on-click="Tournament.switchStage" data-on-click-args='${JSON.stringify([s.id]).split("'").join("&#39;")}' class="px-3.5 py-2 rounded-md text-xs lg:text-sm transition-colors ${tabClass}">
                                 ${Utils.escapeHtml(s.nama)} (${Utils.escapeHtml(s.status)})
                             </button>
                         `;
@@ -239,7 +239,7 @@ const Tournament = {
                 ? 'bg-neutral-800 text-neutral-100 font-bold' 
                 : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#121212]';
             return `
-                <button onclick="Tournament.switchStage(${s.id})" class="px-3.5 py-2 rounded-md text-xs lg:text-sm transition-colors ${tabClass}">
+                <button  data-on-click="Tournament.switchStage" data-on-click-args='${JSON.stringify([s.id]).split("'").join("&#39;")}' class="px-3.5 py-2 rounded-md text-xs lg:text-sm transition-colors ${tabClass}">
                     ${Utils.escapeHtml(s.nama)} (${Utils.escapeHtml(s.status)})
                 </button>
             `;
@@ -322,7 +322,7 @@ const Tournament = {
                 }
 
                 html += `
-                    <div ${this.isReadOnly() ? '' : `onclick="Tournament.openSkorModal(${m.id})"`}
+                    <div ${this.isReadOnly() ? '' : ` data-on-click="Tournament.openSkorModal" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}'`}
                         class="bg-[#0a0a0a] border ${cardBorder} rounded-xl p-4 ${this.isReadOnly() ? '' : 'cursor-pointer hover:bg-[#0c0c0c]'} transition-all space-y-2.5">
                         <div class="flex items-center justify-between text-[10px] lg:text-xs text-neutral-600 font-mono">
                             <span>Match #${m.match_number}</span>
@@ -398,7 +398,7 @@ const Tournament = {
             }
 
             const cardClickAction = (m.tim2_id && !this.isReadOnly())
-                ? `onclick="Tournament.openSkorModal(${m.id})"`
+                ? ` data-on-click="Tournament.openSkorModal" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}'`
                 : '';
 
             return `
@@ -432,17 +432,17 @@ const Tournament = {
         if (allCompleted) {
             if (isLastStage) {
                 actionButtons = isKasir ? '' : `
-                    <button onclick="Tournament.finishStage(${stage.id})" class="remote-hide-action w-full py-2.5 px-4 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors">
+                    <button  data-on-click="Tournament.finishStage" data-on-click-args='${JSON.stringify([stage.id]).split("'").join("&#39;")}' class="remote-hide-action w-full py-2.5 px-4 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors">
                         Selesaikan Turnamen & Simpan Hasil
                     </button>
                 `;
             } else {
                 actionButtons = isKasir ? '' : `
                     <div class="grid grid-cols-2 gap-3 remote-hide-action">
-                        <button onclick="Tournament.triggerNextSwiss(${stage.turnamen_id})" class="py-2.5 px-4 bg-[#0f0f0f] border border-[#2a2a2a] hover:bg-[#151515] text-neutral-200 text-xs lg:text-base font-bold rounded-lg transition-colors">
+                        <button  data-on-click="Tournament.triggerNextSwiss" data-on-click-args='${JSON.stringify([stage.turnamen_id]).split("'").join("&#39;")}' class="py-2.5 px-4 bg-[#0f0f0f] border border-[#2a2a2a] hover:bg-[#151515] text-neutral-200 text-xs lg:text-base font-bold rounded-lg transition-colors">
                             Buat Ronde Swiss #${maxRound + 1}
                         </button>
-                        <button onclick="Tournament.openQualifyModal(${stage.id})" class="py-2.5 px-4 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors">
+                        <button  data-on-click="Tournament.openQualifyModal" data-on-click-args='${JSON.stringify([stage.id]).split("'").join("&#39;")}' class="py-2.5 px-4 bg-neutral-100 hover:bg-white text-black text-xs lg:text-base font-bold rounded-lg transition-colors">
                             Loloskan Tim ke Playoffs
                         </button>
                     </div>

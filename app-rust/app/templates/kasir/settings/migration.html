@@ -140,7 +140,7 @@
                     </div>
                     <p class="text-[11px] sm:text-xs text-neutral-300 font-semibold">Klik atau seret berkas ZIP pembaruan ke sini</p>
                     <p class="text-[9px] text-neutral-500 mt-0.5">TMBilling_Server_v*.zip</p>
-                    <input type="file" id="migration-file-input" accept=".zip" class="hidden" onchange="MigrationModule.previewFile(this)">
+                    <input type="file" id="migration-file-input" accept=".zip" class="hidden" data-on-change="MigrationModule.previewFile" data-on-change-args="[this]">
                 </div>
 
                 <!-- File Preview Strip -->

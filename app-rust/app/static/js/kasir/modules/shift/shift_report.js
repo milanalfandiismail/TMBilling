@@ -93,7 +93,7 @@ Object.assign(window.ShiftCore, {
                         </div>
                         <p class="text-[10px] lg:text-xs text-neutral-500 mt-0.5">Laporan serah terima shift dan rekonsiliasi laci fisik</p>
                     </div>
-                    <button onclick="Modal.closeModal()" class="w-7 h-7 lg:w-8 lg:h-8 rounded-lg bg-[#1a1a1a] hover:bg-[#262626] border border-[#2e2e2e] text-neutral-400 hover:text-white flex items-center justify-center text-base font-bold transition-colors">
+                    <button  data-on-click="Modal.closeModal" class="w-7 h-7 lg:w-8 lg:h-8 rounded-lg bg-[#1a1a1a] hover:bg-[#262626] border border-[#2e2e2e] text-neutral-400 hover:text-white flex items-center justify-center text-base font-bold transition-colors">
                         &times;
                     </button>
                 </div>
@@ -216,20 +216,20 @@ Object.assign(window.ShiftCore, {
                 <!-- Footer Aksi -->
                 <div class="px-4 py-2.5 lg:px-5 lg:py-3 xl:px-6 xl:py-3.5 border-t border-[#2a2a2a] flex flex-wrap justify-between items-center gap-2 bg-[#0c0c0c] shrink-0">
                     <div class="flex gap-2">
-                        <button onclick="Shift.printHandover(Shift._lastHandoverResult)" 
+                        <button  data-on-click="Shift.printHandover" data-on-click-args='${JSON.stringify([Shift._lastHandoverResult]).split("'").join("&#39;")}' 
                             class="px-2.5 py-1.5 lg:px-3 lg:py-1.5 xl:px-3.5 xl:py-2 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-300 text-xs lg:text-[10.5px] xl:text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                             Struk Browser
                         </button>
                         ${shiftId ? `
-                        <button onclick="Shift.printThermalReceipt(${shiftId})" 
+                        <button  data-on-click="Shift.printThermalReceipt" data-on-click-args='${JSON.stringify([shiftId]).split("'").join("&#39;")}' 
                             class="px-2.5 py-1.5 lg:px-3 lg:py-1.5 xl:px-3.5 xl:py-2 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-300 text-xs lg:text-[10.5px] xl:text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                             Thermal 58mm
                         </button>
                         ` : ''}
                     </div>
-                    <button onclick="Modal.closeModal()" 
+                    <button  data-on-click="Modal.closeModal" 
                         class="px-3.5 py-1.5 lg:px-4 lg:py-2 bg-neutral-100 hover:bg-white text-black text-xs lg:text-[10.5px] xl:text-xs font-bold rounded-lg transition-colors">Tutup</button>
                 </div>
             </div>

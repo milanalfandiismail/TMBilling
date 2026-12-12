@@ -209,12 +209,12 @@ const MigrationModule = {
                 <tr class="border-b border-[#171717] hover:bg-[#0a0a0a] transition-colors group">
                     <td class="py-2 text-[10px] sm:text-[11px] font-mono text-neutral-200 w-16 sm:w-20 align-top">${h.revision || '-'}</td>
                     <td class="py-2 text-[10px] sm:text-[11px] font-mono text-neutral-500 w-16 sm:w-20 hidden xl:table-cell align-top">${h.down_revision || '-'}</td>
-                    <td class="py-2 text-[10px] sm:text-[11px] text-neutral-300 cursor-pointer hover:text-white align-top" onclick="MigrationModule.showDetail('${safeRev}')" title="Klik untuk lihat detail">
+                    <td class="py-2 text-[10px] sm:text-[11px] text-neutral-300 cursor-pointer hover:text-white align-top"  data-on-click="MigrationModule.showDetail" data-on-click-args='${JSON.stringify([safeRev]).split("'").join("&#39;")}' title="Klik untuk lihat detail">
                         <span class="break-words whitespace-normal leading-tight block hover:underline underline-offset-2 decoration-neutral-500">${h.description || '-'}</span>
                     </td>
                     <td class="py-2 text-center w-16 sm:w-20 align-top">${statusBadge}</td>
                     <td class="py-2 text-right w-9 sm:w-11 2xl:w-20 align-top">
-                        <button type="button" onclick="MigrationModule.showDetail('${safeRev}')" title="Lihat detail lengkap"
+                        <button type="button"  data-on-click="MigrationModule.showDetail" data-on-click-args='${JSON.stringify([safeRev]).split("'").join("&#39;")}' title="Lihat detail lengkap"
                             class="p-1 sm:px-1.5 sm:py-0.5 rounded text-[9px] sm:text-[10px] font-medium bg-[#141414] hover:bg-neutral-800 text-neutral-300 hover:text-white border border-[#222] transition-colors inline-flex items-center gap-1 shadow-sm">
                             <svg class="w-3 h-3 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>

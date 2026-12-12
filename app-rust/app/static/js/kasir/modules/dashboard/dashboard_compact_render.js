@@ -54,7 +54,7 @@ Object.assign(CompactGrid, {
             for (let p = 1; p <= totalPages; p++) {
                 const isActive = (p === currentPage);
                 initialDotsHtml += `
-                    <button onclick="CompactGrid.goToColPage('${grupKey}', ${p})" 
+                    <button  data-on-click="CompactGrid.goToColPage" data-on-click-args='${JSON.stringify([grupKey, p]).split("'").join("&#39;")}' 
                             title="Lompat ke Halaman ${p}"
                             class="inline-block h-1.5 rounded-full transition-all ${isActive ? 'w-3 bg-indigo-500' : 'w-1.5 bg-neutral-600 hover:bg-neutral-400 cursor-pointer'}">
                     </button>
@@ -74,7 +74,7 @@ Object.assign(CompactGrid, {
                         <div class="flex items-center gap-2">
 
                             <!-- Auto-Sort Toggle Button (hidden on mobile) -->
-                            <button onclick="CompactGrid.toggleAutoSort('${grupKey}')" 
+                            <button  data-on-click="CompactGrid.toggleAutoSort" data-on-click-args='${JSON.stringify([grupKey]).split("'").join("&#39;")}' 
                                 class="px-2.5 py-1 rounded text-xs font-semibold border transition-all items-center gap-1.5 md:inline-flex hidden
                                 ${isAutoSort
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
@@ -83,7 +83,7 @@ Object.assign(CompactGrid, {
                             </button>
                             
                             ${isAdmin && !isAutoSort && !isMobile ? `
-                            <button onclick="MapView.openEditor('${grupKey}')" class="px-2.5 py-1 bg-neutral-800 border border-neutral-700 hover:bg-neutral-700 hover:border-neutral-500 rounded text-xs text-neutral-200 font-semibold transition-colors shrink-0 md:inline-flex hidden">
+                            <button  data-on-click="MapView.openEditor" data-on-click-args='${JSON.stringify([grupKey]).split("'").join("&#39;")}' class="px-2.5 py-1 bg-neutral-800 border border-neutral-700 hover:bg-neutral-700 hover:border-neutral-500 rounded text-xs text-neutral-200 font-semibold transition-colors shrink-0 md:inline-flex hidden">
                                 ✏️ Edit Denah
                             </button>
                             ` : ''}
@@ -141,7 +141,7 @@ Object.assign(CompactGrid, {
                         <div id="group-col-nav-${grupKey}" 
                              style="display: ${isCrossScreen ? 'flex' : 'none'};"
                              class="items-center justify-between py-1.5 2xl:py-2 px-3 mt-2 bg-[#050505] border border-[#1c1c1c] rounded text-xs font-mono select-none">
-                            <button onclick="CompactGrid.prevColPage('${grupKey}')" 
+                            <button  data-on-click="CompactGrid.prevColPage" data-on-click-args='${JSON.stringify([grupKey]).split("'").join("&#39;")}' 
                                 id="group-prev-btn-${grupKey}"
                                 ${currentPage <= 1 ? 'disabled' : ''} 
                                 title="Lihat kolom sebelumnya"
@@ -156,7 +156,7 @@ Object.assign(CompactGrid, {
                                     ${initialDotsHtml}
                                 </div>
                             </div>
-                            <button onclick="CompactGrid.nextColPage('${grupKey}')" 
+                            <button  data-on-click="CompactGrid.nextColPage" data-on-click-args='${JSON.stringify([grupKey]).split("'").join("&#39;")}' 
                                 id="group-next-btn-${grupKey}"
                                 ${currentPage >= totalPages ? 'disabled' : ''} 
                                 title="Lihat kolom berikutnya"

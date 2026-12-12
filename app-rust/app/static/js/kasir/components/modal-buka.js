@@ -90,7 +90,7 @@ const BukaModal = {
                             <p class="text-[9px] lg:text-base text-neutral-500 mt-0.5 font-mono">${subTitleText}</p>
                         </div>
                     </div>
-                    <button onclick="BukaModal.closeModalSafe()" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
+                    <button  data-on-click="BukaModal.closeModalSafe" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
                 </div>
 
                 <!-- Body (2-Column on lg/xl/2xl) -->
@@ -106,7 +106,7 @@ const BukaModal = {
                                 <label for="buka-guest" class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider block mb-1.5">${guestLabel}</label>
                                 <input type="text" id="buka-guest" value="${defaultGuestName}" placeholder="${guestPlaceholder}"
                                     class="w-full px-3 py-2 bg-[#050505] border border-[#2a2a2a] rounded-lg text-xs lg:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 font-bold font-mono transition-all"
-                                    oninput="BukaModal.updatePreview()">
+                                     data-on-input="BukaModal.updatePreview">
                                 ${this.isBatch ? `
                                 <p id="buka-guest-preview-text" class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-mono">
                                     Format: ${defaultGuestName}-1, ${defaultGuestName}-2, ...
@@ -148,8 +148,8 @@ const BukaModal = {
 
                 <!-- Footer Actions -->
                 <div class="flex gap-3 justify-end mt-4 pt-3 border-t border-[#2a2a2a] shrink-0">
-                    <button onclick="BukaModal.closeModalSafe()" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
-                    <button onclick="BukaModal.submit()" class="px-5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:text-base font-bold rounded-lg transition-colors">
+                    <button  data-on-click="BukaModal.closeModalSafe" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
+                    <button  data-on-click="BukaModal.submit" class="px-5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:text-base font-bold rounded-lg transition-colors">
                         ${this.isBatch ? `Buka ${this.pcList.length} Sesi Sekaligus` : 'Mulai Sesi'}
                     </button>
                 </div>
@@ -203,7 +203,7 @@ const BukaModal = {
 
                     return `
                         <div class="paket-card p-3 md:p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${isSelected ? 'bg-[#1e1e1e] border-neutral-400' : 'bg-[#141414] border-[#2a2a2a] hover:border-neutral-500'}"
-                            data-paket-id="${p.id}" onclick="BukaModal.selectPaket(${p.id})">
+                            data-paket-id="${p.id}"  data-on-click="BukaModal.selectPaket" data-on-click-args='${JSON.stringify([p.id]).split("'").join("&#39;")}'>
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="check-indicator w-5 h-5 rounded-md border flex items-center justify-center text-[10px] font-bold ${isSelected ? 'bg-neutral-200 border-neutral-200 text-neutral-900' : 'border-[#2a2a2a] text-transparent bg-[#050505]'}">
                                     ✓

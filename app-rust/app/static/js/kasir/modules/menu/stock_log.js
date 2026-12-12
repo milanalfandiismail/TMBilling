@@ -215,7 +215,7 @@ const MenuStockLog = {
 
                     <!-- Aksi (both) -->
                     <td class="py-1.5 sm:py-2 lg:py-2.5 px-1 sm:px-2 lg:px-4 text-center whitespace-nowrap">
-                        <button type="button" onclick="MenuStockLog.openDetailModal('${this.escapeHtml(log.id || '')}', ${index})"
+                        <button type="button"  data-on-click="MenuStockLog.openDetailModal" data-on-click-args='${JSON.stringify([this.escapeHtml(log.id || ''), index]).split("'").join("&#39;")}'
                             class="inline-flex items-center gap-1 p-1 sm:px-2.5 sm:py-1 bg-[#171717] hover:bg-[#242424] border border-[#2a2a2a] hover:border-neutral-500 text-neutral-300 hover:text-white rounded text-xs font-semibold transition-colors shadow-sm" title="Lihat detail mutasi">
                             <svg class="w-3.5 h-3.5 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

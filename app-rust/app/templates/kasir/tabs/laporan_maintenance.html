@@ -12,12 +12,12 @@
             
             <div class="flex flex-wrap items-center gap-1.5 w-full xl:w-auto">
                 <label for="maint-report-tanggal-select" class="sr-only">Filter Tanggal Perawatan</label>
-                <select id="maint-report-tanggal-select" onchange="LaporanMaintenance.filter()"
+                <select id="maint-report-tanggal-select" data-on-change="LaporanMaintenance.filter"
                     class="flex-1 sm:flex-initial px-2 py-1 lg:py-0.5 xl:py-1 2xl:py-2 2xl:px-3 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-xs 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500">
                     <option value="">Semua Tanggal</option>
                 </select>
                 <label for="maint-report-kategori" class="sr-only">Filter Kategori Perawatan</label>
-                <select id="maint-report-kategori" onchange="LaporanMaintenance.filter()"
+                <select id="maint-report-kategori" data-on-change="LaporanMaintenance.filter"
                     class="flex-1 sm:flex-initial px-2 py-1 lg:py-0.5 xl:py-1 2xl:py-2 2xl:px-3 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-xs 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500">
                     <option value="">Semua Kategori</option>
                     <option value="HARDWARE">HARDWARE</option>

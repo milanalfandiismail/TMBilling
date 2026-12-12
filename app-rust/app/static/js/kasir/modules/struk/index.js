@@ -262,7 +262,7 @@ const Struk = {
                     : 'bg-[#050505] border-[#1c1c1c] hover:border-neutral-500 hover:bg-[#0f0f0f]';
 
                 return `
-                    <div onclick="Struk.cetak('${clickId}')" data-history-id="${clickId}" class="struk-history-card border rounded p-2 sm:p-2.5 cursor-pointer transition-all mb-1.5 ${activeBorder}">
+                    <div  data-on-click="Struk.cetak" data-on-click-args='${JSON.stringify([clickId]).split("'").join("&#39;")}' data-history-id="${clickId}" class="struk-history-card border rounded p-2 sm:p-2.5 cursor-pointer transition-all mb-1.5 ${activeBorder}">
                         <div class="flex items-center justify-between gap-2">
                             <div class="min-w-0 flex-1">
                                 <div class="text-xs font-bold text-neutral-200 truncate">${nama}</div>
@@ -284,9 +284,9 @@ const Struk = {
                     // xss-reviewed: hanya angka dan kelas CSS dari state internal
                     pagContainer.innerHTML = `
                         <div class="flex items-center justify-between py-1.5 px-2.5 bg-[#050505] border border-[#1c1c1c] rounded">
-                            <button onclick="Struk.changePage(${res.page - 1})" class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-neutral-100 hover:text-black text-neutral-300 text-xs font-bold rounded transition-colors ${!res.has_prev ? 'opacity-30 cursor-not-allowed' : ''}" ${!res.has_prev ? 'disabled' : ''}>&larr;</button>
+                            <button  data-on-click="Struk.changePage" data-on-click-args='${JSON.stringify([res.page - 1]).split("'").join("&#39;")}' class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-neutral-100 hover:text-black text-neutral-300 text-xs font-bold rounded transition-colors ${!res.has_prev ? 'opacity-30 cursor-not-allowed' : ''}" ${!res.has_prev ? 'disabled' : ''}>&larr;</button>
                             <span class="text-xs font-bold text-neutral-400 font-mono">${res.page} / ${res.pages}</span>
-                            <button onclick="Struk.changePage(${res.page + 1})" class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-neutral-100 hover:text-black text-neutral-300 text-xs font-bold rounded transition-colors ${!res.has_next ? 'opacity-30 cursor-not-allowed' : ''}" ${!res.has_next ? 'disabled' : ''}>&rarr;</button>
+                            <button  data-on-click="Struk.changePage" data-on-click-args='${JSON.stringify([res.page + 1]).split("'").join("&#39;")}' class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-neutral-100 hover:text-black text-neutral-300 text-xs font-bold rounded transition-colors ${!res.has_next ? 'opacity-30 cursor-not-allowed' : ''}" ${!res.has_next ? 'disabled' : ''}>&rarr;</button>
                         </div>`;
                 } else {
                     pagContainer.innerHTML = '';

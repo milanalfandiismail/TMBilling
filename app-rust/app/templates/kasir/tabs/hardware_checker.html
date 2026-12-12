@@ -10,7 +10,7 @@
             </div>
             <div class="flex items-center gap-2 self-start sm:self-center w-full sm:w-auto">
                 <label for="hc-group-filter" class="sr-only">Filter Grup</label>
-                <select id="hc-group-filter" onchange="HardwareChecker.onGroupFilterChange(this.value)"
+                <select id="hc-group-filter" data-on-change="HardwareChecker.onGroupFilterChange" data-on-change-args="[this.value]"
                     class="w-full sm:w-auto px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-xs lg:max-xl:text-xs xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500">
                     <option value="all">Semua Grup</option>
                 </select>

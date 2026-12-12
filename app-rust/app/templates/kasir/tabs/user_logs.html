@@ -26,12 +26,12 @@
                     </span>
                     <input type="text" id="filter-user-logs-search" placeholder="Cari kasir, detail, aksi..."
                         class="w-full pl-8 pr-3 py-1.5 lg:py-1 xl:py-1.5 2xl:py-2 bg-[#050505] border border-[#1c1c1c] rounded text-xs lg:text-[10px] xl:text-xs 2xl:text-sm text-neutral-200 focus:outline-none focus:border-neutral-500 transition-colors"
-                        onkeyup="if(event.key==='Enter') Shift.loadUserLogs()">
+                        data-on-keyup="Shift.loadUserLogs" data-on-keyup-key="Enter">
                 </div>
             </div>
             <div class="w-auto min-w-[160px]">
                 <label for="filter-user-logs-action" class="text-[10px] lg:text-[9px] xl:text-xs 2xl:text-sm font-bold text-neutral-400 uppercase tracking-wider block mb-1">Kategori Aksi</label>
-                <select id="filter-user-logs-action" onchange="Shift.loadUserLogs()"
+                <select id="filter-user-logs-action" data-on-change="Shift.loadUserLogs"
                     class="w-full px-2.5 py-1.5 lg:py-1 xl:py-1.5 2xl:py-2 bg-[#050505] border border-[#1c1c1c] rounded text-xs lg:text-[10px] xl:text-xs 2xl:text-sm text-neutral-200 focus:outline-none focus:border-neutral-500 transition-colors">
                     <option value="">Semua Aksi Staff</option>
                     <option value="SHIFT">Shift (Buka / Tutup / Force)</option>

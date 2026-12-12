@@ -176,15 +176,15 @@ Object.assign(window.SettingsGeneral, {
                         </td>
                         <td class="py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4 text-right whitespace-nowrap shrink-0">
                             <div class="flex items-center justify-end gap-1 sm:gap-1.5 xl:gap-2">
-                                <button onclick="Settings.downloadBackup('${Utils.escapeHtml(b.filename)}')" class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-neutral-200 hover:bg-neutral-300 text-black text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 shadow-sm inline-flex items-center gap-1.5" title="Unduh Berkas Backup">
+                                <button  data-on-click="Settings.downloadBackup" data-on-click-args='${JSON.stringify([Utils.escapeHtml(b.filename)]).split("'").join("&#39;")}' class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-neutral-200 hover:bg-neutral-300 text-black text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 shadow-sm inline-flex items-center gap-1.5" title="Unduh Berkas Backup">
                                     <i class="fa-solid fa-download text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span class="hidden md:inline">Unduh</span>
                                 </button>
-                                <button onclick="Settings.restoreBackup('${Utils.escapeHtml(b.filename)}')" class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 inline-flex items-center gap-1.5" title="Restore Database dari Berkas Ini">
+                                <button  data-on-click="Settings.restoreBackup" data-on-click-args='${JSON.stringify([Utils.escapeHtml(b.filename)]).split("'").join("&#39;")}' class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 inline-flex items-center gap-1.5" title="Restore Database dari Berkas Ini">
                                     <i class="fa-solid fa-rotate-left text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span class="hidden md:inline">Restore</span>
                                 </button>
-                                <button onclick="Settings.deleteBackup('${Utils.escapeHtml(b.filename)}')" class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-red-950/40 hover:bg-red-900/40 border border-red-900/50 text-red-400 text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 inline-flex items-center gap-1.5" title="Hapus Berkas Backup">
+                                <button  data-on-click="Settings.deleteBackup" data-on-click-args='${JSON.stringify([Utils.escapeHtml(b.filename)]).split("'").join("&#39;")}' class="p-1.5 md:px-2.5 md:py-1 xl:px-3 xl:py-1.5 bg-red-950/40 hover:bg-red-900/40 border border-red-900/50 text-red-400 text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 inline-flex items-center gap-1.5" title="Hapus Berkas Backup">
                                     <i class="fa-solid fa-trash-can text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span class="hidden md:inline">Hapus</span>
                                 </button>
@@ -202,11 +202,11 @@ Object.assign(window.SettingsGeneral, {
                                     Menampilkan <span class="text-neutral-300 font-mono">${from}–${to}</span> dari <span class="text-neutral-300 font-mono">${files.length}</span> berkas
                                 </span>
                                 <div class="flex items-center gap-1.5 sm:gap-2">
-                                    <button type="button" onclick="Settings.setBackupPage(-1)" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 xl:py-1.5 rounded border border-[#262626] bg-[#111] text-[10px] sm:text-xs xl:text-sm font-bold text-neutral-300 hover:bg-[#171717] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1">
+                                    <button type="button"  data-on-click="Settings.setBackupPage" data-on-click-args='[-1]' ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 xl:py-1.5 rounded border border-[#262626] bg-[#111] text-[10px] sm:text-xs xl:text-sm font-bold text-neutral-300 hover:bg-[#171717] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1">
                                         <i class="fa-solid fa-chevron-left text-[10px] sm:text-xs"></i><span>Sebelumnya</span>
                                     </button>
                                     <span class="px-1.5 text-[10px] sm:text-xs xl:text-sm font-mono text-neutral-400"><span class="text-neutral-200">${page}</span> / ${totalPages}</span>
-                                    <button type="button" onclick="Settings.setBackupPage(1)" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 xl:py-1.5 rounded border border-[#262626] bg-[#111] text-[10px] sm:text-xs xl:text-sm font-bold text-neutral-300 hover:bg-[#171717] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1">
+                                    <button type="button"  data-on-click="Settings.setBackupPage" data-on-click-args='[1]' ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 xl:py-1.5 rounded border border-[#262626] bg-[#111] text-[10px] sm:text-xs xl:text-sm font-bold text-neutral-300 hover:bg-[#171717] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1">
                                         <span>Berikutnya</span><i class="fa-solid fa-chevron-right text-[10px] sm:text-xs"></i>
                                     </button>
                                 </div>
@@ -370,10 +370,10 @@ Object.assign(window.SettingsGeneral, {
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#222]">
-                    <button type="button" onclick="Modal.closeModal()" class="px-3.5 py-1.5 rounded text-xs text-neutral-400 hover:text-white bg-[#171717] hover:bg-[#222] transition-colors">
+                    <button type="button"  data-on-click="Modal.closeModal" class="px-3.5 py-1.5 rounded text-xs text-neutral-400 hover:text-white bg-[#171717] hover:bg-[#222] transition-colors">
                         Batalkan
                     </button>
-                    <button type="button" id="btn-do-purge" onclick="Settings.startPurgeProcess(${retentionMonths})" disabled class="px-4 py-1.5 rounded text-xs font-bold bg-neutral-600 text-neutral-300 cursor-not-allowed transition-all flex items-center gap-1.5">
+                    <button type="button" id="btn-do-purge"  data-on-click="Settings.startPurgeProcess" data-on-click-args='${JSON.stringify([retentionMonths]).split("'").join("&#39;")}' disabled class="px-4 py-1.5 rounded text-xs font-bold bg-neutral-600 text-neutral-300 cursor-not-allowed transition-all flex items-center gap-1.5">
                         <span>Ya, Mulai Pembersihan</span>
                     </button>
                 </div>
@@ -467,7 +467,7 @@ Object.assign(window.SettingsGeneral, {
                                     <p class="text-[11px] text-neutral-400">Database berhasil dibersihkan &amp; dioptimasi</p>
                                 </div>
                             </div>
-                            <button onclick="Modal.closeModal()" class="text-neutral-400 hover:text-white transition-colors">
+                            <button  data-on-click="Modal.closeModal" class="text-neutral-400 hover:text-white transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </button>
                         </div>
@@ -513,7 +513,7 @@ Object.assign(window.SettingsGeneral, {
                         </div>
 
                         <div class="flex justify-end pt-2 border-t border-[#222]">
-                            <button onclick="Modal.closeModal()" class="px-4 py-1.5 bg-neutral-200 hover:bg-white text-black text-xs font-bold rounded transition-colors">
+                            <button  data-on-click="Modal.closeModal" class="px-4 py-1.5 bg-neutral-200 hover:bg-white text-black text-xs font-bold rounded transition-colors">
                                 Selesai
                             </button>
                         </div>

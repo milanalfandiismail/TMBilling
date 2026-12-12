@@ -303,11 +303,11 @@ window.ShiftHistory = {
                     <!-- Aksi (both) -->
                     <td class="px-0.5 sm:px-2 lg:px-2.5 xl:px-3 2xl:px-4 py-1.5 lg:py-1 xl:py-1.5 2xl:py-2.5 text-right whitespace-nowrap">
                         <div class="flex items-center justify-end gap-0.5 sm:gap-1">
-                            <button onclick="Shift.viewShiftDetail(${s.id})" title="Lihat Rekapitulasi"
+                            <button  data-on-click="Shift.viewShiftDetail" data-on-click-args='${JSON.stringify([s.id]).split("'").join("&#39;")}' title="Lihat Rekapitulasi"
                                 class="p-1 lg:p-0.5 xl:p-1.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white transition-colors">
                                 <svg class="w-3.5 h-3.5 lg:w-3 lg:h-3 xl:w-4 xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
-                            <button onclick="Shift.printThermalReceipt(${s.id})" title="Cetak Struk Thermal 58mm"
+                            <button  data-on-click="Shift.printThermalReceipt" data-on-click-args='${JSON.stringify([s.id]).split("'").join("&#39;")}' title="Cetak Struk Thermal 58mm"
                                 class="p-1 lg:p-0.5 xl:p-1.5 rounded bg-amber-950/40 hover:bg-amber-900/60 border border-amber-800/40 text-amber-400 hover:text-amber-300 transition-colors">
                                 <svg class="w-3.5 h-3.5 lg:w-3 lg:h-3 xl:w-4 xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                             </button>
@@ -541,7 +541,7 @@ window.ShiftHistory = {
                     </td>
                     <td class="hidden lg:table-cell px-2 lg:px-2 xl:px-3.5 2xl:px-4 py-1.5 lg:py-1 xl:py-1.5 2xl:py-2.5 font-mono text-[10px] lg:text-[9px] xl:text-xs text-neutral-500 whitespace-nowrap">${log.ip_address || '-'}</td>
                     <td class="px-1 sm:px-2 lg:px-2 xl:px-3.5 2xl:px-4 py-1.5 lg:py-1 xl:py-1.5 2xl:py-2.5 text-center whitespace-nowrap">
-                        <button onclick="Shift.openUserLogDetail(${globalIndex})" title="Lihat Detail Log"
+                        <button  data-on-click="Shift.openUserLogDetail" data-on-click-args='${JSON.stringify([globalIndex]).split("'").join("&#39;")}' title="Lihat Detail Log"
                             class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white text-[9px] sm:text-[10px] lg:text-[9px] xl:text-xs font-semibold transition-colors">
                             Detail
                         </button>

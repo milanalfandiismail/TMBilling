@@ -36,7 +36,7 @@
 
         <!-- Search & All PC -->
         <div class="flex items-center gap-3 mb-4">
-            <input type="text" id="pc-select-search" oninput="Maintenance.filterPCSelectGrid()" onkeydown="if(event.key === 'Escape') Maintenance.closeSelectPCModal()"
+            <input type="text" id="pc-select-search" data-on-input="Maintenance.filterPCSelectGrid" data-on-keydown="Maintenance.closeSelectPCModal" data-on-keydown-key="Escape"
                 placeholder="Cari kode PC atau nama..."
                 class="flex-1 px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base">
             <button id="btn-pc-select-all" data-on-click="Maintenance.selectPCFromModal" data-on-click-args='["", "Semua PC"]'

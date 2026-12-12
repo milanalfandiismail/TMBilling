@@ -127,7 +127,7 @@ const Catatan = {
             const sizeKb = (note.size / 1024).toFixed(1);
 
             return `
-                <div onclick="Catatan.selectNote('${encodeURIComponent(note.filename)}')"
+                <div  data-on-click="Catatan.selectNote" data-on-click-args='${JSON.stringify([encodeURIComponent(note.filename)]).split("'").join("&#39;")}'
                     class="p-3.5 rounded border cursor-pointer transition-colors ${activeClass} flex flex-col gap-2 relative group">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 flex-1 min-w-0">
@@ -136,7 +136,7 @@ const Catatan = {
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span class="text-[10px] lg:text-xs font-mono text-neutral-500">${sizeKb} KB</span>
-                            <button onclick="event.stopPropagation(); Catatan.togglePinNote('${encodeURIComponent(note.filename)}')"
+                            <button  data-on-click="Catatan.togglePinNote" data-on-click-args='${JSON.stringify([encodeURIComponent(note.filename)]).split("'").join("&#39;")}' data-on-click-stop
                                 class="p-1 rounded hover:bg-neutral-800 text-neutral-500 hover:text-amber-400 transition-colors shrink-0"
                                 title="${isPinned ? 'Lepas sematan' : 'Sematkan ke posisi atas'}">
                                 <i class="fa-solid fa-thumbtack text-xs ${isPinned ? 'text-amber-400' : 'opacity-25 hover:opacity-100'}"></i>

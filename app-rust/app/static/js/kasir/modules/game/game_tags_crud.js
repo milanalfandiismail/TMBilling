@@ -17,7 +17,7 @@ Object.assign(GameManagement, {
             html += `
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold">
                     <span>${tag}</span>
-                    <button type="button" onclick="GameManagement.removeCategoryTag('${tag.replace(/'/g, "\\'")}')" class="text-emerald-400/70 hover:text-emerald-200 hover:bg-emerald-500/20 rounded px-1 leading-none transition-colors">
+                    <button type="button"  data-on-click="GameManagement.removeCategoryTag" data-on-click-args='${JSON.stringify([tag]).split("'").join("&#39;")}' class="text-emerald-400/70 hover:text-emerald-200 hover:bg-emerald-500/20 rounded px-1 leading-none transition-colors">
                         ×
                     </button>
                 </span>
@@ -37,7 +37,7 @@ Object.assign(GameManagement, {
                 ? 'bg-emerald-500 text-black font-bold shadow-sm' 
                 : 'bg-[#141414] hover:bg-[#202020] text-neutral-300 border border-[#222]';
             html += `
-                <button type="button" onclick="GameManagement.toggleCategoryPill('${c.nama.replace(/'/g, "\\'")}')"
+                <button type="button"  data-on-click="GameManagement.toggleCategoryPill" data-on-click-args='${JSON.stringify([c.nama]).split("'").join("&#39;")}'
                     class="px-2 py-0.5 rounded text-[10px] transition-all flex items-center gap-1 ${activeClass}">
                     <span>${Utils.escapeHtml(c.nama)}</span>
                     ${isSelected ? '<span>✓</span>' : '<span>+</span>'}
@@ -312,7 +312,7 @@ const KategoriManagement = {
                     <td class="px-3 lg:max-xl:px-4 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-3 font-bold text-neutral-200 block lg:table-cell text-left text-xs lg:max-xl:text-xs xl:text-base">${Utils.escapeHtml(c.nama)}</td>
                     <td class="px-3 lg:max-xl:px-4 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-3 text-right block lg:table-cell">
                         <div class="flex justify-end gap-1.5 mt-2 lg:mt-0">
-                            <button onclick="KategoriManagement.delete(${c.id}, '${c.nama.replace(/'/g, "\\'")}')" class="w-7 h-7 lg:max-xl:w-7 lg:max-xl:h-7 xl:w-8 xl:h-8 rounded bg-[#171717] border border-[#262626] text-red-400 hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center" title="Hapus">
+                            <button  data-on-click="KategoriManagement.delete" data-on-click-args='${JSON.stringify([c.id, c.nama]).split("'").join("&#39;")}' class="w-7 h-7 lg:max-xl:w-7 lg:max-xl:h-7 xl:w-8 xl:h-8 rounded bg-[#171717] border border-[#262626] text-red-400 hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center" title="Hapus">
                                 <svg class="w-3.5 h-3.5 lg:max-xl:w-3.5 lg:max-xl:h-3.5 xl:w-4 xl:h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </button>
                         </div>

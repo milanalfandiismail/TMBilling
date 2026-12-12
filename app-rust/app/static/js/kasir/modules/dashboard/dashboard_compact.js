@@ -16,7 +16,7 @@ const CompactGrid = {
         });
 
         let html = `
-            <button onclick="Dashboard.setGrup('semua')" 
+            <button  data-on-click="Dashboard.setGrup" data-on-click-args='${JSON.stringify(["semua"]).split("'").join("&#39;")}' 
                 class="px-3.5 py-1.5 rounded text-xs font-bold transition-all border
                 ${Dashboard.activeGrup === 'semua'
                 ? 'bg-neutral-100 text-black border-neutral-100 font-extrabold'
@@ -32,7 +32,7 @@ const CompactGrid = {
             const safeColor = Utils.escapeHtml(customColor);
 
             html += `
-                <button data-grup="${safeG}" onclick="Dashboard.setGrup(this.dataset.grup)" 
+                <button data-grup="${safeG}"  data-on-click="Dashboard.setGrup" data-on-click-args='${JSON.stringify([this.dataset.grup]).split("'").join("&#39;")}' 
                     class="px-3.5 py-1.5 rounded text-xs font-bold transition-all border flex items-center gap-1.5
                     ${isActive
                     ? 'bg-neutral-100 text-black border-neutral-100 font-extrabold'
@@ -164,7 +164,7 @@ const CompactGrid = {
             for (let p = 1; p <= totalPages; p++) {
                 const isActive = (p === currentPage);
                 dotsHtml += `
-                    <button onclick="CompactGrid.goToColPage('${grupKey}', ${p})" 
+                    <button  data-on-click="CompactGrid.goToColPage" data-on-click-args='${JSON.stringify([grupKey, p]).split("'").join("&#39;")}' 
                             title="Lompat ke Halaman ${p}"
                             class="inline-block h-1.5 rounded-full transition-all ${isActive ? 'w-3 bg-indigo-500' : 'w-1.5 bg-neutral-600 hover:bg-neutral-400 cursor-pointer'}">
                     </button>
@@ -414,9 +414,9 @@ const CompactGrid = {
                  ${borderAttr}
                  ${dropAttrs}
                  ${dragAttrs}
-                 onmousedown="event.button === 0 && window.DashboardSelection && DashboardSelection.handleCardMouseDown(event, ${pc.id})"
-                 onclick="event.preventDefault(); event.stopPropagation(); (window.DashboardSelection ? DashboardSelection.handleCardClick(event, ${pc.id}) : Dashboard.showContextMenu(event, ${pc.id}))"
-                 oncontextmenu="event.preventDefault(); event.stopPropagation(); (window.DashboardSelection ? DashboardSelection.handleCardContextMenu(event, ${pc.id}) : Dashboard.showContextMenu(event, ${pc.id}))">
+                 data-on-mousedown="CompactGrid._cardDown" data-on-mousedown-args="[event, ${pc.id}]"
+                  data-on-click="CompactGrid._cardClick" data-on-click-args="[event, ${pc.id}]" data-on-click-stop data-on-click-prevent
+                 data-on-contextmenu="CompactGrid._cardContext" data-on-contextmenu-args="[event, ${pc.id}]" data-on-contextmenu-prevent data-on-contextmenu-stop>
                 
                 <!-- Row 1: Kode PC - Inline Selection Checkmark - Status DOT (Lebar leluasa tanpa badge pendesak) -->
                 <div class="flex items-center justify-between gap-1">
@@ -674,6 +674,11 @@ const CompactGrid = {
 };
 
 window.CompactGrid = CompactGrid;
+Object.assign(CompactGrid, {
+  _cardDown(ev, id) { if (ev.button !== 0) return; if (window.DashboardSelection) DashboardSelection.handleCardMouseDown(ev, id); },
+  _cardClick(ev, id) { if (window.DashboardSelection) DashboardSelection.handleCardClick(id); else Dashboard.showContextMenu(ev, id); },
+  _cardContext(ev, id) { if (window.DashboardSelection) DashboardSelection.handleCardContextMenu(ev, id); else Dashboard.showContextMenu(ev, id); }
+});
 
 // Scale grid on window resize
 window.addEventListener('resize', () => {

@@ -43,7 +43,7 @@
                         class="w-full pl-9 pr-8 py-2 bg-[#111] border border-neutral-800 rounded-lg text-xs sm:text-sm text-neutral-200 placeholder-neutral-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-colors"
                         autocomplete="off"
                         spellcheck="false"
-                        oninput="onSearchInput(this.value)">
+                        data-on-input="onSearchInput" data-on-input-args="[this.value]">
                     <button id="specs-search-clear" data-on-click="clearSearch" data-on-click-args='[]'
                         class="absolute inset-y-0 right-0 pr-2.5 hidden items-center text-neutral-500 hover:text-neutral-300 focus:outline-none"
                         title="Bersihkan pencarian"
@@ -93,7 +93,7 @@
                         role="button"
                         tabindex="0"
                         data-on-click="openSpecModal" data-on-click-args='["{{ pc.kode }}"]'
-                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSpecModal('{{ pc.kode }}');}">
+                        data-on-keydown="openSpecModal" data-on-keydown-key="Enter, " data-on-keydown-prevent data-on-keydown-args='["{{ pc.kode }}]'
                         <div class="absolute -right-8 -top-8 w-20 h-20 rounded-full blur-xl card-glow pointer-events-none"></div>
 
                         <!-- Header: Kode PC & Status -->

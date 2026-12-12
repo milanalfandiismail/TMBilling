@@ -113,7 +113,7 @@ const Tutorials = {
                     <div class="group flex items-center justify-between px-2 pb-1 border-b border-[#1c1c1c]">
                         <span class="text-[10px] font-bold text-neutral-500 uppercase tracking-widest flex items-center gap-1.5">${icon} ${Utils.escapeHtml(cat)}</span>
                         ${isAdmin && cat !== 'Kosong' ? `
-                        <button data-cat="${Utils.escapeHtml(cat)}" onclick="Tutorials.deleteCategory(this.dataset.cat)"
+                        <button data-cat="${Utils.escapeHtml(cat)}"  data-on-click="Tutorials.deleteCategory" data-on-click-args='${JSON.stringify([this.dataset.cat]).split("'").join("&#39;")}'
                             title="Hapus Kategori '${Utils.escapeHtml(cat)}'"
                             class="opacity-0 group-hover:opacity-100 text-[10px] text-neutral-500 hover:text-rose-400 transition-opacity">
                             🗑️
@@ -124,7 +124,7 @@ const Tutorials = {
                         ${items.map(t => {
                             const isActive = t.id === this.selectedTutorialId;
                             return `
-                                <button onclick="Tutorials.selectTutorial(${t.id})"
+                                <button  data-on-click="Tutorials.selectTutorial" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}'
                                     class="w-full text-left px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                                         isActive
                                             ? 'bg-neutral-800 text-white border border-[#262626]'
@@ -175,10 +175,10 @@ const Tutorials = {
 
                     ${isAdmin ? `
                     <div class="flex items-center gap-2 shrink-0">
-                        <button onclick="Tutorials.openTutorialModal(${tutorial.id})" class="px-3 lg:max-xl:px-3 xl:px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold rounded-lg transition-all border border-[#262626] flex items-center gap-1.5">
+                        <button  data-on-click="Tutorials.openTutorialModal" data-on-click-args='${JSON.stringify([tutorial.id]).split("'").join("&#39;")}' class="px-3 lg:max-xl:px-3 xl:px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold rounded-lg transition-all border border-[#262626] flex items-center gap-1.5">
                             <span>✏️</span> Edit
                         </button>
-                        <button onclick="Tutorials.deleteTutorial(${tutorial.id})" class="px-3 lg:max-xl:px-3 xl:px-3.5 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 text-xs font-bold rounded-lg transition-all border border-rose-900/50 flex items-center gap-1.5">
+                        <button  data-on-click="Tutorials.deleteTutorial" data-on-click-args='${JSON.stringify([tutorial.id]).split("'").join("&#39;")}' class="px-3 lg:max-xl:px-3 xl:px-3.5 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 text-xs font-bold rounded-lg transition-all border border-rose-900/50 flex items-center gap-1.5">
                             <span>🗑️</span> Hapus
                         </button>
                     </div>

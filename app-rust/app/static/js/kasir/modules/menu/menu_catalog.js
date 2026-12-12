@@ -304,9 +304,9 @@ window.MenuCatalog = {
                     : 'bg-[#0c0c0c] border-[#1c1c1c] hover:border-[#2a2a2a] hover:bg-[#0f0f0f] cursor-pointer active:scale-[0.98]';
 
             const cardClickAction = isOutOfStock
-                ? `onclick="Menu.showRestockModal(${m.id})"`
-                : `onclick="Menu.addToCart(${m.id})"`;
-            const cardContextMenuAction = (isOutOfStock && inCartQty === 0) ? '' : `oncontextmenu="event.preventDefault(); Menu.decrementCart(${m.id})"`;
+                ? ` data-on-click="Menu.showRestockModal" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}'`
+                : ` data-on-click="Menu.addToCart" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}'`;
+            const cardContextMenuAction = (isOutOfStock && inCartQty === 0) ? '' : `data-on-contextmenu="Menu.decrementCart" data-on-contextmenu-args="[${m.id}]" data-on-contextmenu-prevent`;
 
             const inCartBadge = inCartQty > 0 ? `
                 <div class="absolute top-2 left-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-black text-[9px] sm:text-[10px] font-mono font-bold shadow-md select-none" title="Klik kiri tambah, klik kanan kurangi">
@@ -317,7 +317,7 @@ window.MenuCatalog = {
 
             const previewBtn = resolvedImg ? `
                 <div class="lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                    <button type="button" onclick="event.stopPropagation(); Menu.openLightbox('${resolvedImg}', '${escapedName}', '${Utils.formatRupiah(m.harga)}')" class="p-1 rounded bg-black/80 hover:bg-neutral-800 text-neutral-200 hover:text-white border border-[#2a2a2a] transition-all shadow flex items-center gap-1 text-[10px]" title="Lihat Fullscreen">
+                    <button type="button"  data-on-click="Menu.openLightbox" data-on-click-args='${JSON.stringify([resolvedImg, escapedName, Utils.formatRupiah(m.harga)]).split("'").join("&#39;")}' data-on-click-stop class="p-1 rounded bg-black/80 hover:bg-neutral-800 text-neutral-200 hover:text-white border border-[#2a2a2a] transition-all shadow flex items-center gap-1 text-[10px]" title="Lihat Fullscreen">
                         <svg class="w-3 h-3 text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                     </button>
                 </div>
@@ -325,27 +325,27 @@ window.MenuCatalog = {
 
             const adminDesktopActions = isKasir ? (isUnlimited ? '' : `
                 <div class="hidden lg:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button type="button" onclick="event.stopPropagation(); Menu.showRestockModal(${m.id})" class="p-1 rounded bg-black/85 hover:bg-emerald-950 text-neutral-300 hover:text-emerald-400 border border-[#2a2a2a] hover:border-emerald-800 transition-colors shadow" title="Tambah Stok (Restock)">
+                    <button type="button"  data-on-click="Menu.showRestockModal" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}' data-on-click-stop class="p-1 rounded bg-black/85 hover:bg-emerald-950 text-neutral-300 hover:text-emerald-400 border border-[#2a2a2a] hover:border-emerald-800 transition-colors shadow" title="Tambah Stok (Restock)">
                         <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                     </button>
                 </div>
             `) : `
                 <div class="hidden lg:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity remote-hide-action">
                     ${isUnlimited ? '' : `
-                    <button type="button" onclick="event.stopPropagation(); Menu.showRestockModal(${m.id})" class="p-1 rounded bg-black/85 hover:bg-emerald-950 text-neutral-300 hover:text-emerald-400 border border-[#2a2a2a] hover:border-emerald-800 transition-colors shadow" title="Tambah Stok (Restock)">
+                    <button type="button"  data-on-click="Menu.showRestockModal" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}' data-on-click-stop class="p-1 rounded bg-black/85 hover:bg-emerald-950 text-neutral-300 hover:text-emerald-400 border border-[#2a2a2a] hover:border-emerald-800 transition-colors shadow" title="Tambah Stok (Restock)">
                         <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                     </button>`}
-                    <button type="button" onclick="event.stopPropagation(); Menu.showEditModal(${m.id})" class="p-1 rounded bg-black/85 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-[#2a2a2a] transition-colors shadow" title="Edit Menu">
+                    <button type="button"  data-on-click="Menu.showEditModal" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}' data-on-click-stop class="p-1 rounded bg-black/85 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-[#2a2a2a] transition-colors shadow" title="Edit Menu">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                     </button>
-                    <button type="button" onclick="event.stopPropagation(); Menu.deleteItem(${m.id}, '${escapedName}')" class="p-1 rounded bg-black/85 hover:bg-amber-950 text-neutral-300 hover:text-amber-400 border border-[#2a2a2a] hover:border-amber-800 transition-colors shadow" title="Arsipkan Menu">
+                    <button type="button"  data-on-click="Menu.deleteItem" data-on-click-args='${JSON.stringify([m.id, escapedName]).split("'").join("&#39;")}' data-on-click-stop class="p-1 rounded bg-black/85 hover:bg-amber-950 text-neutral-300 hover:text-amber-400 border border-[#2a2a2a] hover:border-amber-800 transition-colors shadow" title="Arsipkan Menu">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
                     </button>
                 </div>
             `;
 
             const adminMobileActions = isKasir ? '' : `
-                <button type="button" onclick="event.stopPropagation(); Menu.showMobileActions(${m.id})" 
+                <button type="button"  data-on-click="Menu.showMobileActions" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}' data-on-click-stop 
                     class="w-6 h-6 rounded-md bg-[#161616] hover:bg-[#222] border border-[#2c2c2c] text-neutral-400 hover:text-neutral-200 flex items-center justify-center shadow shrink-0 lg:hidden remote-hide-action active:scale-90 transition-transform mt-0.5" 
                     title="Kelola Menu">
                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
@@ -375,13 +375,13 @@ window.MenuCatalog = {
                         <span class="text-xs font-bold font-mono text-neutral-200 tabular-nums">${Utils.formatRupiah(m.harga)}</span>
                         ${inCartQty > 0 ? `
                             <!-- Mobile & Desktop Stepper: Direct +/- touch targets -->
-                            <div class="flex items-center gap-1 bg-[#141414] border border-emerald-500/50 rounded p-0.5 shadow-sm shrink-0" onclick="event.stopPropagation()">
-                                <button type="button" onclick="event.stopPropagation(); Menu.decrementCart(${m.id})" class="w-5 h-5 rounded bg-[#1e1e1e] hover:bg-red-500/20 text-neutral-300 hover:text-red-400 flex items-center justify-center font-bold text-xs transition-colors active:scale-95" title="Kurangi (Klik Kanan di card)">-</button>
+                            <div class="flex items-center gap-1 bg-[#141414] border border-emerald-500/50 rounded p-0.5 shadow-sm shrink-0"  data-on-click="DOM.noop" data-on-click-stop>
+                                <button type="button"  data-on-click="Menu.decrementCart" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}' data-on-click-stop class="w-5 h-5 rounded bg-[#1e1e1e] hover:bg-red-500/20 text-neutral-300 hover:text-red-400 flex items-center justify-center font-bold text-xs transition-colors active:scale-95" title="Kurangi (Klik Kanan di card)">-</button>
                                 <span class="px-1 text-[10px] font-mono font-bold text-emerald-400 tabular-nums">${inCartQty}</span>
-                                <button type="button" ${isOutOfStock ? 'disabled' : `onclick="event.stopPropagation(); Menu.addToCart(${m.id})"`} class="w-5 h-5 rounded ${isOutOfStock ? 'bg-neutral-800 text-neutral-600 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-400 text-black active:scale-95'} flex items-center justify-center font-bold text-xs transition-colors" title="${isOutOfStock ? 'Stok habis' : 'Tambah (Klik Kiri di card)'}">+</button>
+                                <button type="button" ${isOutOfStock ? 'disabled' : ` data-on-click="Menu.addToCart" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}' data-on-click-stop`} class="w-5 h-5 rounded ${isOutOfStock ? 'bg-neutral-800 text-neutral-600 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-400 text-black active:scale-95'} flex items-center justify-center font-bold text-xs transition-colors" title="${isOutOfStock ? 'Stok habis' : 'Tambah (Klik Kiri di card)'}">+</button>
                             </div>
                         ` : isOutOfStock ? `
-                            <button type="button" onclick="event.stopPropagation(); Menu.showRestockModal(${m.id})"
+                            <button type="button"  data-on-click="Menu.showRestockModal" data-on-click-args='${JSON.stringify([m.id]).split("'").join("&#39;")}' data-on-click-stop
                                 class="px-2 py-0.5 rounded bg-amber-950/80 hover:bg-amber-900 border border-amber-700/60 text-amber-300 hover:text-amber-200 font-bold text-[10px] sm:text-xs flex items-center gap-1 shadow-sm transition-all hover:scale-105 active:scale-95"
                                 title="Stok habis, klik untuk tambah stok (Restock)">
                                 <svg class="w-3 h-3 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
@@ -419,37 +419,37 @@ window.MenuCatalog = {
                         <h3 class="text-sm font-bold text-neutral-100 truncate">${escapedName}</h3>
                         <span class="text-xs text-neutral-400 font-mono">${Utils.formatRupiah(menu.harga)} • ${isUnlimited ? 'Unlimited' : `Stok: ${menu.stok}`}</span>
                     </div>
-                    <button onclick="Modal.closeModal()" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-white flex items-center justify-center text-lg">&times;</button>
+                    <button  data-on-click="Modal.closeModal" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-white flex items-center justify-center text-lg">&times;</button>
                 </div>
 
                 <div class="space-y-2">
                     ${!isUnlimited ? `
-                    <button type="button" onclick="Modal.closeModal(); Menu.showRestockModal(${menu.id})" 
+                    <button type="button"  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["Menu.showRestockModal", [menu.id]]]).split("'").join("&#39;")}' 
                         class="w-full py-2.5 px-3 bg-[#181818] hover:bg-[#222] border border-[#2e2e2e] text-emerald-400 font-bold rounded-xl flex items-center gap-2.5 text-xs transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         <span>Tambah Stok (Restock)</span>
                     </button>` : ''}
 
-                    <button type="button" onclick="Modal.closeModal(); Menu.showEditModal(${menu.id})" 
+                    <button type="button"  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["Menu.showEditModal", [menu.id]]]).split("'").join("&#39;")}' 
                         class="w-full py-2.5 px-3 bg-[#181818] hover:bg-[#222] border border-[#2e2e2e] text-neutral-200 font-bold rounded-xl flex items-center gap-2.5 text-xs transition-colors">
                         <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                         <span>Edit Nama, Harga & Foto</span>
                     </button>
 
                     ${resolvedImg ? `
-                    <button type="button" onclick="Modal.closeModal(); Menu.openLightbox('${resolvedImg}', '${escapedName}', '${Utils.formatRupiah(menu.harga)}')" 
+                    <button type="button"  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["Menu.openLightbox", [resolvedImg, escapedName, Utils.formatRupiah(menu.harga)]]]).split("'").join("&#39;")}' 
                         class="w-full py-2.5 px-3 bg-[#181818] hover:bg-[#222] border border-[#2e2e2e] text-neutral-200 font-bold rounded-xl flex items-center gap-2.5 text-xs transition-colors">
                         <svg class="w-4 h-4 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         <span>Lihat Foto Fullscreen</span>
                     </button>` : ''}
 
-                    <button type="button" onclick="Modal.closeModal(); Menu.deleteItem(${menu.id}, '${escapedName}')" 
+                    <button type="button"  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["Menu.deleteItem", [menu.id, escapedName]]]).split("'").join("&#39;")}' 
                         class="w-full py-2.5 px-3 bg-[#181818] hover:bg-amber-950/40 border border-[#2e2e2e] hover:border-amber-800 text-amber-400 font-bold rounded-xl flex items-center gap-2.5 text-xs transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
                         <span>Arsipkan Menu</span>
                     </button>
 
-                    <button type="button" onclick="Modal.closeModal(); Menu.hardDeleteItem(${menu.id}, '${escapedName}')" 
+                    <button type="button"  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["Menu.hardDeleteItem", [menu.id, escapedName]]]).split("'").join("&#39;")}' 
                         class="w-full py-2.5 px-3 bg-[#181818] hover:bg-red-950/40 border border-[#2e2e2e] hover:border-red-800 text-red-400 font-bold rounded-xl flex items-center gap-2.5 text-xs transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         <span>Hapus Permanen</span>

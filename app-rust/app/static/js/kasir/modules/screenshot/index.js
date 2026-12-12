@@ -235,7 +235,7 @@ const Screenshot = {
 
             if (isActive) {
                 return `
-                    <button type="button" onclick="Screenshot.selectGroup(${g.id})"
+                    <button type="button"  data-on-click="Screenshot.selectGroup" data-on-click-args='${JSON.stringify([g.id]).split("'").join("&#39;")}'
                         class="px-2.5 sm:px-3 2xl:px-3.5 py-1 sm:py-1.5 2xl:py-2 rounded text-xs 2xl:text-sm font-bold transition-all flex items-center gap-1.5 2xl:gap-2 shrink-0 bg-[#161616] text-white border shadow-sm"
                         style="border-color: ${gColor};">
                         <span class="w-2 h-2 2xl:w-2.5 2xl:h-2.5 rounded-full" style="background-color: ${gColor};"></span>
@@ -245,7 +245,7 @@ const Screenshot = {
                 `;
             } else {
                 return `
-                    <button type="button" onclick="Screenshot.selectGroup(${g.id})"
+                    <button type="button"  data-on-click="Screenshot.selectGroup" data-on-click-args='${JSON.stringify([g.id]).split("'").join("&#39;")}'
                         class="px-2.5 sm:px-3 2xl:px-3.5 py-1 sm:py-1.5 2xl:py-2 rounded text-xs 2xl:text-sm font-bold transition-all flex items-center gap-1.5 2xl:gap-2 shrink-0 bg-[#0c0c0c] hover:bg-[#141414] text-neutral-400 hover:text-neutral-200 border border-[#1c1c1c]">
                         <span class="w-1.5 h-1.5 2xl:w-2 2xl:h-2 rounded-full opacity-60" style="background-color: ${gColor};"></span>
                         <span class="tracking-wide uppercase">${Utils.escapeHtml(g.nama.toUpperCase())}</span>
@@ -425,12 +425,12 @@ const Screenshot = {
                     <div class="flex-1 flex flex-col">
                         <div class="p-1.5 px-2 border-b border-[#1c1c1c] flex justify-between items-center bg-[#171717]">
                             <div class="font-bold text-neutral-200 text-xs tracking-tight truncate">${Utils.escapeHtml(pc.pc_kode)}</div>
-                            <button onclick="Screenshot.triggerSingle(${pc.pc_id})" class="text-neutral-400 hover:text-white p-0.5 rounded hover:bg-[#222] transition-colors shrink-0" title="Ambil Ulang Screenshot">
+                            <button  data-on-click="Screenshot.triggerSingle" data-on-click-args='${JSON.stringify([pc.pc_id]).split("'").join("&#39;")}' class="text-neutral-400 hover:text-white p-0.5 rounded hover:bg-[#222] transition-colors shrink-0" title="Ambil Ulang Screenshot">
                                 <svg class="w-3 h-3 2xl:w-3.5 2xl:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
                             </button>
                         </div>
                         
-                        <div class="screenshot-img-container relative w-full aspect-video bg-black flex flex-col items-center justify-center group cursor-pointer" onclick="Screenshot.openLightbox('${hasImage ? resolvedUrl : ''}', '${pc.pc_kode}')">
+                        <div class="screenshot-img-container relative w-full aspect-video bg-black flex flex-col items-center justify-center group cursor-pointer"  data-on-click="Screenshot.openLightbox" data-on-click-args='${JSON.stringify([hasImage ? resolvedUrl : '', pc.pc_kode]).split("'").join("&#39;")}'>
                         ${hasImage
                     ? `<img src="${imageUrl}" class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity" alt="Screenshot ${pc.pc_kode}">
                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">

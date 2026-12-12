@@ -95,11 +95,11 @@ Object.assign(HardwareChecker, {
                 </td>
                 <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center whitespace-nowrap w-14 sm:w-24 xl:w-36">
                     <div class="flex items-center justify-center gap-1 sm:gap-1.5">
-                        <button type="button" onclick="HardwareChecker.showDetailModal(${m.pc_id})" id="btn-detail-${m.pc_id}"
+                        <button type="button"  data-on-click="HardwareChecker.showDetailModal" data-on-click-args='${JSON.stringify([m.pc_id]).split("'").join("&#39;")}' id="btn-detail-${m.pc_id}"
                             class="p-1 sm:px-2 sm:py-1 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-[10px] sm:text-xs font-bold rounded transition-colors flex items-center justify-center gap-1" title="Lihat detail spesifikasi lengkap">
                             <span>🔍</span> <span class="hidden md:inline">Detail</span>
                         </button>
-                        <button type="button" onclick="HardwareChecker.registerBaseline(${m.pc_id}, '${this.escapeHtml(m.pc_kode)}')"
+                        <button type="button"  data-on-click="HardwareChecker.registerBaseline" data-on-click-args='${JSON.stringify([m.pc_id, this.escapeHtml(m.pc_kode)]).split("'").join("&#39;")}'
                             class="remote-hide-action p-1 sm:px-2 sm:py-1 bg-neutral-100 hover:bg-white text-black text-[10px] sm:text-xs font-bold rounded transition-colors flex items-center justify-center gap-1" title="Perbarui baseline hardware resmi">
                             <span>🔄</span> <span class="hidden md:inline">Baseline</span>
                         </button>

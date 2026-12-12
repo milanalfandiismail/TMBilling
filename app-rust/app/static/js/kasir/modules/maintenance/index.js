@@ -111,7 +111,7 @@ const Maintenance = {
                                 data-id="${pc.id}" 
                                 data-kode="${pc.kode}" 
                                 data-nama="${Utils.escapeHtml(pc.nama || '')}"
-                                onclick="Maintenance.selectPCFromModal(${pc.id}, '${pc.kode}')">
+                                 data-on-click="Maintenance.selectPCFromModal" data-on-click-args='${JSON.stringify([pc.id, pc.kode]).split("'").join("&#39;")}'>
                                 <span class="font-mono text-neutral-200 group-hover:text-black font-bold text-xs lg:max-xl:text-xs xl:text-sm">${pc.kode}</span>
                                 <span class="text-[9px] lg:max-xl:text-[9px] xl:text-[11px] text-neutral-500 group-hover:text-neutral-700 font-normal truncate max-w-full">${Utils.escapeHtml(pc.nama || '')}</span>
                             </button>
@@ -344,24 +344,24 @@ const Maintenance = {
             else if (t.status === 'DITOLAK') statusClass = 'bg-red-950/40 text-red-400 border border-red-900/30';
 
             let actionButtons = `
-                <button onclick="Maintenance.openDetailModal(${t.id})" class="p-1 sm:px-2 sm:py-0.5 bg-[#171717] border border-[#262626] text-neutral-300 rounded hover:bg-neutral-100 hover:text-black text-[9px] xl:text-[10px] font-bold transition-colors" title="Lihat Detail Lengkap"><span class="sm:hidden">🔍</span><span class="hidden sm:inline">Detail</span></button>
+                <button  data-on-click="Maintenance.openDetailModal" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}' class="p-1 sm:px-2 sm:py-0.5 bg-[#171717] border border-[#262626] text-neutral-300 rounded hover:bg-neutral-100 hover:text-black text-[9px] xl:text-[10px] font-bold transition-colors" title="Lihat Detail Lengkap"><span class="sm:hidden">🔍</span><span class="hidden sm:inline">Detail</span></button>
             `;
             const isAdmin = !(window.App && App.user && App.user.role === 'kasir');
 
             if (t.status === 'BARU') {
                 actionButtons += `
-                    <button onclick="Maintenance.changeStatus(${t.id}, 'DIPROSES')" class="remote-hide-action p-1 sm:px-2 sm:py-0.5 bg-blue-600/20 border border-blue-600/30 text-blue-400 rounded hover:bg-blue-600/30 text-[9px] xl:text-[10px] font-bold transition-colors" title="Proses"><span class="sm:hidden">▶</span><span class="hidden sm:inline">Proses</span></button>
-                    <button onclick="Maintenance.openUpdateModal(${t.id}, '${t.status}')" class="remote-hide-action p-1 sm:px-2 sm:py-0.5 bg-red-600/20 border border-red-600/30 text-red-400 rounded hover:bg-red-600/30 text-[9px] xl:text-[10px] font-bold transition-colors" title="Tolak"><span class="sm:hidden">✕</span><span class="hidden sm:inline">Tolak</span></button>
+                    <button  data-on-click="Maintenance.changeStatus" data-on-click-args='${JSON.stringify([t.id, "DIPROSES"]).split("'").join("&#39;")}' class="remote-hide-action p-1 sm:px-2 sm:py-0.5 bg-blue-600/20 border border-blue-600/30 text-blue-400 rounded hover:bg-blue-600/30 text-[9px] xl:text-[10px] font-bold transition-colors" title="Proses"><span class="sm:hidden">▶</span><span class="hidden sm:inline">Proses</span></button>
+                    <button  data-on-click="Maintenance.openUpdateModal" data-on-click-args='${JSON.stringify([t.id, t.status]).split("'").join("&#39;")}' class="remote-hide-action p-1 sm:px-2 sm:py-0.5 bg-red-600/20 border border-red-600/30 text-red-400 rounded hover:bg-red-600/30 text-[9px] xl:text-[10px] font-bold transition-colors" title="Tolak"><span class="sm:hidden">✕</span><span class="hidden sm:inline">Tolak</span></button>
                 `;
             } else if (t.status === 'DIPROSES') {
                 actionButtons += `
-                    <button onclick="Maintenance.openUpdateModal(${t.id}, '${t.status}')" class="remote-hide-action p-1 sm:px-2 sm:py-0.5 bg-emerald-600/20 border border-emerald-600/30 text-emerald-400 rounded hover:bg-emerald-600/30 text-[9px] xl:text-[10px] font-bold transition-colors" title="Selesaikan"><span class="sm:hidden">✓</span><span class="hidden sm:inline">Selesai</span></button>
+                    <button  data-on-click="Maintenance.openUpdateModal" data-on-click-args='${JSON.stringify([t.id, t.status]).split("'").join("&#39;")}' class="remote-hide-action p-1 sm:px-2 sm:py-0.5 bg-emerald-600/20 border border-emerald-600/30 text-emerald-400 rounded hover:bg-emerald-600/30 text-[9px] xl:text-[10px] font-bold transition-colors" title="Selesaikan"><span class="sm:hidden">✓</span><span class="hidden sm:inline">Selesai</span></button>
                 `;
             }
 
             if (isAdmin) {
                 actionButtons += `
-                    <button onclick="Maintenance.deleteTicket(${t.id})" class="remote-hide-action p-1 sm:px-2 sm:py-0.5 bg-red-600/20 border border-red-600/30 text-red-400 rounded hover:bg-red-600 hover:text-white text-[9px] xl:text-[10px] font-bold transition-colors" title="Hapus"><span class="sm:hidden">🗑</span><span class="hidden sm:inline">Hapus</span></button>
+                    <button  data-on-click="Maintenance.deleteTicket" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}' class="remote-hide-action p-1 sm:px-2 sm:py-0.5 bg-red-600/20 border border-red-600/30 text-red-400 rounded hover:bg-red-600 hover:text-white text-[9px] xl:text-[10px] font-bold transition-colors" title="Hapus"><span class="sm:hidden">🗑</span><span class="hidden sm:inline">Hapus</span></button>
                 `;
             }
 
@@ -376,7 +376,7 @@ const Maintenance = {
                             </div>
                         </div>
                     </td>
-                    <td class="py-1 lg:py-0.5 xl:py-0.5 2xl:py-1.5 px-1 sm:px-2 xl:px-2.5 2xl:px-3 align-middle text-neutral-200 cursor-pointer group" onclick="Maintenance.openDetailModal(${t.id})" title="Klik untuk melihat detail masalah">
+                    <td class="py-1 lg:py-0.5 xl:py-0.5 2xl:py-1.5 px-1 sm:px-2 xl:px-2.5 2xl:px-3 align-middle text-neutral-200 cursor-pointer group"  data-on-click="Maintenance.openDetailModal" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}' title="Klik untuk melihat detail masalah">
                         <div class="flex flex-col min-w-0 max-w-[55px] sm:max-w-[150px] md:max-w-[200px] xl:max-w-xs">
                             <div class="font-bold text-neutral-100 group-hover:text-white group-hover:underline transition-colors truncate text-[11px] sm:text-xs lg:text-[11px] xl:text-xs 2xl:text-sm">${Utils.escapeHtml(t.judul)}</div>
                             ${t.deskripsi ? `<div class="text-[8.5px] sm:text-[9px] xl:text-[10px] text-neutral-500 truncate mt-0.5">${t.deskripsi}</div>` : ''}
