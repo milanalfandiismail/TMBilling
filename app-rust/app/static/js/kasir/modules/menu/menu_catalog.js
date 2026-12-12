@@ -284,7 +284,7 @@ window.MenuCatalog = {
             const resolvedImg = m.gambar_path && window.API ? API.resolveMediaUrl(m.gambar_path) : (m.gambar_path || '');
             const imgHtml = resolvedImg 
                 ? `<div class="w-full aspect-[4/3] rounded-lg overflow-hidden border border-[#1f1f1f] bg-[#0c0c0c] relative">
-                     <img src="${resolvedImg}" alt="${m.nama}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                     <img src="${Utils.escapeHtml(resolvedImg)}" alt="${Utils.escapeHtml(m.nama)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" loading="lazy">
                      <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/90 border border-[#2a2a2a] ${stokColor} rounded text-[9px] font-mono shadow">${stokText}</span>
                    </div>`
                 : `<div class="w-full aspect-[4/3] rounded-lg border border-[#1f1f1f] bg-[#090909] flex flex-col items-center justify-center text-neutral-600 relative">
@@ -365,7 +365,7 @@ window.MenuCatalog = {
                     <div class="space-y-1.5 sm:space-y-2">
                         ${imgHtml}
                         <div class="flex items-start justify-between gap-1.5 min-w-0">
-                            <h4 class="text-xs font-bold text-neutral-100 line-clamp-2 leading-snug flex-1 min-w-0" title="${escapedName}">${m.nama}</h4>
+                            <h4 class="text-xs font-bold text-neutral-100 line-clamp-2 leading-snug flex-1 min-w-0" title="${escapedName}">${Utils.escapeHtml(m.nama)}</h4>
                             ${adminMobileActions}
                         </div>
                     </div>

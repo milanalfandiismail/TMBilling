@@ -268,4 +268,21 @@ Test baru:
 Verifikasi (`--test-threads=8`): lib 38/38, auth_test 7/7, http_test 7/7, settings_test 6/6, sesi_test 5/5, ops_test 4/4, idempotency_test 2/2, billing_edge_test 4/4, client_agent_test 10/10, member_shift_notes_test 3/3.
 
 Ditunda dari T2.1: cookie `ipwh_t` ber-TTL 30 menit dan versi token di cookie terpisah. Token tetap lewat query string sekali pakai; URL ber-token jangan ditempel ke chat/log. Masuk backlog T6 bila dibutuhkan.
+## 8. Log Implementasi T3 — 12 Des 2026
+
+| Item | Perubahan | Lokasi |
+|---|---|---|
+| T3.1 | Nama paket di-escape pada kartu & preview (`title` + teks); komentar `xss-reviewed` menyesatkan dihapus | `app-rust/app/static/js/kasir/components/modal-buka.js:212`, `:282` |
+| T3.2 | Audit `innerHTML` 4 modul prioritas: `blackout` (argumen inline `onclick` dipindah ke `_jsArg` = JSON string + escape atribut), `menu` (nama + alt gambar), `member` (sudah escape), `analytics` (label sudah `esc`) | `app-rust/app/static/js/kasir/modules/blackout/blackout_actions.js:2-5`, `.../menu/menu_cart.js:109`, `.../menu/menu_catalog.js:287`, `:368` |
+| T3.3 | Header keamanan global (sebelumnya tidak ada sama sekali): CSP report-only + `X-Content-Type-Options` + `Referrer-Policy` + `X-Frame-Options` | `app-rust/src/middleware/security.rs`, `app-rust/src/app.rs:79` |
+
+Catatan:
+
+- `_jsArg` di `blackout_actions.js` menutup celah escape-trap: `escapeHtml` saja tidak cukup untuk string di dalam inline `onclick`, karena atribut di-decode dulu oleh HTML parser.
+- CSP sengaja `script-src 'self'` tanpa `'unsafe-inline'` agar report-only benar-benar menandai inline handler yang perlu dipindah (T6).
+- Sisa modul `innerHTML` (`menu_crud`, `stock_log`, `member_refill`, `catatan`, owner lain) masuk backlog T6.
+
+Test baru: `app-rust/tests/contract/http_test.rs` — `header_keamanan_terpasang_di_semua_respons`.
+
+Verifikasi (`--test-threads=8`): lib 38/38, http_test 8/8; `node --check` 4 file JS bersih.
 

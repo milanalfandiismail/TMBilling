@@ -209,7 +209,7 @@ const BukaModal = {
                                     ✓
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="font-bold text-xs lg:text-base text-neutral-100 font-mono truncate" title="${p.nama}">${p.nama}</div>
+                                    <div class="font-bold text-xs lg:text-base text-neutral-100 font-mono truncate" title="${Utils.escapeHtml(p.nama)}">${Utils.escapeHtml(p.nama)}</div>
                                     <div class="text-[10px] lg:text-xs text-neutral-400 font-mono mt-0.5 flex items-center gap-2">
                                         <span>${Utils.formatDurasiFriendly(durasi)}</span>
                                         ${this.isBatch ? `<span class="text-neutral-500">&bull;</span><span class="text-neutral-400">@ ${Utils.formatRupiah(pricePerPc)}</span>` : ''}
@@ -279,7 +279,7 @@ const BukaModal = {
 
             // xss-reviewed: nilai internal dari server/admin, bukan isian bebas pengguna
             previewEl.innerHTML = `
-                <div class="font-bold text-xs lg:text-sm text-neutral-100 font-mono">${paket.nama}</div>
+                <div class="font-bold text-xs lg:text-sm text-neutral-100 font-mono">${Utils.escapeHtml(paket.nama)}</div>
                 <div class="flex items-center justify-between text-[11px] lg:text-xs font-mono mt-1 pt-1 border-t border-[#222]">
                     <span class="text-neutral-400">${Utils.formatDurasiFriendly(durasi)}</span>
                     <span class="font-bold text-emerald-400">${Utils.formatRupiah(totalPrice)}</span>

@@ -53,6 +53,19 @@ async fn get(st: Arc<AppState>, uri: &str, peer: SocketAddr) -> (StatusCode, Str
     (status, String::from_utf8_lossy(&body).to_string())
 }
 
+#[tokio::test]
+async fn header_keamanan_terpasang_di_semua_respons() {
+    let (_dir, st) = state("sec-header").await;
+    let mut req = Request::builder().uri("/api/health").body(Body::empty()).unwrap();
+    req.extensions_mut().insert(ConnectInfo(LAN));
+    let res = router(st).oneshot(req).await.unwrap();
+    let h = res.headers();
+    assert_eq!(h.get("x-content-type-options").unwrap(), "nosniff");
+    assert_eq!(h.get("referrer-policy").unwrap(), "no-referrer");
+    let csp = h.get("content-security-policy-report-only").unwrap().to_str().unwrap();
+    assert!(csp.contains("default-src 'self'"), "{csp}");
+}
+
 const LAN: SocketAddr = SocketAddr::new(
     std::net::IpAddr::V4(std::net::Ipv4Addr::new(192, 168, 1, 50)),
     5000,

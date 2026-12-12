@@ -106,7 +106,7 @@ window.MenuCart = {
                     <!-- Baris 1: Nama Menu (Full Width) & Tombol Hapus -->
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 flex-1">
-                            <h5 class="text-xs lg:text-xs xl:text-sm font-bold text-neutral-200 line-clamp-1 truncate" title="${c.menu.nama}">${c.menu.nama}</h5>
+                            <h5 class="text-xs lg:text-xs xl:text-sm font-bold text-neutral-200 line-clamp-1 truncate" title="${Utils.escapeHtml(c.menu.nama)}">${Utils.escapeHtml(c.menu.nama)}</h5>
                             <span class="text-[10px] xl:text-xs text-neutral-500 font-mono block">${Utils.formatRupiah(c.menu.harga)} <span class="text-neutral-600">/ pcs</span></span>
                         </div>
                         <button onclick="Menu.removeFromCart(${c.menu.id})" 

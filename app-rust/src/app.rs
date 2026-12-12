@@ -1,7 +1,7 @@
 //! Router aplikasi: aset embed, health publik, dan guard whitelist.
 
 use crate::assets::StaticAssets;
-use crate::middleware::{csrf, whitelist};
+use crate::middleware::{csrf, security, whitelist};
 use crate::routes::arsip::arsip_routes;
 use crate::routes::auth::auth_kasir;
 use crate::routes::backup::backup_routes;
@@ -76,6 +76,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .merge(guarded)
         .route("/favicon.ico", get(|| static_file(Path("favicon.ico".to_string()))))
         .route("/static/{*path}", get(static_file))
+        .layer(axum::middleware::from_fn(security::headers))
         .with_state(state)
 }
 

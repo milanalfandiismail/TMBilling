@@ -1,4 +1,9 @@
 Object.assign(Blackout, {
+    // Argumen string aman untuk inline onclick: JSON string + escape HTML atribut.
+    _jsArg(v) {
+        return Utils.escapeHtml(JSON.stringify(v == null ? '' : String(v)));
+    },
+
     renderEmpty() {
         const tbody = document.getElementById('blackout-table-body');
         const pagination = document.getElementById('blackout-pagination-controls');
@@ -86,13 +91,13 @@ Object.assign(Blackout, {
         } else if (isMember) {
             actionHtml = `
                 <div class="inline-flex items-center rounded overflow-hidden border border-neutral-700/60 divide-x divide-neutral-700/60 shadow-sm shrink-0 whitespace-nowrap">
-                    <button onclick="Blackout.resolveMember(${s.id}, '${Utils.escapeHtml(s.username)}', ${s.sisa_waktu_mati})"
+                    <button onclick="Blackout.resolveMember(${s.id}, ${this._jsArg(s.username)}, ${s.sisa_waktu_mati})"
                         class="px-2 sm:px-2.5 py-0.5 md:py-1 bg-neutral-100 hover:bg-white text-black text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap"
                         title="Kembalikan sisa durasi ke saldo member">
                         <span class="sm:hidden">+${s.sisa_waktu_mati}m</span>
                         <span class="hidden sm:inline">Refund ${s.sisa_waktu_mati}m</span>
                     </button>
-                    <button onclick="Blackout.resolveGuestTutup(${s.id}, '${Utils.escapeHtml(s.username)}')"
+                    <button onclick="Blackout.resolveGuestTutup(${s.id}, ${this._jsArg(s.username)})"
                         class="min-w-[24px] sm:min-w-[28px] px-2 sm:px-2.5 py-0.5 md:py-1 bg-[#2d1215] hover:bg-red-600 text-red-400 hover:text-white text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap text-center"
                         title="Tutup sesi tanpa pengembalian">
                         ✕
@@ -101,17 +106,17 @@ Object.assign(Blackout, {
         } else {
             actionHtml = `
                 <div class="inline-flex items-center rounded overflow-hidden border border-[#262626] divide-x divide-[#262626] shadow-sm shrink-0 whitespace-nowrap">
-                    <button onclick="Blackout.resolveGuestSama(${s.id}, '${Utils.escapeHtml(s.username)}')"
+                    <button onclick="Blackout.resolveGuestSama(${s.id}, ${this._jsArg(s.username)})"
                         class="px-1.5 sm:px-2 md:px-2.5 py-0.5 md:py-1 bg-[#171717] hover:bg-[#222] text-neutral-300 hover:text-white text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap"
                         title="Lanjutkan sesi di PC yang sama">
                         Sama
                     </button>
-                    <button onclick="Blackout.showLanjutModal(${s.id}, '${Utils.escapeHtml(s.username)}', '${Utils.escapeHtml(s.grup)}')"
+                    <button onclick="Blackout.showLanjutModal(${s.id}, ${this._jsArg(s.username)}, ${this._jsArg(s.grup ?? '')})"
                         class="px-1.5 sm:px-2 md:px-2.5 py-0.5 md:py-1 bg-neutral-100 hover:bg-white text-black text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap"
                         title="Pindahkan sesi ke PC kosong lain">
                         Pindah
                     </button>
-                    <button onclick="Blackout.resolveGuestTutup(${s.id}, '${Utils.escapeHtml(s.username)}')"
+                    <button onclick="Blackout.resolveGuestTutup(${s.id}, ${this._jsArg(s.username)})"
                         class="min-w-[24px] sm:min-w-[28px] px-2 sm:px-2.5 py-0.5 md:py-1 bg-[#2d1215] hover:bg-red-600 text-red-400 hover:text-white text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold transition-colors whitespace-nowrap text-center"
                         title="Tutup sesi">
                         ✕
@@ -281,7 +286,7 @@ Object.assign(Blackout, {
                     <div class="shrink-0 flex items-center justify-between p-3.5 sm:p-5 border-b border-[#1c1c1c] bg-[#0c0c0c]">
                         <div>
                             <h3 class="text-xs sm:text-sm font-bold text-neutral-100 uppercase tracking-wider">Pindahkan Sesi</h3>
-                            <p class="text-[10px] sm:text-xs text-neutral-500 mt-0.5">Guest: ${Utils.escapeHtml(namaGuest)} &middot; ${grup.toUpperCase()}</p>
+                            <p class="text-[10px] sm:text-xs text-neutral-500 mt-0.5">Guest: ${Utils.escapeHtml(namaGuest)} &middot; ${Utils.escapeHtml((grup || '').toUpperCase())}</p>
                         </div>
                         <button onclick="Modal.closeModal()" class="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800 text-xl leading-none" title="Tutup">&times;</button>
                     </div>
@@ -318,7 +323,7 @@ Object.assign(Blackout, {
 
     async resolveGuestTutup(sesiId, namaGuest) {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
-        const message = `<div class="text-center"><p class="text-xs sm:text-sm text-neutral-400">Tutup sesi untuk guest <span class="text-red-400 font-bold">"${namaGuest}"</span>?</p></div>`;
+        const message = `<div class="text-center"><p class="text-xs sm:text-sm text-neutral-400">Tutup sesi untuk guest <span class="text-red-400 font-bold">"${Utils.escapeHtml(namaGuest)}"</span>?</p></div>`;
         Modal.confirm(message, async () => {
             try {
                 await API.blackout.resolveGuestTutup(sesiId);
