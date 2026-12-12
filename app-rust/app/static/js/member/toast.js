@@ -25,7 +25,11 @@ window.showToast = function showToast(type, message, duration) {
     }
 
     toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 text-sm rounded-lg shadow-2xl border ' + bgColor + ' ' + textColor + ' w-max max-w-[350px]';
-    toast.innerHTML = '<div class="shrink-0 flex items-center justify-center">' + iconSvg + '</div><span class="flex-1">' + message + '</span>';
+    toast.innerHTML = '<div class="shrink-0 flex items-center justify-center">' + iconSvg + '</div>';
+    var msgEl = document.createElement('span');
+    msgEl.className = 'flex-1';
+    msgEl.textContent = message;
+    toast.appendChild(msgEl);
 
     // State awal: sembunyi di kanan
     toast.style.transform = 'translateX(120%)';

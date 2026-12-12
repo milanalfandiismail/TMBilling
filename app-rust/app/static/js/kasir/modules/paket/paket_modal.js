@@ -6,7 +6,7 @@ const PaketModal = {
         try {
             const grupResponse = await API.grup.list();
             const groups = grupResponse.grup || [];
-            grupOptions = groups.map(g => `<option value="${g.nama}">${g.nama.toUpperCase()}</option>`).join('');
+            grupOptions = groups.map(g => `<option value="${Utils.escapeHtml(g.nama)}">${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         } catch (_) {}
 
         const formHtml = `
@@ -79,7 +79,7 @@ const PaketModal = {
     },
 
     showEditModal(paket, groups) {
-        const grupOptions = groups.map(g => `<option value="${g.nama}" ${paket.grup === g.nama ? 'selected' : ''}>${g.nama.toUpperCase()}</option>`).join('');
+        const grupOptions = groups.map(g => `<option value="${Utils.escapeHtml(g.nama)}" ${paket.grup === g.nama ? 'selected' : ''}>${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         const formHtml = `
             <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-6 max-w-md w-[calc(100%-2rem)] mx-auto md:w-full shadow-2xl">
                 <div class="flex items-center justify-between mb-5 pb-4 border-b border-[#2a2a2a]">

@@ -210,7 +210,7 @@ const Tournament = {
                             : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#121212]';
                         return `
                             <button onclick="Tournament.switchStage(${s.id})" class="px-3.5 py-2 rounded-md text-xs lg:text-sm transition-colors ${tabClass}">
-                                ${s.nama} (${s.status})
+                                ${Utils.escapeHtml(s.nama)} (${Utils.escapeHtml(s.status)})
                             </button>
                         `;
                     }).join('');
@@ -240,7 +240,7 @@ const Tournament = {
                 : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#121212]';
             return `
                 <button onclick="Tournament.switchStage(${s.id})" class="px-3.5 py-2 rounded-md text-xs lg:text-sm transition-colors ${tabClass}">
-                    ${s.nama} (${s.status})
+                    ${Utils.escapeHtml(s.nama)} (${Utils.escapeHtml(s.status)})
                 </button>
             `;
         }).join('');

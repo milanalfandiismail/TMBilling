@@ -165,7 +165,7 @@ const LaporanMaintenance = {
                 </td>
                 <td class="py-1.5 lg:py-1 xl:py-1.5 2xl:py-2 px-1.5 sm:px-2.5 xl:px-3 2xl:px-4">
                     <div class="flex flex-col min-w-0 max-w-[70px] sm:max-w-[180px] md:max-w-[220px] xl:max-w-xs">
-                        <div class="font-semibold text-neutral-200 truncate leading-tight text-[11px] sm:text-xs lg:text-[11px] xl:text-xs 2xl:text-sm" title="${this.escapeHtml(t.judul || '')}">${t.judul}</div>
+                        <div class="font-semibold text-neutral-200 truncate leading-tight text-[11px] sm:text-xs lg:text-[11px] xl:text-xs 2xl:text-sm" title="${this.escapeHtml(t.judul || '')}">${this.escapeHtml(t.judul)}</div>
                         <div class="text-neutral-400 text-[8.5px] sm:text-[10px] lg:text-[9px] xl:text-[10px] 2xl:text-xs mt-0.5 truncate leading-tight" title="${this.escapeHtml(t.resolusi || '')}">${t.resolusi || '-'}</div>
                     </div>
                 </td>

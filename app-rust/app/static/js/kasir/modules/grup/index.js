@@ -280,7 +280,7 @@ const Grup = {
     },
 
     updateAllDropdowns(list) {
-        const modalOptions = list.map(g => `<option value="${g.nama}">${g.nama.toUpperCase()}</option>`).join('');
+        const modalOptions = list.map(g => `<option value="${Utils.escapeHtml(g.nama)}">${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         ['inp-pc-grup', 'inp-batch-grup', 'inp-paket-grup', 'inp-mem-grup', 'inp-member-grup'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = modalOptions;

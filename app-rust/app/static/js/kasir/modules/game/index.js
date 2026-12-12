@@ -138,7 +138,7 @@ const GameManagement = {
         if (!filterSelect) return;
         let html = '<option value="all">Semua Kategori</option>';
         this.categories.forEach(c => {
-            html += `<option value="${c.nama}">${c.nama}</option>`;
+            html += `<option value="${Utils.escapeHtml(c.nama)}">${Utils.escapeHtml(c.nama)}</option>`;
         });
         filterSelect.innerHTML = html;
         filterSelect.value = this.currentCategory;
@@ -248,12 +248,12 @@ const GameManagement = {
                         <!-- Col 1: Cover + Nama + Tipe (50%) -->
                         <td class="px-2.5 sm:px-3 2xl:px-4 py-1.5 sm:py-2 2xl:py-3 align-middle overflow-hidden">
                             <div class="flex items-center gap-2">
-                                <img src="${iconUrl}" alt="${g.nama}" 
+                                <img src="${iconUrl}" alt="${Utils.escapeHtml(g.nama)}" 
                                     class="w-8 h-11 rounded object-cover border border-[#1c1c1c] bg-[#141414] shadow-sm flex-shrink-0 ${g.icon ? 'cursor-pointer' : ''}" 
                                     onerror="this.onerror=null; this.src='${defaultIcon}'" 
                                     ${g.icon ? `onclick="GameManagement.openLightbox('${iconUrl}', '${g.nama.replace(/'/g, "\\'")}', '${(g.tipe || 'game')}', '${(g.kategori || '').replace(/'/g, "\\'")}')"` : ''}>
                                 <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-neutral-100 text-[11px] truncate leading-tight">${g.nama}</div>
+                                    <div class="font-bold text-neutral-100 text-[11px] truncate leading-tight">${Utils.escapeHtml(g.nama)}</div>
                                     <div class="mt-0.5 flex items-center gap-1">${tipeBadge}</div>
                                 </div>
                             </div>
@@ -293,12 +293,12 @@ const GameManagement = {
                         <!-- Col 1: Cover + Nama + Path (36%) -->
                         <td class="px-2.5 sm:px-3 2xl:px-4 py-1.5 sm:py-2 2xl:py-3 align-middle overflow-hidden">
                             <div class="flex items-center gap-3">
-                                <img src="${iconUrl}" alt="${g.nama}" 
+                                <img src="${iconUrl}" alt="${Utils.escapeHtml(g.nama)}" 
                                     class="w-8 h-11 xl:w-9 xl:h-12 rounded object-cover border border-[#1c1c1c] bg-[#141414] shadow-sm flex-shrink-0 ${g.icon ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}" 
                                     onerror="this.onerror=null; this.src='${defaultIcon}'" 
                                     ${g.icon ? `onclick="GameManagement.openLightbox('${iconUrl}', '${g.nama.replace(/'/g, "\\'")}', '${(g.tipe || 'game')}', '${(g.kategori || '').replace(/'/g, "\\'")}')" title="Klik untuk lihat ukuran penuh"` : ''}>
                                 <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-neutral-100 text-xs 2xl:text-sm truncate">${g.nama}</div>
+                                    <div class="font-bold text-neutral-100 text-xs 2xl:text-sm truncate">${Utils.escapeHtml(g.nama)}</div>
                                     <div class="text-[10px] 2xl:text-xs text-neutral-500 font-mono mt-0.5 truncate max-w-xs" title="${g.exe_path || '-'}">${g.exe_path || '-'}</div>
                                 </div>
                             </div>

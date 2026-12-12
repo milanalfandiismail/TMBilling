@@ -6,7 +6,7 @@ const PCModal = {
         try {
             const grupResponse = await API.grup.list();
             const groups = grupResponse.grup || [];
-            grupOptions = groups.map(g => `<option value="${g.nama}">${g.nama.toUpperCase()}</option>`).join('');
+            grupOptions = groups.map(g => `<option value="${Utils.escapeHtml(g.nama)}">${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         } catch (_) {}
 
         const formHtml = `
@@ -79,7 +79,7 @@ const PCModal = {
         try {
             const grupResponse = await API.grup.list();
             const groups = grupResponse.grup || [];
-            grupOptions = groups.map(g => `<option value="${g.nama}">${g.nama.toUpperCase()}</option>`).join('');
+            grupOptions = groups.map(g => `<option value="${Utils.escapeHtml(g.nama)}">${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         } catch (_) {}
 
         const formHtml = `
@@ -148,7 +148,7 @@ const PCModal = {
     },
 
     showEditModal(pc, groups) {
-        const grupOptions = groups.map(g => `<option value="${g.nama}" ${pc.grup === g.nama ? 'selected' : ''}>${g.nama.toUpperCase()}</option>`).join('');
+        const grupOptions = groups.map(g => `<option value="${Utils.escapeHtml(g.nama)}" ${pc.grup === g.nama ? 'selected' : ''}>${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         const formHtml = `
             <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5 sm:p-6 lg:p-7 xl:p-8 max-w-xl lg:max-w-2xl xl:max-w-3xl 2xl:max-w-4xl w-[calc(100%-2rem)] mx-auto md:w-full shadow-2xl">
                 <div class="flex items-center justify-between mb-4 lg:mb-6 pb-3.5 lg:pb-4 border-b border-[#2a2a2a]">

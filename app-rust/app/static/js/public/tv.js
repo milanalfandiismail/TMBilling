@@ -1,5 +1,9 @@
 // app/static/js/public/tv.js
 
+function escapeTv(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 class TVSignage {
     constructor() {
         this.data = null;
@@ -375,7 +379,7 @@ class TVSignage {
                     <div class="bg-neutral-950/40 border border-neutral-900 rounded-2xl p-6 flex flex-col justify-between h-44 hover:border-neutral-800 transition-all" style="border-color: ${groupColor}25;">
                         <div>
                             <span class="text-[10px] font-black uppercase tracking-wider" style="color: ${groupColor};">${p.grup || 'Reguler'}</span>
-                            <h3 class="text-base font-black text-neutral-100 mt-1 line-clamp-2">${p.nama}</h3>
+                            <h3 class="text-base font-black text-neutral-100 mt-1 line-clamp-2">${escapeTv(p.nama)}</h3>
                         </div>
                         <div class="border-t border-neutral-900/50 pt-4 flex justify-between items-end">
                             <div>

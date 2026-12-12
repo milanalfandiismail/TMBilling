@@ -39,7 +39,7 @@ Object.assign(GameManagement, {
             html += `
                 <button type="button" onclick="GameManagement.toggleCategoryPill('${c.nama.replace(/'/g, "\\'")}')"
                     class="px-2 py-0.5 rounded text-[10px] transition-all flex items-center gap-1 ${activeClass}">
-                    <span>${c.nama}</span>
+                    <span>${Utils.escapeHtml(c.nama)}</span>
                     ${isSelected ? '<span>✓</span>' : '<span>+</span>'}
                 </button>
             `;
@@ -309,7 +309,7 @@ const KategoriManagement = {
         GameManagement.categories.forEach(c => {
             html += `
                 <tr class="hover:bg-[#121212] transition-colors block lg:table-row py-3 lg:py-0 border-b border-[#1c1c1c] last:border-b-0 lg:border-b-0">
-                    <td class="px-3 lg:max-xl:px-4 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-3 font-bold text-neutral-200 block lg:table-cell text-left text-xs lg:max-xl:text-xs xl:text-base">${c.nama}</td>
+                    <td class="px-3 lg:max-xl:px-4 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-3 font-bold text-neutral-200 block lg:table-cell text-left text-xs lg:max-xl:text-xs xl:text-base">${Utils.escapeHtml(c.nama)}</td>
                     <td class="px-3 lg:max-xl:px-4 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-3 text-right block lg:table-cell">
                         <div class="flex justify-end gap-1.5 mt-2 lg:mt-0">
                             <button onclick="KategoriManagement.delete(${c.id}, '${c.nama.replace(/'/g, "\\'")}')" class="w-7 h-7 lg:max-xl:w-7 lg:max-xl:h-7 xl:w-8 xl:h-8 rounded bg-[#171717] border border-[#262626] text-red-400 hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center" title="Hapus">

@@ -62,7 +62,7 @@ const Catatan = {
                     // xss-reviewed: nilai internal dari server/admin, bukan isian bebas pengguna
                     container.innerHTML = `
                         <div class="p-4 text-center text-xs text-red-400">
-                            Gagal memuat catatan: ${err.message || 'Kesalahan jaringan'}
+                            Gagal memuat catatan: ${Utils.escapeHtml(err.message || 'Kesalahan jaringan')}
                         </div>
                     `;
                 }
@@ -339,7 +339,7 @@ const Catatan = {
             });
 
             if (res && res.success && res.note) {
-                Toast.success(`Salinan dibuat: "${res.note.title}"`);
+                Toast.success(`Salinan dibuat: "${Utils.escapeHtml(res.note.title)}"`);
                 await this.loadNotes(false);
                 this.selectNote(res.note.filename);
             }

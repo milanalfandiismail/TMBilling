@@ -136,7 +136,7 @@ window.DashboardModalRemote = {
                 },
                 onError: (err) => {
                     if (loading) loading.classList.add('hidden');
-                    Toast.error(`Gagal koneksi remote: ${err.message}`);
+                    Toast.error(`Gagal koneksi remote: ${Utils.escapeHtml(err.message)}`);
                     this._resetRemoteUi();
                 },
                 onResolution: (w, h) => {

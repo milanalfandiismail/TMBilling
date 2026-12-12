@@ -239,8 +239,8 @@ const LaporanMenu = {
             const it = items[0];
             return `
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-semibold text-neutral-200 text-xs xl:text-sm leading-tight break-words" title="${it.nama}">
-                        ${it.nama}
+                    <span class="font-semibold text-neutral-200 text-xs xl:text-sm leading-tight break-words" title="${Utils.escapeHtml(it.nama)}">
+                        ${Utils.escapeHtml(it.nama)}
                     </span>
                     <span class="text-[10px] xl:text-[11px] text-neutral-400 font-mono whitespace-nowrap bg-neutral-900 px-1 py-0.5 rounded border border-[#222]">
                         x${it.jumlah || 1}
@@ -272,8 +272,8 @@ const LaporanMenu = {
         return `
             <div class="flex flex-col gap-1 items-start leading-tight text-left">
                 <div class="flex items-center gap-1.5 text-xs xl:text-sm max-w-full">
-                    <span class="font-semibold text-neutral-200 truncate" title="${first.nama}">
-                        ${first.nama}
+                    <span class="font-semibold text-neutral-200 truncate" title="${Utils.escapeHtml(first.nama)}">
+                        ${Utils.escapeHtml(first.nama)}
                     </span>
                     <span class="text-[10px] xl:text-[11px] text-neutral-400 font-mono whitespace-nowrap bg-neutral-900 px-1 py-0.5 rounded border border-[#222]">
                         x${first.jumlah}
@@ -335,7 +335,7 @@ const LaporanMenu = {
                 return `
                     <tr class="hover:bg-[#0c0c0c] transition-colors">
                         <td class="px-3 py-2 text-neutral-500 text-center">${idx + 1}</td>
-                        <td class="px-3 py-2 font-semibold text-neutral-200">${it.nama}</td>
+                        <td class="px-3 py-2 font-semibold text-neutral-200">${Utils.escapeHtml(it.nama)}</td>
                         <td class="px-3 py-2 text-center font-bold text-neutral-300">${it.jumlah}</td>
                         <td class="px-3 py-2 text-right text-neutral-400">${hargaSatuan}</td>
                         <td class="px-3 py-2 text-right font-bold text-emerald-400">${subtotal}</td>

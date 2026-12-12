@@ -235,7 +235,7 @@ window.MenuCart = {
                             <div class="space-y-1.5 max-h-[130px] overflow-y-auto scrollbar-thin pr-1 text-xs">
                                 ${this.cart.map(c => `
                                     <div class="flex items-center justify-between text-[11px] gap-2">
-                                        <span class="text-neutral-300 truncate"><strong class="font-mono text-neutral-400">${c.jumlah}x</strong> ${c.menu.nama}</span>
+                                        <span class="text-neutral-300 truncate"><strong class="font-mono text-neutral-400">${c.jumlah}x</strong> ${Utils.escapeHtml(c.menu.nama)}</span>
                                         <span class="text-neutral-200 font-mono font-medium shrink-0 tabular-nums">${Utils.formatRupiah(c.menu.harga * c.jumlah)}</span>
                                     </div>
                                 `).join('')}

@@ -110,10 +110,10 @@ const Maintenance = {
                                 class="pc-item-btn p-2 sm:p-2.5 bg-[#050505] border border-[#1c1c1c] rounded text-center hover:bg-neutral-100 hover:text-black hover:border-white transition-all text-xs font-bold flex flex-col items-center justify-center gap-1 group"
                                 data-id="${pc.id}" 
                                 data-kode="${pc.kode}" 
-                                data-nama="${pc.nama || ''}"
+                                data-nama="${Utils.escapeHtml(pc.nama || '')}"
                                 onclick="Maintenance.selectPCFromModal(${pc.id}, '${pc.kode}')">
                                 <span class="font-mono text-neutral-200 group-hover:text-black font-bold text-xs lg:max-xl:text-xs xl:text-sm">${pc.kode}</span>
-                                <span class="text-[9px] lg:max-xl:text-[9px] xl:text-[11px] text-neutral-500 group-hover:text-neutral-700 font-normal truncate max-w-full">${pc.nama || ''}</span>
+                                <span class="text-[9px] lg:max-xl:text-[9px] xl:text-[11px] text-neutral-500 group-hover:text-neutral-700 font-normal truncate max-w-full">${Utils.escapeHtml(pc.nama || '')}</span>
                             </button>
                         `).join('')}
                     </div>
@@ -378,7 +378,7 @@ const Maintenance = {
                     </td>
                     <td class="py-1 lg:py-0.5 xl:py-0.5 2xl:py-1.5 px-1 sm:px-2 xl:px-2.5 2xl:px-3 align-middle text-neutral-200 cursor-pointer group" onclick="Maintenance.openDetailModal(${t.id})" title="Klik untuk melihat detail masalah">
                         <div class="flex flex-col min-w-0 max-w-[55px] sm:max-w-[150px] md:max-w-[200px] xl:max-w-xs">
-                            <div class="font-bold text-neutral-100 group-hover:text-white group-hover:underline transition-colors truncate text-[11px] sm:text-xs lg:text-[11px] xl:text-xs 2xl:text-sm">${t.judul}</div>
+                            <div class="font-bold text-neutral-100 group-hover:text-white group-hover:underline transition-colors truncate text-[11px] sm:text-xs lg:text-[11px] xl:text-xs 2xl:text-sm">${Utils.escapeHtml(t.judul)}</div>
                             ${t.deskripsi ? `<div class="text-[8.5px] sm:text-[9px] xl:text-[10px] text-neutral-500 truncate mt-0.5">${t.deskripsi}</div>` : ''}
                         </div>
                     </td>

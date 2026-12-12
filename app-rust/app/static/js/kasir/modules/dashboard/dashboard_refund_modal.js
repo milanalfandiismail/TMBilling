@@ -23,7 +23,7 @@ Object.assign(window.Dashboard, {
                         ${riwayatPaket.map(t => `
                             <div class="py-3 flex items-center justify-between gap-3">
                                 <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-neutral-200 text-xs lg:text-base lg:truncate break-words whitespace-normal font-mono">${t.nama}</div>
+                                    <div class="font-bold text-neutral-200 text-xs lg:text-base lg:truncate break-words whitespace-normal font-mono">${Utils.escapeHtml(t.nama)}</div>
                                     <div class="text-[9px] lg:text-base text-neutral-400 mt-0.5 font-semibold">
                                         QTY : <span class="text-neutral-200">${t.qty || 1}x</span> (${Utils.formatDurasiFriendly(t.durasi_menit)})
                                     </div>
@@ -138,7 +138,7 @@ Object.assign(window.Dashboard, {
                         ${riwayatPaket.map(t => `
                             <div class="py-3 flex items-center justify-between gap-3">
                                 <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-neutral-200 text-xs lg:text-base lg:truncate break-words whitespace-normal font-mono">${t.nama}</div>
+                                    <div class="font-bold text-neutral-200 text-xs lg:text-base lg:truncate break-words whitespace-normal font-mono">${Utils.escapeHtml(t.nama)}</div>
                                     <div class="text-[9px] lg:text-base text-neutral-400 mt-0.5 font-semibold">
                                         QTY : <span class="text-neutral-200">${t.qty || 1}x</span> (${Utils.formatDurasiFriendly(t.durasi_menit)})
                                     </div>

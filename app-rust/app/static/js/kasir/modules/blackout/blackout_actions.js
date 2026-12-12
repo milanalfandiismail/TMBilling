@@ -220,7 +220,7 @@ Object.assign(Blackout, {
         try {
             const result = await API.blackout.deteksi(threshold);
             if (result.total > 0) {
-                Toast.success(`✅ ${result.message}`);
+                Toast.success(`✅ ${Utils.escapeHtml(result.message)}`);
                 await this.loadDates();
                 if (typeof Dashboard !== 'undefined') await Dashboard.load();
             } else {

@@ -26,7 +26,7 @@ const MemberModal = {
                         ${riwayatPaket.map(t => `
                             <div class="py-2.5 flex items-center justify-between gap-3">
                                 <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-neutral-200 text-xs lg:text-sm lg:truncate break-words whitespace-normal font-mono">${t.nama}</div>
+                                    <div class="font-bold text-neutral-200 text-xs lg:text-sm lg:truncate break-words whitespace-normal font-mono">${Utils.escapeHtml(t.nama)}</div>
                                     <div class="text-[9px] lg:text-xs text-neutral-400 mt-0.5 font-semibold">
                                         QTY: <span class="text-neutral-200">${t.qty || 1}x</span> (${Utils.formatDurasiFriendly(t.durasi_menit)})
                                     </div>
@@ -65,7 +65,7 @@ const MemberModal = {
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-200 font-bold">${member.username.charAt(0).toUpperCase()}</div>
                             <div>
-                                <h3 class="text-xs lg:text-base font-bold text-neutral-200 uppercase tracking-wider font-mono">${member.username}</h3>
+                                <h3 class="text-xs lg:text-base font-bold text-neutral-200 uppercase tracking-wider font-mono">${Utils.escapeHtml(member.username)}</h3>
                                 <p class="text-[9px] lg:text-base text-neutral-500 mt-0.5">Profil & Riwayat Transaksi</p>
                             </div>
                         </div>
@@ -106,7 +106,7 @@ const MemberModal = {
                                     </div>
                                     <div>
                                         <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">Email</div>
-                                        <div class="font-bold text-neutral-300 text-xs lg:text-base lg:truncate break-words whitespace-normal" title="${member.email || ''}">${member.email || '-'}</div>
+                                        <div class="font-bold text-neutral-300 text-xs lg:text-base lg:truncate break-words whitespace-normal" title="${Utils.escapeHtml(member.email || '')}">${Utils.escapeHtml(member.email || '-')}</div>
                                     </div>
                                 </div>
                             </div>
@@ -169,7 +169,7 @@ const MemberModal = {
         try {
             const grupData = await API.grup.list();
             const groups = grupData.grup || [];
-            grupOptions = groups.map(g => `<option value="${g.nama}">${g.nama.toUpperCase()}</option>`).join('');
+            grupOptions = groups.map(g => `<option value="${Utils.escapeHtml(g.nama)}">${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         } catch (_) { }
 
         const formHtml = `
@@ -230,7 +230,7 @@ const MemberModal = {
     showEditModal(member, groups) {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
         const currentGrup = (typeof member.grup === 'object' ? member.grup.nama : member.grup) || 'reguler';
-        const grupOptions = groups.map(g => `<option value="${g.nama}" ${currentGrup === g.nama ? 'selected' : ''}>${g.nama.toUpperCase()}</option>`).join('');
+        const grupOptions = groups.map(g => `<option value="${Utils.escapeHtml(g.nama)}" ${currentGrup === g.nama ? 'selected' : ''}>${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
 
         const formHtml = `
             <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-4 md:p-6 max-w-md w-[calc(100%-2rem)] mx-auto md:w-full max-h-[85vh] overflow-y-auto scrollbar-thin my-auto shadow-2xl">
@@ -241,7 +241,7 @@ const MemberModal = {
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-neutral-100 tracking-wide">Edit Member</h3>
-                            <p class="text-[10px] lg:text-xs xl:text-sm text-neutral-500 font-mono mt-0.5">${member.username}</p>
+                            <p class="text-[10px] lg:text-xs xl:text-sm text-neutral-500 font-mono mt-0.5">${Utils.escapeHtml(member.username)}</p>
                         </div>
                     </div>
                     <button onclick="Modal.closeModal()" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
@@ -260,7 +260,7 @@ const MemberModal = {
                     </div>
                     <div>
                         <label for="edit-member-email" class="block text-[10px] lg:max-xl:text-xs xl:text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1">Email</label>
-                        <input type="email" id="edit-member-email" maxlength="120" value="${member.email || ''}" class="w-full px-3 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs lg:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 transition-colors">
+                        <input type="email" id="edit-member-email" maxlength="120" value="${Utils.escapeHtml(member.email || '')}" class="w-full px-3 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs lg:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 transition-colors">
                         <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Opsional, maksimal 120 karakter</p>
                     </div>
                     <div>

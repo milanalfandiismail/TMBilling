@@ -360,7 +360,7 @@ window.DashboardModalHardware = {
                     contentEl.innerHTML = `
                         <div class="py-16 text-center text-red-400 text-xs lg:text-sm font-mono space-y-2">
                             <p class="font-bold">Gagal memuat data hardware PC ${pcKode}</p>
-                            <p class="text-neutral-500 text-[11px]">${err.message || 'Koneksi ke server terputus'}</p>
+                            <p class="text-neutral-500 text-[11px]">${Utils.escapeHtml(err.message || 'Koneksi ke server terputus')}</p>
                             <button onclick="DashboardDetailModal.loadHardwareData(${pcId}, '${pcKode}', false)" class="mt-2 px-3 py-1.5 bg-[#1a1a1a] hover:bg-[#252525] border border-[#333] text-neutral-200 text-xs rounded-lg transition-colors font-mono">
                                 Coba Lagi
                             </button>
@@ -370,7 +370,7 @@ window.DashboardModalHardware = {
                 if (statusEl) {
                     statusEl.innerHTML = `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-950/60 border border-red-800 text-red-400">ERROR</span>`;
                 }
-                Toast.error(`Gagal menyegarkan data hardware: ${err.message || 'Error'}`);
+                Toast.error(`Gagal menyegarkan data hardware: ${Utils.escapeHtml(err.message || 'Error')}`);
             }
         } finally {
             if (!isSilent) {

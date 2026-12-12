@@ -222,7 +222,7 @@ const UptimeTracker = {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="4" class="text-center py-10 text-red-500 font-medium">
-                            ⚠️ Gagal memuat data: ${err.message}
+                            ⚠️ Gagal memuat data: ${Utils.escapeHtml(err.message)}
                         </td>
                     </tr>
                 `;

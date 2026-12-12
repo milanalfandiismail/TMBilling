@@ -114,8 +114,8 @@ const LogFormatter = {
                 const val = this.formatValue(item.key, data[item.key]);
                 itemsHtml += `
                     <div class="flex justify-between items-center py-1 border-b border-[#1c1c1c]/50 text-xs">
-                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${item.label}</span>
-                        <span class="text-neutral-200 font-mono font-bold">${val}</span>
+                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${this.escapeHtml(item.label)}</span>
+                        <span class="text-neutral-200 font-mono font-bold">${this.escapeHtml(val)}</span>
                     </div>`;
             }
         });
@@ -126,8 +126,8 @@ const LogFormatter = {
                 const val = this.formatValue(k, data[k]);
                 itemsHtml += `
                     <div class="flex justify-between items-center py-1 border-b border-[#1c1c1c]/50 text-xs">
-                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${label}</span>
-                        <span class="text-neutral-200 font-mono">${val}</span>
+                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${this.escapeHtml(label)}</span>
+                        <span class="text-neutral-200 font-mono">${this.escapeHtml(val)}</span>
                     </div>`;
             }
         });
@@ -153,19 +153,19 @@ const LogFormatter = {
                 const newVal = this.formatValue(k, valObj.new);
                 itemsHtml += `
                     <div class="flex justify-between items-center py-1 border-b border-[#1c1c1c]/50 text-xs gap-4">
-                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${label}</span>
+                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${this.escapeHtml(label)}</span>
                         <span class="text-neutral-200 font-mono font-bold">
-                            <span class="text-neutral-500 line-through">${oldVal}</span> 
+                            <span class="text-neutral-500 line-through">${this.escapeHtml(oldVal)}</span> 
                             <span class="text-neutral-400 mx-1">➔</span> 
-                            <span class="text-emerald-400">${newVal}</span>
+                            <span class="text-emerald-400">${this.escapeHtml(newVal)}</span>
                         </span>
                     </div>`;
             } else {
                 const val = this.formatValue(k, valObj);
                 itemsHtml += `
                     <div class="flex justify-between items-center py-1 border-b border-[#1c1c1c]/50 text-xs">
-                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${label}</span>
-                        <span class="text-neutral-200 font-mono">${val}</span>
+                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${this.escapeHtml(label)}</span>
+                        <span class="text-neutral-200 font-mono">${this.escapeHtml(val)}</span>
                     </div>`;
             }
         });
@@ -190,7 +190,7 @@ const LogFormatter = {
             if (val && typeof val === 'object' && !Array.isArray(val)) {
                 itemsHtml += `
                     <div class="py-1 border-b border-[#1c1c1c]/30 text-xs">
-                        <div class="text-neutral-500 font-semibold uppercase tracking-wider mb-1">${label}</div>
+                        <div class="text-neutral-500 font-semibold uppercase tracking-wider mb-1">${this.escapeHtml(label)}</div>
                         <div class="border-l-2 border-[#1c1c1c] pl-3 py-1 mt-1 space-y-1">
                             ${this.formatGenericObject(val, depth + 1)}
                         </div>
@@ -198,7 +198,7 @@ const LogFormatter = {
             } else if (Array.isArray(val)) {
                 itemsHtml += `
                     <div class="py-1 border-b border-[#1c1c1c]/30 text-xs">
-                        <div class="text-neutral-500 font-semibold uppercase tracking-wider mb-1">${label}</div>
+                        <div class="text-neutral-500 font-semibold uppercase tracking-wider mb-1">${this.escapeHtml(label)}</div>
                         <div class="pl-3 py-1">
                             ${this.formatGenericArray(val, depth + 1)}
                         </div>
@@ -207,8 +207,8 @@ const LogFormatter = {
                 const formattedVal = this.formatValue(k, val);
                 itemsHtml += `
                     <div class="flex justify-between items-center py-1 border-b border-[#1c1c1c]/30 text-xs">
-                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${label}</span>
-                        <span class="text-neutral-200 font-mono">${formattedVal}</span>
+                        <span class="text-neutral-500 font-semibold uppercase tracking-wider">${this.escapeHtml(label)}</span>
+                        <span class="text-neutral-200 font-mono">${this.escapeHtml(formattedVal)}</span>
                     </div>`;
             }
         });

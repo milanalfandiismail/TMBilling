@@ -190,6 +190,8 @@ Langkah:
 
 **Status 2026-12-12 (lanjutan 3)**: (8) audit `innerHTML` tahap 4: `kasir/components/modal-buka.js` (`pcKode`, `pcGrup`, `p.kode`, metode pembayaran) dan `public/tv_static_render.js` (`pc.kode`, `item.nama`, `item.gambar_path`) di-escape, `node --check` lolos. (5) inventaris CSP: **839 handler inline di 107 file** (teratas `kasir/tabs/settings.html` 74, `dashboard/detail_modal/modal_core.js` 44, `kasir/tabs/menu.html` 37) — enforce belum bisa, tetap Report-Only. Backlog `ipwh_t` **selesai**: `src/middleware/auth.rs` (`IPWH_COOKIE`, `IPWH_TTL_SECONDS=1800`, `ip_wh_cookie`, `ip_wh_valid`), `src/middleware/whitelist.rs` menyetel cookie saat token valid dan mewajibkannya pada bypass sesi.
 
+**Status 2026-12-12 (lanjutan 4)**: audit `innerHTML` menyeluruh selesai untuk 21 modul JS. Temuan utama: `app/static/js/member/toast.js` menaruh `message` ke `innerHTML` (sink terpusat) — sekarang `textContent`. Escape ditambahkan di `kasir/modules/{dashboard/dashboard_refund_modal,dashboard/detail_modal/modal_hardware,dashboard/detail_modal/modal_remote,game,game/game_tags_crud,grup,laporan_maintenance,laporan_menu,log,maintenance,member/member_modal,menu/menu_cart,paket/paket_modal,pc/pc_modal,tournament,uptime,catatan,blackout/blackout_actions}.js` dan `public/{games,tv}.js` (`escapeTv` lokal). Sisa 17 kandidat scanner diverifikasi aman: toast kasir memakai `textContent`, label statis, atau assignment properti.
+
 **Gerbang keluar T6**: dokumentasi == kode, health check berguna untuk monitoring, test jalur uang ada dan hijau.
 
 ---
