@@ -9,9 +9,9 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 
 ---
 
-## 🦀 Backend Rust 2.0.4 (rilis aktif)
+## 🦀 Backend Rust 2.0.5 (rilis aktif)
 
-- **Rilis aktif**: `app-rust/`, biner tunggal `tmbilling-server.exe`. Versi dari `app-rust/Cargo.toml` (saat ini `2.0.4`) adalah satu-satunya sumber versi backend.
+- **Rilis aktif**: `app-rust/`, biner tunggal `tmbilling-server.exe`. Versi dari `app-rust/Cargo.toml` (saat ini `2.0.5`) adalah satu-satunya sumber versi backend.
 - **Entry**: `app-rust/src/main.rs` — mode `--init`, `--apply-update <zip> <dir>`, dan mode normal (baca `.env`, kunci `instance/server.lock`, buka DB + `ensure_schema`, seed, scheduler + tray, bind `0.0.0.0:7015`).
 - **Layer**: `routes/` (HTTP tipis) → `services/` (aturan bisnis) → `repositories/` (SQL) → `models/`. Middleware: `auth`, `csrf`, `whitelist`.
 - **State**: `app-rust/src/state.rs` memegang pool sqlx, seluruh cache in-memory, antrean perintah, dan `write()`. Semua jalur tulis WAJIB lewat `state.write()` (satu lock global) karena SQLite.
@@ -215,11 +215,11 @@ node --check app/static/js/kasir/modules/dashboard/dashboard_compact.js
 - **Setelah mengedit**: validasi sintaks dan jalankan test terkait.
 
 ### 4. Konteks Khusus TMBilling
-- **Backend**: Rust 2.0.4 (axum 0.8, sqlx 0.8 SQLite WAL, tokio, minijinja, rust-embed).
+- **Backend**: Rust 2.0.5 (axum 0.8, sqlx 0.8 SQLite WAL, tokio, minijinja, rust-embed).
 - **Frontend**: Vanilla ES6 modular, tanpa bundler runtime.
 - **Client**: GPUI Rust (Desktop PC) + Android TV (Rental PS) + Rust Win32 Watchdog (MGCTM/mtm).
 - **Database**: SQLite (`app-rust/instance/warnet.db` produksi; DB terpisah per test).
-- **Single Source of Version**: `app-rust/Cargo.toml` (`version` = 2.0.4).
+- **Single Source of Version**: `app-rust/Cargo.toml` (`version` = 2.0.5).
 - **Cache Transient**: data yang sering di-polling WAJIB lewat store di `app-rust/src/cache/`.
 - **Tulis DB**: selalu `state.write()`; jangan query langsung dari handler.
 
