@@ -6,6 +6,7 @@ use crate::cache::online::OnlineStatusStore;
 use crate::cache::pc_network::PcNetworkCache;
 use crate::cache::settings::SettingsCache;
 use crate::cache::telemetry::{HardwareMetricsStore, ProcessMemoryStore, TelemetryHistoryStore};
+use crate::cache::facets::StockFacetsCache;
 use crate::cache::uptime::UptimeStore;
 use crate::config::{paths, Config};
 use crate::db::write_lock::WriteLock;
@@ -27,6 +28,7 @@ pub struct AppState {
     pub metrics: HardwareMetricsStore,
     pub processes: ProcessMemoryStore,
     pub history: TelemetryHistoryStore,
+    pub stock_facets: StockFacetsCache,
     pub vnc: VncRegistry,
     pub backup_status: std::sync::Mutex<crate::services::backup::backup_service::ManualStatus>,
     pub backup_auto: std::sync::Mutex<crate::services::backup::backup_service::AutoStatus>,
@@ -64,6 +66,7 @@ impl AppState {
             metrics: HardwareMetricsStore::default(),
             processes: ProcessMemoryStore::default(),
             history: TelemetryHistoryStore::default(),
+            stock_facets: StockFacetsCache::new(),
             vnc: VncRegistry::default(),
             backup_status: std::sync::Mutex::new(Default::default()),
             backup_auto: std::sync::Mutex::new(Default::default()),

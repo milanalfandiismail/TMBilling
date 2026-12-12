@@ -28,6 +28,8 @@ CREATE INDEX ix_pc_process_pc_id ON pc_process (pc_id);
 CREATE INDEX ix_pc_uptime_log_tanggal ON pc_uptime_log (tanggal);
 CREATE INDEX ix_sesi_pc_id ON sesi (pc_id);
 CREATE INDEX ix_sesi_status ON sesi (status);
+CREATE INDEX ix_sesi_status_pc ON sesi (status, pc_id);
+CREATE INDEX ix_sesi_status_last_sync ON sesi (status, last_sync);
 CREATE INDEX ix_transaksi_dibuat_pada ON transaksi (dibuat_pada);
 CREATE INDEX ix_transaksi_menu_tanggal ON transaksi_menu (tanggal);
 CREATE UNIQUE INDEX ix_transaksi_no_nota ON transaksi (no_nota);

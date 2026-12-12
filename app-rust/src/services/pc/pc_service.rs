@@ -396,6 +396,9 @@ pub async fn delete(st: &AppState, id: i64, operator: &str) -> Result<String, St
     tx.commit().await.map_err(|e| e.to_string())?;
     st.pc_network.invalidate();
     st.online.forget(id);
+    st.metrics.forget(id);
+    st.processes.forget(id);
+    st.history.forget(id);
     let shot = st
         .cfg
         .root

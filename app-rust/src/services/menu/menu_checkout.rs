@@ -293,14 +293,25 @@ pub async fn stock_logs(
         .await
         .map_err(|e| e.to_string())?;
 
-    let mut operators = repo::distinct_operators(&st.pool)
-        .await
-        .map_err(|e| e.to_string())?;
-    operators.sort();
-
-    let mentah = repo::distinct_dates(&st.pool)
-        .await
-        .map_err(|e| e.to_string())?;
+    let facets = match st.stock_facets.get() {
+        Some(f) => f,
+        None => {
+            let mut operators = repo::distinct_operators(&st.pool)
+                .await
+                .map_err(|e| e.to_string())?;
+            operators.sort();
+            let mut dates = repo::distinct_dates(&st.pool)
+                .await
+                .map_err(|e| e.to_string())?;
+            dates.sort();
+            dates.dedup();
+            let f = crate::cache::facets::StockFacets { operators, dates };
+            st.stock_facets.set(f.clone());
+            f
+        }
+    };
+    let operators = facets.operators;
+    let mentah = facets.dates;
     let mut dates: Vec<String> = mentah
         .iter()
         .filter_map(|raw| chrono::NaiveDateTime::parse_from_str(raw, "%Y-%m-%d %H:%M:%S%.f").ok())

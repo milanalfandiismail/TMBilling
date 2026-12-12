@@ -401,7 +401,8 @@ async fn tambah_satu(
         let member_id = sesi.member_id.ok_or("Member tidak ditemukan")?;
         // Ambil member dari transaksi langsung agar tidak memakai saldo stale pada batch loop
         let member = sqlx::query_as::<_, crate::models::member::Member>(
-            "SELECT * FROM member WHERE id = ? LIMIT 1"
+            "SELECT id, username, password_hash, nama_lengkap, email, no_hp, grup_id, aktif, \
+             dibuat_pada, waktu_tersimpan, kadaluarsa_pada FROM member WHERE id = ? LIMIT 1"
         )
         .bind(member_id)
         .fetch_optional(&mut **tx)

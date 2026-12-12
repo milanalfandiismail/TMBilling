@@ -219,7 +219,17 @@ pub async fn cleanup_expired(st: &AppState) -> i64 {
                 continue;
             }
         }
-        if sesi.hitung_sisa_pada(ambang_kadaluarsa) > 0 {
+        let basis = crate::services::sesi::sisa::BasisSisa {
+            tipe: &sesi.tipe,
+            mulai_pada: sesi.mulai_pada.as_deref(),
+            selesai_pada: sesi.selesai_pada.as_deref(),
+            waktu_mulai_sesi: sesi.waktu_mulai_sesi.as_deref(),
+            durasi_beli_menit: sesi.durasi_beli_menit,
+            menit_pause_total: sesi.menit_pause_total,
+            waktu_tersimpan_awal: sesi.waktu_tersimpan_awal,
+            member_waktu_tersimpan: None,
+        };
+        if crate::services::sesi::sisa::hitung_sisa_pada(&basis, ambang_kadaluarsa) > 0 {
             continue;
         }
         let _ = tutup_locked(st, sesi.id, "system").await;

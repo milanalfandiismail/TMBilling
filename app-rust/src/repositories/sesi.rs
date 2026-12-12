@@ -65,6 +65,30 @@ pub async fn get_all_aktif(pool: &SqlitePool) -> sqlx::Result<Vec<Sesi>> {
         .await
 }
 
+/// Baris ringan untuk tick cleanup: tanpa join member/paket/pc.
+#[derive(sqlx::FromRow)]
+pub struct SesiRingkas {
+    pub id: i64,
+    pub tipe: String,
+    pub last_sync: Option<String>,
+    pub mulai_pada: Option<String>,
+    pub selesai_pada: Option<String>,
+    pub waktu_mulai_sesi: Option<String>,
+    pub durasi_beli_menit: i64,
+    pub waktu_tersimpan_awal: i64,
+    pub menit_pause_total: i64,
+}
+
+pub async fn aktif_ringkas(pool: &SqlitePool) -> sqlx::Result<Vec<SesiRingkas>> {
+    sqlx::query_as::<_, SesiRingkas>(
+        "SELECT id, tipe, last_sync, mulai_pada, selesai_pada, waktu_mulai_sesi, \
+         durasi_beli_menit, waktu_tersimpan_awal, menit_pause_total \
+         FROM sesi WHERE status = 'aktif'",
+    )
+    .fetch_all(pool)
+    .await
+}
+
 /// Sesi aktif yang heartbeat/mulai-nya sudah lewat batas (kandidat blackout).
 pub async fn stale_aktif(pool: &SqlitePool, batas: &str) -> sqlx::Result<Vec<Sesi>> {
     sqlx::query_as::<_, Sesi>(&format!(

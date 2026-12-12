@@ -341,6 +341,7 @@ pub async fn tambah_stok(
     )
     .await
     .map_err(|e| e.to_string())?;
+    st.stock_facets.invalidate();
 
     let mut pesan = format!(
         "Penambahan stok '{}' sebanyak +{jumlah} unit (Stok: {} -> {stok_baru})",

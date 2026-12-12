@@ -1,7 +1,7 @@
 //! Snapshot telemetri & daftar proses di RAM (jalur polling tidak menyentuh disk).
 
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::Mutex;
 
 #[derive(Default)]
@@ -41,6 +41,9 @@ impl ProcessMemoryStore {
             .map(|(_, t)| *t)
             .unwrap_or(0)
     }
+    pub fn forget(&self, pc_id: i64) {
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).remove(&pc_id);
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -51,19 +54,19 @@ pub struct MetricSample {
 
 #[derive(Default)]
 pub struct TelemetryHistoryStore {
-    inner: Mutex<HashMap<i64, Vec<MetricSample>>>,
+    inner: Mutex<HashMap<i64, VecDeque<MetricSample>>>,
 }
 
 impl TelemetryHistoryStore {
     pub fn push(&self, pc_id: i64, cpu: f64, ram: f64, max_len: usize) {
         let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let list = map.entry(pc_id).or_default();
-        list.push(MetricSample {
+        list.push_back(MetricSample {
             cpu_usage: cpu,
             ram_usage_pct: ram,
         });
         while list.len() > max_len {
-            list.remove(0);
+            list.pop_front();
         }
     }
     pub fn get(&self, pc_id: i64) -> Vec<MetricSample> {
@@ -71,7 +74,10 @@ impl TelemetryHistoryStore {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .get(&pc_id)
-            .cloned()
+            .map(|l| l.iter().cloned().collect())
             .unwrap_or_default()
+    }
+    pub fn forget(&self, pc_id: i64) {
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).remove(&pc_id);
     }
 }

@@ -1601,6 +1601,14 @@
    "sql": "CREATE INDEX ix_sesi_status ON sesi (status)"
   },
   {
+   "name": "ix_sesi_status_pc",
+   "sql": "CREATE INDEX ix_sesi_status_pc ON sesi (status, pc_id)"
+  },
+  {
+   "name": "ix_sesi_status_last_sync",
+   "sql": "CREATE INDEX ix_sesi_status_last_sync ON sesi (status, last_sync)"
+  },
+  {
    "name": "uq_aktif_sesi_member",
    "sql": "CREATE UNIQUE INDEX uq_aktif_sesi_member ON sesi (member_id) WHERE status = 'aktif' AND member_id IS NOT NULL"
   },
