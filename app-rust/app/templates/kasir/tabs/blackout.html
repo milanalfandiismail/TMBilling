@@ -25,14 +25,17 @@
 
                 <!-- Ambang Batas Selector -->
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <label for="blackout-threshold" class="sr-only">Ambang Batas Deteksi</label>
-                    <select id="blackout-threshold"
-                        class="px-1.5 sm:px-2 py-1 bg-[#050505] border border-[#1c1c1c] rounded text-[10px] sm:text-xs text-neutral-300 focus:outline-none focus:border-neutral-500 font-medium">
-                        <option value="2">2m</option>
-                        <option value="5">5m</option>
-                        <option value="15">15m</option>
-                        <option value="60" selected>60m</option>
-                    </select>
+                    <div class="flex flex-col gap-0.5 shrink-0">
+                        <label for="blackout-threshold" class="sr-only">Ambang Batas Deteksi</label>
+                        <select id="blackout-threshold"
+                            class="px-1.5 sm:px-2 py-1 bg-[#050505] border border-[#1c1c1c] rounded text-[10px] sm:text-xs text-neutral-300 focus:outline-none focus:border-neutral-500 font-medium"
+                            title="PC dianggap mati lampu bila tidak aktif lebih lama dari batas ini (bawaan 60 menit)">
+                            <option value="2">2m</option>
+                            <option value="5">5m</option>
+                            <option value="15">15m</option>
+                            <option value="60" selected>60m</option>
+                        </select>
+                    </div>
 
                     <!-- Tutup paksa semua sesi (kasir ber-shift / admin) -->
                     <button id="blackout-force-all-btn" onclick="Blackout.forceAllAndDetect()"
@@ -51,6 +54,14 @@
                 </div>
             </div>
         </div>
+
+
+        <!-- Hint singkat di bawah dropdown ambang (bahasa end user) -->
+        <p class="mt-1.5 px-0.5 text-[10px] sm:text-[11px] text-neutral-500 leading-snug space-y-0.5">
+            <span class="block">PC dianggap mati lampu bila diam lebih lama dari batas yang dipilih di dropdown: 2, 5, 15, atau 60 menit (bawaan 60 menit).</span>
+            <span class="block"><span class="text-neutral-400">Member:</span> sisa waktu kembali ke saldo.</span>
+            <span class="block"><span class="text-neutral-400">Guest:</span> lanjut di PC yang sama atau pindahkan.</span>
+        </p>
 
         <!-- 2. Filter Toolbar (2 Baris Rapi & Bebas Berdesakan untuk Semua Breakpoint) -->
         <div class="space-y-1.5 sm:space-y-2">
