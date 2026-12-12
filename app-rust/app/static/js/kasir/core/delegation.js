@@ -38,11 +38,41 @@
             console.warn('[delegation] fungsi tidak ditemukan:', nama, el);
             return;
         }
-        fn.apply(el, bacaArgs(el, ev.type).concat([ev]));
+        if (el.hasAttribute('data-on-' + ev.type + '-self') && ev.target !== el) return;
+        if (el.hasAttribute('data-on-' + ev.type + '-prevent')) ev.preventDefault();
+        const argumen = bacaArgs(el, ev.type);
+        if (el.hasAttribute('data-on-' + ev.type + '-el')) argumen.push(el);
+        fn.apply(el, argumen.concat([ev]));
     }
 
     EVENTS.forEach((jenis) => document.addEventListener(jenis, jalankan, true));
 
+
+    // Semantik tambahan agar konversi inline tetap setara.
+    // data-on-click-self : hanya bila event.target === elemen (klik backdrop).
+    // data-on-click-prevent : panggil event.preventDefault().
+    // data-on-click-el : kirim elemen sebagai argumen terakhir (pengganti "this").
+    // DOM.reset(id, "Modul.fn", [args]) : kosongkan input lalu panggil fungsi.
+    window.DOM = Object.assign(window.DOM || {}, {
+        reset(id, nama, args) {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+            const fn = nama ? ambil(nama) : null;
+            if (typeof fn === 'function') fn(...(Array.isArray(args) ? args : []));
+        },
+        reset2(idA, idB, nama) {
+            const a = document.getElementById(idA);
+            const b = document.getElementById(idB);
+            if (a) a.value = '';
+            if (b) b.value = '';
+            const fn = ambil(nama);
+            if (typeof fn === 'function') fn();
+        },
+        toggle(id, kelas) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle(kelas);
+        },
+    });
     // Helper kecil untuk handler yang sebelumnya memanggil API DOM langsung.
     window.DOM = Object.assign(window.DOM || {}, {
         click(id) {

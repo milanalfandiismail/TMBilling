@@ -24,7 +24,7 @@
 <!-- ===== MODAL SHARED: PILIH UNIT PC ===== -->
 <div id="modal-select-pc"
     class="fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4 hidden"
-    onclick="if(event.target === this) Maintenance.closeSelectPCModal()">
+    data-on-click="Maintenance.closeSelectPCModal" data-on-click-self>
     <div
         class="bg-[#0c0c0c] border border-[#1c1c1c] rounded w-full max-w-xl p-4 sm:p-6 shadow-2xl relative text-xs lg:max-xl:text-xs xl:text-base flex flex-col max-h-[90dvh]">
         <!-- Header -->

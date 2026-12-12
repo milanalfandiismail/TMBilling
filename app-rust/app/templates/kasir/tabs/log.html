@@ -40,14 +40,14 @@
                     <input type="text" id="filter-log" placeholder="Cari aksi, user, IP, atau keterangan..."
                         class="w-full pl-7 pr-6 py-1 sm:py-1.5 bg-[#050505] border border-[#1c1c1c] rounded text-[11px] sm:text-xs text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 transition-colors"
                         onkeyup="if(event.key==='Enter') Log.filter()">
-                    <button id="btn-clear-log-search" onclick="document.getElementById('filter-log').value=''; Log.filter();"
+                    <button id="btn-clear-log-search" data-on-click="DOM.reset" data-on-click-args='["filter-log","Log.filter",[]]'
                         class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 text-[10px] font-bold">✕</button>
                 </div>
                 <button data-on-click="Log.filter" data-on-click-args='[]'
                     class="px-2.5 py-1 sm:py-1.5 bg-neutral-100 hover:bg-neutral-200 text-black text-[11px] sm:text-xs font-bold rounded transition-colors shadow-sm shrink-0">
                     Cari
                 </button>
-                <button onclick="document.getElementById('filter-log').value=''; Log.switchCategory('Semua');"
+                <button data-on-click="DOM.reset" data-on-click-args='["filter-log","Log.switchCategory",["Semua"]]'
                     class="px-2 py-1 sm:py-1.5 bg-[#1a1a1a] hover:bg-[#222] border border-[#262626] text-neutral-400 text-[11px] sm:text-xs font-semibold rounded transition-colors shrink-0">
                     Reset
                 </button>
@@ -183,7 +183,7 @@
 
             <!-- Raw Data Collapsible -->
             <div id="log-detail-raw-box" class="pt-1">
-                <button type="button" onclick="document.getElementById('log-detail-raw-content').classList.toggle('hidden')"
+                <button type="button" data-on-click="DOM.toggle" data-on-click-args='["log-detail-raw-content","hidden"]'
                     class="text-[11px] text-neutral-500 hover:text-neutral-300 font-semibold flex items-center gap-1 transition-colors">
                     <span>⚙️</span> Tampilkan String Log Mentah (Raw)
                 </button>

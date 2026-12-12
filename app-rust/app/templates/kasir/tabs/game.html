@@ -34,7 +34,7 @@
                 <input type="text" id="game-search" oninput="GameManagement.handleSearch(this.value)"
                     placeholder="Cari nama atau genre..."
                     class="w-full pl-7 2xl:pl-8 pr-6 py-1.5 2xl:py-2 bg-[#050505] border border-[#262626] rounded text-[11px] sm:text-xs 2xl:text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 transition-colors">
-                <button id="btn-clear-game-search" onclick="document.getElementById('game-search').value=''; GameManagement.handleSearch('');"
+                <button id="btn-clear-game-search" data-on-click="DOM.reset" data-on-click-args='["game-search","GameManagement.handleSearch",[""]]'
                     class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 text-[10px] font-bold">\u2715</button>
             </div>
 
