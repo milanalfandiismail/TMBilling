@@ -335,7 +335,15 @@ async fn build_active_sesi_status_json(
         .map_err(|e| e.to_string())?;
 
         if sesi.member_id.is_some() {
-            sesi_service::sync_waktu_member(st, &sesi).await;
+            // Top-up bisa masuk antara pembacaan awal dan lock: hitung saldo dari
+            // baris terbaru supaya nilai lama tidak menimpa tambahan waktu.
+            match sesi_repo::get_aktif_by_id(&st.pool, sesi.id).await {
+                Ok(Some(segar)) => {
+                    sesi_service::sync_waktu_member(st, &segar).await;
+                }
+                Ok(None) => {}
+                Err(e) => tracing::warn!("re-fetch sesi {} gagal: {e}", sesi.id),
+            }
         }
     }
 

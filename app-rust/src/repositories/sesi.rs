@@ -69,6 +69,7 @@ pub async fn get_all_aktif(pool: &SqlitePool) -> sqlx::Result<Vec<Sesi>> {
 pub async fn stale_aktif(pool: &SqlitePool, batas: &str) -> sqlx::Result<Vec<Sesi>> {
     sqlx::query_as::<_, Sesi>(&format!(
         "{SELECT} WHERE s.status = 'aktif' AND s.is_blackout_suspect = 0 \
+         AND s.tipe <> 'admin' \
          AND (s.last_sync < ? OR (s.last_sync IS NULL AND s.mulai_pada < ?))"
     ))
     .bind(batas)

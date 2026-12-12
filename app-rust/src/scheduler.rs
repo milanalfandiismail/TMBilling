@@ -22,14 +22,18 @@ pub fn spawn(st: Arc<AppState>) {
 }
 
 async fn once(st: &Arc<AppState>) -> anyhow::Result<()> {
-    flush_uptime(st).await?;
-    services::blackout::blackout_service::deteksi(st, None)
-        .await
-        .map_err(|e| anyhow::anyhow!(e))?;
+    if let Err(e) = flush_uptime(st).await {
+        tracing::warn!("flush uptime gagal: {e}");
+    }
+    if let Err(e) = services::blackout::blackout_service::deteksi(st, None).await {
+        tracing::warn!("deteksi blackout gagal: {e}");
+    }
     let _ = services::sesi::sesi_service::cleanup_expired(st).await;
     let _ = services::sesi::sesi_service::cleanup_inactive_admin_sessions(st).await;
     services::vnc::vnc_service::reap(st);
-    harian(st).await?;
+    if let Err(e) = harian(st).await {
+        tracing::warn!("job harian gagal: {e}");
+    }
     Ok(())
 }
 
@@ -40,7 +44,7 @@ pub async fn flush_uptime(st: &Arc<AppState>) -> anyhow::Result<()> {
         .to_string();
     let delta: Vec<(i64, i64, i64)> = st
         .uptime
-        .drain()
+        .snapshot()
         .into_iter()
         .map(|(id, acc)| (id, acc.online, acc.billing))
         .collect();
@@ -49,6 +53,8 @@ pub async fn flush_uptime(st: &Arc<AppState>) -> anyhow::Result<()> {
     }
     let _guard = st.write().await;
     crate::repositories::uptime::flush(&st.pool, &tanggal, &delta).await?;
+    // Baru kurangi akumulator setelah DB benar-benar menerima delta.
+    st.uptime.deduct(&delta);
     Ok(())
 }
 

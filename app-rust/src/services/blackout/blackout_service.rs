@@ -49,6 +49,10 @@ pub async fn deteksi(st: &AppState, menit_threshold: Option<i64>) -> Result<i64,
         else {
             continue;
         };
+        // Sesi admin tidak pernah masuk blackout (konsisten dengan cleanup_expired).
+        if sesi.tipe == "admin" {
+            continue;
+        }
         if sesi.is_blackout_suspect {
             continue;
         }

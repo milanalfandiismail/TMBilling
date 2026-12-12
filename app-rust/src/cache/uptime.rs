@@ -84,4 +84,17 @@ impl UptimeStore {
             .map(|(k, v)| (*k, *v))
             .collect()
     }
+
+    /// Kurangi akumulator sebesar delta yang sudah sukses ditulis ke DB.
+    pub fn deduct(&self, flushed: &[(i64, i64, i64)]) {
+        if flushed.is_empty() {
+            return;
+        }
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        for (pc_id, online, billing) in flushed {
+            let Some(acc) = map.get_mut(pc_id) else { continue };
+            acc.online = (acc.online - online).max(0);
+            acc.billing = (acc.billing - billing).max(0);
+        }
+    }
 }

@@ -431,3 +431,48 @@ async fn dashboard_pc_menyertakan_sisa_menit_sesi() {
     assert_eq!(sesi["durasi_beli_menit"].as_i64(), Some(60));
     assert!(sesi["mulai_pada"].as_str().is_some());
 }
+
+#[tokio::test]
+async fn kandidat_blackout_mengabaikan_sesi_admin() {
+    let (_dir, st) = state("blackout_admin").await;
+    let grup_id: i64 =
+        sqlx::query_scalar("INSERT INTO grup (nama) VALUES ('reguler') RETURNING id")
+            .fetch_one(&st.pool)
+            .await
+            .unwrap();
+    for (idx, tipe) in ["guest", "member", "admin"].into_iter().enumerate() {
+        // Satu PC hanya boleh punya satu sesi aktif; tiap tipe diberi PC sendiri.
+        let kode = format!("PC-BA{}", idx + 1);
+        let pc_id: i64 = sqlx::query_scalar(
+            "INSERT INTO pc (kode, nama, grup_id) VALUES (?, ?, ?) RETURNING id",
+        )
+        .bind(&kode)
+        .bind(&kode)
+        .bind(grup_id)
+        .fetch_one(&st.pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO sesi (tipe, pc_id, nama_guest, status, mulai_pada, last_sync, \
+             durasi_beli_menit, is_afk, is_blackout_suspect, is_blackout_resolved) \
+             VALUES (?, ?, ?, 'aktif', '2026-01-01 08:00:00', '2026-01-01 08:00:00', 60, 0, 0, 0)",
+        )
+        .bind(tipe)
+        .bind(pc_id)
+        .bind(format!("uji-{tipe}"))
+        .execute(&st.pool)
+        .await
+        .unwrap();
+    }
+
+    let kandidat =
+        tmbilling_server::repositories::sesi::stale_aktif(&st.pool, "2026-01-01 09:00:00")
+            .await
+            .unwrap();
+    assert_eq!(
+        kandidat.len(),
+        2,
+        "hanya guest & member yang jadi kandidat blackout"
+    );
+    assert!(kandidat.iter().all(|s| s.tipe != "admin"));
+}
