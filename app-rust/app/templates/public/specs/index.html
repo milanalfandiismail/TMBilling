@@ -44,7 +44,7 @@
                         autocomplete="off"
                         spellcheck="false"
                         oninput="onSearchInput(this.value)">
-                    <button id="specs-search-clear" onclick="clearSearch()"
+                    <button id="specs-search-clear" data-on-click="clearSearch" data-on-click-args='[]'
                         class="absolute inset-y-0 right-0 pr-2.5 hidden items-center text-neutral-500 hover:text-neutral-300 focus:outline-none"
                         title="Bersihkan pencarian"
                         aria-label="Bersihkan pencarian">
@@ -56,11 +56,11 @@
 
                 <!-- Zone Filter Pills -->
                 <div class="inline-flex flex-wrap rounded-lg bg-[#111] p-1 border border-neutral-800 text-xs shrink-0 self-start sm:self-auto gap-1">
-                    <button onclick="filterSpecs('all')" id="filter-btn-all"
+                    <button data-on-click="filterSpecs" data-on-click-args='["all"]' id="filter-btn-all"
                         class="px-3 py-1.5 rounded-md font-bold transition-all bg-neutral-800 text-neutral-100 filter-btn uppercase tracking-wider">Semua</button>
                     {% for g in groups %}
                     {% set g_name = g.nama.lower().strip() %}
-                    <button onclick="filterSpecs('{{ g_name }}')" id="filter-btn-{{ g_name }}"
+                    <button data-on-click="filterSpecs" data-on-click-args='["{{ g_name }}"]' id="filter-btn-{{ g_name }}"
                         class="px-3 py-1.5 rounded-md font-bold transition-all text-neutral-400 hover:text-neutral-200 filter-btn uppercase tracking-wider">{{ g.nama }}</button>
                     {% endfor %}
                 </div>
@@ -92,7 +92,7 @@
                         data-pc-kode="{{ pc.kode }}"
                         role="button"
                         tabindex="0"
-                        onclick="openSpecModal('{{ pc.kode }}')"
+                        data-on-click="openSpecModal" data-on-click-args='["{{ pc.kode }}"]'
                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSpecModal('{{ pc.kode }}');}">
                         <div class="absolute -right-8 -top-8 w-20 h-20 rounded-full blur-xl card-glow pointer-events-none"></div>
 
@@ -164,7 +164,7 @@
                 <p class="text-xs sm:text-sm text-neutral-500 max-w-sm mx-auto font-mono">
                     Tidak ditemukan meja PC yang cocok dengan pencarian "<span id="specs-empty-query" class="text-purple-400 font-bold"></span>".
                 </p>
-                <button onclick="clearSearch()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold transition-colors">
+                <button data-on-click="clearSearch" data-on-click-args='[]' class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold transition-colors">
                     <span>Reset Pencarian</span>
                 </button>
             </div>
@@ -173,7 +173,7 @@
         <!-- Hardware Specs Detail Modal -->
         <div id="spec-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 md:p-6" role="dialog" aria-modal="true" aria-labelledby="modal-pc-kode">
             <!-- Solid backdrop per AGENTS.md performance standards -->
-            <div id="spec-modal-backdrop" class="fixed inset-0 bg-black/90 transition-opacity duration-200" onclick="closeSpecModal()"></div>
+            <div id="spec-modal-backdrop" class="fixed inset-0 bg-black/90 transition-opacity duration-200" data-on-click="closeSpecModal" data-on-click-args='[]'></div>
 
             <!-- Modal Dialog Box -->
             <div class="relative w-full max-w-2xl bg-[#0c0c0c] border border-neutral-800 rounded-2xl shadow-2xl shadow-black overflow-hidden z-10 flex flex-col max-h-[90dvh] my-auto">
@@ -185,7 +185,7 @@
                             <h3 id="modal-pc-kode" class="text-lg md:text-xl font-black text-neutral-100 uppercase tracking-wide"></h3>
                         </div>
                     </div>
-                    <button id="spec-modal-close" onclick="closeSpecModal()" class="w-8 h-8 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500/50" aria-label="Tutup Modal">
+                    <button id="spec-modal-close" data-on-click="closeSpecModal" data-on-click-args='[]' class="w-8 h-8 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500/50" aria-label="Tutup Modal">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
@@ -243,7 +243,7 @@
                 <!-- Modal Footer -->
                 <div class="px-5 py-3 border-t border-neutral-800 flex items-center justify-between bg-[#111111]/80 shrink-0">
                     <span class="text-[11px] text-neutral-500 font-mono">TMBilling Verified Hardware</span>
-                    <button onclick="closeSpecModal()" class="px-4 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold transition-colors">Tutup</button>
+                    <button data-on-click="closeSpecModal" data-on-click-args='[]' class="px-4 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold transition-colors">Tutup</button>
                 </div>
             </div>
         </div>

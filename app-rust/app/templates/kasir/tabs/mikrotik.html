@@ -47,10 +47,10 @@
 
         <div class="flex flex-col sm:flex-row justify-between items-center mt-6 pt-4 border-t border-[#1c1c1c] gap-4">
             <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-                <button id="btn-mikrotik-test" onclick="MikrotikModule.testConnection()" class="flex-1 sm:flex-none px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-semibold rounded transition-colors">Test Koneksi</button>
-                <button id="btn-mikrotik-sync" onclick="MikrotikModule.syncAllMembers()" class="flex-1 sm:flex-none px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs lg:max-xl:text-xs xl:text-base font-semibold rounded transition-colors">Selaraskan Semua Member</button>
+                <button id="btn-mikrotik-test" data-on-click="MikrotikModule.testConnection" data-on-click-args='[]' class="flex-1 sm:flex-none px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-semibold rounded transition-colors">Test Koneksi</button>
+                <button id="btn-mikrotik-sync" data-on-click="MikrotikModule.syncAllMembers" data-on-click-args='[]' class="flex-1 sm:flex-none px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs lg:max-xl:text-xs xl:text-base font-semibold rounded transition-colors">Selaraskan Semua Member</button>
             </div>
-            <button onclick="MikrotikModule.saveConfig()" class="w-full sm:w-auto px-4 lg:max-xl:px-5 xl:px-6 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Simpan Pengaturan</button>
+            <button data-on-click="MikrotikModule.saveConfig" data-on-click-args='[]' class="w-full sm:w-auto px-4 lg:max-xl:px-5 xl:px-6 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Simpan Pengaturan</button>
         </div>
     </div>
 </div>

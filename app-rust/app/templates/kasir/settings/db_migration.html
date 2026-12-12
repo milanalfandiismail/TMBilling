@@ -19,7 +19,7 @@
             <div class="bg-amber-950/25 border border-amber-800/50 rounded p-2.5 text-[11px] sm:text-xs text-amber-200/90 leading-relaxed">
                 <span class="font-semibold text-amber-300">Catatan .env:</span> File <span class="font-mono">.env</span> tidak ikut terbawa saat migrasi database. Setelah migrasi, pastikan <span class="font-mono">CLIENT_API_KEY</span> di <span class="font-mono">.env</span> atau Pengaturan server baru disamakan dengan server lama agar client PC tetap terhubung.
             </div>
-            <div id="db-import-dropzone" onclick="document.getElementById('db-import-file').click()"
+            <div id="db-import-dropzone" data-on-click="DOM.click" data-on-click-args='["db-import-file"]'
                 ondragover="event.preventDefault()" ondrop="DbMigration.drop(event)"
                 class="border border-dashed border-[#262626] hover:border-neutral-500 rounded p-3 sm:p-4 text-center cursor-pointer transition-colors bg-[#080808]">
                 <div class="w-8 h-8 rounded-full bg-[#141414] border border-[#222] flex items-center justify-center mx-auto mb-1.5 text-neutral-400">
@@ -36,9 +36,9 @@
                 <button type="button" onclick="DbMigration.clearFile(event)" class="text-[10px] text-neutral-400 hover:text-red-400 shrink-0 font-medium">Batal</button>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button type="button" id="db-import-preview-btn" onclick="DbMigration.preview()"
+                <button type="button" id="db-import-preview-btn" data-on-click="DbMigration.preview" data-on-click-args='[]'
                     class="px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-black text-[11px] sm:text-xs font-bold rounded transition-colors">Pratinjau</button>
-                <button type="button" id="db-import-apply-btn" onclick="DbMigration.apply()" disabled
+                <button type="button" id="db-import-apply-btn" data-on-click="DbMigration.apply" data-on-click-args='[]' disabled
                     class="px-3 py-2 bg-red-600 hover:bg-red-500 text-white text-[11px] sm:text-xs font-bold rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Terapkan Migrasi</button>
             </div>
             <div id="db-import-status" class="text-[11px] sm:text-xs text-neutral-400"></div>

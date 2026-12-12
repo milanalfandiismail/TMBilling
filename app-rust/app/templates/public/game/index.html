@@ -45,11 +45,11 @@
         <div class="space-y-4">
             <!-- Tipe Filter (Semua, Game, Aplikasi) -->
             <div class="flex flex-wrap items-center gap-2" id="tipe-filters">
-                <button onclick="GameLauncher.setType('all')" id="btn-tipe-all"
+                <button data-on-click="GameLauncher.setType" data-on-click-args='["all"]' id="btn-tipe-all"
                     class="px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.3)]">
                     Semua
                 </button>
-                <button onclick="GameLauncher.setType('game')" id="btn-tipe-game"
+                <button data-on-click="GameLauncher.setType" data-on-click-args='["game"]' id="btn-tipe-game"
                     class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-[#0f0f0f] text-neutral-400 border border-[#1f1f1f] hover:text-white hover:border-neutral-700">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
@@ -58,7 +58,7 @@
                     </svg>
                     <span>Game</span>
                 </button>
-                <button onclick="GameLauncher.setType('aplikasi')" id="btn-tipe-aplikasi"
+                <button data-on-click="GameLauncher.setType" data-on-click-args='["aplikasi"]' id="btn-tipe-aplikasi"
                     class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-[#0f0f0f] text-neutral-400 border border-[#1f1f1f] hover:text-white hover:border-neutral-700">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>

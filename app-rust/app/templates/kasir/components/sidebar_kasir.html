@@ -4,7 +4,7 @@
 </div>
 <div class="space-y-0.5">
     <!-- Paket Billing -->
-    <button onclick="App.switchTab('paket')" data-tab="paket" title="Paket Billing"
+    <button data-on-click="App.switchTab" data-on-click-args='["paket"]' data-tab="paket" title="Paket Billing"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -15,7 +15,7 @@
     </button>
 
     <!-- Unit PC -->
-    <button onclick="App.switchTab('pc')" data-tab="pc" title="Unit PC"
+    <button data-on-click="App.switchTab" data-on-click-args='["pc"]' data-tab="pc" title="Unit PC"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -26,7 +26,7 @@
     </button>
 
     <!-- Grup PC / Zona -->
-    <button onclick="App.switchTab('grup')" data-tab="grup" title="Grup PC / Zona"
+    <button data-on-click="App.switchTab" data-on-click-args='["grup"]' data-tab="grup" title="Grup PC / Zona"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -37,7 +37,7 @@
     </button>
 
     <!-- Data Diarsipkan -->
-    <button onclick="App.switchTab('arsip')" data-tab="arsip" title="Data Diarsipkan"
+    <button data-on-click="App.switchTab" data-on-click-args='["arsip"]' data-tab="arsip" title="Data Diarsipkan"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -49,7 +49,7 @@
 
     <!-- Kelola Game -->
     {% if session.get('kasir_role') == 'admin' %}
-    <button onclick="App.switchTab('game_management')" data-tab="game_management" title="Kelola Game"
+    <button data-on-click="App.switchTab" data-on-click-args='["game_management"]' data-tab="game_management" title="Kelola Game"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -61,7 +61,7 @@
     {% endif %}
 
     <!-- Turnamen -->
-    <button onclick="App.switchTab('tournament')" data-tab="tournament" title="Turnamen"
+    <button data-on-click="App.switchTab" data-on-click-args='["tournament"]' data-tab="tournament" title="Turnamen"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -78,7 +78,7 @@
 </div>
 <div class="space-y-0.5">
     <!-- Laporan Billing -->
-    <button onclick="App.switchTab('laporan')" data-tab="laporan" title="Laporan Billing"
+    <button data-on-click="App.switchTab" data-on-click-args='["laporan"]' data-tab="laporan" title="Laporan Billing"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -89,7 +89,7 @@
     </button>
 
     <!-- Laporan Kantin -->
-    <button onclick="App.switchTab('laporan_menu')" data-tab="laporan_menu" title="Laporan Kantin"
+    <button data-on-click="App.switchTab" data-on-click-args='["laporan_menu"]' data-tab="laporan_menu" title="Laporan Kantin"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -100,7 +100,7 @@
     </button>
 
     <!-- Log Stok Menu -->
-    <button onclick="App.switchTab('menu_stock_log')" data-tab="menu_stock_log" title="Log Stok Menu"
+    <button data-on-click="App.switchTab" data-on-click-args='["menu_stock_log"]' data-tab="menu_stock_log" title="Log Stok Menu"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -111,7 +111,7 @@
     </button>
 
     <!-- Laporan Perawatan -->
-    <button onclick="App.switchTab('laporan_maintenance')" data-tab="laporan_maintenance" title="Laporan Perawatan"
+    <button data-on-click="App.switchTab" data-on-click-args='["laporan_maintenance"]' data-tab="laporan_maintenance" title="Laporan Perawatan"
         class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"

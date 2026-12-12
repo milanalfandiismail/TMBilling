@@ -2,14 +2,14 @@
 <div id="subtab-migration" class="subtab-content hidden space-y-2.5 sm:space-y-3">
     <!-- Mobile Segmented Tab Switcher (< 768px) -->
     <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded mb-1">
-        <button type="button" id="migration-pill-status" onclick="MigrationModule.switchMobileView('status')"
+        <button type="button" id="migration-pill-status" data-on-click="MigrationModule.switchMobileView" data-on-click-args='["status"]'
             class="flex-1 py-1.5 px-3 text-[11px] font-bold rounded transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
             </svg>
             <span>Status &amp; Update</span>
         </button>
-        <button type="button" id="migration-pill-history" onclick="MigrationModule.switchMobileView('history')"
+        <button type="button" id="migration-pill-history" data-on-click="MigrationModule.switchMobileView" data-on-click-args='["history"]'
             class="flex-1 py-1.5 px-3 text-[11px] font-bold rounded transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -97,7 +97,7 @@
 
                     <!-- Tombol Cek & Update -->
                     <div class="flex items-center gap-2 pt-1">
-                        <button type="button" id="btn-check-github" onclick="MigrationModule.checkGitHubUpdate()"
+                        <button type="button" id="btn-check-github" data-on-click="MigrationModule.checkGitHubUpdate" data-on-click-args='[]'
                             class="flex-1 py-2 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs font-bold rounded transition-colors flex items-center justify-center gap-1.5 shadow-sm">
                             <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -105,7 +105,7 @@
                             <span id="btn-check-github-text">Cek Pembaruan GitHub</span>
                         </button>
 
-                        <button type="button" id="btn-start-github-update" onclick="MigrationModule.openConfirmModal()"
+                        <button type="button" id="btn-start-github-update" data-on-click="MigrationModule.openConfirmModal" data-on-click-args='[]'
                             class="hidden flex-1 py-2 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold rounded transition-colors flex items-center justify-center gap-1.5 shadow-sm">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
@@ -131,7 +131,7 @@
                 </div>
 
                 <!-- Dropzone Compact -->
-                <div id="migration-dropzone" onclick="document.getElementById('migration-file-input').click()"
+                <div id="migration-dropzone" data-on-click="DOM.click" data-on-click-args='["migration-file-input"]'
                     class="border border-dashed border-[#262626] hover:border-neutral-500 rounded p-3 sm:p-4 text-center cursor-pointer transition-colors bg-[#080808]">
                     <div class="w-8 h-8 rounded-full bg-[#141414] border border-[#222] flex items-center justify-center mx-auto mb-1.5 text-neutral-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -164,7 +164,7 @@
                 </div>
 
                 <!-- Upload Action Button -->
-                <button type="button" id="migration-upload-btn" onclick="MigrationModule.uploadUpdate()" disabled
+                <button type="button" id="migration-upload-btn" data-on-click="MigrationModule.uploadUpdate" data-on-click-args='[]' disabled
                     class="w-full py-2 bg-neutral-800 text-neutral-500 text-xs font-bold rounded cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
@@ -220,14 +220,14 @@
 
             <!-- Pagination Bar -->
             <div class="pt-2 border-t border-[#171717] flex items-center justify-between gap-2">
-                <button type="button" id="migration-prev-btn" onclick="MigrationModule.prevPage()" disabled
+                <button type="button" id="migration-prev-btn" data-on-click="MigrationModule.prevPage" data-on-click-args='[]' disabled
                     class="px-2.5 py-1 rounded text-[10px] font-medium border bg-[#141414] text-neutral-500 border-[#222] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1a1a1a]">
                     &larr; Prev
                 </button>
                 <span id="migration-page-info" class="text-[10px] text-neutral-400 font-medium">
                     Hal 1 dari 1
                 </span>
-                <button type="button" id="migration-next-btn" onclick="MigrationModule.nextPage()" disabled
+                <button type="button" id="migration-next-btn" data-on-click="MigrationModule.nextPage" data-on-click-args='[]' disabled
                     class="px-2.5 py-1 rounded text-[10px] font-medium border bg-[#141414] text-neutral-500 border-[#222] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1a1a1a]">
                     Next &rarr;
                 </button>
@@ -251,7 +251,7 @@
                         <p class="text-[10px] text-neutral-400">Informasi skema basis data Alembic</p>
                     </div>
                 </div>
-                <button type="button" onclick="MigrationModule.closeDetail()" class="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#1a1a1a] transition-colors">
+                <button type="button" data-on-click="MigrationModule.closeDetail" data-on-click-args='[]' class="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#1a1a1a] transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -287,14 +287,14 @@
 
             <!-- Modal Footer -->
             <div class="flex items-center justify-between border-t border-[#1c1c1c] pt-3">
-                <button type="button" onclick="MigrationModule.copyRevision()" id="btn-copy-revision"
+                <button type="button" data-on-click="MigrationModule.copyRevision" data-on-click-args='[]' id="btn-copy-revision"
                     class="px-3 py-1.5 rounded text-xs font-medium border bg-[#141414] hover:bg-[#1f1f1f] text-neutral-300 border-[#262626] transition-colors flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                     </svg>
                     <span>Salin ID Revisi</span>
                 </button>
-                <button type="button" onclick="MigrationModule.closeDetail()"
+                <button type="button" data-on-click="MigrationModule.closeDetail" data-on-click-args='[]'
                     class="px-4 py-1.5 rounded text-xs font-bold bg-neutral-200 hover:bg-white text-black transition-colors">
                     Tutup
                 </button>
@@ -318,7 +318,7 @@
                         <p id="confirm-version-subtitle" class="text-[11px] text-neutral-400 font-mono">Versi Baru: -</p>
                     </div>
                 </div>
-                <button type="button" onclick="MigrationModule.closeConfirmModal()" class="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#1a1a1a]">
+                <button type="button" data-on-click="MigrationModule.closeConfirmModal" data-on-click-args='[]' class="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#1a1a1a]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -355,11 +355,11 @@
 
             <!-- Footer -->
             <div class="flex items-center justify-end gap-2 border-t border-[#1c1c1c] pt-3">
-                <button type="button" onclick="MigrationModule.closeConfirmModal()"
+                <button type="button" data-on-click="MigrationModule.closeConfirmModal" data-on-click-args='[]'
                     class="px-3.5 py-1.5 rounded text-xs font-medium bg-[#141414] hover:bg-[#1f1f1f] text-neutral-300 border border-[#262626] transition-colors">
                     Batal
                 </button>
-                <button type="button" id="btn-execute-update" onclick="MigrationModule.executeGitHubUpdate()"
+                <button type="button" id="btn-execute-update" data-on-click="MigrationModule.executeGitHubUpdate" data-on-click-args='[]'
                     class="px-4 py-1.5 rounded text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition-colors flex items-center gap-1.5 shadow-sm">
                     <span>Mulai Update Sekarang</span>
                 </button>

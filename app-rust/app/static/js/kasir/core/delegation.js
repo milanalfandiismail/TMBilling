@@ -42,4 +42,12 @@
     }
 
     EVENTS.forEach((jenis) => document.addEventListener(jenis, jalankan, true));
+
+    // Helper kecil untuk handler yang sebelumnya memanggil API DOM langsung.
+    window.DOM = Object.assign(window.DOM || {}, {
+        click(id) {
+            const el = document.getElementById(id);
+            if (el) el.click();
+        },
+    });
 })();

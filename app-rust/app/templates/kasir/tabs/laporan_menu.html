@@ -19,9 +19,9 @@
                     class="flex-1 sm:flex-initial px-2.5 py-1 lg:py-1 xl:py-1.5 2xl:py-2 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500">
                     <option value="">Semua Tanggal</option>
                 </select>
-                <button onclick="LaporanMenu.exportPDF()"
+                <button data-on-click="LaporanMenu.exportPDF" data-on-click-args='[]'
                     class="w-full sm:w-auto px-3 py-1 lg:py-1 xl:py-1.5 2xl:py-2 2xl:px-4 bg-rose-700 hover:bg-rose-600 text-white text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors">Export PDF</button>
-                <button onclick="LaporanMenu.exportCSV()"
+                <button data-on-click="LaporanMenu.exportCSV" data-on-click-args='[]'
                     class="w-full sm:w-auto px-3 py-1 lg:py-1 xl:py-1.5 2xl:py-2 2xl:px-4 bg-emerald-700 hover:bg-emerald-600 text-white text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors">Export CSV</button>
             </div>
         </div>
@@ -86,7 +86,7 @@
                         <p class="text-[10px] sm:text-[11px] text-neutral-400 font-mono mt-0.5" id="modal-menu-nota-waktu">-</p>
                     </div>
                 </div>
-                <button type="button" onclick="LaporanMenu.closeDetailItemsModal()" class="w-7 h-7 rounded bg-[#141414] hover:bg-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center transition-colors">
+                <button type="button" data-on-click="LaporanMenu.closeDetailItemsModal" data-on-click-args='[]' class="w-7 h-7 rounded bg-[#141414] hover:bg-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center transition-colors">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
@@ -130,11 +130,11 @@
 
             <!-- Modal Footer -->
             <div class="flex items-center justify-between border-t border-[#1c1c1c] pt-3">
-                <button type="button" id="modal-menu-print-btn" onclick="" class="px-3 py-1.5 rounded text-xs font-bold bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-[#2a2a2a] transition-colors flex items-center gap-1.5">
+                <button type="button" id="modal-menu-print-btn" class="px-3 py-1.5 rounded text-xs font-bold bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-[#2a2a2a] transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-print text-neutral-400 text-xs"></i>
                     <span>Cetak Struk</span>
                 </button>
-                <button type="button" onclick="LaporanMenu.closeDetailItemsModal()" class="px-4 py-1.5 rounded text-xs font-bold bg-neutral-200 hover:bg-white text-black transition-colors">
+                <button type="button" data-on-click="LaporanMenu.closeDetailItemsModal" data-on-click-args='[]' class="px-4 py-1.5 rounded text-xs font-bold bg-neutral-200 hover:bg-white text-black transition-colors">
                     Tutup
                 </button>
             </div>

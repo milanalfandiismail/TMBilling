@@ -12,7 +12,7 @@
                 </div>
                 {% if session.get('kasir_role') == 'admin' %}
                 <div class="flex flex-wrap items-center gap-2 remote-hide-action">
-                    <button onclick="Tournament.openCreateModal()"
+                    <button data-on-click="Tournament.openCreateModal" data-on-click-args='[]'
                         class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center gap-2">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
@@ -54,7 +54,7 @@
         <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-4 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
-                    <button onclick="Tournament.showListView()"
+                    <button data-on-click="Tournament.showListView" data-on-click-args='[]'
                         class="p-2.5 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-400 hover:text-neutral-200 transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -91,7 +91,7 @@
     <div class="w-full max-w-lg bg-[#0c0c0c] border border-[#1c1c1c] rounded p-5 sm:p-6 space-y-6 shadow-2xl">
         <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-3">
             <h3 class="text-xs lg:max-xl:text-lg xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider">Buat Turnamen Baru</h3>
-            <button onclick="Tournament.closeCreateModal()" class="text-neutral-500 hover:text-neutral-300">
+            <button data-on-click="Tournament.closeCreateModal" data-on-click-args='[]' class="text-neutral-500 hover:text-neutral-300">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
@@ -145,7 +145,7 @@
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#1c1c1c]">
-                <button type="button" onclick="Tournament.closeCreateModal()"
+                <button type="button" data-on-click="Tournament.closeCreateModal" data-on-click-args='[]'
                     class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">
                     Batal
                 </button>
@@ -163,7 +163,7 @@
     <div class="w-full max-w-md bg-[#0c0c0c] border border-[#1c1c1c] rounded p-5 sm:p-6 space-y-6 shadow-2xl">
         <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-3">
             <h3 class="text-xs lg:max-xl:text-lg xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider">Input Skor Pertandingan</h3>
-            <button onclick="Tournament.closeSkorModal()" class="text-neutral-500 hover:text-neutral-300">
+            <button data-on-click="Tournament.closeSkorModal" data-on-click-args='[]' class="text-neutral-500 hover:text-neutral-300">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
@@ -204,7 +204,7 @@
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#1c1c1c]">
-                <button type="button" onclick="Tournament.closeSkorModal()"
+                <button type="button" data-on-click="Tournament.closeSkorModal" data-on-click-args='[]'
                     class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">
                     Batal
                 </button>
@@ -222,7 +222,7 @@
     <div class="w-full max-w-md bg-[#0c0c0c] border border-[#1c1c1c] rounded p-5 sm:p-6 space-y-6 shadow-2xl">
         <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-3">
             <h3 class="text-xs lg:max-xl:text-lg xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider">Loloskan Tim ke Playoffs</h3>
-            <button onclick="Tournament.closeQualifyModal()" class="text-neutral-500 hover:text-neutral-300">
+            <button data-on-click="Tournament.closeQualifyModal" data-on-click-args='[]' class="text-neutral-500 hover:text-neutral-300">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
@@ -237,11 +237,11 @@
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#1c1c1c]">
-                <button type="button" onclick="Tournament.closeQualifyModal()"
+                <button type="button" data-on-click="Tournament.closeQualifyModal" data-on-click-args='[]'
                     class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">
                     Batal
                 </button>
-                <button onclick="Tournament.submitQualifiers()"
+                <button data-on-click="Tournament.submitQualifiers" data-on-click-args='[]'
                     class="px-4 lg:max-xl:px-5 xl:px-6 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">
                     Konfirmasi & Generate Playoffs
                 </button>

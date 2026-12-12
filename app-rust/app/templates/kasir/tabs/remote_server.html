@@ -27,28 +27,28 @@
                         -
                     </span>
                     
-                    <button onclick="VNCClient.connect()" id="vnc-connect-btn"
+                    <button data-on-click="VNCClient.connect" data-on-click-args='[]' id="vnc-connect-btn"
                         class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center gap-1.5">
                         <span>▶</span> <span class="hidden sm:inline">Hubungkan</span>
                     </button>
-                    <button onclick="VNCClient.disconnect()" id="vnc-disconnect-btn"
+                    <button data-on-click="VNCClient.disconnect" data-on-click-args='[]' id="vnc-disconnect-btn"
                         class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-red-600/80 hover:bg-red-500 text-white text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors hidden flex items-center gap-1.5">
                         <span>⏹</span> <span class="hidden sm:inline">Putuskan</span>
                     </button>
                     
                     <!-- Toggle Keyboard Button -->
-                    <button onclick="VNCClient.toggleVirtualKeyboard()" id="vnc-toggle-kb-btn"
+                    <button data-on-click="VNCClient.toggleVirtualKeyboard" data-on-click-args='[]' id="vnc-toggle-kb-btn"
                         class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center gap-1.5"
                         title="Tampilkan / Sembunyikan Keyboard Virtual">
                         <span>⌨️</span> <span class="hidden sm:inline">Keyboard</span>
                     </button>
                     <!-- Toggle Clipboard Button -->
-                    <button onclick="VNCClient.toggleClipboardModal()" id="vnc-toggle-clip-btn"
+                    <button data-on-click="VNCClient.toggleClipboardModal" data-on-click-args='[]' id="vnc-toggle-clip-btn"
                         class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center gap-1.5"
                         title="Buka Sinkronisasi Clipboard Host ↔ VNC">
                         <span>📋</span> <span class="hidden sm:inline">Clipboard</span>
                     </button>
-                    <button onclick="VNCClient.toggleMobileOptions()" id="vnc-toggle-options-btn"
+                    <button data-on-click="VNCClient.toggleMobileOptions" data-on-click-args='[]' id="vnc-toggle-options-btn"
                         class="md:hidden px-3 py-1.5 bg-[#171717] border border-[#262626] text-neutral-300 text-xs font-bold rounded transition-colors"
                         title="Tampilkan Pengaturan VNC">
                         ⚙️
@@ -64,7 +64,7 @@
                         <label for="vnc-password-input" class="sr-only">Password TightVNC</label>
                         <input type="password" id="vnc-password-input" placeholder="Password TightVNC"
                             class="flex-1 sm:flex-none w-full sm:w-44 px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-xs lg:max-xl:text-xs xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono">
-                        <button onclick="VNCClient.saveGlobalPassword()" id="vnc-save-pw-btn"
+                        <button data-on-click="VNCClient.saveGlobalPassword" data-on-click-args='[]' id="vnc-save-pw-btn"
                             class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center gap-1.5 shrink-0"
                             title="Simpan Password ke Database">
                             <span>💾</span> Simpan PW
@@ -73,12 +73,12 @@
                 </div>
 
                 <div class="flex items-center gap-2 w-full md:w-auto justify-end">
-                    <button onclick="VNCClient.toggleScale()" id="vnc-scale-btn"
+                    <button data-on-click="VNCClient.toggleScale" data-on-click-args='[]' id="vnc-scale-btn"
                         class="flex-1 md:flex-none px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors whitespace-nowrap flex items-center gap-1.5 justify-center"
                         title="Ubah Mode Tampilan (Fit Layar / Ukuran Asli 1:1)">
                         <span>📐</span> <span id="vnc-scale-label">Fit Layar</span>
                     </button>
-                    <button onclick="VNCClient.toggleFullscreen()" id="vnc-fullscreen-btn"
+                    <button data-on-click="VNCClient.toggleFullscreen" data-on-click-args='[]' id="vnc-fullscreen-btn"
                         class="flex-1 md:flex-none px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors whitespace-nowrap flex items-center gap-1.5 justify-center">
                         <span>⛶</span> Fullscreen
                     </button>
@@ -96,7 +96,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-[9px] lg:max-xl:text-xs xl:text-sm text-neutral-400 hidden sm:inline">💡 Shortcut: <b>Ctrl+C</b> &amp; <b>Ctrl+V</b> otomatis dua arah (Host ↔ Remote &amp; file/folder remote)</span>
-                    <button onclick="VNCClient.toggleClipboardModal()" class="px-2.5 py-1 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-400 hover:text-neutral-200 text-xs lg:max-xl:text-xs xl:text-sm font-bold rounded transition-colors">
+                    <button data-on-click="VNCClient.toggleClipboardModal" data-on-click-args='[]' class="px-2.5 py-1 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-400 hover:text-neutral-200 text-xs lg:max-xl:text-xs xl:text-sm font-bold rounded transition-colors">
                         ✕ Tutup
                     </button>
                 </div>
@@ -109,14 +109,14 @@
                         <label for="vnc-clipboard-send-text" class="text-xs lg:max-xl:text-xs xl:text-sm font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5 block">
                             <span>⬆️</span> Kirim ke Remote Host
                         </label>
-                        <button onclick="VNCClient.pasteHostToInput()" class="px-2 py-0.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-400 text-[10px] lg:max-xl:text-xs xl:text-xs font-semibold rounded transition-colors" title="Ambil teks dari clipboard host">
+                        <button data-on-click="VNCClient.pasteHostToInput" data-on-click-args='[]' class="px-2 py-0.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-400 text-[10px] lg:max-xl:text-xs xl:text-xs font-semibold rounded transition-colors" title="Ambil teks dari clipboard host">
                             📋 Tempel dari Host
                         </button>
                     </div>
                     <textarea id="vnc-clipboard-send-text" rows="3" placeholder="Ketik atau tempel teks di sini lalu klik 'Kirim ke Remote Host'..."
                         class="w-full p-2.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs lg:max-xl:text-xs xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono resize-none"></textarea>
                     <div class="flex justify-end">
-                        <button onclick="VNCClient.sendClipboardToRemote()" class="w-full sm:w-auto px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center justify-center gap-1.5">
+                        <button data-on-click="VNCClient.sendClipboardToRemote" data-on-click-args='[]' class="w-full sm:w-auto px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center justify-center gap-1.5">
                             <span>🚀</span> Kirim ke Remote Host
                         </button>
                     </div>
@@ -133,7 +133,7 @@
                     <textarea id="vnc-clipboard-received-text" rows="3" readonly placeholder="Teks yang Anda salin di Remote Host akan otomatis muncul di sini..."
                         class="w-full p-2.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs lg:max-xl:text-xs xl:text-base text-emerald-400 focus:outline-none font-mono resize-none"></textarea>
                     <div class="flex justify-end">
-                        <button onclick="VNCClient.copyReceivedToHost()" class="w-full sm:w-auto px-4 py-2 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 hover:text-white text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center justify-center gap-1.5">
+                        <button data-on-click="VNCClient.copyReceivedToHost" data-on-click-args='[]' class="w-full sm:w-auto px-4 py-2 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 hover:text-white text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors flex items-center justify-center gap-1.5">
                             <span>📋</span> Ambil &amp; Salin ke Clipboard Host/HP
                         </button>
                     </div>
@@ -161,21 +161,21 @@
             <!-- Header Tab Selector & Tutup -->
             <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-1.5">
                 <div class="flex items-center gap-1.5">
-                    <button onclick="VNCClient.switchKeyboardLayout('letters')" id="vnc-kb-tab-letters"
+                    <button data-on-click="VNCClient.switchKeyboardLayout" data-on-click-args='["letters"]' id="vnc-kb-tab-letters"
                         class="px-3 py-1 text-[10px] lg:max-xl:text-xs xl:text-xs font-bold rounded bg-neutral-200 text-black transition-colors">
                         Abc
                     </button>
-                    <button onclick="VNCClient.switchKeyboardLayout('symbols')" id="vnc-kb-tab-symbols"
+                    <button data-on-click="VNCClient.switchKeyboardLayout" data-on-click-args='["symbols"]' id="vnc-kb-tab-symbols"
                         class="px-3 py-1 text-[10px] lg:max-xl:text-xs xl:text-xs font-bold rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:bg-[#222] transition-colors">
                         123 / Simbol
                     </button>
-                    <button onclick="VNCClient.switchKeyboardLayout('function')" id="vnc-kb-tab-function"
+                    <button data-on-click="VNCClient.switchKeyboardLayout" data-on-click-args='["function"]' id="vnc-kb-tab-function"
                         class="px-3 py-1 text-[10px] lg:max-xl:text-xs xl:text-xs font-bold rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:bg-[#222] transition-colors">
                         Fn (F1-F12)
                     </button>
                 </div>
                 <div class="flex items-center gap-1">
-                    <button onclick="VNCClient.toggleVirtualKeyboard()"
+                    <button data-on-click="VNCClient.toggleVirtualKeyboard" data-on-click-args='[]'
                         class="px-2.5 py-1 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-[10px] lg:max-xl:text-xs xl:text-xs font-bold rounded transition-colors">
                         Tutup
                     </button>
@@ -188,15 +188,15 @@
             <!-- Persistent Modifiers & Directional Controls -->
             <div class="flex items-center justify-between gap-3 border-t border-[#1c1c1c] pt-2">
                 <div class="flex items-center gap-1 flex-1">
-                    <button id="vnc-key-ctrl" onclick="VNCClient.toggleModifier('Ctrl')"
+                    <button id="vnc-key-ctrl" data-on-click="VNCClient.toggleModifier" data-on-click-args='["Ctrl"]'
                         class="flex-1 py-1.5 bg-[#171717] border border-[#262626] text-neutral-400 text-[10px] lg:max-xl:text-xs xl:text-xs font-bold rounded transition-colors">
                         Ctrl
                     </button>
-                    <button id="vnc-key-alt" onclick="VNCClient.toggleModifier('Alt')"
+                    <button id="vnc-key-alt" data-on-click="VNCClient.toggleModifier" data-on-click-args='["Alt"]'
                         class="flex-1 py-1.5 bg-[#171717] border border-[#262626] text-neutral-400 text-[10px] lg:max-xl:text-xs xl:text-xs font-bold rounded transition-colors">
                         Alt
                     </button>
-                    <button id="vnc-key-win" onclick="VNCClient.toggleModifier('Win')"
+                    <button id="vnc-key-win" data-on-click="VNCClient.toggleModifier" data-on-click-args='["Win"]'
                         class="flex-1 py-1.5 bg-[#171717] border border-[#262626] text-neutral-400 text-[10px] lg:max-xl:text-xs xl:text-xs font-bold rounded transition-colors">
                         Win
                     </button>
@@ -205,12 +205,12 @@
                 <!-- Short Shortcuts & Arrow Keys -->
                 <div class="flex items-center gap-2 shrink-0">
                     <div class="flex items-center gap-0.5">
-                        <button onclick="VNCClient.sendSpecialKey(0xff51)" class="w-8 py-1.5 bg-[#1c1c1c] hover:bg-[#252525] text-neutral-300 text-center rounded text-xs">◀</button>
+                        <button data-on-click="VNCClient.sendSpecialKey" data-on-click-args='[65361]' class="w-8 py-1.5 bg-[#1c1c1c] hover:bg-[#252525] text-neutral-300 text-center rounded text-xs">◀</button>
                         <div class="flex flex-col gap-0.5">
-                            <button onclick="VNCClient.sendSpecialKey(0xff52)" class="w-8 py-1 bg-[#1c1c1c] hover:bg-[#252525] text-neutral-300 text-center rounded text-[10px]">▲</button>
-                            <button onclick="VNCClient.sendSpecialKey(0xff54)" class="w-8 py-1 bg-[#1c1c1c] hover:bg-[#252525] text-neutral-300 text-center rounded text-[10px]">▼</button>
+                            <button data-on-click="VNCClient.sendSpecialKey" data-on-click-args='[65362]' class="w-8 py-1 bg-[#1c1c1c] hover:bg-[#252525] text-neutral-300 text-center rounded text-[10px]">▲</button>
+                            <button data-on-click="VNCClient.sendSpecialKey" data-on-click-args='[65364]' class="w-8 py-1 bg-[#1c1c1c] hover:bg-[#252525] text-neutral-300 text-center rounded text-[10px]">▼</button>
                         </div>
-                        <button onclick="VNCClient.sendSpecialKey(0xff53)" class="w-8 py-1.5 bg-[#1c1c1c] hover:bg-[#252525] text-neutral-300 text-center rounded text-xs">▶</button>
+                        <button data-on-click="VNCClient.sendSpecialKey" data-on-click-args='[65363]' class="w-8 py-1.5 bg-[#1c1c1c] hover:bg-[#252525] text-neutral-300 text-center rounded text-xs">▶</button>
                     </div>
                 </div>
             </div>

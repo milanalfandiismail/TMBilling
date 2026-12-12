@@ -12,9 +12,9 @@
                 Terima kasih</div>
         </div>
         <div class="flex border-t border-[#1c1c1c] p-4 gap-3 bg-[#0c0c0c]">
-            <button onclick="closeStruk()"
+            <button data-on-click="closeStruk" data-on-click-args='[]'
                 class="flex-1 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Tutup</button>
-            <button onclick="printStrukNow()"
+            <button data-on-click="printStrukNow" data-on-click-args='[]'
                 class="flex-1 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Cetak</button>
         </div>
     </div>
@@ -28,7 +28,7 @@
     <div
         class="bg-[#0c0c0c] border border-[#1c1c1c] rounded w-full max-w-xl p-4 sm:p-6 shadow-2xl relative text-xs lg:max-xl:text-xs xl:text-base flex flex-col max-h-[90dvh]">
         <!-- Header -->
-        <button onclick="Maintenance.closeSelectPCModal()"
+        <button data-on-click="Maintenance.closeSelectPCModal" data-on-click-args='[]'
             class="absolute top-4 right-4 text-neutral-500 hover:text-neutral-300 text-lg leading-none">&times;</button>
         <h3 class="text-xs lg:max-xl:text-lg xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-2 mb-4">
             <span>🖥️</span> Pilih Unit PC
@@ -39,7 +39,7 @@
             <input type="text" id="pc-select-search" oninput="Maintenance.filterPCSelectGrid()" onkeydown="if(event.key === 'Escape') Maintenance.closeSelectPCModal()"
                 placeholder="Cari kode PC atau nama..."
                 class="flex-1 px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base">
-            <button id="btn-pc-select-all" onclick="Maintenance.selectPCFromModal('', 'Semua PC')"
+            <button id="btn-pc-select-all" data-on-click="Maintenance.selectPCFromModal" data-on-click-args='["", "Semua PC"]'
                 class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] text-neutral-300 font-bold rounded hover:bg-neutral-200 hover:text-black transition-all text-xs lg:max-xl:text-xs xl:text-base whitespace-nowrap">Semua PC</button>
         </div>
 

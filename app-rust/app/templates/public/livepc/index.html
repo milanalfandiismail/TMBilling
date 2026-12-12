@@ -39,10 +39,10 @@
                 <div class="flex flex-wrap items-center gap-3">
                     <!-- Filters -->
                     <div class="inline-flex rounded-lg bg-[#111] p-1 border border-neutral-800 text-xs">
-                        <button onclick="filterPCs('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-md font-bold transition-all bg-neutral-800 text-neutral-100 filter-btn uppercase tracking-wider">Semua</button>
+                        <button data-on-click="filterPCs" data-on-click-args='["all"]' id="filter-btn-all" class="px-3 py-1.5 rounded-md font-bold transition-all bg-neutral-800 text-neutral-100 filter-btn uppercase tracking-wider">Semua</button>
                         {% for g in groups %}
                         {% set g_name = g.nama.lower().strip() %}
-                        <button onclick="filterPCs('{{ g_name }}')" id="filter-btn-{{ g_name }}" class="px-3 py-1.5 rounded-md font-bold transition-all text-neutral-400 hover:text-neutral-200 filter-btn uppercase tracking-wider">{{ g.nama }}</button>
+                        <button data-on-click="filterPCs" data-on-click-args='["{{ g_name }}"]' id="filter-btn-{{ g_name }}" class="px-3 py-1.5 rounded-md font-bold transition-all text-neutral-400 hover:text-neutral-200 filter-btn uppercase tracking-wider">{{ g.nama }}</button>
                         {% endfor %}
                     </div>
 
@@ -53,7 +53,7 @@
                     </div>
 
                     <!-- Refresh Button -->
-                    <button onclick="fetchPCStatus()" id="btn-refresh" 
+                    <button data-on-click="fetchPCStatus" data-on-click-args='[]' id="btn-refresh" 
                         class="p-2 bg-[#111] border border-neutral-800 hover:border-neutral-500 text-neutral-400 hover:text-neutral-200 rounded-lg transition-colors flex items-center justify-center gap-1 text-xs font-bold">
                         <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89"></path>

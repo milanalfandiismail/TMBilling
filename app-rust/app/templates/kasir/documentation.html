@@ -274,11 +274,11 @@
                 <span>⬅️</span> Kembali ke Dashboard
             </a>
             {% if session.get('kasir_role') == 'admin' %}
-            <button onclick="Tutorials.exportTutorialsToJson()"
+            <button data-on-click="Tutorials.exportTutorialsToJson" data-on-click-args='[]'
                 class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded-lg transition-all shrink-0 flex items-center gap-2 border border-[#262626] shadow">
                 <span>📥</span> Ekspor ke JSON
             </button>
-            <button onclick="Tutorials.openTutorialModal()"
+            <button data-on-click="Tutorials.openTutorialModal" data-on-click-args='[]'
                 class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded-lg transition-all shrink-0 flex items-center gap-2 shadow">
                 <span>➕</span> Tambah Panduan Baru
             </button>
@@ -312,7 +312,7 @@
             <h3 id="modal-tutorial-title-text" class="text-xs lg:max-xl:text-base xl:text-[20px] font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-2">
                 <span>📝</span> Editor Panduan Sistem
             </h3>
-            <button onclick="Tutorials.closeTutorialModal()" class="text-neutral-400 hover:text-white p-1 rounded transition-colors text-xs lg:max-xl:text-xs xl:text-base">
+            <button data-on-click="Tutorials.closeTutorialModal" data-on-click-args='[]' class="text-neutral-400 hover:text-white p-1 rounded transition-colors text-xs lg:max-xl:text-xs xl:text-base">
                 ✕
             </button>
         </div>
@@ -360,10 +360,10 @@
 
         <!-- Modal Footer -->
         <div class="flex items-center justify-end gap-3 px-6 py-3 border-t border-[#1c1c1c] bg-[#080808]">
-            <button onclick="Tutorials.closeTutorialModal()" class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-bold rounded transition-colors text-xs lg:max-xl:text-xs xl:text-base">
+            <button data-on-click="Tutorials.closeTutorialModal" data-on-click-args='[]' class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-bold rounded transition-colors text-xs lg:max-xl:text-xs xl:text-base">
                 Batal
             </button>
-            <button onclick="Tutorials.saveTutorial()" class="px-4 lg:max-xl:px-4.5 xl:px-5 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black font-bold rounded transition-colors shadow flex items-center gap-2 text-xs lg:max-xl:text-xs xl:text-base">
+            <button data-on-click="Tutorials.saveTutorial" data-on-click-args='[]' class="px-4 lg:max-xl:px-4.5 xl:px-5 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black font-bold rounded transition-colors shadow flex items-center gap-2 text-xs lg:max-xl:text-xs xl:text-base">
                 <span>💾</span> Simpan Panduan
             </button>
         </div>
@@ -386,11 +386,11 @@
             Apakah Anda yakin ingin mengekspor seluruh data tutorial saat ini ke file <code class="bg-[#171717] px-1.5 py-0.5 rounded text-amber-400 font-mono text-xs">seed_tutorials.json</code>?
         </p>
         <div class="flex items-center justify-end gap-3 pt-2">
-            <button type="button" onclick="Tutorials.closeConfirmExportModal()"
+            <button type="button" data-on-click="Tutorials.closeConfirmExportModal" data-on-click-args='[]'
                 class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded-lg transition-all border border-[#262626]">
                 Batal
             </button>
-            <button type="button" onclick="Tutorials.confirmExportTutorialsToJson()"
+            <button type="button" data-on-click="Tutorials.confirmExportTutorialsToJson" data-on-click-args='[]'
                 class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-amber-500 hover:bg-amber-400 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded-lg transition-all shadow">
                 Ya, Ekspor Sekarang
             </button>

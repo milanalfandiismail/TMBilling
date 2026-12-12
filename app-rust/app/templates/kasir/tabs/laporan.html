@@ -19,12 +19,12 @@
                     class="flex-1 sm:flex-initial px-2.5 py-1 lg:py-1 xl:py-1.5 2xl:py-2 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500">
                     <option value="">Semua Tanggal</option>
                 </select>
-                <button onclick="Laporan.exportPDF()"
+                <button data-on-click="Laporan.exportPDF" data-on-click-args='[]'
                     class="w-full sm:w-auto px-3 py-1 lg:py-1 xl:py-1.5 2xl:py-2 2xl:px-4 bg-rose-700 hover:bg-rose-600 text-white text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors">Export PDF</button>
-                <button onclick="Laporan.exportCSV()"
+                <button data-on-click="Laporan.exportCSV" data-on-click-args='[]'
                     class="w-full sm:w-auto px-3 py-1 lg:py-1 xl:py-1.5 2xl:py-2 2xl:px-4 bg-emerald-700 hover:bg-emerald-600 text-white text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors">Export CSV</button>
                 {% if session.get('kasir_role') == 'admin' %}
-                <button onclick="Laporan.exportPnLPDF()"
+                <button data-on-click="Laporan.exportPnLPDF" data-on-click-args='[]'
                     class="w-full sm:w-auto px-3 py-1 lg:py-1 xl:py-1.5 2xl:py-2 2xl:px-4 bg-rose-800 hover:bg-rose-700 text-white text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors">Export P&L (PDF)</button>
                 {% endif %}
             </div>

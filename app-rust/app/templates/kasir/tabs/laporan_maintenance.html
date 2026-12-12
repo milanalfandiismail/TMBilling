@@ -25,14 +25,14 @@
                     <option value="JARINGAN">JARINGAN</option>
                     <option value="LAINNYA">LAINNYA</option>
                 </select>
-                <button type="button" onclick="Maintenance.openSelectPCModal('report')" class="flex-1 sm:flex-initial px-2 py-1 lg:py-0.5 xl:py-1 2xl:py-2 2xl:px-3 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-xs 2xl:text-base text-neutral-200 hover:border-neutral-500 transition-colors flex items-center justify-between sm:justify-start gap-1.5 whitespace-nowrap">
+                <button type="button" data-on-click="Maintenance.openSelectPCModal" data-on-click-args='["report"]' class="flex-1 sm:flex-initial px-2 py-1 lg:py-0.5 xl:py-1 2xl:py-2 2xl:px-3 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-xs 2xl:text-base text-neutral-200 hover:border-neutral-500 transition-colors flex items-center justify-between sm:justify-start gap-1.5 whitespace-nowrap">
                     <span id="label-maint-report-pc">Semua PC</span>
                     <span class="text-neutral-500 text-[10px]">▼</span>
                 </button>
                 <input type="hidden" id="maint-report-pc-val" value="">
-                <button onclick="LaporanMaintenance.filter()"
+                <button data-on-click="LaporanMaintenance.filter" data-on-click-args='[]'
                     class="px-2.5 py-1 lg:py-0.5 xl:py-1 2xl:py-2 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-xs 2xl:text-base font-bold rounded transition-colors flex items-center justify-center">Cari</button>
-                <button onclick="LaporanMaintenance.exportReport()"
+                <button data-on-click="LaporanMaintenance.exportReport" data-on-click-args='[]'
                     class="px-2.5 py-1 lg:py-0.5 xl:py-1 2xl:py-2 2xl:px-4 bg-[#141414] hover:bg-[#202020] border border-[#262626] text-neutral-200 text-xs xl:text-xs 2xl:text-base font-bold rounded transition-colors flex items-center gap-1">
                     <span>📥</span> Ekspor CSV
                 </button>
@@ -113,11 +113,11 @@
                 <div id="maint-report-pagination" class="hidden flex flex-col sm:flex-row items-center justify-between gap-1.5 pt-1 border-t border-[#1c1c1c] text-xs lg:text-[10px] xl:text-[11px] 2xl:text-sm text-neutral-400">
                     <span id="maint-report-page-info">Menampilkan data...</span>
                     <div class="flex items-center gap-1.5">
-                        <button id="maint-report-prev-btn" onclick="LaporanMaintenance.prevPage()" disabled
+                        <button id="maint-report-prev-btn" data-on-click="LaporanMaintenance.prevPage" data-on-click-args='[]' disabled
                             class="px-2 py-0.5 lg:px-2 lg:py-0.5 xl:px-2.5 xl:py-1 2xl:px-4 2xl:py-2 bg-[#121212] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1c1c1c] border border-[#1f1f1f] text-neutral-200 text-xs lg:text-[9px] xl:text-[10px] 2xl:text-sm font-bold rounded transition-colors">
                             &larr; Sebelumnya
                         </button>
-                        <button id="maint-report-next-btn" onclick="LaporanMaintenance.nextPage()" disabled
+                        <button id="maint-report-next-btn" data-on-click="LaporanMaintenance.nextPage" data-on-click-args='[]' disabled
                             class="px-2 py-0.5 lg:px-2 lg:py-0.5 xl:px-2.5 xl:py-1 2xl:px-4 2xl:py-2 bg-[#121212] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1c1c1c] border border-[#1f1f1f] text-neutral-200 text-xs lg:text-[9px] xl:text-[10px] 2xl:text-sm font-bold rounded transition-colors">
                             Berikutnya &rarr;
                         </button>
@@ -141,7 +141,7 @@
                         <p class="text-[10px] lg:text-xs text-neutral-500">Rincian lengkap tiket servis dan tindakan perbaikan</p>
                     </div>
                 </div>
-                <button onclick="LaporanMaintenance.closeDetailModal()" class="w-8 h-8 rounded-lg bg-[#1a1a1a] hover:bg-[#262626] border border-[#2e2e2e] text-neutral-400 hover:text-white flex items-center justify-center text-lg font-bold transition-colors">
+                <button data-on-click="LaporanMaintenance.closeDetailModal" data-on-click-args='[]' class="w-8 h-8 rounded-lg bg-[#1a1a1a] hover:bg-[#262626] border border-[#2e2e2e] text-neutral-400 hover:text-white flex items-center justify-center text-lg font-bold transition-colors">
                     &times;
                 </button>
             </div>
@@ -208,7 +208,7 @@
 
             <!-- Footer -->
             <div class="px-5 py-3 border-t border-[#1c1c1c] bg-[#121212] flex justify-end">
-                <button onclick="LaporanMaintenance.closeDetailModal()" class="px-4 py-1.5 bg-[#1c1c1c] hover:bg-[#282828] border border-[#333] text-neutral-200 text-xs lg:text-sm font-bold rounded-lg transition-colors">
+                <button data-on-click="LaporanMaintenance.closeDetailModal" data-on-click-args='[]' class="px-4 py-1.5 bg-[#1c1c1c] hover:bg-[#282828] border border-[#333] text-neutral-200 text-xs lg:text-sm font-bold rounded-lg transition-colors">
                     Tutup
                 </button>
             </div>

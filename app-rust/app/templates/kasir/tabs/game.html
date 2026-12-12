@@ -8,14 +8,14 @@
             </div>
             <div class="flex items-center gap-2 shrink-0 remote-hide-action">
                 <div class="flex items-center gap-1">
-                    <button type="button" id="game-view-aktif" onclick="GameManagement.toggleView(false)" class="px-2.5 py-1 rounded text-[11px] 2xl:text-xs font-bold bg-neutral-100 text-black">Aktif</button>
-                    <button type="button" id="game-view-arsip" onclick="GameManagement.toggleView(true)" class="px-2.5 py-1 rounded text-[11px] 2xl:text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:bg-[#171717]">Diarsipkan</button>
+                    <button type="button" id="game-view-aktif" data-on-click="GameManagement.toggleView" data-on-click-args='[false]' class="px-2.5 py-1 rounded text-[11px] 2xl:text-xs font-bold bg-neutral-100 text-black">Aktif</button>
+                    <button type="button" id="game-view-arsip" data-on-click="GameManagement.toggleView" data-on-click-args='[true]' class="px-2.5 py-1 rounded text-[11px] 2xl:text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:bg-[#171717]">Diarsipkan</button>
                 </div>
-                <button onclick="KategoriManagement.openModal()"
+                <button data-on-click="KategoriManagement.openModal" data-on-click-args='[]'
                     class="px-2.5 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs 2xl:text-sm font-semibold rounded transition-colors flex items-center gap-1 shadow-sm">
                     <span>Kategori</span>
                 </button>
-                <button onclick="GameManagement.openAddModal()"
+                <button data-on-click="GameManagement.openAddModal" data-on-click-args='[]'
                     class="px-2.5 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-neutral-100 hover:bg-neutral-200 text-black text-xs 2xl:text-sm font-bold rounded transition-colors flex items-center gap-1 shadow-sm">
                     <svg class="w-3.5 h-3.5 2xl:w-4 2xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
@@ -56,11 +56,11 @@
 
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button id="game-btn-search" onclick="GameManagement.fetchGames()"
+                <button id="game-btn-search" data-on-click="GameManagement.fetchGames" data-on-click-args='[]'
                     class="px-2.5 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-neutral-100 hover:bg-neutral-200 text-black text-xs 2xl:text-sm font-bold rounded transition-colors shadow-sm">
                     Cari
                 </button>
-                <button id="game-btn-reset" onclick="GameManagement.resetFilters()"
+                <button id="game-btn-reset" data-on-click="GameManagement.resetFilters" data-on-click-args='[]'
                     class="px-2.5 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-[#1a1a1a] hover:bg-[#222] border border-[#262626] text-neutral-400 text-xs 2xl:text-sm font-semibold rounded transition-colors">
                     Reset
                 </button>
@@ -100,12 +100,12 @@
         <div id="game-pagination" class="flex items-center justify-between py-1.5 2xl:py-2.5 px-2.5 2xl:px-4 mt-2 2xl:mt-3 bg-[#050505] border border-[#1c1c1c] rounded text-xs 2xl:text-sm font-mono">
             <div id="game-page-info" class="text-neutral-400">Menampilkan 0 item</div>
             <div class="flex items-center gap-1.5">
-                <button id="btn-game-prev" onclick="GameManagement.prevPage()"
+                <button id="btn-game-prev" data-on-click="GameManagement.prevPage" data-on-click-args='[]'
                     class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-colors">
                     Sebelumnya
                 </button>
                 <span id="game-page-current" class="px-2 2xl:px-3 py-0.5 font-mono font-bold text-neutral-200">1 / 1</span>
-                <button id="btn-game-next" onclick="GameManagement.nextPage()"
+                <button id="btn-game-next" data-on-click="GameManagement.nextPage" data-on-click-args='[]'
                     class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-colors">
                     Selanjutnya
                 </button>
@@ -118,7 +118,7 @@
 
 <!-- Modal: Tambah/Edit Game & Aplikasi -->
 <div id="game-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden p-3 sm:p-4">
-    <div class="fixed inset-0 bg-black/90" onclick="GameManagement.closeModal()"></div>
+    <div class="fixed inset-0 bg-black/90" data-on-click="GameManagement.closeModal" data-on-click-args='[]'></div>
 
     <div class="bg-[#111] border border-[#2a2a2a] rounded-xl w-full max-w-lg relative z-10 shadow-2xl flex flex-col max-h-[90dvh]">
         <div class="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#2a2a2a] shrink-0">
@@ -126,7 +126,7 @@
                 <h3 id="game-modal-title" class="text-sm font-bold text-neutral-100 tracking-wide">Tambah Item Baru</h3>
                 <p class="text-[10px] sm:text-xs text-neutral-500 mt-0.5">Katalog game dan aplikasi untuk launcher client</p>
             </div>
-            <button type="button" onclick="GameManagement.closeModal()" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none" title="Tutup">&times;</button>
+            <button type="button" data-on-click="GameManagement.closeModal" data-on-click-args='[]' class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none" title="Tutup">&times;</button>
         </div>
 
         <form id="game-form" onsubmit="GameManagement.handleSubmit(event)" class="px-4 sm:px-6 py-4 space-y-4 overflow-y-auto">
@@ -167,8 +167,8 @@
                 <div>
                     <label for="form-game-path" class="block text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1">Launcher Path</label>
                     <div class="flex items-center gap-2">
-                        <input type="text" id="form-game-path" readonly onclick="GameManagement.browseLauncherPath()" placeholder="Klik browse untuk pilih file..." class="flex-1 min-w-0 px-3 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs sm:text-sm text-neutral-200 font-mono placeholder:text-neutral-500 cursor-pointer focus:outline-none focus:border-neutral-400 transition-colors">
-                        <button type="button" id="btn-browse-game-path" onclick="GameManagement.browseLauncherPath()" title="Pilih file dari komputer" class="shrink-0 px-3 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors">
+                        <input type="text" id="form-game-path" readonly data-on-click="GameManagement.browseLauncherPath" data-on-click-args='[]' placeholder="Klik browse untuk pilih file..." class="flex-1 min-w-0 px-3 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs sm:text-sm text-neutral-200 font-mono placeholder:text-neutral-500 cursor-pointer focus:outline-none focus:border-neutral-400 transition-colors">
+                        <button type="button" id="btn-browse-game-path" data-on-click="GameManagement.browseLauncherPath" data-on-click-args='[]' title="Pilih file dari komputer" class="shrink-0 px-3 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
                         </button>
                     </div>
@@ -201,9 +201,9 @@
                     <div class="flex-1 w-full space-y-2">
                         <p class="text-[10px] text-neutral-500">Geser gambar untuk mengatur posisi cover.</p>
                         <div class="flex flex-wrap gap-1.5">
-                            <button type="button" onclick="document.getElementById('form-game-icon').click()" class="px-2.5 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold rounded transition-colors">Pilih Gambar</button>
-                            <button type="button" id="btn-preview-game-modal" onclick="GameManagement.previewFromModal()" class="hidden px-2.5 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#2a2a2a] text-neutral-200 text-xs font-bold rounded transition-colors">Preview</button>
-                            <button type="button" id="btn-reset-image" onclick="GameManagement.clearImageState()" class="hidden px-2.5 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#2a2a2a] text-red-400 text-xs font-bold rounded transition-colors">Hapus</button>
+                            <button type="button" data-on-click="DOM.click" data-on-click-args='["form-game-icon"]' class="px-2.5 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold rounded transition-colors">Pilih Gambar</button>
+                            <button type="button" id="btn-preview-game-modal" data-on-click="GameManagement.previewFromModal" data-on-click-args='[]' class="hidden px-2.5 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#2a2a2a] text-neutral-200 text-xs font-bold rounded transition-colors">Preview</button>
+                            <button type="button" id="btn-reset-image" data-on-click="GameManagement.clearImageState" data-on-click-args='[]' class="hidden px-2.5 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#2a2a2a] text-red-400 text-xs font-bold rounded transition-colors">Hapus</button>
                         </div>
                         <div class="space-y-1" id="zoom-control-container">
                             <div class="flex justify-between items-center text-[10px] text-neutral-400 font-bold uppercase tracking-wider">
@@ -217,7 +217,7 @@
             </div>
 
             <div class="flex gap-2 justify-end pt-4 border-t border-[#2a2a2a]">
-                <button type="button" onclick="GameManagement.closeModal()" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs sm:text-sm font-bold rounded-lg transition-colors">Batal</button>
+                <button type="button" data-on-click="GameManagement.closeModal" data-on-click-args='[]' class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs sm:text-sm font-bold rounded-lg transition-colors">Batal</button>
                 <button type="submit" id="btn-save-game" class="px-5 py-2.5 bg-neutral-100 hover:bg-white text-black text-xs sm:text-sm font-bold rounded-lg transition-colors">Simpan</button>
             </div>
         </form>
@@ -226,12 +226,12 @@
 
 <!-- Modal: Kelola Kategori -->
 <div id="kategori-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden p-3 sm:p-4">
-    <div class="fixed inset-0 bg-black/90" onclick="KategoriManagement.closeModal()"></div>
+    <div class="fixed inset-0 bg-black/90" data-on-click="KategoriManagement.closeModal" data-on-click-args='[]'></div>
     
     <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded w-full max-w-md relative z-10 overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
         <div class="px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-[#1c1c1c] flex items-center justify-between shrink-0">
             <h3 class="text-xs sm:text-sm font-bold text-neutral-200 uppercase tracking-wider">Kelola Kategori Master</h3>
-            <button onclick="KategoriManagement.closeModal()" class="text-neutral-500 hover:text-neutral-300 transition-colors p-1" title="Tutup (Esc)">
+            <button data-on-click="KategoriManagement.closeModal" data-on-click-args='[]' class="text-neutral-500 hover:text-neutral-300 transition-colors p-1" title="Tutup (Esc)">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
@@ -264,8 +264,8 @@
 </div>
 
 <!-- ===== MODAL: LIGHTBOX PREVIEW GAME / APLIKASI ===== -->
-<div id="game-lightbox-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/95 hidden" onclick="GameManagement.closeLightbox()">
-    <div class="relative max-w-4xl w-full bg-[#0c0c0c] border border-[#1c1c1c] rounded overflow-hidden shadow-2xl flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+<div id="game-lightbox-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/95 hidden" data-on-click="GameManagement.closeLightbox" data-on-click-args='[]'>
+    <div class="relative max-w-4xl w-full bg-[#0c0c0c] border border-[#1c1c1c] rounded overflow-hidden shadow-2xl flex flex-col max-h-[90vh]" data-on-click="event.stopPropagation" data-on-click-args='[]'>
         <!-- Header -->
         <div class="p-4 border-b border-[#1c1c1c] flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -274,7 +274,7 @@
             </div>
             <div class="flex items-center gap-3">
                 <span id="game-lightbox-kategori" class="text-xs lg:text-sm text-neutral-400 font-mono"></span>
-                <button onclick="GameManagement.closeLightbox()" class="w-8 h-8 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-400 hover:text-white transition-colors flex items-center justify-center" title="Tutup (Esc)">
+                <button data-on-click="GameManagement.closeLightbox" data-on-click-args='[]' class="w-8 h-8 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-400 hover:text-white transition-colors flex items-center justify-center" title="Tutup (Esc)">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
