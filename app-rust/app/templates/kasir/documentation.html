@@ -400,7 +400,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
+<script nonce="{{ csp_nonce }}">
     window.IS_DOCUMENTATION_PAGE = true;
     document.addEventListener("DOMContentLoaded", async () => {
         // Initialize App.user mock

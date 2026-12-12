@@ -351,11 +351,12 @@
 
     {% block content %}{% endblock %}
 
-    <script>
+    <script nonce="{{ csp_nonce }}">
         window.APP_VERSION = "{{ version }}";
     </script>
 
     <!-- ===== SCRIPTS ===== -->
+    <script defer src="{{ url_for('static', filename='js/kasir/core/delegation.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/core/api.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/core/utils.js') }}?v={{ v_cache }}"></script>
     <script defer src="{{ url_for('static', filename='js/kasir/core/skeleton.js') }}?v={{ v_cache }}"></script>

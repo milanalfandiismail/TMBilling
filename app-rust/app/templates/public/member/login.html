@@ -100,7 +100,7 @@
     </div>
 
     <script src="{{ url_for('static', filename='js/member/toast.js') }}?v={{ v_cache }}"></script>
-    <script>
+    <script nonce="{{ csp_nonce }}">
         async function submitLogin(e) {
             e.preventDefault();
             const btn = document.getElementById('btn-login');

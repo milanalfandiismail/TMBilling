@@ -76,7 +76,7 @@
     {% include 'public/components/_footer.html' %}
 
     <!-- Script Inline untuk Warna Grup Dinamis -->
-    <script>
+    <script nonce="{{ csp_nonce }}">
         function applyGroupStyles() {
             document.querySelectorAll('.group-card').forEach(card => {
                 const warna = card.getAttribute('data-warna') || '#888888';

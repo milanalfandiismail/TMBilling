@@ -42,9 +42,35 @@ fn gagal_page(pesan: &str) -> Response {
         .into_response()
 }
 
-pub(crate) fn halaman(nama: &str, ctx: Value, csrf: &str) -> Response {
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn halaman_memasang_header_csp_ber_nonce() {
+        let ctx = json!({"version": "x", "v_cache": "1"});
+        let res = halaman("kasir/login.html", ctx, "tok");
+        assert_eq!(res.status(), axum::http::StatusCode::OK);
+        let h = res.headers();
+        let csp = h
+            .get("content-security-policy-report-only")
+            .or_else(|| h.get("content-security-policy"))
+            .expect("header CSP");
+        assert!(csp.to_str().unwrap().contains("'nonce-"));
+    }
+}
+
+pub(crate) fn halaman(nama: &str, mut ctx: Value, csrf: &str) -> Response {
+    let nonce = crate::middleware::security::nonce();
+    if let Some(peta) = ctx.as_object_mut() {
+        peta.insert("csp_nonce".to_string(), json!(nonce));
+    }
     match templates::render_with(nama, minijinja::Value::from_serialize(&ctx), csrf) {
-        Ok(html) => Html(html).into_response(),
+        Ok(html) => {
+            let mut res = Html(html).into_response();
+            crate::middleware::security::pasang_csp(res.headers_mut(), &nonce);
+            res
+        }
         Err(e) => gagal_page(&format!("Render gagal: {e}")),
     }
 }

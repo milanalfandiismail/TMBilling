@@ -7,6 +7,7 @@ use crate::routes::auth::auth_kasir;
 use crate::routes::backup::backup_routes;
 use crate::routes::blackout::blackout_routes;
 use crate::routes::client::client_routes;
+use crate::routes::csp;
 use crate::routes::dashboard::dashboard_routes;
 use crate::routes::game::{game_public_routes, game_routes};
 use crate::routes::grup::grup_routes;
@@ -69,6 +70,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .layer(axum::middleware::from_fn_with_state(state.clone(), whitelist::guard));
 
     Router::new()
+        .route("/api/v1/csp-report", post(csp::report))
         .route("/api/health", get(health::health))
         .route("/api/v1/public/health", get(health::health))
         .merge(app_routes::client_api_routes())

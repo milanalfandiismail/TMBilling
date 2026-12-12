@@ -259,7 +259,7 @@
         {{ specs_catalog_json|safe|replace("</script", "<\\/script") }}
     </script>
 
-    <script>
+    <script nonce="{{ csp_nonce }}">
         let specsCatalog = {};
         try {
             const rawData = document.getElementById('specs-catalog-data');

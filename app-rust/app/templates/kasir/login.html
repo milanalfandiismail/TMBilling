@@ -53,7 +53,7 @@
         <p class="text-center text-neutral-600 text-[10px] mt-6 font-mono tracking-wider">TMBilling {{ version }}</p>
     </div>
 
-    <script>
+    <script nonce="{{ csp_nonce }}">
         async function doLogin(e) {
             e.preventDefault();
             const btn = document.getElementById('btn-login');
