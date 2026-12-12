@@ -274,13 +274,15 @@ pub async fn history(
         let pages = ((total + per_page - 1) / per_page).max(1);
         let page = page_req.min(pages);
         type PortalSesiRow = (Option<String>, String, Option<String>, String, i64);
-        let rows: Vec<PortalSesiRow> = sqlx::query_as(
+        let sql_portal = format!(
             "SELECT p.kode, s.mulai_pada, s.selesai_pada, s.status,
-                    CAST(MAX(0, CAST((julianday(COALESCE(s.selesai_pada, datetime('now'))) - julianday(COALESCE(s.waktu_mulai_sesi, s.mulai_pada))) * 1440 AS INTEGER) - COALESCE(s.menit_pause_total,0)) AS INTEGER)
+                    CAST({} AS INTEGER)
              FROM sesi s LEFT JOIN pc p ON p.id = s.pc_id
              WHERE s.member_id = ? AND (? = '' OR LOWER(COALESCE(p.kode,'')) LIKE ?)
              ORDER BY s.mulai_pada DESC LIMIT ? OFFSET ?",
-        )
+            crate::repositories::sql_fragments::MENIT_TERPAKAI_SQL
+        );
+        let rows: Vec<PortalSesiRow> = sqlx::query_as(&sql_portal)
         .bind(mid)
         .bind(&search)
         .bind(&like_pat)

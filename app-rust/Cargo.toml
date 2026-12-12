@@ -140,6 +140,14 @@ path = "tests/contract/mikrotik_test.rs"
 name = "db_migration_test"
 path = "tests/contract/db_migration_test.rs"
 
+[[test]]
+name = "billing_edge_test"
+path = "tests/contract/billing_edge_test.rs"
+
+[[test]]
+name = "db_purge_test"
+path = "tests/contract/db_purge_test.rs"
+
 [profile.release]
 opt-level = 3
 lto = true

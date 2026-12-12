@@ -27,7 +27,6 @@ pub struct Sesi {
     pub waktu_mulai_sesi: Option<String>,
     pub waktu_tersimpan_awal: i64,
     pub last_sync: Option<String>,
-    pub menit_pause_total: i64,
     pub sisa_menit_saat_mati: i64,
     pub is_blackout_suspect: bool,
     pub is_blackout_resolved: bool,
@@ -53,88 +52,39 @@ pub struct Sesi {
 }
 
 impl Sesi {
-    fn awal(&self) -> Option<NaiveDateTime> {
-        if self.tipe == "member" {
-            self.waktu_mulai_sesi.as_deref().and_then(parse_dt)
-        } else {
-            self.mulai_pada.as_deref().and_then(parse_dt)
-        }
-    }
-
-    fn modal(&self) -> i64 {
-        if self.tipe == "member" {
-            self.waktu_tersimpan_awal
-        } else {
-            self.durasi_beli_menit
+    /// Basis tunggal hitungan; semua method di bawah meneruskan ke
+    /// `services::sesi::sisa` supaya dashboard, model, dan portal identik.
+    pub fn basis_sisa(&self) -> crate::services::sesi::sisa::BasisSisa<'_> {
+        crate::services::sesi::sisa::BasisSisa {
+            tipe: &self.tipe,
+            mulai_pada: self.mulai_pada.as_deref(),
+            selesai_pada: self.selesai_pada.as_deref(),
+            waktu_mulai_sesi: self.waktu_mulai_sesi.as_deref(),
+            durasi_beli_menit: self.durasi_beli_menit,
+            waktu_tersimpan_awal: self.waktu_tersimpan_awal,
+            member_waktu_tersimpan: self.member_waktu_tersimpan,
         }
     }
 
     /// Sisa menit pada titik waktu tertentu (dipakai audit blackout).
     pub fn hitung_sisa_pada(&self, acuan: NaiveDateTime) -> i64 {
-        let Some(awal) = self.awal() else { return 0 };
-        let terpakai = (acuan - awal).num_seconds() / 60;
-        ((self.modal() + self.menit_pause_total) - terpakai).max(0)
+        crate::services::sesi::sisa::hitung_sisa_pada(&self.basis_sisa(), acuan)
     }
 
-    /// Total menit terpakai efektif (dikurangi pause blackout).
+    /// Total menit terpakai efektif sampai `selesai_pada` atau sekarang.
     pub fn menit_terpakai(&self, now: NaiveDateTime) -> i64 {
-        let pause = self.menit_pause_total;
-        let awal = if self.tipe == "guest" {
-            self.mulai_pada.as_deref().and_then(parse_dt)
-        } else {
-            self.waktu_mulai_sesi.as_deref().and_then(parse_dt)
-        };
-        let Some(awal) = awal else { return 0 };
-        let akhir = self
-            .selesai_pada
-            .as_deref()
-            .and_then(parse_dt)
-            .unwrap_or(now);
-        let raw = ((akhir - awal).num_seconds() / 60).max(0);
-        (raw - pause).max(0)
+        crate::services::sesi::sisa::menit_terpakai(&self.basis_sisa(), now)
     }
 
     /// Sisa menit real-time; untuk member/kasir jatuh ke saldo bila belum mulai.
     pub fn sisa_menit(&self, now: NaiveDateTime) -> i64 {
-        let pause = self.menit_pause_total;
-        match self.tipe.as_str() {
-            "guest" => (self.durasi_beli_menit - self.menit_terpakai(now)).max(0),
-            _ => {
-                if let Some(awal) = self.waktu_mulai_sesi.as_deref().and_then(parse_dt) {
-                    if self.waktu_tersimpan_awal > 0 {
-                        let akhir = self
-                            .selesai_pada
-                            .as_deref()
-                            .and_then(parse_dt)
-                            .unwrap_or(now);
-                        let terpakai = ((akhir - awal).num_seconds() / 60).max(0) - pause;
-                        return (self.waktu_tersimpan_awal - terpakai).max(0);
-                    }
-                }
-                self.member_waktu_tersimpan.unwrap_or(0)
-            }
-        }
+        crate::services::sesi::sisa::sisa_menit(&self.basis_sisa(), now)
     }
 
     /// Sisa detik eksak. Klien memakai ini supaya tampilan menit tidak
     /// kehilangan satu menit karena pembulatan ke bawah.
     pub fn sisa_detik(&self, now: NaiveDateTime) -> i64 {
-        let pause = self.menit_pause_total * 60;
-        let Some(awal) = self.awal() else {
-            return self.member_waktu_tersimpan.unwrap_or(0) * 60;
-        };
-        let akhir = self
-            .selesai_pada
-            .as_deref()
-            .and_then(parse_dt)
-            .unwrap_or(now);
-        let terpakai = ((akhir - awal).num_seconds() - pause).max(0);
-        let dasar = match self.tipe.as_str() {
-            "guest" => self.durasi_beli_menit * 60,
-            _ if self.waktu_tersimpan_awal > 0 => self.waktu_tersimpan_awal * 60,
-            _ => self.member_waktu_tersimpan.unwrap_or(0) * 60,
-        };
-        (dasar - terpakai).max(0)
+        crate::services::sesi::sisa::sisa_detik(&self.basis_sisa(), now)
     }
 
     /// Nama pemakai untuk tampilan dashboard.
@@ -176,7 +126,6 @@ impl Sesi {
             "status": self.status,
             "waktu_mulai_sesi": fmt(&self.waktu_mulai_sesi),
             "waktu_tersimpan_awal": self.waktu_tersimpan_awal,
-            "menit_pause_total": self.menit_pause_total,
             "is_admin": self.is_admin,
             "is_afk": self.is_afk,
             "afk_sejak": fmt(&self.afk_sejak),

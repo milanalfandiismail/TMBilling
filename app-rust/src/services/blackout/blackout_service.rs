@@ -252,9 +252,9 @@ async fn buka_ulang_guest(
     let baru: i64 = sqlx::query_scalar(
         "INSERT INTO sesi (tipe, pc_id, paket_id, nama_guest, token_sesi, mulai_pada, \
          durasi_beli_menit, total_bayar, status, is_admin, waktu_mulai_sesi, \
-         waktu_tersimpan_awal, sesi_asal_id, menit_pause_total, sisa_menit_saat_mati, \
+         waktu_tersimpan_awal, sesi_asal_id, sisa_menit_saat_mati, \
          is_blackout_suspect, is_blackout_resolved, is_afk) \
-         VALUES ('guest', ?, ?, ?, ?, ?, ?, ?, 'aktif', 0, ?, ?, ?, 0, 0, 0, 0, 0) RETURNING id",
+         VALUES ('guest', ?, ?, ?, ?, ?, ?, ?, 'aktif', 0, ?, ?, ?, 0, 0, 0, 0) RETURNING id",
     )
     .bind(pc_id)
     .bind(sesi.paket_id)

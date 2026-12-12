@@ -9,6 +9,7 @@ pub mod paket;
 pub mod pc;
 pub mod sesi;
 pub mod settings;
+pub mod sql_fragments;
 pub mod shift;
 pub mod tournament;
 pub mod transaksi;

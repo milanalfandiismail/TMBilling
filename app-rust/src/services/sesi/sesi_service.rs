@@ -46,9 +46,9 @@ pub(super) async fn insert_sesi(tx: &mut Transaction<'_, Sqlite>, b: SesiBaru<'_
     sqlx::query(
         "INSERT INTO sesi (tipe, member_id, user_id, pc_id, paket_id, nama_guest, token_sesi, \
          mulai_pada, durasi_beli_menit, total_bayar, status, is_admin, waktu_mulai_sesi, \
-         waktu_tersimpan_awal, sesi_asal_id, menit_pause_total, sisa_menit_saat_mati, \
+         waktu_tersimpan_awal, sesi_asal_id, sisa_menit_saat_mati, \
          is_blackout_suspect, is_blackout_resolved, is_afk) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'aktif', 0, ?, ?, ?, 0, 0, 0, 0, 0)",
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'aktif', 0, ?, ?, ?, 0, 0, 0, 0)",
     )
     .bind(b.tipe)
     .bind(b.member_id)

@@ -294,10 +294,11 @@ pub async fn member_dashboard(
     };
     let halaman_ini = q.get("tx_page").and_then(|v| v.parse::<i64>().ok()).unwrap_or(1).max(1);
     let sesi_page_req = q.get("sesi_page").and_then(|v| v.parse::<i64>().ok()).unwrap_or(1).max(1);
-    let total_menit: i64 = sqlx::query_scalar(
-        "SELECT COALESCE(SUM(MAX(0, CAST((julianday(COALESCE(selesai_pada, datetime('now'))) - julianday(COALESCE(waktu_mulai_sesi, mulai_pada))) * 1440 AS INTEGER) - COALESCE(menit_pause_total,0))),0)
-         FROM sesi WHERE member_id = ?",
-    )
+    let sql_total_menit = format!(
+        "SELECT COALESCE(SUM({}),0) FROM sesi s WHERE s.member_id = ?",
+        crate::repositories::sql_fragments::MENIT_TERPAKAI_SQL
+    );
+    let total_menit: i64 = sqlx::query_scalar(&sql_total_menit)
     .bind(mid)
     .fetch_one(&st.pool)
     .await
@@ -317,12 +318,14 @@ pub async fn member_dashboard(
     let sesi_pages = ((total_sesi + 9) / 10).max(1);
     let sesi_page = sesi_page_req.min(sesi_pages);
     type MemberSesiRow = (Option<String>, String, Option<String>, String, i64);
-    let sesi: Vec<MemberSesiRow> = sqlx::query_as(
+    let sql_sesi_member = format!(
         "SELECT p.kode, s.mulai_pada, s.selesai_pada, s.status,
-                CAST(MAX(0, CAST((julianday(COALESCE(s.selesai_pada, datetime('now'))) - julianday(COALESCE(s.waktu_mulai_sesi, s.mulai_pada))) * 1440 AS INTEGER) - COALESCE(s.menit_pause_total,0)) AS INTEGER)
+                CAST({} AS INTEGER)
          FROM sesi s LEFT JOIN pc p ON p.id = s.pc_id
          WHERE s.member_id = ? ORDER BY s.mulai_pada DESC LIMIT 10 OFFSET ?",
-    )
+        crate::repositories::sql_fragments::MENIT_TERPAKAI_SQL
+    );
+    let sesi: Vec<MemberSesiRow> = sqlx::query_as(&sql_sesi_member)
     .bind(mid)
     .bind((sesi_page - 1) * 10)
     .fetch_all(&st.pool)

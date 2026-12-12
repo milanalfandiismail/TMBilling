@@ -108,6 +108,7 @@ type SesiMapRow = (
     Option<bool>,
     Option<String>,
     Option<i64>,
+    Option<String>,
     Option<i64>,
 );
 
@@ -117,18 +118,38 @@ pub async fn sesi_map(
     let rows: Vec<SesiMapRow> = sqlx::query_as(
         "SELECT s.pc_id, s.id, s.tipe, s.nama_guest, COALESCE(NULLIF(TRIM(m.nama_lengkap), ''), m.username), \
          s.waktu_tersimpan_awal, s.is_afk, s.mulai_pada, s.durasi_beli_menit, \
-         CASE \
-           WHEN s.tipe = 'guest' THEN MAX(0, s.durasi_beli_menit - CAST((julianday('now') - julianday(s.mulai_pada)) * 1440 AS INTEGER)) \
-           WHEN s.waktu_tersimpan_awal > 0 THEN MAX(0, s.waktu_tersimpan_awal - CAST((julianday('now') - julianday(COALESCE(s.waktu_mulai_sesi, s.mulai_pada))) * 1440 AS INTEGER)) \
-           ELSE MAX(0, COALESCE(s.durasi_beli_menit, 0) - CAST((julianday('now') - julianday(s.mulai_pada)) * 1440 AS INTEGER)) \
-         END \
+         s.waktu_mulai_sesi, COALESCE(m.waktu_tersimpan, 0) \
          FROM sesi s LEFT JOIN member m ON m.id = s.member_id \
          WHERE s.status = 'aktif' AND s.pc_id IS NOT NULL ORDER BY s.id DESC",
     )
     .fetch_all(pool)
     .await?;
     let mut map = std::collections::HashMap::new();
-    for (pc_id, id, tipe, nama_guest, nama_member, waktu_awal, is_afk, mulai_pada, durasi_beli_menit, sisa_menit) in rows {
+    let now = crate::utils::time::now_db();
+    for (
+        pc_id,
+        id,
+        tipe,
+        nama_guest,
+        nama_member,
+        waktu_awal,
+        is_afk,
+        mulai_pada,
+        durasi_beli_menit,
+        waktu_mulai_sesi,
+        member_waktu_tersimpan,
+    ) in rows
+    {
+        let basis = crate::services::sesi::sisa::BasisSisa {
+            tipe: tipe.as_deref().unwrap_or(""),
+            mulai_pada: mulai_pada.as_deref(),
+            selesai_pada: None,
+            waktu_mulai_sesi: waktu_mulai_sesi.as_deref(),
+            durasi_beli_menit: durasi_beli_menit.unwrap_or(0),
+            waktu_tersimpan_awal: waktu_awal.unwrap_or(0),
+            member_waktu_tersimpan,
+        };
+        let sisa = crate::services::sesi::sisa::sisa_menit(&basis, now);
         map.entry(pc_id).or_insert(SesiRingkas {
             id,
             tipe,
@@ -138,7 +159,7 @@ pub async fn sesi_map(
             is_afk,
             mulai_pada,
             durasi_beli_menit,
-            sisa_menit,
+            sisa_menit: Some(sisa),
         });
     }
     Ok(map)
