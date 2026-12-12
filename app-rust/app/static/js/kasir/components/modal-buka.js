@@ -44,8 +44,8 @@ const BukaModal = {
 
         const titleText = this.isBatch ? `Buka Sesi Bersama (${this.pcList.length} PC)` : 'Buka Sesi Billing';
         const subTitleText = this.isBatch 
-            ? `${this.pcList.length} PC Terpilih &middot; ${this.pcGrup ? this.pcGrup.toUpperCase() : 'MULTI ZONA'}`
-            : `${this.pcKode} &middot; ${this.pcGrup ? this.pcGrup.toUpperCase() : 'STANDAR'}`;
+            ? `${this.pcList.length} PC Terpilih &middot; ${this.pcGrup ? Utils.escapeHtml(this.pcGrup.toUpperCase()) : 'MULTI ZONA'}`
+            : `${Utils.escapeHtml(this.pcKode)} &middot; ${this.pcGrup ? Utils.escapeHtml(this.pcGrup.toUpperCase()) : 'STANDAR'}`;
 
         const defaultGuestName = this.isBatch ? 'Squad' : `Guest${String(Math.floor(Math.random() * 9000) + 1000)}`;
 
@@ -53,12 +53,12 @@ const BukaModal = {
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider">Target ${this.pcList.length} Unit PC</span>
-                    <span class="text-[10px] text-indigo-400 font-mono font-bold">${this.pcGrup ? this.pcGrup.toUpperCase() : 'MULTI ZONA'}</span>
+                    <span class="text-[10px] text-indigo-400 font-mono font-bold">${this.pcGrup ? Utils.escapeHtml(this.pcGrup.toUpperCase()) : 'MULTI ZONA'}</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5 max-h-[85px] overflow-y-auto pr-1 scrollbar-thin">
                     ${this.pcList.map(p => `
                         <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#222] border border-[#333] text-neutral-200">
-                            ${p.kode}
+                            ${Utils.escapeHtml(p.kode)}
                         </span>
                     `).join('')}
                 </div>
@@ -67,9 +67,9 @@ const BukaModal = {
             <div>
                 <div class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider">Target PC &amp; Zona</div>
                 <div class="font-bold text-xs lg:text-base text-neutral-200 mt-1 font-mono flex items-center gap-2">
-                    <span class="text-neutral-100">${this.pcKode}</span>
+                    <span class="text-neutral-100">${Utils.escapeHtml(this.pcKode)}</span>
                     <span class="text-neutral-500">&bull;</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] lg:text-xs bg-[#222] border border-[#333] text-neutral-300 uppercase">${this.pcGrup ? this.pcGrup.toUpperCase() : 'STANDAR'}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] lg:text-xs bg-[#222] border border-[#333] text-neutral-300 uppercase">${this.pcGrup ? Utils.escapeHtml(this.pcGrup.toUpperCase()) : 'STANDAR'}</span>
                 </div>
             </div>
         `;
@@ -125,7 +125,7 @@ const BukaModal = {
                                 <label for="buka-metode-pembayaran" class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider block mb-1.5">Metode Pembayaran</label>
                                 <select id="buka-metode-pembayaran" 
                                     class="w-full px-3 py-2 bg-[#050505] border border-[#2a2a2a] rounded text-xs lg:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 font-bold transition-all">
-                                    ${paymentMethods.map(m => `<option value="${m}">${m}</option>`).join('')}
+                                    ${paymentMethods.map(m => `<option value="${Utils.escapeHtml(m)}">${Utils.escapeHtml(m)}</option>`).join('')}
                                 </select>
                             </div>
                         </div>

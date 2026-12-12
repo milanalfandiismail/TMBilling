@@ -143,7 +143,13 @@ pub async fn guard(State(state): State<Arc<AppState>>, mut req: Request, next: N
                     Some(mut s) => {
                         s.ipwh = true;
                         s.ipwhv = ip_whitelist::token_version(&state).await;
-                        return redirect(&path, &[auth::session_cookie(&state.cfg, &s)]);
+                        return redirect(
+                            &path,
+                            &[
+                                auth::session_cookie(&state.cfg, &s),
+                                auth::ip_wh_cookie(&state.cfg, s.ipwhv),
+                            ],
+                        );
                     }
                     None => {
                         let session = SessionData {
@@ -155,7 +161,13 @@ pub async fn guard(State(state): State<Arc<AppState>>, mut req: Request, next: N
                             ipwh: true,
                             ipwhv: ip_whitelist::token_version(&state).await,
                         };
-                        return redirect(&path, &[auth::session_cookie(&state.cfg, &session)]);
+                        return redirect(
+                            &path,
+                            &[
+                                auth::session_cookie(&state.cfg, &session),
+                                auth::ip_wh_cookie(&state.cfg, session.ipwhv),
+                            ],
+                        );
                     }
                 }
             }
@@ -177,11 +189,13 @@ pub async fn guard(State(state): State<Arc<AppState>>, mut req: Request, next: N
                     }
                 }
             }
-            if ip_whitelist::is_session_token_valid(
+            let token_valid = ip_whitelist::is_session_token_valid(
                 s.ipwh,
                 s.ipwhv,
                 ip_whitelist::token_version(&state).await,
-            ) {
+            ) && crate::utils::http::cookie(&headers, auth::IPWH_COOKIE)
+                .is_some_and(|raw| auth::ip_wh_valid(&state.cfg, &raw, s.ipwhv));
+            if token_valid {
                 return next.run(req).await;
             }
         }

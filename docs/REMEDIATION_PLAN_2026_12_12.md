@@ -188,6 +188,8 @@ Langkah:
 
 **Status 2026-12-12 (lanjutan 2)**: (8) audit `innerHTML` tahap 3: `menu/menu_crud.js` hanya spinner statis; `menu/stock_log.js`, `member/member_refill.js`, `catatan/index.js` sudah meng-escape seluruh field data (sisa `note.updated_at` = timestamp server); `owner/analytics.js` memakai `esc()` untuk label dan `gridTable` kini meng-escape kolom teks. Modul lain belum disentuh — audit belum menyeluruh. (5) CSP tetap Report-Only. Backlog `ipwh_t` **tidak dieksekusi**: format cookie (TTL + versi token terpisah) belum diputuskan pemilik.
 
+**Status 2026-12-12 (lanjutan 3)**: (8) audit `innerHTML` tahap 4: `kasir/components/modal-buka.js` (`pcKode`, `pcGrup`, `p.kode`, metode pembayaran) dan `public/tv_static_render.js` (`pc.kode`, `item.nama`, `item.gambar_path`) di-escape, `node --check` lolos. (5) inventaris CSP: **839 handler inline di 107 file** (teratas `kasir/tabs/settings.html` 74, `dashboard/detail_modal/modal_core.js` 44, `kasir/tabs/menu.html` 37) — enforce belum bisa, tetap Report-Only. Backlog `ipwh_t` **selesai**: `src/middleware/auth.rs` (`IPWH_COOKIE`, `IPWH_TTL_SECONDS=1800`, `ip_wh_cookie`, `ip_wh_valid`), `src/middleware/whitelist.rs` menyetel cookie saat token valid dan mewajibkannya pada bypass sesi.
+
 **Gerbang keluar T6**: dokumentasi == kode, health check berguna untuk monitoring, test jalur uang ada dan hijau.
 
 ---

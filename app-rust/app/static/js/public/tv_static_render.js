@@ -1,3 +1,4 @@
+const tvEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 Object.defineProperties(TVStaticSignage.prototype, Object.getOwnPropertyDescriptors(class {
     renderPromoPage(pageIndex, withFade = false) {
         const container = document.getElementById('promo-groups-row');
@@ -197,7 +198,7 @@ Object.defineProperties(TVStaticSignage.prototype, Object.getOwnPropertyDescript
 
                 return `
                     <div class="h-11 min-h-[44px] border rounded-xl px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 transition-all shadow-sm ${cardClass}">
-                        <span class="font-black text-xs sm:text-sm font-mono tracking-tight text-neutral-100 truncate min-w-0 flex-1">${pc.kode}</span>
+                        <span class="font-black text-xs sm:text-sm font-mono tracking-tight text-neutral-100 truncate min-w-0 flex-1">${tvEsc(pc.kode)}</span>
                         <div class="shrink-0">
                             ${statusPill}
                         </div>
@@ -308,12 +309,12 @@ Object.defineProperties(TVStaticSignage.prototype, Object.getOwnPropertyDescript
                         return `
                             <div class="h-14 bg-neutral-900/50 border border-neutral-800/80 rounded-xl px-3.5 py-2 flex items-center gap-2.5 shadow-sm transition-all hover:border-neutral-700">
                                 ${item.gambar_path ? `
-                                    <img src="${item.gambar_path}" class="w-8 h-8 rounded-lg object-cover border border-neutral-800 shrink-0" onerror="this.style.display='none'">
+                                    <img src="${tvEsc(item.gambar_path)}" class="w-8 h-8 rounded-lg object-cover border border-neutral-800 shrink-0" onerror="this.style.display='none'">
                                 ` : `
                                     <div class="w-8 h-8 rounded-lg bg-neutral-800/80 flex items-center justify-center text-sm shrink-0">🍔</div>
                                 `}
                                 <div class="min-w-0 flex-1 flex flex-col justify-center pt-0.5">
-                                    <h4 class="text-xs sm:text-sm font-black text-neutral-100 leading-snug truncate" title="${item.nama}">${displayName}</h4>
+                                    <h4 class="text-xs sm:text-sm font-black text-neutral-100 leading-snug truncate" title="${tvEsc(item.nama)}">${tvEsc(displayName)}</h4>
                                     <div class="flex items-center justify-between gap-2 mt-1">
                                         <span class="text-[10px] ${stockClass} leading-none font-semibold whitespace-nowrap">${stockText}</span>
                                         <span class="text-xs sm:text-sm font-black text-amber-300 mono leading-none whitespace-nowrap shrink-0">${priceFormatted}</span>
