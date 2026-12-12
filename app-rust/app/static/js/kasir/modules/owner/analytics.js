@@ -132,7 +132,7 @@ function gridTable(headers, rows) {
             <div class="flex-1 px-3 py-2 text-right text-neutral-500 text-xs lg:text-base">${headers[1]}</div>
         </div>
         ${rows.map((r, i) => `<div class="flex ${i < rows.length-1 ? 'border-b border-[#2a2a2a]' : ''}">
-            <div class="flex-1 px-3 py-2 text-neutral-400 text-xs lg:text-base border-r border-[#2a2a2a]">${r[0]}</div>
+            <div class="flex-1 px-3 py-2 text-neutral-400 text-xs lg:text-base border-r border-[#2a2a2a]">${esc(r[0])}</div>
             <div class="flex-1 px-3 py-2 text-right text-white text-xs lg:text-base">${r[1]}</div>
         </div>`).join('')}
     </div>`;

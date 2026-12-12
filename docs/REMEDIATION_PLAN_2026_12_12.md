@@ -186,6 +186,8 @@ Langkah:
 
 **Status 2026-12-12 (lanjutan)**: (5) CSP **tidak di-enforce**: `app/templates` masih memakai 200+ `onclick=` (23 file), 39 `onchange=`, 11 `onsubmit=`, dan blok `<script>` inline — enforce akan mematikan seluruh UI; tetap Report-Only sampai handler dipindah ke `addEventListener`. (8) audit `innerHTML` tahap 2: `member/index.js` (`username`, `nama_lengkap`), `member_modal.js` (`nama_lengkap`), `struk_preview.js` (`r.keterangan`), `grup/index.js` (argumen `onclick` → JSON+escape), `modal-tambah.js` (`targetName`, `grupName`) — sudah di-escape dan lolos `node --check`.
 
+**Status 2026-12-12 (lanjutan 2)**: (8) audit `innerHTML` tahap 3: `menu/menu_crud.js` hanya spinner statis; `menu/stock_log.js`, `member/member_refill.js`, `catatan/index.js` sudah meng-escape seluruh field data (sisa `note.updated_at` = timestamp server); `owner/analytics.js` memakai `esc()` untuk label dan `gridTable` kini meng-escape kolom teks. Modul lain belum disentuh — audit belum menyeluruh. (5) CSP tetap Report-Only. Backlog `ipwh_t` **tidak dieksekusi**: format cookie (TTL + versi token terpisah) belum diputuskan pemilik.
+
 **Gerbang keluar T6**: dokumentasi == kode, health check berguna untuk monitoring, test jalur uang ada dan hijau.
 
 ---
