@@ -23,12 +23,17 @@ fn in_scope(path: &str) -> bool {
     path == "/kasir" || SCOPED_PREFIXES.iter().any(|p| path.starts_with(p))
 }
 
+// Exact match saja: prefix `starts_with` membuka path lain yang kebetulan
+// berawalan sama (mis. `/api/v1/kasir/auth/login-extra`) dari guard.
 fn exempt(path: &str) -> bool {
-    path == "/kasir/login"
-        || path.starts_with("/api/v1/kasir/auth/login")
-        || path.starts_with("/api/v1/kasir/auth/check")
-        || path.starts_with("/api/v1/kasir/auth/logout")
-        || path == "/api/v1/kasir/settings/uninstall-token/client"
+    matches!(
+        path,
+        "/kasir/login"
+            | "/api/v1/kasir/auth/login"
+            | "/api/v1/kasir/auth/check"
+            | "/api/v1/kasir/auth/logout"
+            | "/api/v1/kasir/settings/uninstall-token/client"
+    )
 }
 
 /// IP client dari peer TCP; header proxy hanya dipakai bila peer loopback.
@@ -117,24 +122,42 @@ pub async fn guard(State(state): State<Arc<AppState>>, mut req: Request, next: N
         let current = ip_whitelist::token(&state).await;
         if let Some(url_token) = query_token(req.uri().query()) {
             if same_token(&url_token, &current) {
-                let existing = session_of(&state, &headers);
-                let session = match existing {
+                match session_of(&state, &headers) {
+                    // Token hanya boleh membuat sesi anonim ber-flag ipwh.
+                    // Sesi yang sudah login tidak boleh dinaikkan haknya: kalau
+                    // token bocor, penyerang tetap tidak bisa memakainya di sesi
+                    // kasir/admin yang sedang aktif.
+                    Some(s) if s.uid > 0 => {
+                        crate::utils::logger::audit(
+                            &s.uname,
+                            "IP_WHITELIST_TOKEN_DITOLAK",
+                            &format!(
+                                "Token whitelist diabaikan untuk sesi {} ({}) dari IP {ip}",
+                                s.uname, s.role
+                            ),
+                            None,
+                            &ip,
+                            "",
+                        );
+                    }
                     Some(mut s) => {
                         s.ipwh = true;
                         s.ipwhv = ip_whitelist::token_version(&state).await;
-                        s
+                        return redirect(&path, &[auth::session_cookie(&state.cfg, &s)]);
                     }
-                    None => SessionData {
-                        uid: 0,
-                        uname: String::new(),
-                        role: String::new(),
-                        nama: None,
-                        exp: chrono::Utc::now().timestamp() + SESSION_TTL_SECONDS,
-                        ipwh: true,
-                        ipwhv: ip_whitelist::token_version(&state).await,
-                    },
-                };
-                return redirect(&path, &[auth::session_cookie(&state.cfg, &session)]);
+                    None => {
+                        let session = SessionData {
+                            uid: 0,
+                            uname: String::new(),
+                            role: String::new(),
+                            nama: None,
+                            exp: chrono::Utc::now().timestamp() + SESSION_TTL_SECONDS,
+                            ipwh: true,
+                            ipwhv: ip_whitelist::token_version(&state).await,
+                        };
+                        return redirect(&path, &[auth::session_cookie(&state.cfg, &session)]);
+                    }
+                }
             }
         }
     }

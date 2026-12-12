@@ -4,10 +4,14 @@
 use crate::utils::constants::{IDEMPOTENCY_MAX_KEYS, IDEMPOTENCY_TTL_SECONDS};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 static PERSIST_PATH: OnceLock<PathBuf> = OnceLock::new();
+/// Penanda ada perubahan yang belum ditulis ke disk.
+static PERSIST_DIRTY: AtomicBool = AtomicBool::new(false);
+static WRITER: OnceLock<()> = OnceLock::new();
 
 pub fn init_persistence(dir: &Path) {
     let _ = PERSIST_PATH.set(dir.join("idempotency.json"));
@@ -64,6 +68,38 @@ fn seen() -> &'static Mutex<HashMap<String, Instant>> {
     SEEN.get_or_init(|| Mutex::new(load_persisted()))
 }
 
+/// Buang `jumlah` kunci tertua saja; kunci baru tetap terlindungi.
+fn evict_oldest(map: &mut HashMap<String, Instant>, jumlah: usize) {
+    if jumlah == 0 {
+        return;
+    }
+    let mut urut: Vec<(String, Instant)> = map.iter().map(|(k, t)| (k.clone(), *t)).collect();
+    urut.sort_unstable_by_key(|(_, t)| *t);
+    for (k, _) in urut.into_iter().take(jumlah) {
+        map.remove(&k);
+    }
+}
+
+/// Tandai data perlu ditulis dan pastikan writer debounce berjalan.
+fn schedule_save() {
+    if PERSIST_PATH.get().is_none() {
+        return;
+    }
+    PERSIST_DIRTY.store(true, Ordering::Release);
+    let _ = WRITER.get_or_init(|| {
+        std::thread::spawn(|| loop {
+            std::thread::sleep(Duration::from_secs(1));
+            if PERSIST_DIRTY.swap(false, Ordering::AcqRel) {
+                let snapshot = {
+                    let map = seen().lock().unwrap_or_else(|e| e.into_inner());
+                    map.clone()
+                };
+                save_persisted(&snapshot, Instant::now());
+            }
+        });
+    });
+}
+
 /// `true` bila kunci baru, `false` bila sudah dipakai dalam TTL. Kunci kosong selalu `true`.
 pub fn claim(key: &str) -> bool {
     if key.is_empty() {
@@ -73,14 +109,15 @@ pub fn claim(key: &str) -> bool {
     let ttl = Duration::from_secs(IDEMPOTENCY_TTL_SECONDS);
     let mut map = seen().lock().unwrap_or_else(|e| e.into_inner());
     map.retain(|_, ts| now.duration_since(*ts) <= ttl);
-    if map.len() > IDEMPOTENCY_MAX_KEYS {
-        map.clear();
+    let len = map.len();
+    if len >= IDEMPOTENCY_MAX_KEYS {
+        evict_oldest(&mut map, len + 1 - IDEMPOTENCY_MAX_KEYS);
     }
     match map.get(key) {
         Some(_) => false,
         None => {
             map.insert(key.to_string(), now);
-            save_persisted(&map, now);
+            schedule_save();
             true
         }
     }
@@ -91,11 +128,11 @@ pub fn release(key: &str) {
     if !key.is_empty() {
         let mut map = seen().lock().unwrap_or_else(|e| e.into_inner());
         map.remove(key);
-        save_persisted(&map, Instant::now());
+        schedule_save();
     }
 }
 
-/// Kosongkan semua kunci. Dipakai tes.
+/// Kosongkan semua kunci. Dipakai tes; menulis sinkron agar file uji bersih.
 pub fn reset() {
     let mut map = seen().lock().unwrap_or_else(|e| e.into_inner());
     map.clear();

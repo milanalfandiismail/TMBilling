@@ -133,3 +133,82 @@ async fn whitelist_mengizinkan_ip_terdaftar_dan_bypass_login() {
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert!(body.contains("\"error\":\"forbidden\""));
 }
+
+async fn get_with_cookie(
+    st: Arc<AppState>,
+    uri: &str,
+    peer: SocketAddr,
+    cookie: &str,
+) -> (StatusCode, String) {
+    let mut req = Request::builder()
+        .uri(uri)
+        .header("cookie", cookie)
+        .body(Body::empty())
+        .unwrap();
+    req.extensions_mut().insert(ConnectInfo(peer));
+    let res = router(st).oneshot(req).await.unwrap();
+    let status = res.status();
+    let body = res.into_body().collect().await.unwrap().to_bytes();
+    (status, String::from_utf8_lossy(&body).to_string())
+}
+
+#[tokio::test]
+async fn token_tidak_menaikkan_hak_sesi_yang_sudah_login() {
+    let (_dir, st) = state("token_upgrade").await;
+    settings_repo::set(&st.pool, "ip_whitelist_token", "tok-uji")
+        .await
+        .unwrap();
+    st.settings.invalidate();
+    let sesi = tmbilling_server::middleware::auth::SessionData {
+        uid: 9,
+        uname: "kasir9".into(),
+        role: "kasir".into(),
+        nama: None,
+        exp: (std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64)
+            + 3600,
+        ipwh: false,
+        ipwhv: 0,
+    };
+    let cookie = format!(
+        "{}={}",
+        tmbilling_server::middleware::auth::COOKIE,
+        tmbilling_server::middleware::auth::encode(&st.cfg, &sesi)
+    );
+    let (status, body) = get_with_cookie(
+        st,
+        "/api/v1/kasir/dashboard?token=tok-uji",
+        LAN,
+        &cookie,
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "token tidak boleh menaikkan sesi kasir: {body}"
+    );
+}
+
+#[tokio::test]
+async fn token_tetap_membuat_sesi_anonim_whitelist() {
+    let (_dir, st) = state("token_anon").await;
+    settings_repo::set(&st.pool, "ip_whitelist_token", "tok-uji")
+        .await
+        .unwrap();
+    st.settings.invalidate();
+    let (status, _) = get(st, "/api/v1/kasir/dashboard?token=tok-uji", LAN).await;
+    assert_eq!(status, StatusCode::FOUND, "sesi anonim boleh dibuat lewat token");
+}
+
+#[tokio::test]
+async fn prefix_mirip_login_tidak_ikut_dikecualikan() {
+    let (_dir, st) = state("exact_exempt").await;
+    let (status, _) = get(st, "/api/v1/kasir/auth/login-extra", LAN).await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "path yang hanya berawalan sama tidak boleh lolos guard"
+    );
+}

@@ -250,3 +250,22 @@ Verifikasi: `cargo check --all-targets` bersih; `scheduler_test`, `sesi_test`, `
 
 Temuan sampingan: kolom `sesi.is_blackout_suspect` bertipe `BOOLEAN DEFAULT '0'` sehingga baris yang mengandalkan default tersimpan sebagai teks `'0'` dan tidak cocok dengan `= 0`. Semua jalur produksi mengisi kolom ini eksplisit, jadi tidak berbahaya sekarang, tapi layak dirapikan di T6.
 
+## 7. Log Implementasi T2 — 12 Des 2026
+
+| Item | Perubahan | Lokasi |
+|---|---|---|
+| T2.1 | Token `?token=` hanya membuat sesi anonim (`uid=0`); sesi yang sudah login ditolak dan dicatat `IP_WHITELIST_TOKEN_DITOLAK` | `app-rust/src/middleware/whitelist.rs:118-152` |
+| T2.1 | Pengecualian guard jadi exact-match (5 path), bukan `starts_with` | `app-rust/src/middleware/whitelist.rs:26-39` |
+| T2.2 | `ok()` hanya menghapus pasangan (IP,user); kuota per-IP bertahan sampai jendela habis. Prune `fail()` per entri timestamp | `app-rust/src/services/auth/login_throttle.rs:108-133` |
+| T2.3 | Eviksi LRU per entri (bukan `clear()`); persistensi dipindah ke writer debounce 1×/detik di luar jalur request | `app-rust/src/utils/idempotency.rs:23-120` |
+
+Test baru:
+
+- `app-rust/tests/contract/http_test.rs` — `token_tidak_menaikkan_hak_sesi_yang_sudah_login`, `token_tetap_membuat_sesi_anonim_whitelist`, `prefix_mirip_login_tidak_ikut_dikecualikan`.
+- `app-rust/tests/unit/idempotency_test.rs` — `eviksi_hanya_membuang_kunci_tertua` (serial via mutex).
+- `login_throttle` unit test diperbarui: login sukses tidak mereset kuota IP.
+
+Verifikasi (`--test-threads=8`): lib 38/38, auth_test 7/7, http_test 7/7, settings_test 6/6, sesi_test 5/5, ops_test 4/4, idempotency_test 2/2, billing_edge_test 4/4, client_agent_test 10/10, member_shift_notes_test 3/3.
+
+Ditunda dari T2.1: cookie `ipwh_t` ber-TTL 30 menit dan versi token di cookie terpisah. Token tetap lewat query string sekali pakai; URL ber-token jangan ditempel ke chat/log. Masuk backlog T6 bila dibutuhkan.
+
