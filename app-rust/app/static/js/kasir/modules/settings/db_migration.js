@@ -17,6 +17,9 @@ const DbMigration = {
         ev.preventDefault();
         this._setFile(ev.dataTransfer.files[0] || null);
     },
+    cegah(ev) {
+        ev.preventDefault();
+    },
     clearFile(ev) {
         ev.stopPropagation();
         this.init();

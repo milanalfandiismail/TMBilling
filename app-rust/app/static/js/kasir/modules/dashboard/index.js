@@ -57,6 +57,7 @@ const Dashboard = {
     },
 
     setGrup(grupKey) {
+        if (grupKey && grupKey.dataset) grupKey = grupKey.dataset.grup;
         this.activeGrup = grupKey;
         if (this.lastData) {
             this._render(this.lastData, true);

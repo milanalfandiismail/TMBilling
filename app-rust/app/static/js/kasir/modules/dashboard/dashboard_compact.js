@@ -32,7 +32,7 @@ const CompactGrid = {
             const safeColor = Utils.escapeHtml(customColor);
 
             html += `
-                <button data-grup="${safeG}"  data-on-click="Dashboard.setGrup" data-on-click-args='${JSON.stringify([this.dataset.grup]).split("'").join("&#39;")}' 
+                <button data-grup="${safeG}"  data-on-click="Dashboard.setGrup" data-on-click-el
                     class="px-3.5 py-1.5 rounded text-xs font-bold transition-all border flex items-center gap-1.5
                     ${isActive
                     ? 'bg-neutral-100 text-black border-neutral-100 font-extrabold'
@@ -397,11 +397,11 @@ const CompactGrid = {
         const canDragMove = isActive && sesi && sesi.tipe !== 'admin' && (typeof Shift === 'undefined' || Shift.canOperate());
         const canDropHere = !isActive && !isKeyMismatch && pc.status === 'kosong';
         const dropAttrs = canDropHere
-            ? `ondragover="CompactGrid._onCardDragOver(event, this)" ondragleave="CompactGrid._onCardDragLeave(this)" ondrop="CompactGrid._onCardDrop(event, this)"`
+            ? `data-on-dragover="CompactGrid._onCardDragOver" data-on-dragover-args="[event, this]" data-on-dragleave="CompactGrid._onCardDragLeave" data-on-dragleave-args="[this]" data-on-drop="CompactGrid._onCardDrop" data-on-drop-args="[event, this]"`
             : '';
         const dragAttrs = canDragMove
-            ? `data-can-drag="1" draggable="false" title="Klik Kiri / Kanan: Menu | Tahan Klik + Tarik: Pilih Banyak PC | Alt + Tarik Card: Pindah PC" ondragstart="CompactGrid._onCardDragStart(event, ${sesi.id}, '${Utils.escapeHtml(pc.kode)}', '${Utils.escapeHtml(pc.grup || '')}', this)" ondragend="CompactGrid._onCardDragEnd()"`
-            : `ondragstart="return false"`;
+            ? `data-can-drag="1" draggable="false" title="Klik Kiri / Kanan: Menu | Tahan Klik + Tarik: Pilih Banyak PC | Alt + Tarik Card: Pindah PC" data-on-dragstart="CompactGrid._onCardDragStart" data-on-dragstart-args="[event, ${sesi.id}, '${Utils.escapeHtml(pc.kode)}', '${Utils.escapeHtml(pc.grup || '')}', this]" data-on-dragend="CompactGrid._onCardDragEnd"`
+            : '';
         const cursorClass = 'cursor-pointer';
 
         return `

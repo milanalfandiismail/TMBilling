@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    const EVENTS = ['click', 'change', 'input', 'submit', 'keydown', 'keyup', 'blur', 'focus', 'contextmenu', 'mousedown'];
+    const EVENTS = ['click', 'dblclick', 'change', 'input', 'submit', 'keydown', 'keyup', 'blur', 'focus', 'contextmenu', 'mousedown', 'dragstart', 'dragend', 'dragover', 'dragleave', 'drop'];
 
     function ambil(nama) {
         return String(nama || '')
@@ -22,8 +22,45 @@
             const nilai = JSON.parse(teks);
             return Array.isArray(nilai) ? nilai : [nilai];
         } catch (e) {
-            try { const hasil = new Function('event', 'return (' + teks + ');').call(el, ev); return Array.isArray(hasil) ? hasil : [hasil]; } catch (e2) { console.error('[delegation] args bukan JSON valid', el, e); return []; }
+            // Args non-JSON terbatas (event/this/this.*) diurai tanpa eval agar CSP tanpa unsafe-eval.
+            return bacaEkspresi(teks, el, ev);
         }
+    }
+
+    function pecahArgumen(teks) {
+        const isi = teks.trim().replace(/^\[/, '').replace(/\]$/, '');
+        const hasil = [];
+        let buf = '';
+        let kutip = '';
+        for (const ch of isi) {
+            if (kutip) { buf += ch; if (ch === kutip) kutip = ''; continue; }
+            if (ch === '"' || ch === "'") { kutip = ch; buf += ch; continue; }
+            if (ch === ',') { hasil.push(buf); buf = ''; continue; }
+            buf += ch;
+        }
+        if (buf.trim() !== '') hasil.push(buf);
+        return hasil.map((s) => s.trim()).filter((s) => s !== '');
+    }
+
+    function nilaiEkspresi(token, el, ev) {
+        if (token === 'event' || token === '$event') return ev;
+        if (token === 'this') return el;
+        if (token === 'true') return true;
+        if (token === 'false') return false;
+        if (token === 'null') return null;
+        if (/^-?\d+(?:\.\d+)?$/.test(token)) return Number(token);
+        if ((token[0] === '"' && token.endsWith('"')) || (token[0] === "'" && token.endsWith("'"))) {
+            return token.slice(1, -1);
+        }
+        if (token.indexOf('this.') === 0) {
+            return token.slice(5).split('.').reduce((o, k) => (o == null ? undefined : o[k]), el);
+        }
+        console.warn('[delegation] argumen tidak didukung', token);
+        return undefined;
+    }
+
+    function bacaEkspresi(teks, el, ev) {
+        return pecahArgumen(teks).map((token) => nilaiEkspresi(token, el, ev));
     }
 
     function jalankan(ev) {

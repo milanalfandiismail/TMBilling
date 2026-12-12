@@ -113,7 +113,7 @@ const Tutorials = {
                     <div class="group flex items-center justify-between px-2 pb-1 border-b border-[#1c1c1c]">
                         <span class="text-[10px] font-bold text-neutral-500 uppercase tracking-widest flex items-center gap-1.5">${icon} ${Utils.escapeHtml(cat)}</span>
                         ${isAdmin && cat !== 'Kosong' ? `
-                        <button data-cat="${Utils.escapeHtml(cat)}"  data-on-click="Tutorials.deleteCategory" data-on-click-args='${JSON.stringify([this.dataset.cat]).split("'").join("&#39;")}'
+                        <button data-cat="${Utils.escapeHtml(cat)}"  data-on-click="Tutorials.deleteCategory" data-on-click-el
                             title="Hapus Kategori '${Utils.escapeHtml(cat)}'"
                             class="opacity-0 group-hover:opacity-100 text-[10px] text-neutral-500 hover:text-rose-400 transition-opacity">
                             🗑️
@@ -194,6 +194,7 @@ const Tutorials = {
     },
 
     async deleteCategory(categoryName) {
+        if (categoryName && categoryName.dataset) categoryName = categoryName.dataset.cat;
         if (!confirm(`Apakah Anda yakin ingin menghapus kategori '${categoryName}'?\nSemua panduan dalam kategori ini akan dipindahkan ke kategori 'Kosong'.`)) {
             return;
         }

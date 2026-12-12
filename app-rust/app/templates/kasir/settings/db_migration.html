@@ -20,7 +20,7 @@
                 <span class="font-semibold text-amber-300">Catatan .env:</span> File <span class="font-mono">.env</span> tidak ikut terbawa saat migrasi database. Setelah migrasi, pastikan <span class="font-mono">CLIENT_API_KEY</span> di <span class="font-mono">.env</span> atau Pengaturan server baru disamakan dengan server lama agar client PC tetap terhubung.
             </div>
             <div id="db-import-dropzone" data-on-click="DOM.click" data-on-click-args='["db-import-file"]'
-                ondragover="event.preventDefault()" ondrop="DbMigration.drop(event)"
+                data-on-dragover="DbMigration.cegah" data-on-drop="DbMigration.drop" data-on-drop-args="[event]"
                 class="border border-dashed border-[#262626] hover:border-neutral-500 rounded p-3 sm:p-4 text-center cursor-pointer transition-colors bg-[#080808]">
                 <div class="w-8 h-8 rounded-full bg-[#141414] border border-[#222] flex items-center justify-center mx-auto mb-1.5 text-neutral-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

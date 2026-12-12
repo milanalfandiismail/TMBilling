@@ -315,7 +315,7 @@ const UptimeTracker = {
             const safeG = Utils.escapeHtml(g);
             const label = g === 'Semua' ? 'SEMUA' : safeG.toUpperCase();
             return `
-                <button type="button" data-group="${safeG}"  data-on-click="UptimeTracker.filterByGroup" data-on-click-args='${JSON.stringify([this.dataset.group]).split("'").join("&#39;")}'
+                <button type="button" data-group="${safeG}"  data-on-click="UptimeTracker.filterByGroup" data-on-click-el
                     class="uptime-group-btn px-2 sm:px-2.5 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs transition-all whitespace-nowrap flex items-center gap-1.5 ${activeCls}">
                     <span class="uppercase">${label}</span>
                     <span class="px-1.5 py-0.2 rounded-full text-[9px] ${isActive ? 'bg-black/20 text-black font-bold' : 'bg-[#262626] text-neutral-400'} font-mono">${count}</span>
@@ -325,6 +325,7 @@ const UptimeTracker = {
     },
 
     filterByGroup(grup) {
+        if (grup && grup.dataset) grup = grup.dataset.group;
         this.activeGroup = grup;
         this.currentPage = 1;
         this.renderGroupPills(this._rawData);

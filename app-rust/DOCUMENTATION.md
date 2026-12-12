@@ -546,6 +546,8 @@ Backend TMBilling terbagi ke dalam **27 direktori domain** di `app-rust/src/rout
 
 Urutan guard di router: publik/client agent (tanpa guard) → `csrf` → `whitelist` → `admin_only`/`shift_required` pada domain sensitif. Halaman `/kasir/`, `/kasir/documentation`, dan `/kasir/login` dirender minijinja dari template ter-embed.
 
+CSP diterapkan `middleware/security.rs`: setiap respons HTML mendapat nonce 16 byte dan policy `script-src 'self' 'nonce-<acak>'` tanpa `unsafe-inline`. Mode diatur `CSP_MODE` (`report-only` bawaan, `enforce` untuk produksi) dan tujuan laporan `CSP_REPORT_URI` (default `/api/v1/csp-report`); keduanya boleh ditulis di `.env` karena `Config::load` mencerminkannya ke env proses. Konsekuensi: tidak boleh ada `onclick=` inline maupun `<script>` tanpa `nonce="{{ csp_nonce }}"`.
+
 ### 5.2 Service, Repository & Pola Arsitektur
 - **Service** (`app-rust/src/services/`, 63 file / 27 domain) memegang seluruh aturan bisnis; handler hanya memvalidasi request dan membentuk response JSON.
 - **Repository** (`app-rust/src/repositories/`, 18 file) memegang query SQL; tidak ada query di handler.
@@ -589,6 +591,7 @@ Frontend dashboard kasir dibangun tanpa dependensi framework runtime (Vanilla JS
 - `core/modal.js`: Library lifecycle manajemen modal dialog (animasi slide/fade, trapping fokus keyboard, tombol `Escape` to close, backdrop dismiss).
 - `core/toast.js`: Sistem notifikasi toast non-blocking (Success, Error, Warning, Info) dengan auto-dismissal.
 - `core/utils.js`: Format mata uang Rupiah (`formatRupiah`), kalkulator durasi waktu jam-menit-detik, dan debounce helper.
+- `core/delegation.js`: Delegasi event pengganti handler inline. Template memakai `data-on-<event>="Modul.fungsi"` + `data-on-<event>-args='[...]'`, dengan flag `-stop`, `-prevent`, `-self`, `-el`, dan `-key`. Args diurai sebagai JSON; ekspresi non-JSON yang didukung hanya `event`, `this`, `this.value`, `this.checked` (tanpa `eval`).
 
 ### 6.2 Modul-Modul Fitur Kasir (`modules/`)
 Terletak di `app/static/js/kasir/modules/`:

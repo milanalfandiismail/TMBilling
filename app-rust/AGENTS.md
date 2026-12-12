@@ -93,6 +93,7 @@ Aturan bisnis inti:
 - `middleware/auth.rs`: ekstraktor `Kasir`, `admin_only`, `shift_required`, TTL sesi.
 - `middleware/csrf.rs`: double-submit, `ensure_cookie`, `cookie_header` (Max-Age 86400).
 - `middleware/whitelist.rs`: subnet check + bypass token, hanya path kasir.
+- `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode lewat `CSP_MODE` (`report-only` default, `enforce` produksi), laporan ke `CSP_REPORT_URI` (default `/api/v1/csp-report`). Keduanya dibaca dari `.env` via `Config` dan dicerminkan ke env proses saat startup.
 - `cache/` (7 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `command` (antrean FIFO), `mismatch` (API key salah).
 - `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, `shortcut:`), `instance` (lock), `constants`, `helpers`.
 - `scheduler.rs` (tick 60 detik), `tray.rs`, `update.rs` (tukar berkas ZIP), `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
@@ -116,6 +117,7 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 - `core/modal.js`: Modal; `Modal.confirm` mendukung `requireCheck` untuk hapus permanen.
 - `core/arsip_list.js`: Skema kolom + renderer tabel/kartu bersama, filter grup, footer total, `onChanged(cb)`.
 - `core/skeleton.js`, `core/toast.js`, `core/utils.js`: skeleton statis, toast, formatter Rupiah/waktu/escape.
+- `core/delegation.js`: pengganti handler inline. Template wajib memakai `data-on-<event>="Modul.fungsi"` + `data-on-<event>-args='[...]'`; flag `-stop/-prevent/-self/-el/-key` mengatur `preventDefault`, `this`, dan filter tombol. Args JSON, atau ekspresi terbatas `event`/`this`/`this.value`/`this.checked`. Dilarang `onclick=` inline (diblokir CSP).
 - `components/modal-buka.js`, `modal-tambah.js`, `modal-confirm-tambah.js`: alur buka sesi, tambah waktu, konfirmasi bayar.
 - `modules/dashboard/`: Kartu, tampilan compact, modal detail, process monitor, selection, denah, sidebar.
 - `modules/`: 29 modul fitur (`blackout`, `catatan`, `game`, `grup`, `hardware_checker`, `laporan*`, `log`, `maintenance`, `member`, `menu`, `mikrotik`, `monitor`, `owner`, `paket`, `pc`, `arsip/`, `remote`, `screenshot`, `server_monitor`, `settings`, `shift`, `struk`, `tournament`, `tutorials`, `uptime`, `user`).

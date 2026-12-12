@@ -303,7 +303,7 @@ const SettingsGeneral = {
             } else {
                 // xss-reviewed: nilai internal dari server/admin, bukan isian bebas pengguna
                 presetsEl.innerHTML = available.map(p => `
-                    <button type="button" data-method="${Utils.escapeHtml(p)}"  data-on-click="Settings.addPaymentMethod" data-on-click-args='${JSON.stringify([this.dataset.method]).split("'").join("&#39;")}'
+                    <button type="button" data-method="${Utils.escapeHtml(p)}"  data-on-click="Settings.addPaymentMethod" data-on-click-el
                         class="px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded bg-[#111] hover:bg-[#1f1f1f] border border-[#262626] hover:border-neutral-500 text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-medium text-neutral-300 hover:text-neutral-100 transition-all flex items-center gap-1 active:scale-95 shadow-sm">
                         <i class="fa-solid fa-plus text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400"></i>
                         <span>${Utils.escapeHtml(p)}</span>
@@ -430,6 +430,7 @@ const SettingsGeneral = {
     },
 
     async addPaymentMethod(val = null) {
+        if (val && val.dataset) val = val.dataset.method;
         let cleanVal = '';
         if (typeof val === 'string' && val.trim()) {
             cleanVal = val.trim();
