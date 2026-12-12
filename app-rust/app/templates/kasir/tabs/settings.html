@@ -7,12 +7,12 @@
         <div id="subtab-general" class="subtab-content">
             <!-- Mobile Segmented Tab Switcher (< 768px) -->
             <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg mb-2.5">
-                <button type="button" id="general-mobile-pill-operasional" onclick="Settings.switchGeneralMobileView('operasional')"
+                <button type="button" id="general-mobile-pill-operasional" data-on-click="Settings.switchGeneralMobileView" data-on-click-args='["operasional"]'
                     class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
                     <i class="fa-solid fa-sliders text-[11px]"></i>
                     <span>Operasional</span>
                 </button>
-                <button type="button" id="general-mobile-pill-keamanan" onclick="Settings.switchGeneralMobileView('keamanan')"
+                <button type="button" id="general-mobile-pill-keamanan" data-on-click="Settings.switchGeneralMobileView" data-on-click-args='["keamanan"]'
                     class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
                     <i class="fa-solid fa-shield-halved text-[11px]"></i>
                     <span>Keamanan</span>
@@ -48,7 +48,7 @@
                                         value="180" step="10" min="30" max="600">
                                     <span class="text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">dtk</span>
                                 </div>
-                                <button type="button" id="btn-save-shutdown" onclick="Settings.saveAutoShutdown()"
+                                <button type="button" id="btn-save-shutdown" data-on-click="Settings.saveAutoShutdown" data-on-click-args='[]'
                                     class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan</span>
@@ -74,7 +74,7 @@
                         <!-- 3 Preset Pill Selector Buttons -->
                         <div class="grid grid-cols-3 gap-1.5 sm:gap-2 xl:gap-2.5 2xl:gap-3 mt-2 xl:mt-2.5 2xl:mt-3">
                             <!-- Option 1s -->
-                            <button type="button" onclick="Settings.selectPollingInterval(1, true)" id="polling-interval-btn-1"
+                            <button type="button" data-on-click="Settings.selectPollingInterval" data-on-click-args='[1, true]' id="polling-interval-btn-1"
                                 class="polling-interval-btn relative flex flex-col items-start p-2 sm:p-2.5 xl:p-3 2xl:p-3.5 rounded border border-[#222] bg-[#080808] hover:border-neutral-500 hover:bg-[#111] transition-all text-left group">
                                 <div class="flex items-center justify-between w-full">
                                     <span class="text-xs sm:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 flex items-center gap-1 tracking-wider uppercase">
@@ -88,7 +88,7 @@
                             </button>
 
                             <!-- Option 5s (Default / Recommended) -->
-                            <button type="button" onclick="Settings.selectPollingInterval(5, true)" id="polling-interval-btn-5"
+                            <button type="button" data-on-click="Settings.selectPollingInterval" data-on-click-args='[5, true]' id="polling-interval-btn-5"
                                 class="polling-interval-btn relative flex flex-col items-start p-2 sm:p-2.5 xl:p-3 2xl:p-3.5 rounded border border-[#222] bg-[#080808] hover:border-neutral-500 hover:bg-[#111] transition-all text-left group">
                                 <div class="flex items-center justify-between w-full">
                                     <span class="text-xs sm:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 flex items-center gap-1 tracking-wider uppercase">
@@ -102,7 +102,7 @@
                             </button>
 
                             <!-- Option 10s -->
-                            <button type="button" onclick="Settings.selectPollingInterval(10, true)" id="polling-interval-btn-10"
+                            <button type="button" data-on-click="Settings.selectPollingInterval" data-on-click-args='[10, true]' id="polling-interval-btn-10"
                                 class="polling-interval-btn relative flex flex-col items-start p-2 sm:p-2.5 xl:p-3 2xl:p-3.5 rounded border border-[#222] bg-[#080808] hover:border-neutral-500 hover:bg-[#111] transition-all text-left group">
                                 <div class="flex items-center justify-between w-full">
                                     <span class="text-xs sm:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 flex items-center gap-1 tracking-wider uppercase">
@@ -138,7 +138,7 @@
                                 <select id="timezone-select"
                                     class="w-36 sm:w-44 px-2 py-1.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs text-neutral-200 focus:outline-none focus:border-neutral-500">
                                 </select>
-                                <button type="button" id="btn-save-timezone" onclick="Settings.saveTimezone()"
+                                <button type="button" id="btn-save-timezone" data-on-click="Settings.saveTimezone" data-on-click-args='[]'
                                     class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan</span>
@@ -172,7 +172,7 @@
                                 <input type="text" id="uninstall-token-input"
                                     class="w-40 sm:w-48 2xl:w-60 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono"
                                     placeholder="TM_UNINSTALL_SAFE">
-                                <button type="button" id="btn-save-uninstall-token" onclick="Settings.saveUninstallToken()"
+                                <button type="button" id="btn-save-uninstall-token" data-on-click="Settings.saveUninstallToken" data-on-click-args='[]'
                                     class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan</span>
@@ -205,19 +205,19 @@
                                     <input type="password" id="client-apikey-input"
                                         class="w-full pl-2.5 pr-8 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono tracking-wider"
                                         placeholder="TM2026QWERTY-api-key">
-                                    <button type="button" id="btn-toggle-apikey-eye" onclick="Settings.toggleApiKeyVisibility()"
+                                    <button type="button" id="btn-toggle-apikey-eye" data-on-click="Settings.toggleApiKeyVisibility" data-on-click-args='[]'
                                         title="Tampilkan / Sembunyikan API Key"
                                         class="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 p-0.5 transition-colors">
                                         <i class="fa-solid fa-eye text-xs xl:text-sm 2xl:text-base"></i>
                                     </button>
                                 </div>
-                                <button type="button" id="btn-copy-apikey" onclick="Settings.copyClientApiKey()"
+                                <button type="button" id="btn-copy-apikey" data-on-click="Settings.copyClientApiKey" data-on-click-args='[]'
                                     title="Salin API Key ke Clipboard"
                                     class="p-2 sm:px-2.5 sm:py-1.5 xl:py-2 xl:px-3 2xl:py-2.5 2xl:px-4 bg-[#141414] hover:bg-[#202020] border border-[#252525] hover:border-neutral-500 text-neutral-300 text-xs xl:text-sm 2xl:text-base font-medium rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95">
                                     <i class="fa-solid fa-copy text-xs xl:text-sm 2xl:text-base"></i>
                                     <span class="hidden sm:inline">Salin</span>
                                 </button>
-                                <button type="button" id="btn-save-apikey" onclick="Settings.saveClientApiKey()"
+                                <button type="button" id="btn-save-apikey" data-on-click="Settings.saveClientApiKey" data-on-click-args='[]'
                                     class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan</span>
@@ -240,12 +240,12 @@
         <div id="subtab-payment" class="subtab-content hidden">
             <!-- Mobile Segmented Tab Switcher (< 768px) -->
             <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg mb-2.5">
-                <button type="button" id="payment-mobile-pill-methods" onclick="Settings.switchPaymentMobileView('methods')"
+                <button type="button" id="payment-mobile-pill-methods" data-on-click="Settings.switchPaymentMobileView" data-on-click-args='["methods"]'
                     class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
                     <i class="fa-solid fa-credit-card text-[11px]"></i>
                     <span>Metode Pembayaran</span>
                 </button>
-                <button type="button" id="payment-mobile-pill-qris" onclick="Settings.switchPaymentMobileView('qris')"
+                <button type="button" id="payment-mobile-pill-qris" data-on-click="Settings.switchPaymentMobileView" data-on-click-args='["qris"]'
                     class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
                     <i class="fa-solid fa-qrcode text-[11px]"></i>
                     <span>Gambar QRIS</span>
@@ -297,7 +297,7 @@
                                 class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-sans"
                                 placeholder="Ketik metode digital/bank baru (misal: BCA, DANA, Mandiri)..."
                                 onkeydown="if(event.key==='Enter'){event.preventDefault(); Settings.addPaymentMethod();}">
-                            <button type="button" onclick="Settings.addPaymentMethod()"
+                            <button type="button" data-on-click="Settings.addPaymentMethod" data-on-click-args='[]'
                                 class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                                 <i class="fa-solid fa-plus text-[11px]"></i>
                                 <span>Tambah</span>
@@ -339,7 +339,7 @@
                             <!-- Preview Box -->
                             <div id="qris-preview-container"
                                 class="w-24 h-24 xl:w-28 xl:h-28 2xl:w-32 2xl:h-32 bg-[#050505] border border-[#1c1c1c] hover:border-neutral-500 rounded flex items-center justify-center overflow-hidden cursor-pointer shrink-0 transition-colors group relative"
-                                onclick="Settings.viewQRIS()" title="Klik untuk memperbesar QRIS">
+                                data-on-click="Settings.viewQRIS" data-on-click-args='[]' title="Klik untuk memperbesar QRIS">
                                 <img id="settings-qris-preview" src="/static/uploads/qris/default_qris.png"
                                     class="max-w-full max-h-full object-contain" alt="QRIS Preview">
                                 <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs xl:text-sm 2xl:text-base font-bold gap-1">
@@ -362,7 +362,7 @@
                                         <input type="file" id="qris-file-input" accept="image/*" class="hidden"
                                             onchange="Settings.previewQRIS(this)">
                                     </label>
-                                    <button type="button" onclick="Settings.viewQRIS()"
+                                    <button type="button" data-on-click="Settings.viewQRIS" data-on-click-args='[]'
                                         class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#121212] hover:bg-[#1c1c1c] border border-[#222] rounded text-xs xl:text-sm 2xl:text-base text-neutral-300 font-medium transition-colors flex items-center gap-1 active:scale-95 shadow-sm">
                                         <i class="fa-solid fa-eye text-[11px] xl:text-xs 2xl:text-sm"></i>
                                         <span>Lihat</span>
@@ -387,22 +387,22 @@
         <div id="subtab-kiosk" class="subtab-content hidden">
             <!-- 4 Horizontal Pills Navigation -->
             <div class="flex items-center gap-1.5 p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg mb-2.5 overflow-x-auto scrollbar-none">
-                <button type="button" id="kiosk-pill-profile" onclick="Settings.switchKioskPill('profile')"
+                <button type="button" id="kiosk-pill-profile" data-on-click="Settings.switchKioskPill" data-on-click-args='["profile"]'
                     class="flex-1 min-w-[120px] py-1.5 xl:py-2 2xl:py-2.5 px-3 2xl:px-4 text-xs xl:text-sm 2xl:text-base font-bold rounded-md transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
                     <i class="fa-solid fa-store text-[11px] xl:text-xs 2xl:text-sm"></i>
                     <span>Profil &amp; Struk</span>
                 </button>
-                <button type="button" id="kiosk-pill-maps" onclick="Settings.switchKioskPill('maps')"
+                <button type="button" id="kiosk-pill-maps" data-on-click="Settings.switchKioskPill" data-on-click-args='["maps"]'
                     class="flex-1 min-w-[120px] py-1.5 xl:py-2 2xl:py-2.5 px-3 2xl:px-4 text-xs xl:text-sm 2xl:text-base font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
                     <i class="fa-solid fa-map-location-dot text-[11px] xl:text-xs 2xl:text-sm"></i>
                     <span>Lokasi &amp; Peta</span>
                 </button>
-                <button type="button" id="kiosk-pill-announcement" onclick="Settings.switchKioskPill('announcement')"
+                <button type="button" id="kiosk-pill-announcement" data-on-click="Settings.switchKioskPill" data-on-click-args='["announcement"]'
                     class="flex-1 min-w-[140px] py-1.5 xl:py-2 2xl:py-2.5 px-3 2xl:px-4 text-xs xl:text-sm 2xl:text-base font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
                     <i class="fa-solid fa-bullhorn text-[11px] xl:text-xs 2xl:text-sm"></i>
                     <span>Aturan &amp; Pengumuman</span>
                 </button>
-                <button type="button" id="kiosk-pill-tv" onclick="Settings.switchKioskPill('tv')"
+                <button type="button" id="kiosk-pill-tv" data-on-click="Settings.switchKioskPill" data-on-click-args='["tv"]'
                     class="flex-1 min-w-[120px] py-1.5 xl:py-2 2xl:py-2.5 px-3 2xl:px-4 text-xs xl:text-sm 2xl:text-base font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
                     <i class="fa-solid fa-tv text-[11px] xl:text-xs 2xl:text-sm"></i>
                     <span>Tampilan TV</span>
@@ -433,7 +433,7 @@
                                 <input type="text" id="warnet-title-input"
                                     class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-sans"
                                     placeholder="Contoh: TMBilling Warnet">
-                                <button type="button" onclick="Settings.saveWarnetTitle()"
+                                <button type="button" data-on-click="Settings.saveWarnetTitle" data-on-click-args='[]'
                                     class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan</span>
@@ -453,7 +453,7 @@
                                 <input type="text" id="warnet-phone-input"
                                     class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono"
                                     placeholder="Contoh: 0812-3456-7890">
-                                <button type="button" onclick="Settings.saveWarnetPhone()"
+                                <button type="button" data-on-click="Settings.saveWarnetPhone" data-on-click-args='[]'
                                     class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan</span>
@@ -473,7 +473,7 @@
                                 <textarea id="warnet-address-input" rows="5"
                                     class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 resize-none font-sans leading-relaxed"
                                     placeholder="Contoh: Jl. Merdeka No. 123..."></textarea>
-                                <button type="button" onclick="Settings.saveWarnetAddress()"
+                                <button type="button" data-on-click="Settings.saveWarnetAddress" data-on-click-args='[]'
                                     class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm mt-0.5">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan</span>
@@ -493,7 +493,7 @@
                                 <textarea id="warnet-footer-input" rows="5"
                                     class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 resize-none font-sans leading-relaxed"
                                     placeholder="Contoh: Terima kasih atas kunjungan Anda..."></textarea>
-                                <button type="button" onclick="Settings.saveWarnetFooter()"
+                                <button type="button" data-on-click="Settings.saveWarnetFooter" data-on-click-args='[]'
                                     class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm mt-0.5">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan</span>
@@ -532,12 +532,12 @@
                                 oninput="Settings.updateGmapsPreview()"></textarea>
 
                             <div class="flex items-center justify-between gap-2 pt-1">
-                                <button type="button" onclick="Settings.toggleGmapsPreview()"
+                                <button type="button" data-on-click="Settings.toggleGmapsPreview" data-on-click-args='[]'
                                     class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#171717] hover:bg-[#222] border border-[#262626] rounded text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold transition-colors flex items-center gap-1.5 active:scale-95 shadow-sm">
                                     <i class="fa-solid fa-map text-[11px]"></i>
                                     <span>Toggle Preview Peta</span>
                                 </button>
-                                <button type="button" onclick="Settings.saveWarnetGmaps()"
+                                <button type="button" data-on-click="Settings.saveWarnetGmaps" data-on-click-args='[]'
                                     class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                                     <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                                     <span>Simpan Lokasi</span>
@@ -577,7 +577,7 @@
                                 Kiosk &amp; TV
                             </span>
                         </div>
-                        <button type="button" onclick="Settings.saveWarnetAnnouncement()"
+                        <button type="button" data-on-click="Settings.saveWarnetAnnouncement" data-on-click-args='[]'
                             class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                             <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                             <span>Simpan Aturan Kiosk</span>
@@ -604,7 +604,7 @@
                                 Smart TV Lobi
                             </span>
                         </div>
-                        <button type="button" onclick="Settings.saveTVSignageSettings()"
+                        <button type="button" data-on-click="Settings.saveTVSignageSettings" data-on-click-args='[]'
                             class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
                             <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
                             <span>Simpan Pengaturan TV</span>
@@ -687,7 +687,7 @@
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
                         <input type="password" id="cf-tunnel-token-input" placeholder="Masukkan token eyJh..."
                             class="w-full sm:w-72 xl:w-80 2xl:w-96 min-w-0 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 font-mono">
-                        <button onclick="Settings.saveCloudflareToken()"
+                        <button data-on-click="Settings.saveCloudflareToken" data-on-click-args='[]'
                             class="w-full sm:w-auto px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors shrink-0 active:scale-95 shadow-sm text-center">
                             Simpan Token
                         </button>
@@ -741,7 +741,7 @@
                         </div>
                     </div>
 
-                    <button type="button" id="btn-save-scheduler" onclick="Settings.saveSchedulerConfig()"
+                    <button type="button" id="btn-save-scheduler" data-on-click="Settings.saveSchedulerConfig" data-on-click-args='[]'
                         class="px-3 py-1.5 xl:py-2 2xl:py-2.5 bg-neutral-100 hover:bg-white text-black text-xs xl:text-sm 2xl:text-base font-bold rounded flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-[0.98] shrink-0">
                         <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
@@ -753,21 +753,21 @@
 
             <!-- Mobile Segmented Tab Switcher (< 768px) -->
             <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg">
-                <button type="button" id="sched-mobile-pill-backup" onclick="Settings.switchSchedulerMobileView('backup')"
+                <button type="button" id="sched-mobile-pill-backup" data-on-click="Settings.switchSchedulerMobileView" data-on-click-args='["backup"]'
                     class="flex-1 py-1.5 px-2 text-[10px] sm:text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1 bg-neutral-200 text-black shadow-sm">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
                     </svg>
                     <span>Backup DB</span>
                 </button>
-                <button type="button" id="sched-mobile-pill-cleanup" onclick="Settings.switchSchedulerMobileView('cleanup')"
+                <button type="button" id="sched-mobile-pill-cleanup" data-on-click="Settings.switchSchedulerMobileView" data-on-click-args='["cleanup"]'
                     class="flex-1 py-1.5 px-2 text-[10px] sm:text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1 text-neutral-400 hover:text-neutral-200">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
                     <span>Pembersihan Log</span>
                 </button>
-                <button type="button" id="sched-mobile-pill-screenshot" onclick="Settings.switchSchedulerMobileView('screenshot')"
+                <button type="button" id="sched-mobile-pill-screenshot" data-on-click="Settings.switchSchedulerMobileView" data-on-click-args='["screenshot"]'
                     class="flex-1 py-1.5 px-2 text-[10px] sm:text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1 text-neutral-400 hover:text-neutral-200">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
@@ -817,19 +817,19 @@
                         <div class="space-y-1">
                             <span class="text-[10px] sm:text-xs text-neutral-500 font-semibold uppercase tracking-wider block">Preset Cepat:</span>
                             <div id="scheduler-backup-pills" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-4 gap-1.5 sm:gap-2">
-                                <button type="button" onclick="Settings.setBackupPreset(6, 'jam')" data-val="6" data-unit="jam"
+                                <button type="button" data-on-click="Settings.setBackupPreset" data-on-click-args='[6, "jam"]' data-val="6" data-unit="jam"
                                     class="sched-backup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                     6 Jam
                                 </button>
-                                <button type="button" onclick="Settings.setBackupPreset(12, 'jam')" data-val="12" data-unit="jam"
+                                <button type="button" data-on-click="Settings.setBackupPreset" data-on-click-args='[12, "jam"]' data-val="12" data-unit="jam"
                                     class="sched-backup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                     12 Jam
                                 </button>
-                                <button type="button" onclick="Settings.setBackupPreset(1, 'hari')" data-val="1" data-unit="hari"
+                                <button type="button" data-on-click="Settings.setBackupPreset" data-on-click-args='[1, "hari"]' data-val="1" data-unit="hari"
                                     class="sched-backup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-neutral-200 text-black border-neutral-200 font-bold text-center transition-all">
                                     1 Hari
                                 </button>
-                                <button type="button" onclick="Settings.setBackupPreset(7, 'hari')" data-val="7" data-unit="hari"
+                                <button type="button" data-on-click="Settings.setBackupPreset" data-on-click-args='[7, "hari"]' data-val="7" data-unit="hari"
                                     class="sched-backup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                     7 Hari
                                 </button>
@@ -883,19 +883,19 @@
                         <div class="space-y-1">
                             <span class="text-[10px] sm:text-xs text-neutral-500 font-semibold uppercase tracking-wider block">Preset Cepat:</span>
                             <div id="scheduler-cleanup-pills" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-4 gap-1.5 sm:gap-2">
-                                <button type="button" onclick="Settings.setCleanupPreset(30, 'hari')" data-val="30" data-unit="hari"
+                                <button type="button" data-on-click="Settings.setCleanupPreset" data-on-click-args='[30, "hari"]' data-val="30" data-unit="hari"
                                     class="sched-cleanup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-neutral-200 text-black border-neutral-200 font-bold text-center transition-all">
                                     30 Hari
                                 </button>
-                                <button type="button" onclick="Settings.setCleanupPreset(60, 'hari')" data-val="60" data-unit="hari"
+                                <button type="button" data-on-click="Settings.setCleanupPreset" data-on-click-args='[60, "hari"]' data-val="60" data-unit="hari"
                                     class="sched-cleanup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                     60 Hari
                                 </button>
-                                <button type="button" onclick="Settings.setCleanupPreset(90, 'hari')" data-val="90" data-unit="hari"
+                                <button type="button" data-on-click="Settings.setCleanupPreset" data-on-click-args='[90, "hari"]' data-val="90" data-unit="hari"
                                     class="sched-cleanup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                     90 Hari
                                 </button>
-                                <button type="button" onclick="Settings.setCleanupPreset(180, 'hari')" data-val="180" data-unit="hari"
+                                <button type="button" data-on-click="Settings.setCleanupPreset" data-on-click-args='[180, "hari"]' data-val="180" data-unit="hari"
                                     class="sched-cleanup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                     180 Hari
                                 </button>
@@ -958,19 +958,19 @@
                             <div class="space-y-1">
                                 <span class="text-[10px] sm:text-xs text-neutral-500 font-semibold uppercase tracking-wider block">Preset Cepat:</span>
                                 <div id="scheduler-screenshot-pills" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-4 gap-1.5 sm:gap-2">
-                                    <button type="button" onclick="Settings.setScreenshotPreset(15, 'detik')" data-val="15" data-unit="detik"
+                                    <button type="button" data-on-click="Settings.setScreenshotPreset" data-on-click-args='[15, "detik"]' data-val="15" data-unit="detik"
                                         class="sched-screenshot-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                         15 Detik
                                     </button>
-                                    <button type="button" onclick="Settings.setScreenshotPreset(30, 'detik')" data-val="30" data-unit="detik"
+                                    <button type="button" data-on-click="Settings.setScreenshotPreset" data-on-click-args='[30, "detik"]' data-val="30" data-unit="detik"
                                         class="sched-screenshot-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                         30 Detik
                                     </button>
-                                    <button type="button" onclick="Settings.setScreenshotPreset(60, 'detik')" data-val="60" data-unit="detik"
+                                    <button type="button" data-on-click="Settings.setScreenshotPreset" data-on-click-args='[60, "detik"]' data-val="60" data-unit="detik"
                                         class="sched-screenshot-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-neutral-200 text-black border-neutral-200 font-bold text-center transition-all">
                                         60 Detik
                                     </button>
-                                    <button type="button" onclick="Settings.setScreenshotPreset(5, 'menit')" data-val="5" data-unit="menit"
+                                    <button type="button" data-on-click="Settings.setScreenshotPreset" data-on-click-args='[5, "menit"]' data-val="5" data-unit="menit"
                                         class="sched-screenshot-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
                                         5 Menit
                                     </button>
@@ -1017,7 +1017,7 @@
                             <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 mt-0.5">Kelola pencadangan otomatis ke penyimpanan lokal dan cloud eksternal</p>
                         </div>
                     </div>
-                    <button onclick="Settings.triggerBackupNow()"
+                    <button data-on-click="Settings.triggerBackupNow" data-on-click-args='[]'
                         class="w-full sm:w-auto px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors active:scale-95 shadow-sm shrink-0 text-center">
                         Backup Sekarang
                     </button>
@@ -1048,9 +1048,9 @@
                             <p class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 font-normal font-sans">Format: https://discord.com/api/webhooks/...</p>
                         </div>
                         <div class="flex flex-col sm:flex-row justify-between gap-2 pt-2 border-t border-[#1c1c1c]/40">
-                            <button onclick="Settings.testProviderConnection('discord')"
+                            <button data-on-click="Settings.testProviderConnection" data-on-click-args='["discord"]'
                                 class="w-full sm:w-auto px-2.5 py-1.5 xl:px-3 xl:py-1.5 2xl:py-2 2xl:px-3.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs xl:text-xs 2xl:text-sm font-semibold rounded transition-colors active:scale-95 text-center">Test Connection</button>
-                            <button onclick="Settings.saveProviderConfig('discord')"
+                            <button data-on-click="Settings.saveProviderConfig" data-on-click-args='["discord"]'
                                 class="w-full sm:w-auto px-3 py-1.5 xl:px-3.5 xl:py-1.5 2xl:py-2 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 shadow-sm text-center">Simpan</button>
                         </div>
                     </div>
@@ -1092,10 +1092,10 @@
                             </div>
                         </div>
                         <div class="flex flex-col sm:flex-row justify-between gap-2 pt-1 border-t border-[#1c1c1c]/30">
-                            <button onclick="Settings.testProviderConnection('webdav')"
+                            <button data-on-click="Settings.testProviderConnection" data-on-click-args='["webdav"]'
                                 class="w-full sm:w-auto px-2.5 py-1.5 xl:px-3 xl:py-1.5 bg-[#171717] border border-[#262626] text-neutral-500 text-xs xl:text-xs 2xl:text-sm font-semibold rounded cursor-not-allowed text-center"
                                 disabled>Test Connection</button>
-                            <button onclick="Settings.saveProviderConfig('webdav')"
+                            <button data-on-click="Settings.saveProviderConfig" data-on-click-args='["webdav"]'
                                 class="w-full sm:w-auto px-3 py-1.5 xl:px-3.5 xl:py-1.5 bg-[#171717] border border-[#262626] text-neutral-500 text-xs xl:text-xs 2xl:text-sm font-bold rounded cursor-not-allowed text-center"
                                 disabled>Simpan</button>
                         </div>
@@ -1144,9 +1144,9 @@
                             <p class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 font-normal font-sans">ID folder target dari URL Google Drive</p>
                         </div>
                         <div class="flex flex-col sm:flex-row justify-between gap-2 pt-2 border-t border-[#1c1c1c]/30">
-                            <button onclick="Settings.testProviderConnection('gdrive')"
+                            <button data-on-click="Settings.testProviderConnection" data-on-click-args='["gdrive"]'
                                 class="w-full sm:w-auto px-2.5 py-1.5 xl:px-3 xl:py-1.5 2xl:py-2 2xl:px-3.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs xl:text-xs 2xl:text-sm font-semibold rounded transition-colors active:scale-95 text-center">Test Connection</button>
-                            <button onclick="Settings.saveProviderConfig('gdrive')"
+                            <button data-on-click="Settings.saveProviderConfig" data-on-click-args='["gdrive"]'
                                 class="w-full sm:w-auto px-3 py-1.5 xl:px-3.5 xl:py-1.5 2xl:py-2 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 shadow-sm text-center">Simpan</button>
                         </div>
                     </div>
@@ -1174,9 +1174,9 @@
                             <p class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 font-normal font-sans">Path folder UNC atau direktori lokal (contoh: \\server\backup)</p>
                         </div>
                         <div class="flex flex-col sm:flex-row justify-between gap-2 pt-2 border-t border-[#1c1c1c]/30">
-                            <button onclick="Settings.testProviderConnection('nas')"
+                            <button data-on-click="Settings.testProviderConnection" data-on-click-args='["nas"]'
                                 class="w-full sm:w-auto px-2.5 py-1.5 xl:px-3 xl:py-1.5 2xl:py-2 2xl:px-3.5 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 text-xs xl:text-xs 2xl:text-sm font-semibold rounded transition-colors active:scale-95 text-center">Test Connection</button>
-                            <button onclick="Settings.saveProviderConfig('nas')"
+                            <button data-on-click="Settings.saveProviderConfig" data-on-click-args='["nas"]'
                                 class="w-full sm:w-auto px-3 py-1.5 xl:px-3.5 xl:py-1.5 2xl:py-2 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-xs 2xl:text-sm font-bold rounded transition-colors active:scale-95 shadow-sm text-center">Simpan</button>
                         </div>
                     </div>
@@ -1231,14 +1231,14 @@
         <div id="subtab-db_cleanup" class="subtab-content hidden space-y-2 sm:space-y-2.5 lg:space-y-3">
             <!-- Mobile Segmented Tab Switcher (< 768px) -->
             <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg">
-                <button type="button" id="db-mobile-pill-action" onclick="Settings.switchDbCleanupMobileView('action')"
+                <button type="button" id="db-mobile-pill-action" data-on-click="Settings.switchDbCleanupMobileView" data-on-click-args='["action"]'
                     class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
                     <span>Pembersihan</span>
                 </button>
-                <button type="button" id="db-mobile-pill-safety" onclick="Settings.switchDbCleanupMobileView('safety')"
+                <button type="button" id="db-mobile-pill-safety" data-on-click="Settings.switchDbCleanupMobileView" data-on-click-args='["safety"]'
                     class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
@@ -1351,19 +1351,19 @@
                                 Hapus Histori Yang Lebih Tua Dari:
                             </label>
                             <div id="db-retention-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
-                                <button type="button" onclick="Settings.selectRetentionMonths(1)" data-months="1"
+                                <button type="button" data-on-click="Settings.selectRetentionMonths" data-on-click-args='[1]' data-months="1"
                                     class="db-retention-pill px-2.5 py-1.5 rounded text-[10px] sm:text-xs font-semibold border transition-all text-center bg-[#171717] text-neutral-300 border-[#262626] hover:bg-[#222]">
                                     1 Bulan
                                 </button>
-                                <button type="button" onclick="Settings.selectRetentionMonths(3)" data-months="3"
+                                <button type="button" data-on-click="Settings.selectRetentionMonths" data-on-click-args='[3]' data-months="3"
                                     class="db-retention-pill px-2.5 py-1.5 rounded text-[10px] sm:text-xs font-semibold border transition-all text-center bg-[#171717] text-neutral-300 border-[#262626] hover:bg-[#222]">
                                     3 Bulan
                                 </button>
-                                <button type="button" onclick="Settings.selectRetentionMonths(6)" data-months="6"
+                                <button type="button" data-on-click="Settings.selectRetentionMonths" data-on-click-args='[6]' data-months="6"
                                     class="db-retention-pill px-2.5 py-1.5 rounded text-[10px] sm:text-xs font-semibold border transition-all text-center bg-neutral-200 text-black border-neutral-200 shadow-sm font-bold">
                                     6 Bulan <span class="hidden xl:inline">(Rekomendasi)</span>
                                 </button>
-                                <button type="button" onclick="Settings.selectRetentionMonths(12)" data-months="12"
+                                <button type="button" data-on-click="Settings.selectRetentionMonths" data-on-click-args='[12]' data-months="12"
                                     class="db-retention-pill px-2.5 py-1.5 rounded text-[10px] sm:text-xs font-semibold border transition-all text-center bg-[#171717] text-neutral-300 border-[#262626] hover:bg-[#222]">
                                     1 Tahun
                                 </button>
@@ -1380,7 +1380,7 @@
                                 <span>Data sebelum <strong id="db-cutoff-date" class="text-neutral-200 underline underline-offset-2 font-mono">-</strong> dihapus.</span>
                             </div>
 
-                            <button type="button" id="btn-db-maintenance" onclick="Settings.executeDbMaintenance()"
+                            <button type="button" id="btn-db-maintenance" data-on-click="Settings.executeDbMaintenance" data-on-click-args='[]'
                                 class="w-full sm:w-auto px-3.5 py-2 xl:py-2.5 bg-neutral-100 hover:bg-white text-black text-xs xl:text-sm 2xl:text-base font-bold rounded flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-[0.98] shrink-0">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -1458,7 +1458,7 @@
                     <div class="space-y-3">
                         <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-2.5">
                             <span class="text-xs font-bold text-neutral-300 uppercase tracking-wider">Biner di Server</span>
-                            <button onclick="SettingsClientUpdate.refresh()" class="text-xs text-neutral-400 hover:text-neutral-200 flex items-center gap-1 transition-colors">
+                            <button data-on-click="SettingsClientUpdate.refresh" data-on-click-args='[]' class="text-xs text-neutral-400 hover:text-neutral-200 flex items-center gap-1 transition-colors">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                 Refresh
                             </button>
@@ -1480,7 +1480,7 @@
                             <div class="py-1 space-y-1">
                                 <div class="flex justify-between items-center">
                                     <span class="text-neutral-400">Checksum (SHA-256):</span>
-                                    <button id="btn-copy-sha256" onclick="SettingsClientUpdate.copySha256()" class="text-[10px] text-emerald-400 hover:underline">Salin</button>
+                                    <button id="btn-copy-sha256" data-on-click="SettingsClientUpdate.copySha256" data-on-click-args='[]' class="text-[10px] text-emerald-400 hover:underline">Salin</button>
                                 </div>
                                 <div id="client-update-sha256" class="p-2 rounded bg-[#070707] border border-[#171717] font-mono text-[10px] text-neutral-400 break-all select-all">
                                     -
@@ -1491,10 +1491,10 @@
 
                     <!-- Tombol Aksi Hapus & Broadcast -->
                     <div class="pt-3 border-t border-[#1c1c1c] flex flex-wrap items-center justify-between gap-2">
-                        <button id="btn-delete-package" onclick="SettingsClientUpdate.confirmDelete()" class="px-3 py-1.5 rounded text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 border border-rose-900/50 transition-colors">
+                        <button id="btn-delete-package" data-on-click="SettingsClientUpdate.confirmDelete" data-on-click-args='[]' class="px-3 py-1.5 rounded text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 border border-rose-900/50 transition-colors">
                             Hapus Paket
                         </button>
-                        <button id="btn-broadcast-update" onclick="SettingsClientUpdate.confirmBroadcast()" class="px-3.5 py-1.5 rounded text-xs font-semibold text-emerald-300 hover:text-emerald-200 bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-700/60 transition-colors flex items-center gap-1.5">
+                        <button id="btn-broadcast-update" data-on-click="SettingsClientUpdate.confirmBroadcast" data-on-click-args='[]' class="px-3.5 py-1.5 rounded text-xs font-semibold text-emerald-300 hover:text-emerald-200 bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-700/60 transition-colors flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                             Kirim Update ke Semua PC Online
                         </button>
