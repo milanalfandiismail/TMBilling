@@ -58,10 +58,11 @@ pub async fn flush_uptime(st: &Arc<AppState>) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Backup otomatis bila arsip terakhir lebih tua dari 24 jam; prune uptime sekali sehari.
+/// Backup otomatis sesuai setelan `auto_backup_*`; prune file sesuai `auto_cleanup_*`.
 async fn harian(st: &Arc<AppState>) -> anyhow::Result<()> {
+    let batas_backup = interval_jam(st, "auto_backup_value", "auto_backup_unit", 24.0).await;
     let basi = services::backup::backup_service::latest_age_hours(st);
-    if basi.map(|jam| jam >= 24.0).unwrap_or(true) {
+    if basi.map(|jam| jam >= batas_backup).unwrap_or(true) {
         match services::backup::backup_service::auto_run(st).await {
             Ok(Some(nama)) => tracing::info!("backup otomatis dibuat: {nama}"),
             Ok(None) => {}
@@ -77,12 +78,37 @@ async fn harian(st: &Arc<AppState>) -> anyhow::Result<()> {
     drop(_guard);
     let logs = st.cfg.logs_dir.clone();
     let backup = st.cfg.backup_dir.clone();
+    let hapus_hari = ((interval_jam(st, "auto_cleanup_value", "auto_cleanup_unit", 720.0).await
+        / 24.0)
+        .ceil() as u64)
+        .max(1);
     let _ = tokio::task::spawn_blocking(move || {
-        prune_old_files(&logs, 30, None);
-        prune_old_files(&backup, 30, Some("manual_backup_"));
+        prune_old_files(&logs, hapus_hari, None);
+        prune_old_files(&backup, hapus_hari, Some("manual_backup_"));
     })
     .await;
     Ok(())
+}
+
+/// Jam dari setelan "nilai + satuan"; `default` bila kosong atau tak sah.
+async fn interval_jam(st: &Arc<AppState>, nilai: &str, satuan: &str, default: f64) -> f64 {
+    let pengali = match (services::settings::settings_service::get_or(st, satuan, "").await).as_str()
+    {
+        "detik" => 1.0 / 3600.0,
+        "menit" => 1.0 / 60.0,
+        "jam" => 1.0,
+        "hari" => 24.0,
+        "minggu" => 168.0,
+        "bulan" => 720.0,
+        _ => return default,
+    };
+    match (services::settings::settings_service::get_or(st, nilai, "").await)
+        .trim()
+        .parse::<f64>()
+    {
+        Ok(v) if v > 0.0 => v * pengali,
+        _ => default,
+    }
 }
 
 /// Hapus file log atau backup otomatis yang lebih tua dari `max_age_days`.

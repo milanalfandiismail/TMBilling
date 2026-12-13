@@ -199,6 +199,8 @@ fn get_or_create_secret_key(root: &Path, env: &[(String, String)]) -> Result<Str
         None => lines.push(format!("SECRET_KEY={key}")),
     }
     // Gagal menulis .env tidak boleh menjatuhkan server: kunci tetap dipakai di memori proses.
-    let _ = fs::write(&path, lines.join("\n") + "\n");
+    if let Err(e) = fs::write(&path, lines.join("\n") + "\n") {
+        tracing::warn!("gagal menulis SECRET_KEY ke .env: {e}");
+    }
     Ok(key)
 }

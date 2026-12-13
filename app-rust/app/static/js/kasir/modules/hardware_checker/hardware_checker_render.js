@@ -45,10 +45,13 @@ Object.assign(HardwareChecker, {
             if (!t) return 'Baru saja';
             const teks = String(t).replace('T', ' ');
             const d = new Date(teks.slice(0, 10) + 'T' + teks.slice(11, 19) + 'Z');
-            if (isNaN(d.getTime())) return teks.slice(0, 16) + ' WITA';
-            const w = new Date(d.getTime() + 8 * 3600000);
-            const p = (v) => String(v).padStart(2, '0');
-            return w.getUTCFullYear() + '-' + p(w.getUTCMonth() + 1) + '-' + p(w.getUTCDate()) + ' ' + p(w.getUTCHours()) + ':' + p(w.getUTCMinutes()) + ' WITA';
+            const runtime = window.__tmTz || {};
+            const container = document.querySelector('[data-timezone]');
+            const tz = runtime.name || container?.dataset?.timezone || 'Asia/Makassar';
+            const tzLabel = runtime.label || container?.dataset?.timezoneLabel || 'WITA';
+            if (isNaN(d.getTime())) return teks.slice(0, 16) + ' ' + tzLabel;
+            const hasil = d.toLocaleString('sv-SE', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+            return hasil + ' ' + tzLabel;
         };
 
         let mismatchPill = '';

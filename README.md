@@ -166,7 +166,7 @@ c:\Project GIT\TMBilling
    cd app-rust
    cargo test -j 2 -- --test-threads=2
    ```
-   > 12 suite kontrak (`tests/contract/`) + 6 suite unit (`tests/unit/`). Satu suite: `cargo test --test sesi_test -- --nocapture`.
+   > 17 suite kontrak (`tests/contract/`) + 6 suite unit (`tests/unit/`). Satu suite: `cargo test --test sesi_test -- --nocapture`.
 4. **Merilis Paket Server**:
    Artefak rilis: `tmbilling-server.exe`, `app-rust/packaging/install.bat`, `app-rust/packaging/update.bat`, dan `SHA256SUMS.txt`.
 5. **Frontend & Klien**:

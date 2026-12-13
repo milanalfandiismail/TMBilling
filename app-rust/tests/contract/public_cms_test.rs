@@ -1,4 +1,4 @@
-//! Kontrak Task 8: member, shift blind-cash, catatan serah terima.
+//! Kontrak halaman publik: maintenance/arsip, turnamen, dashboard & TV publik, timezone, landing/gmaps/specs.
 
 use axum::body::Body;
 use axum::extract::ConnectInfo;
