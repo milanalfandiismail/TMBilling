@@ -8,7 +8,13 @@ const BukaModal = {
     _currentPaketList: [],
     _selectedPaketId: null,
     _page: 1,
-    _pageSize: 6,
+    _pageSize() {
+        const w = window.innerWidth;
+        if (w >= 1536) return 6;
+        if (w >= 1024) return 5;
+        if (w >= 640) return 4;
+        return 3;
+    },
 
     async open(pcKode, pcGrup) {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
@@ -239,17 +245,18 @@ const BukaModal = {
     },
 
     gantiHalaman(delta) {
-        const totalPages = Math.max(1, Math.ceil(this._currentPaketList.length / this._pageSize));
+        const totalPages = Math.max(1, Math.ceil(this._currentPaketList.length / this._pageSize()));
         this._page = Math.min(totalPages, Math.max(1, (this._page || 1) + delta));
         this._applyPage();
     },
 
     _applyPage() {
         const total = this._currentPaketList.length;
-        const totalPages = Math.max(1, Math.ceil(total / this._pageSize));
+        const totalPages = Math.max(1, Math.ceil(total / this._pageSize()));
         if (!this._page || this._page < 1 || this._page > totalPages) this._page = 1;
-        const start = (this._page - 1) * this._pageSize;
-        const end = start + this._pageSize;
+        const size = this._pageSize();
+        const start = (this._page - 1) * size;
+        const end = start + size;
         document.querySelectorAll('#paket-grid-container [data-paket-index]').forEach(el => {
             const idx = parseInt(el.getAttribute('data-paket-index'), 10);
             el.style.display = (idx >= start && idx < end) ? '' : 'none';
