@@ -355,7 +355,12 @@ fn baris_billing(v: &serde_json::Value) -> Vec<String> {
 }
 
 fn potong_tanggal(t: &str) -> String {
-    t.chars().take(16).collect::<String>().replace('T', " ")
+    let s = t.trim();
+    let b = s.as_bytes();
+    if s.len() >= 16 && b[4] == b'-' && b[7] == b'-' && b[10] == b'T' {
+        return format!("{}/{}/{} {}", &s[8..10], &s[5..7], &s[0..4], &s[11..16]);
+    }
+    s.chars().take(16).collect()
 }
 
 fn rapi(n: i64) -> String {
