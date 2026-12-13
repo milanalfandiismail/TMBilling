@@ -418,7 +418,7 @@ window.MenuCart = {
                 Toast.error(res.error || "Gagal memproses checkout");
             }
         } catch (error) {
-            Toast.error("Gagal checkout: error koneksi");
+            Toast.error(error && error.message ? error.message : "Gagal checkout: error koneksi");
         } finally {
             this._isSubmitting = false;
         }

@@ -184,10 +184,12 @@ const StrukPreview = {
         doc.close();
 
         iframe.contentWindow.focus();
+        const bersihkan = () => { try { document.body.removeChild(iframe); } catch (e) {} };
+        iframe.contentWindow.onafterprint = bersihkan;
         setTimeout(() => {
-            iframe.contentWindow.print();
-            document.body.removeChild(iframe);
-        }, 500);
+            try { iframe.contentWindow.print(); } catch (e) { bersihkan(); return; }
+            setTimeout(bersihkan, 60000);
+        }, 300);
     }
 };
 
