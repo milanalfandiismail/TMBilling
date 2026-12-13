@@ -497,6 +497,14 @@
             openSpecModal.apply(el, args);
         });
 
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const el = e.target.closest('[data-on-click="openSpecModal"]');
+            if (!el) return;
+            e.preventDefault();
+            el.click();
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             applyCardStyles();
         });
