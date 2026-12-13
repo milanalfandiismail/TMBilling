@@ -107,10 +107,12 @@ Object.assign(window.SettingsGeneral, {
     },
 
     _terapkanTimezone(val) {
+        const label = this._labelTimezone(val);
         document.querySelectorAll('[data-timezone]').forEach(el => {
             el.dataset.timezone = val;
-            el.dataset.timezoneLabel = this._labelTimezone(val);
+            el.dataset.timezoneLabel = label;
         });
+        window.__tmTz = { name: val, label: label };
         if (typeof Dashboard !== 'undefined' && typeof Dashboard.updateTime === 'function') Dashboard.updateTime();
     },
 

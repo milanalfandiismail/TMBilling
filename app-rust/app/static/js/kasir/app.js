@@ -47,6 +47,7 @@ const App = {
 
         this._dashboardTimer = setInterval(() => {
             const now = Date.now();
+            if (typeof Dashboard !== 'undefined' && typeof Dashboard.updateTime === 'function') Dashboard.updateTime();
 
             // 1. Shift sync: di-throttle ke 60 detik (instan saat aksi buka/tutup shift)
             if (now - lastShiftCheck >= 60000) {

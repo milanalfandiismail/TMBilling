@@ -238,8 +238,9 @@ const Dashboard = {
 
     updateTime() {
         const container = document.querySelector('[data-timezone]');
-        const tz = container?.dataset?.timezone || 'Asia/Makassar';
-        const tzLabel = container?.dataset?.timezoneLabel || 'WITA';
+        const runtime = window.__tmTz || {};
+        const tz = runtime.name || container?.dataset?.timezone || 'Asia/Makassar';
+        const tzLabel = runtime.label || container?.dataset?.timezoneLabel || 'WITA';
         const opts = { hour: '2-digit', minute: '2-digit', timeZone: tz };
         const dateOpts = { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz };
         const now = new Date();
