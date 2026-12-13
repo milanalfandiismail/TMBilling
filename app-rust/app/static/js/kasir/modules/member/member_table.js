@@ -48,6 +48,7 @@ const MemberTable = {
                             const safeInitial = Utils.escapeHtml((m.username || '?').charAt(0).toUpperCase());
                             const safeGrupNama = Utils.escapeHtml(grupNama);
                             const safeNamaLengkap = Utils.escapeHtml(m.nama_lengkap || '-');
+                            const kadaluarsa = !!m.kadaluarsa;
                             return `
                                 <tr class="hover:bg-[#141414] transition-colors">
                                     <!-- Col 1: Member (and Grup badge on < sm) -->
@@ -80,7 +81,7 @@ const MemberTable = {
                                     <!-- Col 3: Waktu (and status dot on < sm) -->
                                     <td class="px-2.5 sm:px-3 py-2 text-center font-mono">
                                         <div class="inline-flex flex-col items-center">
-                                            <span class="text-neutral-200 font-bold text-xs sm:text-sm">${Utils.formatMenit(m.waktu_tersimpan)}</span>
+                                            <span class="text-neutral-200 font-bold text-xs sm:text-sm">${Utils.formatMenit(m.waktu_tersimpan)}</span>${kadaluarsa ? ' <span class="text-[9px] text-red-400 font-bold">KADALUARSA</span>' : ''}
                                             <span class="sm:hidden text-[9px] font-sans flex items-center gap-1 mt-0.5 ${m.aktif ? 'text-emerald-400' : 'text-neutral-500'}">
                                                 <span class="w-1.5 h-1.5 rounded-full ${m.aktif ? 'bg-emerald-400' : 'bg-neutral-600'}"></span>
                                                 ${m.aktif ? 'Aktif' : 'Kunci'}

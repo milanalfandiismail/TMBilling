@@ -112,7 +112,7 @@ const MemberModal = {
                             </div>
                             <div class="bg-[#050505] border border-[#1c1c1c] rounded p-4">
                                 <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">Sisa Waktu Bermain</div>
-                                <div class="text-xl font-bold text-neutral-100 font-mono">${Utils.formatDurasiFriendly(member.waktu_saved || member.waktu_tersimpan)}</div>
+                                <div class="text-xl font-bold text-neutral-100 font-mono">${Utils.formatDurasiFriendly(member.waktu_saved || member.waktu_tersimpan)}</div>${member.kadaluarsa ? '<div class="text-[10px] lg:text-xs font-bold text-red-400 uppercase mt-1">Member kadaluarsa</div>' : ''}
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="bg-[#050505] border border-[#1c1c1c] rounded p-4">

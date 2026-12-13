@@ -67,14 +67,19 @@ async fn sisa_sesi(pool: &SqlitePool, member_id: i64) -> Result<Option<i64>, Str
 
 async fn bentuk_json(st: &AppState, m: &Member, sisa: Option<i64>) -> Result<Value, String> {
     let grup = grup_info(&st.pool, m.grup_id).await?;
-    let waktu = sisa.unwrap_or(m.waktu_tersimpan);
+    let kadaluarsa = m.kadaluarsa(now_db());
+    let waktu = if kadaluarsa { 0 } else { sisa.unwrap_or(m.waktu_tersimpan).max(0) };
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
-    Ok(m.to_json(
+    let mut v = m.to_json(
         Some(&grup.nama),
         Some(&grup.warna),
         waktu,
         tz.as_str(),
-    ))
+    );
+    if let Some(o) = v.as_object_mut() {
+        o.insert("kadaluarsa".to_string(), Value::Bool(kadaluarsa));
+    }
+    Ok(v)
 }
 
 pub struct ListQuery<'a> {

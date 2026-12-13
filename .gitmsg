@@ -1,0 +1,6 @@
+fix(member): sisa waktu 0 untuk member kadaluarsa
+
+bentuk_json() memakai sisa sesi aktif apa adanya sehingga member yang sudah
+lewat masa berlaku masih menampilkan sisa waktu (dan bisa negatif). Kini
+hasil di-clamp ke 0 dan response membawa flag kadaluarsa; tabel member serta
+modal detail menandainya secara visual.
