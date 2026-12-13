@@ -7,6 +7,8 @@ const BukaModal = {
     pcList: [],
     _currentPaketList: [],
     _selectedPaketId: null,
+    _page: 1,
+    _pageSize: 6,
 
     async open(pcKode, pcGrup) {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
@@ -142,6 +144,11 @@ const BukaModal = {
                         <div id="paket-grid-container" class="space-y-2 flex-1 overflow-y-auto pr-1.5 scrollbar-thin max-h-[380px] md:max-h-[460px] lg:max-h-[520px] xl:max-h-[580px] min-h-[220px]">
                             ${typeof Skeleton !== 'undefined' ? Skeleton.modalTambahPaket(4) : '<div class="text-neutral-500 text-xs py-8 text-center">Memuat paket...</div>'}
                         </div>
+                        <div class="flex items-center justify-between shrink-0 pt-1 mt-1 border-t border-[#1c1c1c]">
+                            <button type="button"  data-on-click="BukaModal.gantiHalaman" data-on-click-args='[-1]' id="buka-paket-prev" class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-[10px] font-bold rounded transition-colors disabled:opacity-40">Sebelumnya</button>
+                            <span id="buka-paket-page-label" class="text-[10px] font-mono font-bold text-neutral-400"></span>
+                            <button type="button"  data-on-click="BukaModal.gantiHalaman" data-on-click-args='[1]' id="buka-paket-next" class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-[10px] font-bold rounded transition-colors disabled:opacity-40">Berikutnya</button>
+                        </div>
                         <input type="hidden" id="buka-paket" value="">
                     </div>
                 </div>
@@ -187,6 +194,7 @@ const BukaModal = {
             }
 
             this._currentPaketList = filteredPaket;
+            this._page = 1;
             if (badge) badge.innerText = `${filteredPaket.length} Paket Aktif`;
 
             if (filteredPaket.length === 0) {
@@ -195,7 +203,7 @@ const BukaModal = {
             }
 
             if (grid) {
-                grid.innerHTML = filteredPaket.map(p => {
+                grid.innerHTML = filteredPaket.map((p, idx) => {
                     const durasi = p.durasi || p.durasi_menit || 0;
                     const isSelected = p.id === this._selectedPaketId;
                     const pricePerPc = p.harga || 0;
@@ -203,7 +211,7 @@ const BukaModal = {
 
                     return `
                         <div class="select-item flex items-center justify-between p-3 md:p-3.5 bg-[#171717] border rounded transition-all gap-4 cursor-pointer ${isSelected ? 'border-neutral-400' : 'border-[#262626] hover:border-neutral-500'}"
-                            data-paket-id="${p.id}" data-on-click="BukaModal.selectPaket" data-on-click-args='${JSON.stringify([p.id]).split("'").join("&#39;")}'>
+                            data-paket-index="${idx}" data-paket-id="${p.id}" data-on-click="BukaModal.selectPaket" data-on-click-args='${JSON.stringify([p.id]).split("'").join("&#39;")}'>
                             <div class="flex items-center gap-3 min-w-0 flex-1">
                                 <input type="checkbox" id="chk-paket-${p.id}" ${isSelected ? 'checked' : ''} tabindex="-1" class="pointer-events-none w-4 h-4 rounded border-[#262626] bg-[#050505] shrink-0 accent-neutral-300">
                                 <label for="chk-paket-${p.id}" class="pointer-events-none cursor-pointer min-w-0 flex-1 select-none flex flex-col justify-center py-0.5">
@@ -222,11 +230,36 @@ const BukaModal = {
                             </div>
                         </div>
                     `;}).join('');
+                this._applyPage();
             }
         } catch (err) {
             console.error(err);
             if (grid) grid.innerHTML = `<div class="text-center py-12 text-red-400 text-xs lg:text-base">Gagal memuat paket: ${Utils.escapeHtml(err.message)}</div>`;
         }
+    },
+
+    gantiHalaman(delta) {
+        const totalPages = Math.max(1, Math.ceil(this._currentPaketList.length / this._pageSize));
+        this._page = Math.min(totalPages, Math.max(1, (this._page || 1) + delta));
+        this._applyPage();
+    },
+
+    _applyPage() {
+        const total = this._currentPaketList.length;
+        const totalPages = Math.max(1, Math.ceil(total / this._pageSize));
+        if (!this._page || this._page < 1 || this._page > totalPages) this._page = 1;
+        const start = (this._page - 1) * this._pageSize;
+        const end = start + this._pageSize;
+        document.querySelectorAll('#paket-grid-container [data-paket-index]').forEach(el => {
+            const idx = parseInt(el.getAttribute('data-paket-index'), 10);
+            el.style.display = (idx >= start && idx < end) ? '' : 'none';
+        });
+        const label = document.getElementById('buka-paket-page-label');
+        if (label) label.textContent = 'Halaman ' + this._page + ' / ' + totalPages;
+        const prev = document.getElementById('buka-paket-prev');
+        const next = document.getElementById('buka-paket-next');
+        if (prev) prev.disabled = this._page <= 1;
+        if (next) next.disabled = this._page >= totalPages;
     },
 
     selectPaket(paketId) {
