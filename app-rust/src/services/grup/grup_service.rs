@@ -10,10 +10,10 @@ fn validasi_nama(raw: &str) -> Result<String, String> {
     let cleaned = validators::text(raw, 2, 30, "Nama grup", true)?.to_lowercase();
     if !cleaned
         .chars()
-        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, ' ' | '_' | '-'))
+        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, ' ' | '_' | '-' | '"' | '\''))
     {
         return Err(
-            "Nama grup hanya boleh berisi huruf, angka, spasi, garis bawah (_), atau minus (-)"
+            "Nama grup hanya boleh berisi huruf, angka, spasi, garis bawah (_), minus (-), atau tanda kutip"
                 .into(),
         );
     }
