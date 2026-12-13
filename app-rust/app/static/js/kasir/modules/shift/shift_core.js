@@ -220,7 +220,7 @@ window.ShiftCore = {
                         <label for="modal-awal-input" class="text-xs lg:max-xl:text-xs xl:text-sm font-bold text-neutral-400 uppercase tracking-wider block mb-2">Modal Awal (Rp)</label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 font-bold text-sm lg:max-xl:text-sm xl:text-base">Rp</span>
-                            <input type="text" id="modal-awal-input" value="0" inputmode="numeric"  data-on-input="Utils.formatInputRupiah" data-on-input-el  data-on-focus="this.select"
+                            <input type="text" 
                                 class="w-full pl-10 pr-4 py-3 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-neutral-200 text-sm lg:max-xl:text-sm xl:text-base font-mono focus:border-neutral-500 transition-colors"
                                 placeholder="0" />
                         </div>
@@ -317,9 +317,9 @@ window.ShiftCore = {
                         <label for="uang-fisik-input" class="text-xs lg:max-xl:text-xs xl:text-sm font-bold text-neutral-400 uppercase tracking-wider block mb-2">Uang Tunai Fisik di Laci (Rp)</label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 font-bold text-sm lg:max-xl:text-sm xl:text-base">Rp</span>
-                            <input type="text" id="uang-fisik-input" value="0" inputmode="numeric"  data-on-input="Utils.formatInputRupiah" data-on-input-el  data-on-focus="this.select"
+                            <input type="text" 
                                 class="w-full pl-10 pr-4 py-3 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-neutral-200 text-sm lg:max-xl:text-sm xl:text-base font-mono focus:border-neutral-500 transition-colors"
-                                placeholder="0" autofocus />
+                                
                         </div>
                         <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">
                             Hitung <span class="text-amber-400 font-bold">uang tunai (cash) saja</span> — QRIS &amp; transfer digital tidak masuk laci.
@@ -347,7 +347,7 @@ window.ShiftCore = {
         // Auto-focus input uang fisik
         setTimeout(() => {
             const input = document.getElementById('uang-fisik-input');
-            if (input) input.focus();
+            
         }, 200);
     },
 
