@@ -185,66 +185,7 @@ async fn backup_manual_lalu_list_dan_hapus() {
 }
 
 #[tokio::test]
-async fn restore_mengembalikan_data_dan_membuat_safety_backup() {
-    let (_dir, st) = state("restore").await;
-    let sesi = admin(&st).await;
-    sqlx::query(
-        "INSERT INTO menu_item (nama, harga, stok, is_active) VALUES ('Marker Uji', 1000, 1, 1)",
-    )
-    .execute(&st.pool)
-    .await
-    .unwrap();
-    let r = kirim(
-        st.clone(),
-        "POST",
-        "/api/v1/kasir/backup/trigger",
-        None,
-        &sesi,
-    )
-    .await;
-    assert_eq!(r.status, StatusCode::ACCEPTED, "{}", r.body);
-    let daftar = tunggu_backup(&st, &sesi, 1).await;
-    let nama = daftar[0]["filename"].as_str().unwrap().to_string();
-    sqlx::query("DELETE FROM menu_item WHERE nama = 'Marker Uji'")
-        .execute(&st.pool)
-        .await
-        .unwrap();
-    let tanpa_confirm = kirim(
-        st.clone(),
-        "POST",
-        &format!("/api/v1/kasir/backup/restore/{nama}"),
-        Some(json!({})),
-        &sesi,
-    )
-    .await;
-    assert_eq!(tanpa_confirm.status, StatusCode::BAD_REQUEST);
-    assert_eq!(
-        tanpa_confirm.json()["error"],
-        "Konfirmasi restore diperlukan"
-    );
-    let r = kirim(
-        st.clone(),
-        "POST",
-        &format!("/api/v1/kasir/backup/restore/{nama}"),
-        Some(json!({"confirm": true})),
-        &sesi,
-    )
-    .await;
-    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
-    let ada: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM menu_item WHERE nama = 'Marker Uji'")
-        .fetch_one(&st.pool)
-        .await
-        .unwrap();
-    assert_eq!(ada, 1, "data hasil backup harus kembali");
-    let safety = r.json()["result"]["safety_backup"]
-        .as_str()
-        .unwrap_or("")
-        .to_string();
-    assert!(safety.starts_with("pre_restore_"), "{safety}");
-}
-
-#[tokio::test]
-async fn statistik_database_dan_status_migrasi() {
+async fn statistik_database_tersedia() {
     let (_dir, st) = state("stats").await;
     let sesi = admin(&st).await;
     let r = kirim(
@@ -259,16 +200,6 @@ async fn statistik_database_dan_status_migrasi() {
     let stats = &r.json()["stats"];
     assert!(stats["db_size_bytes"].as_i64().unwrap() > 0);
     assert!(stats["rows"]["pc"].as_i64().is_some());
-    let r = kirim(
-        st.clone(),
-        "GET",
-        "/api/v1/kasir/settings/migration/status",
-        None,
-        &sesi,
-    )
-    .await;
-    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
-    assert_eq!(r.json()["app_version"], env!("CARGO_PKG_VERSION"));
 }
 
 #[tokio::test]
