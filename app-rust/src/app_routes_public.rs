@@ -7,6 +7,7 @@ use crate::routes::auth::auth_kasir;
 use crate::routes::backup::backup_routes;
 use crate::routes::blackout::blackout_routes;
 use crate::routes::client::client_routes;
+use crate::routes::csp;
 use crate::routes::dashboard::dashboard_routes;
 use crate::routes::game::{game_public_routes, game_routes};
 use crate::routes::grup::grup_routes;
@@ -55,6 +56,7 @@ pub(crate) fn publik_routes() -> Router<Arc<AppState>> {
         .route("/spesifikasi", get(pages::specs))
         .route("/games", get(pages::games))
         .route("/tv", get(pages::tv))
+        .route("/api/v1/csp-report", post(csp::report))
         .route("/tv/static", get(pages::tv_static))
         .route("/tv-static", get(pages::tv_static))
         .route("/tv/dynamic", get(pages::tv))

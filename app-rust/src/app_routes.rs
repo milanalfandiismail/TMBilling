@@ -7,6 +7,7 @@ use crate::routes::auth::auth_kasir;
 use crate::routes::backup::backup_routes;
 use crate::routes::blackout::blackout_routes;
 use crate::routes::client::client_routes;
+use crate::routes::csp;
 use crate::routes::dashboard::dashboard_routes;
 use crate::routes::game::{game_public_routes, game_routes};
 use crate::routes::grup::grup_routes;
@@ -127,6 +128,10 @@ fn kasir_auth_user_settings_routes() -> Router<Arc<AppState>> {
         .route(
             "/api/v1/kasir/settings/client-update/broadcast",
             post(client_update_routes::broadcast_update),
+        )
+        .route(
+            "/api/v1/kasir/security/csp-report",
+            get(csp::ringkasan),
         )
 }
 
