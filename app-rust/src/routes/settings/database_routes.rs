@@ -237,6 +237,17 @@ pub async fn purge_and_vacuum(
     if let Err(res) = admin_only(&k) {
         return res;
     }
+    let data = http::parse_json(&body);
+    let bulan = data
+        .get("retention_months")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(6);
+    if !(1..=120).contains(&bulan) {
+        return http::json(
+            400,
+            json!({"success": false, "error": "Batas bulan retensi tidak valid."}),
+        );
+    }
     if PURGE_RUNNING
         .compare_exchange(
             false,
@@ -252,17 +263,6 @@ pub async fn purge_and_vacuum(
         );
     }
     let _purge_guard = PurgeGuard;
-    let data = http::parse_json(&body);
-    let bulan = data
-        .get("retention_months")
-        .and_then(|v| v.as_i64())
-        .unwrap_or(6);
-    if !(1..=120).contains(&bulan) {
-        return http::json(
-            400,
-            json!({"success": false, "error": "Batas bulan retensi tidak valid."}),
-        );
-    }
     let _guard = st.write().await;
     let batas = (chrono::Utc::now() - chrono::Duration::days(bulan * 30))
         .format("%Y-%m-%d %H:%M:%S")
