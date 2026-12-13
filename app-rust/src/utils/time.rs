@@ -38,6 +38,12 @@ pub fn parse_dt(raw: &str) -> Option<NaiveDateTime> {
         .ok()
 }
 
+/// Potong fraksi detik (mikrodetik) dari timestamp DB untuk label tampilan.
+/// `2026-12-13 06:27:11.108490` menjadi `2026-12-13 06:27:11`.
+pub fn tanpa_fraksi(raw: &str) -> String {
+    raw.split_once('.').map(|(depan, _)| depan.to_string()).unwrap_or_else(|| raw.to_string())
+}
+
 /// Format tanggal-jam standar log: `YYYY-MM-DD HH:MM:SS`.
 pub fn format_local_now(tz_name: &str) -> String {
     now_local(tz_name).format("%Y-%m-%d %H:%M:%S").to_string()
