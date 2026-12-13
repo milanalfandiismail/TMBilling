@@ -216,46 +216,6 @@ async fn maintenance_dan_arsip() {
 }
 
 #[tokio::test]
-async fn tutorial_create_dan_kategori() {
-    let (_dir, st) = state("tut").await;
-    let (cookie, csrf) = admin(st.clone()).await;
-
-    let dibuat = send(
-        st.clone(),
-        "POST",
-        "/api/v1/kasir/tutorials",
-        &cookie,
-        Some(&csrf),
-        Some(json!({"title": "Cara buka shift", "content": "Tekan tombol buka shift.", "category": "Operasional"})),
-    )
-    .await;
-    assert_eq!(dibuat.status, StatusCode::CREATED, "{}", dibuat.body);
-
-    let kosong = send(
-        st.clone(),
-        "POST",
-        "/api/v1/kasir/tutorials",
-        &cookie,
-        Some(&csrf),
-        Some(json!({"title": ""})),
-    )
-    .await;
-    assert_eq!(kosong.status, StatusCode::BAD_REQUEST);
-
-    let kategori = send(
-        st.clone(),
-        "GET",
-        "/api/v1/kasir/tutorials/categories",
-        &cookie,
-        None,
-        None,
-    )
-    .await;
-    assert_eq!(kategori.status, StatusCode::OK, "{}", kategori.body);
-    assert_eq!(kategori.json()["categories"][0]["name"], "Operasional");
-}
-
-#[tokio::test]
 async fn tournament_bracket_dan_skor() {
     let (_dir, st) = state("turn").await;
     let (cookie, csrf) = admin(st.clone()).await;

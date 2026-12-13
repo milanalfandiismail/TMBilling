@@ -33,7 +33,6 @@ use crate::routes::settings::network_routes;
 use crate::routes::settings::settings_routes;
 use crate::routes::shift::shift_routes;
 use crate::routes::tournament::tournament_routes;
-use crate::routes::tutorial::tutorial_routes;
 use crate::routes::user::user_routes;
 use crate::routes::vnc::vnc_routes;
 use crate::state::AppState;
@@ -564,40 +563,6 @@ pub(super) fn konten_routes() -> Router<Arc<AppState>> {
         .route(
             "/api/v1/kasir/maintenance/{id}",
             axum::routing::delete(maintenance_routes::hapus),
-        )
-        .route(
-            "/api/v1/kasir/tutorials",
-            get(tutorial_routes::list).post(tutorial_routes::create),
-        )
-        .route(
-            "/api/v1/kasir/tutorials/",
-            get(tutorial_routes::list).post(tutorial_routes::create),
-        )
-        .route(
-            "/api/v1/kasir/tutorials/{id}",
-            get(tutorial_routes::detail)
-                .put(tutorial_routes::update)
-                .delete(tutorial_routes::hapus),
-        )
-        .route(
-            "/api/v1/kasir/tutorials/categories",
-            get(tutorial_routes::categories),
-        )
-        .route(
-            "/api/v1/kasir/tutorials/categories/{nama}",
-            axum::routing::delete(tutorial_routes::delete_category),
-        )
-        .route(
-            "/api/v1/kasir/tutorials/upload-image",
-            post(tutorial_routes::upload_image),
-        )
-        .route(
-            "/api/v1/kasir/tutorials/cleanup-temp",
-            post(tutorial_routes::cleanup_temp),
-        )
-        .route(
-            "/api/v1/kasir/tutorials/export-json",
-            post(tutorial_routes::export_json),
         )
 }
 

@@ -117,12 +117,6 @@ pub mod paths {
                 .join("static")
                 .join("uploads")
                 .join("screenshots"),
-            cfg.root
-                .join("app")
-                .join("static")
-                .join("assets")
-                .join("tutorials")
-                .join("temp"),
             cfg.root.join("client-update"),
         ];
         for d in dirs {

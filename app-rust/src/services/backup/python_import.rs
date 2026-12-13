@@ -215,7 +215,6 @@ pub async fn apply(st: &AppState, token: &str) -> Result<Value> {
     st.pc_network.invalidate();
     crate::services::settings::ip_whitelist::seed_defaults(st).await?;
     crate::services::auth::bootstrap::ensure_initial_admin(st).await?;
-    let _ = crate::services::tutorial::tutorial_service::seed(st).await;
     logger::rec(
         "admin",
         "MIGRASI_DATABASE",

@@ -34,7 +34,6 @@ use crate::routes::settings::network_routes;
 use crate::routes::settings::settings_routes;
 use crate::routes::shift::shift_routes;
 use crate::routes::tournament::tournament_routes;
-use crate::routes::tutorial::tutorial_routes;
 use crate::routes::user::user_routes;
 use crate::routes::vnc::vnc_routes;
 use crate::state::AppState;
@@ -56,8 +55,7 @@ pub fn router(state: Arc<AppState>) -> Router {
     let guarded = Router::new()
         .route("/kasir/", get(pages::kasir_index))
         .route("/kasir", get(pages::kasir_index))
-        .route("/kasir/documentation", get(pages::documentation))
-        .route("/kasir/login", get(auth_kasir::login_page))
+                .route("/kasir/login", get(auth_kasir::login_page))
         .merge(app_routes::kasir_routes())
         .merge(app_routes::report_routes())
         .merge(app_routes::konten_routes())

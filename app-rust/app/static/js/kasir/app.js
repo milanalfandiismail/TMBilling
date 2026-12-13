@@ -144,9 +144,6 @@ const App = {
                 case 'mikrotik':
                     if (typeof MikrotikModule !== 'undefined' && typeof MikrotikModule.refreshLive === 'function') MikrotikModule.refreshLive();
                     break;
-                case 'tutorials':
-                    if (typeof Tutorials !== 'undefined' && typeof Tutorials.refreshLive === 'function') Tutorials.refreshLive();
-                    break;
                 case 'server_statistic':
                     if (typeof ServerMonitor !== 'undefined' && typeof ServerMonitor.refreshLive === 'function') ServerMonitor.refreshLive();
                     break;
@@ -323,7 +320,6 @@ const App = {
             settings_scheduler: 'Auto Scheduler',
             settings_migration: 'Migrasi & Update',
             settings_db_migration: 'Migrasi Database',
-            tutorials: 'Dokumentasi & Tutorial',
             analytics: 'Analytics Owner',
             plugins: 'Plugins & Ekstensi',
             mikrotik: 'MikroTik Hotspot'
@@ -399,7 +395,6 @@ const App = {
             case 'catatan': if (typeof Catatan !== 'undefined') await Catatan.loadNotes(); break;
             case 'analytics': if (typeof OwnerAnalytics !== 'undefined') await OwnerAnalytics.load(); break;
             case 'mikrotik': if (typeof MikrotikModule !== 'undefined') MikrotikModule.init(); break;
-            case 'tutorials': if (typeof Tutorials !== 'undefined') await Tutorials.load(); break;
             case 'remote_server': if (typeof VNCClient !== 'undefined') await VNCClient.load(); break;
 
         }

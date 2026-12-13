@@ -24,6 +24,5 @@ pub mod sesi;
 pub mod settings;
 pub mod shift;
 pub mod tournament;
-pub mod tutorial;
 pub mod user;
 pub mod vnc;

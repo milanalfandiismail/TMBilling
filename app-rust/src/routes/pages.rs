@@ -508,14 +508,3 @@ pub async fn kasir_index(
     halaman_csrf("kasir/index.html", ctx, &headers)
 }
 
-pub async fn documentation(
-    State(st): State<Arc<AppState>>,
-    headers: axum::http::HeaderMap,
-) -> Response {
-    let Some(sesi) = sesi_kasir(&st, &headers) else {
-        return Redirect::to("/kasir/login").into_response();
-    };
-    let mut ctx = dasar(&st).await;
-    gabung(&mut ctx, json!({"session": {"username": sesi.uname}}));
-    halaman_csrf("kasir/documentation.html", ctx, &headers)
-}

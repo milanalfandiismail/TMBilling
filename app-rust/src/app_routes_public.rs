@@ -33,7 +33,6 @@ use crate::routes::settings::network_routes;
 use crate::routes::settings::settings_routes;
 use crate::routes::shift::shift_routes;
 use crate::routes::tournament::tournament_routes;
-use crate::routes::tutorial::tutorial_routes;
 use crate::routes::user::user_routes;
 use crate::routes::vnc::vnc_routes;
 use crate::state::AppState;
@@ -249,5 +248,4 @@ pub(crate) fn client_api_routes() -> Router<Arc<AppState>> {
             post(client_routes::fast_poll),
         )
 }
-
 

@@ -13,6 +13,5 @@ pub mod sql_fragments;
 pub mod shift;
 pub mod tournament;
 pub mod transaksi;
-pub mod tutorial;
 pub mod uptime;
 pub mod user;

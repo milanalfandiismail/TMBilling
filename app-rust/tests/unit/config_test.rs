@@ -25,7 +25,6 @@ async fn ensure_membuat_semua_direktori() {
         cfg.upload_dir.join("menu"),
         cfg.upload_dir.join("qris"),
         cfg.upload_dir.join("screenshots"),
-        cfg.root.join("app/static/assets/tutorials/temp"),
         cfg.root.join("instance/uploads/screenshots"),
     ] {
         assert!(d.is_dir(), "direktori belum dibuat: {}", d.display());
