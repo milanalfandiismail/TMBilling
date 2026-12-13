@@ -202,27 +202,26 @@ const BukaModal = {
                     const totalPrice = this.isBatch ? pricePerPc * this.pcList.length : pricePerPc;
 
                     return `
-                        <div class="paket-card flex items-center justify-between p-3 md:p-3.5 bg-[#171717] border transition-all gap-4 cursor-pointer ${isSelected ? 'border-neutral-400' : 'border-[#262626] hover:border-neutral-500'}"
-                            data-paket-id="${p.id}"  data-on-click="BukaModal.selectPaket" data-on-click-args='${JSON.stringify([p.id]).split("'").join("&#39;")}'>
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="check-indicator w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold shrink-0 ${isSelected ? 'bg-neutral-200 border-neutral-200 text-neutral-900' : 'border-[#262626] text-transparent bg-[#050505]'}">
-                                    ✓
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-xs lg:max-xl:text-sm xl:text-base text-neutral-200 break-words whitespace-normal" title="${Utils.escapeHtml(p.nama)}">${Utils.escapeHtml(p.nama)}</div>
-                                    <div class="font-mono text-[10px] lg:max-xl:text-xs xl:text-sm text-neutral-400 flex items-center gap-1.5 mt-0.5">
+                        <div class="select-item flex items-center justify-between p-3 md:p-3.5 bg-[#171717] border rounded transition-all gap-4 cursor-pointer ${isSelected ? 'border-neutral-400' : 'border-[#262626] hover:border-neutral-500'}"
+                            data-paket-id="${p.id}" data-on-click="BukaModal.selectPaket" data-on-click-args='${JSON.stringify([p.id]).split("'").join("&#39;")}'>
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <input type="checkbox" id="chk-paket-${p.id}" ${isSelected ? 'checked' : ''} tabindex="-1" class="pointer-events-none w-4 h-4 rounded border-[#262626] bg-[#050505] shrink-0 accent-neutral-300">
+                                <label for="chk-paket-${p.id}" class="pointer-events-none cursor-pointer min-w-0 flex-1 select-none flex flex-col justify-center py-0.5">
+                                    <span class="font-bold text-xs lg:max-xl:text-sm xl:text-base text-neutral-200 break-words whitespace-normal" title="${Utils.escapeHtml(p.nama)}">${Utils.escapeHtml(p.nama)}</span>
+                                    <span class="font-mono text-[10px] lg:max-xl:text-xs xl:text-sm text-neutral-400 flex items-center gap-1.5 mt-0.5">
                                         <span>${Utils.formatDurasiFriendly(durasi)}</span>
-                                        ${this.isBatch ? `<span class="text-neutral-500">&bull;</span><span class="text-emerald-400 font-bold">@ ${Utils.formatRupiah(pricePerPc)}</span>` : ''}
-                                    </div>
-                                </div>
+                                        <span class="text-neutral-600">&bull;</span>
+                                        <span class="text-emerald-400 font-bold">${Utils.formatRupiah(pricePerPc)}</span>
+                                        ${this.isBatch ? `<span class="text-neutral-500 font-mono">(@ PC)</span>` : ''}
+                                    </span>
+                                </label>
                             </div>
                             <div class="text-right shrink-0">
                                 <div class="font-black text-xs lg:max-xl:text-sm xl:text-base text-neutral-200 font-mono">${Utils.formatRupiah(totalPrice)}</div>
                                 ${this.isBatch ? `<div class="text-[9px] text-neutral-500 font-mono">${this.pcList.length} PC</div>` : ''}
                             </div>
                         </div>
-                    `;
-                }).join('');
+                    `;}).join('');
             }
         } catch (err) {
             console.error(err);
@@ -236,22 +235,12 @@ const BukaModal = {
         if (hiddenInput) hiddenInput.value = String(this._selectedPaketId);
 
         // Update card active classes
-        document.querySelectorAll('.paket-card').forEach(el => {
-            const cardPaketId = parseInt(el.dataset.paketId);
-            const isMatch = cardPaketId === this._selectedPaketId;
-            
+        document.querySelectorAll('#paket-grid-container .select-item').forEach(el => {
+            const isMatch = parseInt(el.dataset.paketId) === this._selectedPaketId;
             el.classList.toggle('border-neutral-400', isMatch);
             el.classList.toggle('border-[#262626]', !isMatch);
-
-            const check = el.querySelector('.check-indicator');
-            if (check) {
-                check.classList.toggle('bg-neutral-200', isMatch);
-                check.classList.toggle('border-neutral-200', isMatch);
-                check.classList.toggle('text-neutral-900', isMatch);
-                check.classList.toggle('border-[#262626]', !isMatch);
-                check.classList.toggle('text-transparent', !isMatch);
-                check.classList.toggle('bg-[#050505]', !isMatch);
-            }
+            const cb = el.querySelector('input[type="checkbox"]');
+            if (cb) cb.checked = isMatch;
         });
 
         this.updatePreview();
