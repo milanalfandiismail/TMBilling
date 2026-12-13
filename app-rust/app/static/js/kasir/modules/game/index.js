@@ -250,7 +250,7 @@ const GameManagement = {
                             <div class="flex items-center gap-2">
                                 <img src="${iconUrl}" alt="${Utils.escapeHtml(g.nama)}" 
                                     class="w-8 h-11 rounded object-cover border border-[#1c1c1c] bg-[#141414] shadow-sm flex-shrink-0 ${g.icon ? 'cursor-pointer' : ''}" 
-                                    onerror="this.onerror=null; this.src='${defaultIcon}'" 
+                                    data-on-error="gambarGagal" data-on-error-args='["${defaultIcon}"]' data-on-error-el 
                                     ${g.icon ? ` data-on-click="GameManagement.openLightbox" data-on-click-args='${JSON.stringify([iconUrl, g.nama, (g.tipe || 'game'), (g.kategori || '')]).split("'").join("&#39;")}'` : ''}>
                                 <div class="min-w-0 flex-1">
                                     <div class="font-bold text-neutral-100 text-[11px] truncate leading-tight">${Utils.escapeHtml(g.nama)}</div>
@@ -295,7 +295,7 @@ const GameManagement = {
                             <div class="flex items-center gap-3">
                                 <img src="${iconUrl}" alt="${Utils.escapeHtml(g.nama)}" 
                                     class="w-8 h-11 xl:w-9 xl:h-12 rounded object-cover border border-[#1c1c1c] bg-[#141414] shadow-sm flex-shrink-0 ${g.icon ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}" 
-                                    onerror="this.onerror=null; this.src='${defaultIcon}'" 
+                                    data-on-error="gambarGagal" data-on-error-args='["${defaultIcon}"]' data-on-error-el 
                                     ${g.icon ? ` data-on-click="GameManagement.openLightbox" data-on-click-args='${JSON.stringify([iconUrl, g.nama, (g.tipe || 'game'), (g.kategori || '')]).split("'").join("&#39;")}' title="Klik untuk lihat ukuran penuh"` : ''}>
                                 <div class="min-w-0 flex-1">
                                     <div class="font-bold text-neutral-100 text-xs 2xl:text-sm truncate">${Utils.escapeHtml(g.nama)}</div>

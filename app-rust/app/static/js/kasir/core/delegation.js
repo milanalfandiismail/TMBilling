@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    const EVENTS = ['click', 'dblclick', 'change', 'input', 'submit', 'keydown', 'keyup', 'blur', 'focus', 'contextmenu', 'mousedown', 'dragstart', 'dragend', 'dragover', 'dragleave', 'drop'];
+    const EVENTS = ['click', 'dblclick', 'change', 'input', 'submit', 'keydown', 'keyup', 'blur', 'focus', 'contextmenu', 'mousedown', 'dragstart', 'dragend', 'dragover', 'dragleave', 'drop', 'error'];
 
     function ambil(nama) {
         return String(nama || '')
@@ -69,6 +69,10 @@
             : null;
         if (!el) return;
         const nama = el.getAttribute('data-on-' + ev.type);
+        if (nama && nama.indexOf('this.') === 0) {
+            const metode = el[nama.slice(5)];
+            if (typeof metode === 'function') { metode.call(el, ev); return; }
+        }
         const fn = ambil(nama);
         const pemilik = nama && nama.indexOf('.') >= 0 ? ambil(nama.slice(0, nama.lastIndexOf('.'))) : null;
         if (typeof fn !== 'function') {
@@ -120,7 +124,9 @@
                 const nama = pasangan && pasangan[0];
                 const args = (pasangan && pasangan[1]) || [];
                 const fn = ambil(nama);
-                if (typeof fn === 'function') fn.apply(el, args);
+                const titik = String(nama || '').lastIndexOf('.');
+                const pemilik = titik > 0 ? ambil(nama.slice(0, titik)) : null;
+                if (typeof fn === 'function') fn.apply(pemilik || el, args);
             });
         },
         call(nama) {
@@ -147,4 +153,13 @@
             if (el) el.click();
         },
     });
+    // Fallback gambar: pengganti inline onerror (Task 3 rencana CSP).
+    window.gambarGagal = function (src, el) {
+        if (!el) return;
+        el.onerror = null;
+        el.src = src;
+    };
+    window.sembunyikanGambar = function (el) {
+        if (el) el.style.display = 'none';
+    };
 })();

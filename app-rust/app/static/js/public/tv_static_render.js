@@ -309,7 +309,7 @@ Object.defineProperties(TVStaticSignage.prototype, Object.getOwnPropertyDescript
                         return `
                             <div class="h-14 bg-neutral-900/50 border border-neutral-800/80 rounded-xl px-3.5 py-2 flex items-center gap-2.5 shadow-sm transition-all hover:border-neutral-700">
                                 ${item.gambar_path ? `
-                                    <img src="${tvEsc(item.gambar_path)}" class="w-8 h-8 rounded-lg object-cover border border-neutral-800 shrink-0" onerror="this.style.display='none'">
+                                    <img src="${tvEsc(item.gambar_path)}" class="w-8 h-8 rounded-lg object-cover border border-neutral-800 shrink-0" data-on-error="sembunyikanGambar" data-on-error-el>
                                 ` : `
                                     <div class="w-8 h-8 rounded-lg bg-neutral-800/80 flex items-center justify-center text-sm shrink-0">🍔</div>
                                 `}

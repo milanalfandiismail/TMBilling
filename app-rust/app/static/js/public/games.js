@@ -1,6 +1,9 @@
 // app/static/js/public/games.js
 
+
 document.addEventListener('DOMContentLoaded', () => {
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
     const GameLauncher = {
         games: [],
         categories: [],
@@ -82,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>
             `;
 
-            const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
             this.categories.forEach(c => {
                 const isActive = this.currentCategory === c.nama;
                 const safeCat = esc(c.nama);
@@ -175,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 html += `
                     <div class="group relative bg-[#0a0a0a] border border-[#1f1f1f] rounded-2xl overflow-hidden hover:border-emerald-500/40 transition-all duration-300 hover:shadow-[0_0_25px_rgba(16,185,129,0.15)] hover:-translate-y-1 flex flex-col shadow-lg shadow-black/40">
                         <div class="aspect-[3/4] relative overflow-hidden bg-[#111]">
-                            <img src="${iconUrl}" alt="${esc(g.nama)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.onerror=null; this.src='${defaultIcon}'">
+                            <img src="${iconUrl}" alt="${esc(g.nama)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-on-error="gambarGagal" data-on-error-args='["${defaultIcon}"]' data-on-error-el>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/40 to-transparent opacity-90 group-hover:opacity-70 transition-opacity"></div>
                             
                             <!-- Top Right Type Badge -->
