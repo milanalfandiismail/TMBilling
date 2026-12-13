@@ -606,6 +606,10 @@ pub(super) fn ops_routes() -> Router<Arc<AppState>> {
             get(database_routes::uninstall_token_client),
         )
         .route(
+            "/api/v1/kasir/settings/uninstall_token",
+            put(database_routes::put_uninstall_token),
+        )
+        .route(
             "/api/v1/kasir/settings/database/stats",
             get(database_routes::database_stats),
         )

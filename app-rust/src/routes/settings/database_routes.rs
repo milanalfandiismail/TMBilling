@@ -18,7 +18,7 @@ use crate::services::settings::settings_service as settings;
 use crate::state::AppState;
 use crate::utils::http;
 use axum::{
-    body::Body,
+    body::{Body, Bytes},
     extract::{Multipart, State},
     http::{header, HeaderValue, StatusCode},
     response::Response,
@@ -166,6 +166,27 @@ pub async fn uninstall_token_client(
         ),
         _ => http::json(403, json!({"error": "Perangkat tidak terdaftar"})),
     }
+}
+
+pub async fn put_uninstall_token(State(st): State<Arc<AppState>>, k: Kasir, body: Bytes) -> Response {
+    if let Err(res) = admin_only(&k) {
+        return res;
+    }
+    let data = http::parse_json(&body);
+    let Some(value) = data.get("value").and_then(|v| v.as_str()) else {
+        return http::err(400, "Nilai 'value' wajib diisi");
+    };
+    let value = value.trim().to_string();
+    if value.len() < 4 || value.len() > 128 {
+        return http::err(400, "Token harus 4 - 128 karakter");
+    }
+    if let Err(e) = settings::set(&st, "uninstall_token", &value).await {
+        return http::json(500, json!({"error": e.to_string()}));
+    }
+    http::json(
+        200,
+        json!({"success": true, "value": value, "message": "Token uninstall client disimpan"}),
+    )
 }
 
 pub async fn database_stats(State(st): State<Arc<AppState>>, k: Kasir) -> Response {
