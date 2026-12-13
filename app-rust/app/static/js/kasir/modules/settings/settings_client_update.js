@@ -118,6 +118,11 @@ const SettingsClientUpdate = {
         const formData = new FormData();
         formData.append('file', file, 'TMBilling.exe');
 
+        const expectedShaEl = document.getElementById('client-update-expected-sha256');
+        if (expectedShaEl && expectedShaEl.value.trim()) {
+            formData.append('sha256', expectedShaEl.value.trim());
+        }
+
         const progressContainer = document.getElementById('client-update-progress-container');
         const progressBar = document.getElementById('client-update-progress-bar');
         const progressPercentage = document.getElementById('client-update-percentage');

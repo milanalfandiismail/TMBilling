@@ -138,6 +138,7 @@ pub async fn upload_package(State(state): St, kasir: Kasir, mut form: Multipart)
     let mut total_bytes: u64 = 0;
     let mut hasher = Sha256::new();
     let mut header_bytes = Vec::with_capacity(2);
+    let mut expected_sha: Option<String> = None;
 
     loop {
         let mut field = match form.next_field().await {
@@ -158,6 +159,15 @@ pub async fn upload_package(State(state): St, kasir: Kasir, mut form: Multipart)
         };
 
         let field_name = field.name().unwrap_or("").to_string();
+        if field_name == "sha256" && field.file_name().is_none() {
+            if let Ok(t) = field.text().await {
+                let t = t.trim().to_lowercase();
+                if !t.is_empty() {
+                    expected_sha = Some(t);
+                }
+            }
+            continue;
+        }
         if field_name == "file" || field.file_name().is_some() {
             found_file = true;
 
@@ -205,7 +215,7 @@ pub async fn upload_package(State(state): St, kasir: Kasir, mut form: Multipart)
             }
 
             let _ = out_file.flush().await;
-            break;
+            continue;
         }
     }
 
@@ -226,6 +236,26 @@ pub async fn upload_package(State(state): St, kasir: Kasir, mut form: Multipart)
         );
     }
 
+    let sha256 = hex::encode(hasher.finalize());
+
+    if let Some(expected) = expected_sha.as_deref() {
+        let format_valid = expected.len() == 64 && expected.bytes().all(|b| b.is_ascii_hexdigit());
+        if !format_valid {
+            let _ = tokio::fs::remove_file(&tmp_path).await;
+            return http::json(
+                400,
+                json!({"success": false, "error": "Format SHA-256 ekspektasi tidak valid (harus 64 karakter hex)"}),
+            );
+        }
+        if expected != sha256 {
+            let _ = tokio::fs::remove_file(&tmp_path).await;
+            return http::json(
+                400,
+                json!({"success": false, "error": format!("SHA-256 paket tidak cocok. Ekspektasi {expected}, berkas {sha256}")}),
+            );
+        }
+    }
+
     // Rename atomik berkas temporary menjadi TMBilling.exe
     if let Err(e) = tokio::fs::rename(&tmp_path, &final_path).await {
         let _ = tokio::fs::remove_file(&tmp_path).await;
@@ -235,7 +265,6 @@ pub async fn upload_package(State(state): St, kasir: Kasir, mut form: Multipart)
         );
     }
 
-    let sha256 = hex::encode(hasher.finalize());
     let size_str = format_bytes(total_bytes);
 
     logger::rec(
