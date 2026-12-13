@@ -279,7 +279,7 @@ const TambahModal = {
         const end = start + this._pageSize;
         document.querySelectorAll('#modal-tambah-waktu-card [data-paket-index]').forEach(el => {
             const idx = parseInt(el.getAttribute('data-paket-index'), 10);
-            el.classList.toggle('hidden', !(idx >= start && idx < end));
+            el.style.display = (idx >= start && idx < end) ? '' : 'none';
         });
         const label = document.getElementById('tambah-paket-page-label');
         if (label) label.textContent = 'Halaman ' + this._page + ' / ' + totalPages;
