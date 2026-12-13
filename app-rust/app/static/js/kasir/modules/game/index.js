@@ -22,13 +22,15 @@ const GameManagement = {
         ArsipList.filter.tipe = arsip ? this.currentType : null;
         ArsipList.filter.kategori = arsip ? this.currentCategory : null;
         if (arsip) {
-            ArsipList.onChanged(() => { this.fetchGames(true); });
+            ArsipList.onChanged(() => { this._lastFingerprint = null; this.fetchGames(true); });
             ArsipList.mount({
                 res: 'game',
                 container: document.getElementById('game-arsip-list')
             });
         } else {
             ArsipList.onChanged(null);
+            this._lastFingerprint = null;
+            this.fetchGames(true);
         }
     },
     
