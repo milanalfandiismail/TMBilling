@@ -410,6 +410,7 @@ const Member = {
     async delete(id, username) {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
         const target = (this.allMembers || []).find(x => x.id === id);
+        if (username instanceof Event) username = null;
         const targetUsername = username || target?.username || `ID #${id}`;
         const message = `<div class="text-center"><p class="text-xs lg:text-base text-neutral-400 font-bold">Hapus permanen member <span class="font-mono text-neutral-100">${Utils.escapeHtml(targetUsername)}</span>? Riwayat sesi & transaksi tetap ada tanpa nama member.</p></div>`;
         Modal.confirm(message, async () => {
