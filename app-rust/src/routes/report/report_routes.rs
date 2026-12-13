@@ -311,7 +311,7 @@ pub async fn blackout_log(State(st): St, kasir: Kasir) -> Response {
     )
 }
 
-fn baris_billing(v: &serde_json::Value) -> Vec<String> {
+fn baris_billing(v: &serde_json::Value, tz: &str) -> Vec<String> {
     let mut out = vec![
         format!(
             "Total Pendapatan : Rp {}",
@@ -342,7 +342,7 @@ fn baris_billing(v: &serde_json::Value) -> Vec<String> {
             out.push(format!(
                 "{} | {} | {} | Rp {} | {}",
                 r.get("no_nota").and_then(|x| x.as_str()).unwrap_or("-"),
-                potong_tanggal(r.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")),
+                time::format_db_str(r.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-"), tz, "%d/%m/%Y %H:%M %Z"),
                 r.get("keterangan").and_then(|x| x.as_str()).unwrap_or("-"),
                 rapi(r.get("jumlah").and_then(|x| x.as_i64()).unwrap_or(0)),
                 r.get("metode_pembayaran")
@@ -352,15 +352,6 @@ fn baris_billing(v: &serde_json::Value) -> Vec<String> {
         }
     }
     out
-}
-
-fn potong_tanggal(t: &str) -> String {
-    let s = t.trim();
-    let b = s.as_bytes();
-    if s.len() >= 16 && b[4] == b'-' && b[7] == b'-' && b[10] == b'T' {
-        return format!("{}/{}/{} {}", &s[8..10], &s[5..7], &s[0..4], &s[11..16]);
-    }
-    s.chars().take(16).collect()
 }
 
 fn rapi(n: i64) -> String {
@@ -400,12 +391,13 @@ pub async fn export_billing(
         Ok(v) => v,
         Err(e) => return salah(e),
     };
+    let tz = crate::services::settings::settings_service::active_timezone(&st).await;
+    let nama = crate::services::settings::settings_service::get_or(&st, "warnet_title", "TMBilling").await;
     let judul = format!(
         "Laporan Billing {}",
         data.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")
     );
-    let bytes = pdf::render(&judul, "TMBilling", &baris_billing(&data));
-    let tz = crate::services::settings::settings_service::active_timezone(&st).await;
+    let bytes = pdf::render(&judul, &nama, &baris_billing(&data, &tz));
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")
         .to_string();
@@ -427,6 +419,8 @@ pub async fn export_kantin(State(st): St, kasir: Kasir, Query(q): Query<LaporanQ
         Ok(v) => v,
         Err(e) => return salah(e),
     };
+    let tz = crate::services::settings::settings_service::active_timezone(&st).await;
+    let nama = crate::services::settings::settings_service::get_or(&st, "warnet_title", "TMBilling").await;
     let mut baris = vec![
         format!(
             "Total Pemasukan Kantin : Rp {}",
@@ -445,7 +439,7 @@ pub async fn export_kantin(State(st): St, kasir: Kasir, Query(q): Query<LaporanQ
             baris.push(format!(
                 "{} | {} | PC {} | Rp {}",
                 r.get("no_nota").and_then(|x| x.as_str()).unwrap_or("-"),
-                potong_tanggal(r.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")),
+                time::format_db_str(r.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-"), &tz, "%d/%m/%Y %H:%M %Z"),
                 r.get("pc_kode").and_then(|x| x.as_str()).unwrap_or("-"),
                 rapi(r.get("total").and_then(|x| x.as_i64()).unwrap_or(0)),
             ));
@@ -455,8 +449,7 @@ pub async fn export_kantin(State(st): St, kasir: Kasir, Query(q): Query<LaporanQ
         "Laporan Kantin {}",
         data.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")
     );
-    let bytes = pdf::render(&judul, "TMBilling", &baris);
-    let tz = crate::services::settings::settings_service::active_timezone(&st).await;
+    let bytes = pdf::render(&judul, &nama, &baris);
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")
         .to_string();
@@ -502,12 +495,13 @@ pub async fn export_pnl(State(st): St, kasir: Kasir, Query(q): Query<LaporanQuer
             )
         ),
     ];
+    let tz = crate::services::settings::settings_service::active_timezone(&st).await;
+    let nama = crate::services::settings::settings_service::get_or(&st, "warnet_title", "TMBilling").await;
     let judul = format!(
         "Laporan Laba Rugi {}",
         data.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")
     );
-    let bytes = pdf::render(&judul, "TMBilling", &baris);
-    let tz = crate::services::settings::settings_service::active_timezone(&st).await;
+    let bytes = pdf::render(&judul, &nama, &baris);
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")
         .to_string();
@@ -531,7 +525,8 @@ pub async fn export_audit_pdf(State(st): St, kasir: Kasir, Query(q): Query<LogQu
             ));
         }
     }
-    let bytes = pdf::render("Audit Log Sistem", "TMBilling", &baris);
+    let nama = crate::services::settings::settings_service::get_or(&st, "warnet_title", "TMBilling").await;
+    let bytes = pdf::render("Audit Log Sistem", &nama, &baris);
     let tz = crate::services::settings::settings_service::active_timezone(&st).await;
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")

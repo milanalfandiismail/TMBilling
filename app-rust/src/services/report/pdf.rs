@@ -54,16 +54,6 @@ fn sel(baris: &str) -> Option<Vec<&str>> {
     Some(baris.split(" | ").map(str::trim).collect())
 }
 
-fn rata_kanan(teks: &str) -> bool {
-    let t = teks.trim();
-    if t.starts_with("Rp ") {
-        return true;
-    }
-    !t.is_empty()
-        && t.chars()
-            .all(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '-' | '(' | ')' | '%'))
-}
-
 fn lebar_kolom(baris: &[String], jumlah: usize) -> Vec<f32> {
     let mut maks = vec![5usize; jumlah];
     for b in baris {
@@ -144,12 +134,7 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
                 for (i, c) in cells.iter().enumerate() {
                     let maks = ((lebar[i] * 72.0 / 25.4 / (UKURAN_TABEL * 0.5)) as usize).max(1);
                     let isi = potong(c, maks);
-                    let x_sel = if rata_kanan(&isi) {
-                        (x + lebar[i] - lebar_teks(&isi, UKURAN_TABEL)).max(x)
-                    } else {
-                        x
-                    };
-                    tulis(&doc, halaman, font_baris, &isi, UKURAN_TABEL, x_sel + 1.0, y);
+                    tulis(&doc, halaman, font_baris, &isi, UKURAN_TABEL, x + 1.0, y);
                     x += lebar[i];
                     garis(&doc, halaman, x, atas, x, bawah);
                 }
