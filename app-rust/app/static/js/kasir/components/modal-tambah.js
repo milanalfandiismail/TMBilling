@@ -110,6 +110,8 @@ const TambahModal = {
 
             
 
+            this._currentPaketList = filteredPaket;
+
             if (!this._currentPaketList.length) {
                 return Toast.error('Belum ada paket aktif untuk zona ' + grupName);
             }
