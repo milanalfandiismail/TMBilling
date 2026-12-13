@@ -141,7 +141,7 @@ const BukaModal = {
                         </div>
 
                         <!-- Package List Container with smooth scrollbar -->
-                        <div id="paket-grid-container" class="space-y-2 flex-1 overflow-y-auto pr-1.5 scrollbar-thin max-h-[380px] md:max-h-[460px] lg:max-h-[520px] xl:max-h-[580px] min-h-[220px]">
+                        <div id="paket-grid-container" class="space-y-2">
                             ${typeof Skeleton !== 'undefined' ? Skeleton.modalTambahPaket(4) : '<div class="text-neutral-500 text-xs py-8 text-center">Memuat paket...</div>'}
                         </div>
                         <div class="flex items-center justify-between shrink-0 pt-1 mt-1 border-t border-[#1c1c1c]">
