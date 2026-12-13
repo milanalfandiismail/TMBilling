@@ -17,6 +17,7 @@ const User = {
         document.getElementById('user-arsip-list').classList.toggle('hidden', !arsip);
         document.getElementById('user-view-aktif').className = ArsipList.PILL_BASE + (arsip ? ArsipList.PILL_OFF : ArsipList.PILL_ON);
         document.getElementById('user-view-arsip').className = ArsipList.PILL_BASE + (arsip ? ArsipList.PILL_ON : ArsipList.PILL_OFF);
+        ArsipList.onChanged(arsip ? () => this.load(true) : null);
         if (arsip) {
             ArsipList.mount({
                 res: 'user',
@@ -154,7 +155,7 @@ const User = {
         const startIndex = (safePage - 1) * perPage;
         const pagedList = filtered.slice(startIndex, startIndex + perPage);
 
-        const rowsHtml = pagedList.map(u => {
+        const rowsHtml = pagedList.map(u => { const isSelf = !!(window.App && App.user && App.user.username === u.username);
             const roleBadge = u.role === 'admin'
                 ? '<span class="px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold bg-[#2d1215] text-red-400 border border-red-900/30 uppercase tracking-wide">Admin</span>'
                 : '<span class="px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold bg-[#171717] text-neutral-300 border border-[#262626] uppercase tracking-wide">Staff</span>';
@@ -204,12 +205,12 @@ const User = {
                                 title="Edit Akun">
                                 <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             </button>
-                            <button  data-on-click="User.archive" data-on-click-args='${JSON.stringify([u.id]).split("'").join("&#39;")}' 
+                            <button ${isSelf ? 'disabled title="Akun sendiri"' : ''} data-on-click="User.archive" data-on-click-args='${JSON.stringify([u.id]).split("'").join("&#39;")}' 
                                 class="w-6 h-6 sm:w-7 sm:h-7 2xl:w-8 2xl:h-8 rounded bg-[#171717] border border-[#262626] text-amber-400 hover:bg-amber-500 hover:text-black transition-colors flex items-center justify-center shrink-0" 
                                 title="Arsipkan Akun">
                                 <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7v13H4V7m16 0H4m16 0l-1.5-3h-13L4 7m5 5v5m6-5v5"></path></svg>
                             </button>
-                            <button  data-on-click="User.delete" data-on-click-args='${JSON.stringify([u.id, Utils.escapeHtml(u.username)]).split("'").join("&#39;")}' 
+                            <button ${isSelf ? 'disabled title="Akun sendiri"' : ''} data-on-click="User.delete" data-on-click-args='${JSON.stringify([u.id, Utils.escapeHtml(u.username)]).split("'").join("&#39;")}' 
                                 class="w-6 h-6 sm:w-7 sm:h-7 2xl:w-8 2xl:h-8 rounded bg-[#171717] border border-[#262626] text-red-400 hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center shrink-0" 
                                 title="Hapus Akun Permanen">
                                 <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -326,6 +327,7 @@ const User = {
                 </div>
             </div>`;
         Modal.show(modalHtml);
+        if (this.editingId && window.App && App.user && userData && App.user.username === userData.username) { const r = document.getElementById('inp-user-role'); const a = document.getElementById('inp-user-aktif'); if (r) r.disabled = true; if (a) a.disabled = true; }
 
         setTimeout(() => {
             const roleEl = document.getElementById('inp-user-role');

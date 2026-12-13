@@ -71,7 +71,7 @@ pub async fn update(
     if let Some(res) = guard(&kasir) {
         return res;
     }
-    let data = http::parse_json(&body);
+    let data = { let mut d = http::parse_json(&body); if id == kasir.user.id { if let Some(o) = d.as_object_mut() { o.remove("role"); o.remove("aktif"); } } d };
     match user_service::update(&state, id, &data, &kasir.user.username).await {
         Ok(user) => http::json(
             200,
@@ -89,6 +89,7 @@ pub async fn archive(
     if let Some(res) = guard(&kasir) {
         return res;
     }
+    if id == kasir.user.id { return http::err(403, "Tidak dapat mengarsipkan akun yang sedang login"); }
     match user_service::archive(&state, id, &kasir.user.username).await {
         Ok((status, body)) => http::json(status, body),
         Err(e) => bad_request(e),
@@ -125,6 +126,7 @@ pub async fn delete(
         .unwrap_or("")
         .trim()
         .to_lowercase();
+    if id == kasir.user.id { return http::err(403, "Tidak dapat menghapus akun yang sedang login"); }
     let target = match user_service::get(&state, id).await {
         Ok(user) => user,
         Err(e) => return http::err(404, e),
