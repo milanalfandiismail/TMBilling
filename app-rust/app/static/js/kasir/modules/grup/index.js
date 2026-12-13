@@ -179,6 +179,9 @@ const Grup = {
     },
 
     showEditModal(id, nama, keterangan, warna) {
+        const bersih = (v) => String(v == null ? '' : v).replace(/^"+|"+$/g, ' ').trim();
+        nama = bersih(nama);
+        keterangan = bersih(keterangan);
         const formHtml = `
             <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-4 sm:p-5 max-w-md w-full shadow-2xl">
                 <input type="hidden" id="modal-grup-old-nama" value="${Utils.escapeHtml(nama)}">
@@ -225,6 +228,9 @@ const Grup = {
             keterangan: get('modal-grup-ket')?.value?.trim() || '',
             warna: get('modal-grup-warna')?.value || '#888888'
         };
+        data.nama = data.nama.replace(/^"+|"+$/g, ' ').trim();
+        data.keterangan = data.keterangan.replace(/^"+|"+$/g, ' ').trim();
+
         const oldNama = get('modal-grup-old-nama')?.value;
 
         if (!data.nama) return Toast.error("Nama grup wajib diisi");
