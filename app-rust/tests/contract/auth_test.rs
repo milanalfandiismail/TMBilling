@@ -247,7 +247,8 @@ async fn admin_terakhir_dan_user_ber_shift_tidak_bisa_dihapus() {
         .await
         .unwrap();
 
-    let last_admin = send(
+    // Admin yang sedang login tidak boleh menghapus akunnya sendiri, sekalipun ia admin terakhir.
+    let akun_sendiri = send(
         st.clone(),
         "DELETE",
         &format!("/api/v1/kasir/user/{}", admin_id.0),
@@ -257,15 +258,15 @@ async fn admin_terakhir_dan_user_ber_shift_tidak_bisa_dihapus() {
     )
     .await;
     assert_eq!(
-        last_admin.status,
-        StatusCode::BAD_REQUEST,
+        akun_sendiri.status,
+        StatusCode::FORBIDDEN,
         "{}",
-        last_admin.body
+        akun_sendiri.body
     );
     assert!(
-        last_admin.body.contains("satu-satunya Admin"),
+        akun_sendiri.body.contains("sedang login"),
         "{}",
-        last_admin.body
+        akun_sendiri.body
     );
 
     add_user(&st, "kasir2", "kasir").await;

@@ -81,6 +81,13 @@ pub fn is_revoked(state: &AppState, data: &SessionData) -> bool {
         .is_some_and(|cutoff| issued_at <= cutoff)
 }
 
+/// Mencabut sesi lama tanpa mematikan sesi yang baru diterbitkan pada detik yang sama.
+pub fn revoke_user_kecuali_baru(state: &AppState, uid: i64) {
+    if let Ok(mut m) = state.revoked_before.lock() {
+        m.insert(uid, chrono::Utc::now().timestamp() - 1);
+    }
+}
+
 pub fn revoke_user(state: &AppState, uid: i64) {
     if let Ok(mut m) = state.revoked_before.lock() {
         m.insert(uid, chrono::Utc::now().timestamp());

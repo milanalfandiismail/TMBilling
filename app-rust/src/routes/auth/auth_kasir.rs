@@ -76,6 +76,7 @@ pub async fn login(
     match auth_kasir_service::login(&state.pool, &username, &password, &ip, &agent).await {
         Ok(user) => {
             login_throttle::ok(&ip, &username);
+            auth::revoke_user_kecuali_baru(&state, user.id);
             let mut session = auth::build_session(&user);
             if let Some(existing) = auth::extract_session(&state.cfg, &headers) {
                 if existing.ipwh {
