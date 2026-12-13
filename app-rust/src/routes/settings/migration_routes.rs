@@ -59,7 +59,7 @@ async fn ps(cmd: &str) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).to_string())
 }
 
-async fn release() -> Result<Value, String> {
+pub(crate) async fn release() -> Result<Value, String> {
     let cmd = format!(
         "$ProgressPreference='SilentlyContinue'; (Invoke-RestMethod -UseBasicParsing -Headers @{{'User-Agent'='TMBilling-Update-Check'}} '{RELEASE_API}') | ConvertTo-Json -Depth 6"
     );
@@ -76,6 +76,20 @@ fn server_asset(data: &Value) -> Option<Value> {
             name.starts_with("TMBilling_Server_") && name.ends_with(".zip")
         })
         .cloned()
+}
+
+pub(crate) fn client_asset(data: &Value) -> Option<Value> {
+    data.get("assets")?
+        .as_array()?
+        .iter()
+        .find(|a| a.get("name").and_then(|v| v.as_str()) == Some("TMBilling.exe"))
+        .cloned()
+}
+
+pub(crate) fn cocok_digest(digest: &str, sha256: &str) -> bool {
+    let d = digest.trim();
+    let d = d.strip_prefix("sha256:").unwrap_or(d);
+    d.len() == 64 && d.eq_ignore_ascii_case(sha256)
 }
 
 fn tulis_paket(root: &std::path::Path, payload: &[u8]) -> Result<(), String> {
@@ -337,5 +351,19 @@ pub async fn upload(
             )
         }
         Err(e) => http::json(400, json!({"error": e})),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cocok_digest;
+
+    #[test]
+    fn digest_cocok_dan_beda() {
+        let sha = "a".repeat(64);
+        assert!(cocok_digest(&format!("sha256:{sha}"), &sha));
+        assert!(cocok_digest(&sha.to_uppercase(), &sha));
+        assert!(!cocok_digest(&"b".repeat(64), &sha));
+        assert!(!cocok_digest("sha256:abc", &sha));
     }
 }

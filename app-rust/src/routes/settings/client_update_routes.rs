@@ -256,6 +256,34 @@ pub async fn upload_package(State(state): St, kasir: Kasir, mut form: Multipart)
         }
     }
 
+    // Verifikasi silang dengan digest sha256 paket di GitHub release.
+    let data = match super::migration_routes::release().await {
+        Ok(d) => d,
+        Err(e) => {
+            let _ = tokio::fs::remove_file(&tmp_path).await;
+            return http::json(
+                400,
+                json!({"success": false, "error": format!("Gagal memverifikasi SHA-256 ke GitHub: {e}")}),
+            );
+        }
+    };
+    let digest = super::migration_routes::client_asset(&data)
+        .and_then(|a| a.get("digest").and_then(|v| v.as_str()).map(|s| s.to_string()));
+    let Some(digest) = digest else {
+        let _ = tokio::fs::remove_file(&tmp_path).await;
+        return http::json(
+            400,
+            json!({"success": false, "error": "GitHub release tidak menyediakan digest sha256 untuk TMBilling.exe"}),
+        );
+    };
+    if !super::migration_routes::cocok_digest(&digest, &sha256) {
+        let _ = tokio::fs::remove_file(&tmp_path).await;
+        return http::json(
+            400,
+            json!({"success": false, "error": format!("SHA-256 paket tidak sama dengan GitHub release ({digest} vs {sha256})")}),
+        );
+    }
+
     // Rename atomik berkas temporary menjadi TMBilling.exe
     if let Err(e) = tokio::fs::rename(&tmp_path, &final_path).await {
         let _ = tokio::fs::remove_file(&tmp_path).await;
