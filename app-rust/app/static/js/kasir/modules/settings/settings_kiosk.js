@@ -84,11 +84,36 @@ Object.assign(window.SettingsGeneral, {
                     body: JSON.stringify({ value: val })
                 });
                 Toast.success('Timezone berhasil diperbarui');
+                this._terapkanTimezone(val);
             } catch (err) {
                 Toast.error('Gagal menyimpan timezone: ' + err.message);
             }
         });
     },
+
+    _labelTimezone(val) {
+        const map = {
+            'Asia/Jakarta': 'WIB',
+            'Asia/Makassar': 'WITA',
+            'Asia/Jayapura': 'WIT',
+            'Asia/Kuala_Lumpur': 'MYT',
+            'Asia/Singapore': 'SGT',
+            'Asia/Hong_Kong': 'HKT',
+            'Asia/Ho_Chi_Minh': 'ICT'
+        };
+        if (map[val]) return map[val];
+        const bagian = String(val || '').split('/');
+        return bagian[bagian.length - 1] || 'WITA';
+    },
+
+    _terapkanTimezone(val) {
+        document.querySelectorAll('[data-timezone]').forEach(el => {
+            el.dataset.timezone = val;
+            el.dataset.timezoneLabel = this._labelTimezone(val);
+        });
+        if (typeof Dashboard !== 'undefined' && typeof Dashboard.updateTime === 'function') Dashboard.updateTime();
+    },
+
     switchKioskPill(view) {
         const views = [
             { id: 'profile', minW: 'min-w-[120px]' },
