@@ -40,6 +40,7 @@ Object.assign(HardwareChecker, {
         }
 
         const nicBadgeHtml = this.getNicSpeedBadge(m.nic_speed);
+        const jamSingkat = (x) => { const t = x.hardware_last_sync; if (!t) return x.last_update || 'Baru saja'; const bagian = String(t).split(' '); return bagian.length > 1 ? bagian[1] : t; };
 
         let mismatchPill = '';
         if (isHwMismatch) {
@@ -90,8 +91,9 @@ Object.assign(HardwareChecker, {
                 <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 text-center whitespace-nowrap w-28">
                     ${nicBadgeHtml}
                 </td>
-                <td class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3.5 text-right whitespace-nowrap font-mono text-[11px] xl:text-xs min-w-[85px] xl:min-w-[130px]">
-                    <span class="text-neutral-400">${this.escapeHtml(m.hardware_last_sync || m.last_update || 'Baru saja')}</span>
+                <td class="px-1 sm:px-2 xl:px-4 py-2 xl:py-3.5 text-right whitespace-nowrap font-mono text-[10px] sm:text-[11px] xl:text-xs w-[78px] sm:w-[92px] xl:w-[120px]">
+                    <span class="text-neutral-400 lg:hidden">${this.escapeHtml(jamSingkat(m))}</span>
+                    <span class="text-neutral-400 hidden lg:inline">${this.escapeHtml(m.hardware_last_sync || m.last_update || 'Baru saja')}</span>
                 </td>
                 <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center whitespace-nowrap w-[104px] sm:w-[156px] xl:w-[200px]">
                     <div class="flex flex-nowrap items-center justify-center gap-1 sm:gap-1.5">
@@ -103,9 +105,6 @@ Object.assign(HardwareChecker, {
                             class="remote-hide-action p-1 sm:px-2 sm:py-1 bg-neutral-100 hover:bg-white text-black text-[10px] sm:text-xs font-bold rounded transition-colors flex items-center justify-center gap-1" title="Perbarui baseline hardware resmi">
                             <span>🔄</span> <span class="hidden md:inline">Baseline</span>
                         </button>
-                    </div>
-                    <div class="hidden sm:block lg:hidden text-[9px] text-neutral-500 font-mono mt-0.5 text-center max-w-[70px] truncate mx-auto" title="${this.escapeHtml(m.hardware_last_sync || m.last_update || 'Baru saja')}">
-                        ${this.escapeHtml(m.hardware_last_sync ? m.hardware_last_sync.split(' ')[1] || m.hardware_last_sync : 'Baru saja')}
                     </div>
                 </td>
             </tr>
