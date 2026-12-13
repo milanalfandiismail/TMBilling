@@ -6,6 +6,8 @@ const TambahModal = {
     pcList: [],
     _currentPaketList: [],
     _sesiInfo: null,
+    _page: 1,
+    _pageSize: 6,
 
     async open(sesiId, pcGrup) {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
@@ -106,19 +108,19 @@ const TambahModal = {
                 return pg === targetGrup;
             });
 
-            this._currentPaketList = filteredPaket.length ? filteredPaket : allPaket;
+            
 
             if (!this._currentPaketList.length) {
                 return Toast.error('Belum ada paket aktif untuk zona ' + grupName);
             }
 
-            const options = this._currentPaketList.map(p => {
+            const options = this._currentPaketList.map((p, idx) => {
                 const durasi = p.durasi || p.durasi_menit || 0;
                 const pricePerPc = p.harga || 0;
                 const totalPrice = this.isBatch ? pricePerPc * this.pcList.length : pricePerPc;
 
                 return `
-                    <div class="flex items-center justify-between p-3 md:p-3.5 bg-[#171717] border border-[#262626] rounded transition-all gap-4 select-item relative hover:border-neutral-500" data-paket-id="${p.id}">
+                    <div class="flex items-center justify-between p-3 md:p-3.5 bg-[#171717] border border-[#262626] rounded transition-all gap-4 select-item relative hover:border-neutral-500" data-paket-index="${idx}" data-paket-id="${p.id}">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
                             <input type="checkbox" id="chk-paket-${p.id}" value="${p.id}"  data-on-change="TambahModal.togglePaketSelection" data-on-change-args='${JSON.stringify([p.id]).split("'").join("&#39;")}' class="w-4 h-4 rounded text-neutral-100 border-[#262626] focus:ring-neutral-500 bg-[#050505] focus:ring-2 cursor-pointer shrink-0">
                             <label for="chk-paket-${p.id}" class="cursor-pointer min-w-0 flex-1 select-none flex flex-col justify-center py-0.5">
@@ -238,6 +240,11 @@ const TambahModal = {
                             <div class="space-y-2 flex-1 overflow-y-auto pr-1.5 scrollbar-thin max-h-[380px] md:max-h-[460px] lg:max-h-[520px] xl:max-h-[580px] min-h-[220px]">
                                 ${options}
                             </div>
+                            <div class="flex items-center justify-between shrink-0 pt-1 mt-1 border-t border-[#1c1c1c]">
+                                <button type="button"  data-on-click="TambahModal.gantiHalaman" data-on-click-args='[-1]' id="tambah-paket-prev" class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-[10px] font-bold rounded transition-colors disabled:opacity-40">Sebelumnya</button>
+                                <span id="tambah-paket-page-label" class="text-[10px] font-mono font-bold text-neutral-400"></span>
+                                <button type="button"  data-on-click="TambahModal.gantiHalaman" data-on-click-args='[1]' id="tambah-paket-next" class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-[10px] font-bold rounded transition-colors disabled:opacity-40">Berikutnya</button>
+                            </div>
                         </div>
                     </div>
 
@@ -251,10 +258,35 @@ const TambahModal = {
                 </div>
             `;
             Modal.show(html);
+            this._applyPage();
         } catch (err) {
             console.error(err);
             Toast.error('Gagal membuka modal: ' + err.message);
         }
+    },
+
+    gantiHalaman(delta) {
+        const totalPages = Math.max(1, Math.ceil(this._currentPaketList.length / this._pageSize));
+        this._page = Math.min(totalPages, Math.max(1, (this._page || 1) + delta));
+        this._applyPage();
+    },
+
+    _applyPage() {
+        const total = this._currentPaketList.length;
+        const totalPages = Math.max(1, Math.ceil(total / this._pageSize));
+        if (!this._page || this._page < 1 || this._page > totalPages) this._page = 1;
+        const start = (this._page - 1) * this._pageSize;
+        const end = start + this._pageSize;
+        document.querySelectorAll('#modal-tambah-waktu-card [data-paket-index]').forEach(el => {
+            const idx = parseInt(el.getAttribute('data-paket-index'), 10);
+            el.classList.toggle('hidden', !(idx >= start && idx < end));
+        });
+        const label = document.getElementById('tambah-paket-page-label');
+        if (label) label.textContent = 'Halaman ' + this._page + ' / ' + totalPages;
+        const prev = document.getElementById('tambah-paket-prev');
+        const next = document.getElementById('tambah-paket-next');
+        if (prev) prev.disabled = this._page <= 1;
+        if (next) next.disabled = this._page >= totalPages;
     },
 
     togglePaketSelection(paketId) {

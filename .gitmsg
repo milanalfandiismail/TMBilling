@@ -1,0 +1,6 @@
+fix(kasir): pager daftar paket pada modal tambah waktu
+
+Daftar paket panjang membuat seluruh modal harus di-scroll sehingga tombol
+action keluar dari layar. Tambah pagination 6 paket per halaman dengan
+navigasi Sebelumnya/Berikutnya; pilihan tetap tersimpan karena hanya
+visibilitas kartu yang di-toggle, bukan re-render.
