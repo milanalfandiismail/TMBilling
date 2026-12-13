@@ -109,19 +109,42 @@ const SettingsClientUpdate = {
         zone.classList.toggle('opacity-60', busy);
     },
 
-    uploadFile(file) {
+    async _hashFile(file) {
+        if (!window.crypto || !window.crypto.subtle) return '';
+        const buffer = await file.arrayBuffer();
+        const digest = await window.crypto.subtle.digest('SHA-256', buffer);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    },
+
+    async uploadFile(file) {
         if (!file.name.toLowerCase().endsWith('.exe')) {
             Toast.error('File harus berformat biner Windows (.exe)');
             return;
         }
 
+        const expectedShaEl = document.getElementById('client-update-expected-sha256');
+        const statusShaEl = document.getElementById('client-update-sha-status');
+        let hash = '';
+        try {
+            if (statusShaEl) statusShaEl.innerText = 'Menghitung SHA-256 file...';
+            hash = await this._hashFile(file);
+        } catch (e) {
+            hash = '';
+        }
+        if (hash) {
+            const diminta = expectedShaEl ? expectedShaEl.value.trim().toLowerCase() : '';
+            if (diminta && diminta !== hash) {
+                if (statusShaEl) statusShaEl.innerText = 'Tidak sesuai. Hash file: ' + hash;
+                Toast.error('SHA-256 file tidak sama dengan hash yang diminta. Unggah dibatalkan.');
+                return;
+            }
+            if (expectedShaEl && !diminta) expectedShaEl.value = hash;
+            if (statusShaEl) statusShaEl.innerText = (diminta ? 'Sesuai. Hash: ' : 'SHA-256 file: ') + hash;
+        }
+
         const formData = new FormData();
         formData.append('file', file, 'TMBilling.exe');
-
-        const expectedShaEl = document.getElementById('client-update-expected-sha256');
-        if (expectedShaEl && expectedShaEl.value.trim()) {
-            formData.append('sha256', expectedShaEl.value.trim());
-        }
+        if (hash) formData.append('sha256', hash);
 
         const progressContainer = document.getElementById('client-update-progress-container');
         const progressBar = document.getElementById('client-update-progress-bar');
