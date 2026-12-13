@@ -40,7 +40,7 @@ Object.assign(HardwareChecker, {
         }
 
         const nicBadgeHtml = this.getNicSpeedBadge(m.nic_speed);
-        const jamSingkat = (x) => { const t = x.hardware_last_sync || x.last_update; if (!t) return 'Baru saja'; const b = String(t).replace('T', ' ').split(' '); if (b.length < 2) return String(t); const d = b[0].split('-'); return (d.length === 3 ? d[2] + '/' + d[1] + ' ' : '') + String(b[1]).slice(0, 5); };
+        const jamSingkat = (x) => { const t = x.hardware_last_sync || x.last_update; if (!t) return 'Baru saja'; return String(t).replace('T', ' ').slice(0, 16); };
 
         let mismatchPill = '';
         if (isHwMismatch) {
