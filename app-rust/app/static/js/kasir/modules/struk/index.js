@@ -301,6 +301,10 @@ const Struk = {
         }
     },
 
+    printPreview() {
+        StrukPreview.printPreview();
+    },
+
     async cetak(sesiId) {
         if (!sesiId) { Toast.error("ID sesi tidak valid"); return; }
         this.selectedId = sesiId;
