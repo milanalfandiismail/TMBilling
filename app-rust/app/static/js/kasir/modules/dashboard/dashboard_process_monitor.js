@@ -381,3 +381,5 @@ const DashboardProcessMonitor = {
         };
     }
 };
+
+window.DashboardProcessMonitor = DashboardProcessMonitor;
