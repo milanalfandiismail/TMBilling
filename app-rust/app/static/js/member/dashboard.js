@@ -311,6 +311,7 @@ async function updateProfile(e) {
         };
         if (passwordVal) {
             payload.password = passwordVal;
+            payload.current_password = document.getElementById('prof_password_lama')?.value || '';
         }
 
         const res = await fetch('/member/profile/update', {
@@ -325,6 +326,8 @@ async function updateProfile(e) {
         if (res.ok && data.success) {
             notifyUser('success', 'Profil berhasil diperbarui');
             if (passwordEl) passwordEl.value = '';
+            const lamaEl = document.getElementById('prof_password_lama');
+            if (lamaEl) lamaEl.value = '';
         } else {
             notifyUser('error', data.error || 'Gagal memperbarui profil');
         }
