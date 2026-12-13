@@ -28,7 +28,6 @@ use crate::routes::server_monitor::server_monitor_routes;
 use crate::routes::sesi::sesi_routes;
 use crate::routes::settings::client_update_routes;
 use crate::routes::settings::database_routes;
-use crate::routes::settings::migration_routes;
 use crate::routes::settings::network_routes;
 use crate::routes::settings::settings_routes;
 use crate::routes::shift::shift_routes;
@@ -621,22 +620,6 @@ pub(super) fn ops_routes() -> Router<Arc<AppState>> {
         .route(
             "/api/v1/kasir/settings/database/import/apply",
             post(database_routes::import_apply),
-        )
-        .route(
-            "/api/v1/kasir/settings/migration/status",
-            get(migration_routes::status),
-        )
-        .route(
-            "/api/v1/kasir/settings/migration/check_github",
-            get(migration_routes::check_github),
-        )
-        .route(
-            "/api/v1/kasir/settings/migration/update_github",
-            post(migration_routes::update_github),
-        )
-        .route(
-            "/api/v1/kasir/settings/migration/upload",
-            post(migration_routes::upload).layer(DefaultBodyLimit::max(256 * 1024 * 1024)),
         )
         .route(
             "/api/v1/kasir/settings/ip-whitelist",
