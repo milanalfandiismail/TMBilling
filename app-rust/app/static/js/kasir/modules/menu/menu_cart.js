@@ -197,7 +197,7 @@ window.MenuCart = {
         this._checkoutPcKode = pcKode;
         this._checkoutRequestId = Utils.requestId();
         const pecahanHtml = [1000, 2000, 5000, 10000, 20000, 50000, 100000].map(n =>
-            `<button type="button" data-nominal="${n}"  data-on-click="Menu.setTunai" data-on-click-args='${JSON.stringify([Number(this.dataset.nominal)]).split("'").join("&#39;")}' class="px-1.5 py-1.5 bg-[#141414] hover:bg-[#202020] border border-[#222] text-[10px] text-neutral-300 font-bold rounded transition-colors text-center font-mono">Rp${(n/1000).toFixed(0)}k</button>`
+            `<button type="button" data-nominal="${n}"  data-on-click="Menu.setTunai" data-on-click-args='${JSON.stringify([n]).split("'").join("&#39;")}' class="px-1.5 py-1.5 bg-[#141414] hover:bg-[#202020] border border-[#222] text-[10px] text-neutral-300 font-bold rounded transition-colors text-center font-mono">Rp${(n/1000).toFixed(0)}k</button>`
         ).join('');
 
         const modalHtml = `
@@ -394,23 +394,24 @@ window.MenuCart = {
                 await this.loadCatalog();
 
                 if (res.data && res.data.length > 0) {
+                    const items = res.data;
+                    const totalQty = items.reduce((s, tm) => s + (tm.jumlah || 0), 0);
+                    const totalTagihan = items.reduce((s, tm) => s + (tm.total_harga || 0), 0);
                     Modal.confirm("Transaksi berhasil. Cetak struk?", () => {
-                        res.data.forEach(tm => {
-                            StrukPreview.currentData = {
-                                no_nota: tm.no_nota,
-                                tanggal: tm.tanggal,
-                                pc_kode: tm.pc_kode || "-",
-                                tipe: "kantin",
-                                nama_pelanggan: "Pelanggan POS",
-                                rincian: [{ keterangan: tm.menu_nama, durasi: tm.jumlah, harga: tm.total_harga }],
-                                total_durasi: tm.jumlah,
-                                total_harga: tm.total_harga,
-                                kasir: tm.kasir_nama,
-                                tunai: tunai,
-                                kembalian: kembalian
-                            };
-                            StrukPreview.printPreview();
-                        });
+                        StrukPreview.currentData = {
+                            no_nota: items[0].no_nota,
+                            tanggal: items[0].tanggal,
+                            pc_kode: items[0].pc_kode || "-",
+                            tipe: "kantin",
+                            nama_pelanggan: "Pelanggan POS",
+                            rincian: items.map(tm => ({ keterangan: tm.menu_nama, durasi: tm.jumlah, harga: tm.total_harga })),
+                            total_durasi: totalQty,
+                            total_harga: totalTagihan,
+                            kasir: items[0].kasir_nama,
+                            tunai: tunai,
+                            kembalian: kembalian
+                        };
+                        StrukPreview.printPreview();
                     });
                 }
             } else {
