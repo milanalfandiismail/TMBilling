@@ -67,7 +67,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .layer(axum::middleware::from_fn_with_state(state.clone(), whitelist::guard));
 
     Router::new()
-        .route("/api/v1/csp-report", post(csp::report))
+        
         .route("/api/health", get(health::health))
         .route("/api/v1/public/health", get(health::health))
         .merge(app_routes::client_api_routes())
