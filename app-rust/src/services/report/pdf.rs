@@ -28,6 +28,16 @@ fn lebar_teks(teks: &str, ukuran: f32) -> f32 {
     teks.chars().count() as f32 * ukuran * 0.5
 }
 
+fn garis(doc: &PdfDocumentReference, halaman: (PdfPageIndex, PdfLayerIndex), x1: f32, y1: f32, x2: f32, y2: f32) {
+    let layer = doc.get_page(halaman.0).get_layer(halaman.1);
+    layer.set_outline_color(Color::Greyscale(Greyscale::new(0.75, None)));
+    layer.set_outline_thickness(0.4);
+    layer.add_line(Line {
+        points: vec![(Point::new(Mm(x1), Mm(y1)), false), (Point::new(Mm(x2), Mm(y2)), false)],
+        is_closed: false,
+    });
+}
+
 fn potong(teks: &str, maks: usize) -> String {
     if teks.chars().count() <= maks {
         return teks.to_string();
@@ -122,19 +132,28 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
         match sel(b).filter(|c| c.len() == jumlah_kolom && !lebar.is_empty()) {
             Some(cells) => {
                 let font_baris = if header_done { &font } else { font_judul };
+                let baris_pertama = !header_done;
                 header_done = true;
+                let atas = y + TINGGI_BARIS * 0.6;
+                let bawah = y - TINGGI_BARIS * 0.4;
+                if baris_pertama {
+                    garis(&doc, halaman, MARGIN_X, atas, MARGIN_X + LEBAR_KONTEN, atas);
+                }
                 let mut x = MARGIN_X;
+                garis(&doc, halaman, MARGIN_X, atas, MARGIN_X, bawah);
                 for (i, c) in cells.iter().enumerate() {
-                    let maks = ((lebar[i] / (UKURAN_TABEL * 0.5)) as usize).max(1);
+                    let maks = ((lebar[i] * 72.0 / 25.4 / (UKURAN_TABEL * 0.5)) as usize).max(1);
                     let isi = potong(c, maks);
                     let x_sel = if rata_kanan(&isi) {
                         (x + lebar[i] - lebar_teks(&isi, UKURAN_TABEL)).max(x)
                     } else {
                         x
                     };
-                    tulis(&doc, halaman, font_baris, &isi, UKURAN_TABEL, x_sel, y);
+                    tulis(&doc, halaman, font_baris, &isi, UKURAN_TABEL, x_sel + 1.0, y);
                     x += lebar[i];
+                    garis(&doc, halaman, x, atas, x, bawah);
                 }
+                garis(&doc, halaman, MARGIN_X, bawah, MARGIN_X + LEBAR_KONTEN, bawah);
             }
             None => tulis(&doc, halaman, &font, b, 9.0, MARGIN_X, y),
         }

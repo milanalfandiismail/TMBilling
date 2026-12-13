@@ -40,7 +40,7 @@ Object.assign(HardwareChecker, {
         }
 
         const nicBadgeHtml = this.getNicSpeedBadge(m.nic_speed);
-        const jamSingkat = (x) => { const t = x.hardware_last_sync; if (!t) return x.last_update || 'Baru saja'; const bagian = String(t).split(' '); return bagian.length > 1 ? bagian[1] : t; };
+        const jamSingkat = (x) => { const t = x.hardware_last_sync || x.last_update; if (!t) return 'Baru saja'; const b = String(t).replace('T', ' ').split(' '); if (b.length < 2) return String(t); const d = b[0].split('-'); return (d.length === 3 ? d[2] + '/' + d[1] + ' ' : '') + String(b[1]).slice(0, 5); };
 
         let mismatchPill = '';
         if (isHwMismatch) {
@@ -91,9 +91,8 @@ Object.assign(HardwareChecker, {
                 <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 text-center whitespace-nowrap w-28">
                     ${nicBadgeHtml}
                 </td>
-                <td class="px-1 sm:px-2 xl:px-4 py-2 xl:py-3.5 text-right whitespace-nowrap font-mono text-[10px] sm:text-[11px] xl:text-xs w-[78px] sm:w-[92px] xl:w-[120px]">
-                    <span class="text-neutral-400 lg:hidden">${this.escapeHtml(jamSingkat(m))}</span>
-                    <span class="text-neutral-400 hidden lg:inline">${this.escapeHtml(m.hardware_last_sync || m.last_update || 'Baru saja')}</span>
+                <td class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3.5 text-right whitespace-nowrap font-mono text-[10px] xl:text-xs w-[110px] xl:w-[150px]">
+                    <span class="text-neutral-400">${this.escapeHtml(jamSingkat(m))}</span>
                 </td>
                 <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center whitespace-nowrap w-[104px] sm:w-[156px] xl:w-[200px]">
                     <div class="flex flex-nowrap items-center justify-center gap-1 sm:gap-1.5">
@@ -134,7 +133,7 @@ Object.assign(HardwareChecker, {
                             <!-- Separate Headers (≥ 2xl) -->
                             <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[110px]">Total RAM</th>
                             <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-center font-bold whitespace-nowrap w-28">Network</th>
-                            <th class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3 text-right font-bold whitespace-nowrap 
+                            <th class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3 text-right font-bold whitespace-nowrap w-[110px] xl:w-[150px]">Waktu</th>
                             <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-14 sm:w-24 xl:w-36">Aksi</th>
                         </tr>
                     </thead>
