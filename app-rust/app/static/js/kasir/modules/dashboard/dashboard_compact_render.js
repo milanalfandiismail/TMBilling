@@ -195,7 +195,6 @@ Object.assign(CompactGrid, {
         `;
 
         container.innerHTML = html || emptyStateHtml;
-        Dashboard.attachEvents();
         if (window.DashboardSelection) {
             window.DashboardSelection.init();
             window.DashboardSelection.updateUI();

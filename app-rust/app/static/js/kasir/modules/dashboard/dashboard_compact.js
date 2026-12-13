@@ -676,7 +676,7 @@ const CompactGrid = {
 window.CompactGrid = CompactGrid;
 Object.assign(CompactGrid, {
   _cardDown(ev, id) { if (ev.button !== 0) return; if (window.DashboardSelection) DashboardSelection.handleCardMouseDown(ev, id); },
-  _cardClick(ev, id) { if (window.DashboardSelection) DashboardSelection.handleCardClick(id); else Dashboard.showContextMenu(ev, id); },
+  _cardClick(ev, id) { if (ev.shiftKey || ev.ctrlKey || ev.metaKey) { if (window.DashboardSelection) DashboardSelection.handleCardClick(ev, id); else Dashboard.showContextMenu(ev, id); } else { Dashboard.showDetail(id); } },
   _cardContext(ev, id) { if (window.DashboardSelection) DashboardSelection.handleCardContextMenu(ev, id); else Dashboard.showContextMenu(ev, id); }
 });
 
