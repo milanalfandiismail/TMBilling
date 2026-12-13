@@ -142,25 +142,15 @@ Object.assign(window.DashboardModalHardware, {
                         </div>
 
                         <div class="space-y-2 font-mono">
-                            <div class="flex items-center justify-between p-2 bg-[#070707] border border-[#181818] rounded-lg">
-                                <span class="text-neutral-400 font-semibold text-[10px] lg:max-xl:text-xs xl:text-sm uppercase tracking-wider">Processor (CPU)</span>
-                                ${this.getHwCpuBadge(hwData.cpu_name)}
+                            }
                             </div>
-                            <div class="flex items-center justify-between p-2 bg-[#070707] border border-[#181818] rounded-lg">
-                                <span class="text-neutral-400 font-semibold text-[10px] lg:max-xl:text-xs xl:text-sm uppercase tracking-wider">Kartu Grafis (GPU)</span>
-                                ${this.getHwGpuBadge(hwData.gpu_name)}
+                            }
                             </div>
-                            <div class="flex items-center justify-between p-2 bg-[#070707] border border-[#181818] rounded-lg">
-                                <span class="text-neutral-400 font-semibold text-[10px] lg:max-xl:text-xs xl:text-sm uppercase tracking-wider">Total Memori RAM</span>
-                                ${this.getHwRamBadge(hwData.total_ram)}
+                            }
                             </div>
-                            <div class="flex items-center justify-between p-2 bg-[#070707] border border-[#181818] rounded-lg">
-                                <span class="text-neutral-400 font-semibold text-[10px] lg:max-xl:text-xs xl:text-sm uppercase tracking-wider">Motherboard</span>
-                                ${this.getHwMbBadge(hwData.motherboard)}
+                            }
                             </div>
-                            <div class="flex items-center justify-between p-2 bg-[#070707] border border-[#181818] rounded-lg">
-                                <span class="text-neutral-400 font-semibold text-[10px] lg:max-xl:text-xs xl:text-sm uppercase tracking-wider">Kecepatan Jaringan (NIC)</span>
-                                ${this.getHwNicBadge(hwData.nic_speed)}
+                            }
                             </div>
                         </div>
                     </div>

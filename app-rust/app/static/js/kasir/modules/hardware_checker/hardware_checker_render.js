@@ -63,7 +63,7 @@ Object.assign(HardwareChecker, {
                     ${hwStatusBadge}
                 </td>
                 <!-- Spesifikasi Hardware Compact (< 2xl: sm, md, lg, xl) -->
-                <td class="2xl:hidden px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 min-w-[75px] sm:min-w-[110px] max-w-[95px] sm:max-w-[220px]">
+                <td class="2xl:hidden px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:
                     <div class="text-[11px] sm:text-xs xl:text-sm text-neutral-200 font-mono font-medium truncate" title="CPU: ${this.escapeHtml(m.cpu_name || 'N/A')}">${this.escapeHtml(m.cpu_name || 'N/A')}</div>
                     <div class="text-[10px] sm:text-[11px] xl:text-xs text-neutral-400 font-mono truncate mt-0.5" title="GPU: ${this.escapeHtml(m.gpu_name || 'N/A')}">${this.escapeHtml(m.gpu_name || 'N/A')}</div>
                     <div class="hidden sm:block text-[10px] text-neutral-500 font-mono truncate mt-0.5" title="Motherboard: ${this.escapeHtml(m.motherboard || 'N/A')}">${this.escapeHtml(m.motherboard || 'N/A')}</div>
@@ -135,7 +135,7 @@ Object.assign(HardwareChecker, {
                             <!-- Separate Headers (≥ 2xl) -->
                             <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[110px]">Total RAM</th>
                             <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-center font-bold whitespace-nowrap w-28">Network</th>
-                            <th class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3 text-right font-bold whitespace-nowrap min-w-[85px] xl:min-w-[150px]">Terakhir disinkronkan</th>
+                            <th class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3 text-right font-bold whitespace-nowrap 
                             <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-14 sm:w-24 xl:w-36">Aksi</th>
                         </tr>
                     </thead>
