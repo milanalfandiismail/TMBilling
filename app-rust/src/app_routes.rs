@@ -582,10 +582,6 @@ pub(super) fn ops_routes() -> Router<Arc<AppState>> {
             get(backup_routes::download),
         )
         .route(
-            "/api/v1/kasir/backup/restore/{filename}",
-            post(backup_routes::restore),
-        )
-        .route(
             "/api/v1/kasir/backup/delete/{filename}",
             axum::routing::delete(backup_routes::hapus),
         )

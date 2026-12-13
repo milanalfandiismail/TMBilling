@@ -194,55 +194,6 @@ pub async fn download(
     }
 }
 
-pub async fn restore(
-    State(st): State<Arc<AppState>>,
-    k: Kasir,
-    Path(filename): Path<String>,
-    body: axum::body::Bytes,
-) -> Response {
-    if let Err(res) = admin_only(&k) {
-        return res;
-    }
-    let data = http::parse_json(&body);
-    if !data
-        .get("confirm")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false)
-    {
-        return http::json(
-            400,
-            json!({"success": false, "error": "Konfirmasi restore diperlukan"}),
-        );
-    }
-    let aktif: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM sesi WHERE status = 'aktif'")
-        .fetch_one(&st.pool)
-        .await
-        .unwrap_or(0);
-    if aktif > 0
-        && !data
-            .get("confirm_active_sessions")
-            .and_then(|v| v.as_bool())
-            .unwrap_or(false)
-    {
-        return http::json(
-            409,
-            json!({
-                "success": false,
-                "error": format!("Masih ada {aktif} sesi aktif. Tutup sesi lebih dulu, atau konfirmasi bahwa sesi akan hilang."),
-                "active_sessions": aktif,
-            }),
-        );
-    }
-    let path = match berkas(&st, &filename) {
-        Ok(p) => p,
-        Err((code, pesan)) => return http::json(code, json!({"success": false, "error": pesan})),
-    };
-    match svc::restore_live(&st, &path).await {
-        Ok(result) => http::json(200, json!({"success": true, "result": result})),
-        Err(e) => http::json(400, json!({"success": false, "error": e.to_string()})),
-    }
-}
-
 pub async fn hapus(
     State(st): State<Arc<AppState>>,
     k: Kasir,
