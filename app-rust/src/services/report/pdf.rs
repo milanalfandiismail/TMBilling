@@ -4,11 +4,11 @@
 use printpdf::*;
 
 const MARGIN_X: f32 = 15.0;
-const LEBAR_KONTEN: f32 = 180.0;
-const ATAS: f32 = 275.0;
-const BAWAH: f32 = 22.0;
+const LEBAR_KONTEN: f32 = 267.0;
+const ATAS: f32 = 200.0;
+const BAWAH: f32 = 20.0;
 const TINGGI_BARIS: f32 = 4.8;
-const UKURAN_TABEL: f32 = 8.5;
+const UKURAN_TABEL: f32 = 7.0;
 
 fn tulis(
     doc: &PdfDocumentReference,
@@ -54,11 +54,22 @@ fn rata_kanan(teks: &str) -> bool {
             .all(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '-' | '(' | ')' | '%'))
 }
 
-fn lebar_kolom(jumlah: usize) -> Vec<f32> {
-    match jumlah {
-        5 => vec![34.0, 24.0, 70.0, 30.0, 22.0],
-        n => vec![LEBAR_KONTEN / n as f32; n],
+fn lebar_kolom(baris: &[String], jumlah: usize) -> Vec<f32> {
+    let mut maks = vec![5usize; jumlah];
+    for b in baris {
+        if let Some(cells) = sel(b) {
+            if cells.len() != jumlah {
+                continue;
+            }
+            for (i, c) in cells.iter().enumerate() {
+                maks[i] = maks[i].max(c.chars().count().min(45));
+            }
+        }
     }
+    let total = maks.iter().sum::<usize>().max(1) as f32;
+    maks.iter()
+        .map(|m| (*m as f32 / total) * LEBAR_KONTEN)
+        .collect()
 }
 fn halaman_baru(
     doc: &PdfDocumentReference,
@@ -66,14 +77,14 @@ fn halaman_baru(
     semua: &mut Vec<(PdfPageIndex, PdfLayerIndex)>,
     y: &mut f32,
 ) {
-    *halaman = doc.add_page(Mm(210.0), Mm(297.0), "Lanjutan");
+    *halaman = doc.add_page(Mm(297.0), Mm(210.0), "Lanjutan");
     semua.push(*halaman);
     *y = ATAS;
 }
 
 /// Susun PDF dari baris teks. Kosong bila font bawaan tidak tersedia.
 pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
-    let (doc, halaman_awal, layer_awal) = PdfDocument::new(judul, Mm(210.0), Mm(297.0), "Layer 1");
+    let (doc, halaman_awal, layer_awal) = PdfDocument::new(judul, Mm(297.0), Mm(210.0), "Layer 1");
     let font = match doc.add_builtin_font(BuiltinFont::Helvetica) {
         Ok(f) => f,
         Err(_) => return Vec::new(),
@@ -87,7 +98,7 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
         .max()
         .unwrap_or(0);
     let lebar = if jumlah_kolom > 1 {
-        lebar_kolom(jumlah_kolom)
+        lebar_kolom(baris, jumlah_kolom)
     } else {
         Vec::new()
     };
@@ -139,7 +150,7 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
             &font,
             &teks,
             8.0,
-            210.0 - MARGIN_X - lebar_teks(&teks, 8.0),
+            297.0 - MARGIN_X - lebar_teks(&teks, 8.0),
             12.0,
         );
     }
