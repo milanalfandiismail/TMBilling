@@ -118,11 +118,22 @@
         },
     });
     window.DOM = Object.assign(window.DOM || {}, {
-        chain(daftar) {
+        chain() {
             const el = this;
-            (Array.isArray(daftar) ? daftar : []).forEach(function (pasangan) {
-                const nama = pasangan && pasangan[0];
-                const args = (pasangan && pasangan[1]) || [];
+            const daftar = [];
+            for (let i = 0; i < arguments.length; i++) {
+                const arg = arguments[i];
+                if (!Array.isArray(arg)) continue;
+                const kandidat = typeof arg[0] === 'string' ? [arg] : arg;
+                kandidat.forEach(function (pasangan) {
+                    if (Array.isArray(pasangan) && typeof pasangan[0] === 'string') {
+                        daftar.push([pasangan[0], Array.isArray(pasangan[1]) ? pasangan[1] : []]);
+                    }
+                });
+            }
+            daftar.forEach(function (pasangan) {
+                const nama = pasangan[0];
+                const args = pasangan[1];
                 const fn = ambil(nama);
                 const titik = String(nama || '').lastIndexOf('.');
                 const pemilik = titik > 0 ? ambil(nama.slice(0, titik)) : null;
