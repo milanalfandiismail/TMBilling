@@ -281,9 +281,14 @@ const UptimeTracker = {
         this._reportMeta = { mode: 'range', start, end };
 
         const summary = data.summary || {};
-        const onlineHours = (summary.total_online_menit / 60).toFixed(1);
-        const billingHours = (summary.total_billing_menit / 60).toFixed(1);
-        this.updateKPIs(summary.avg_utilisasi_persen, `${onlineHours} Jam`, `${billingHours} Jam`);
+        const onlineMin = Number(summary.total_online_menit) || 0;
+        const billingMin = Number(summary.total_billing_menit) || 0;
+        const avgField = Number(summary.avg_utilisasi_persen);
+        const avgUtil = Number.isFinite(avgField) ? Math.round(avgField)
+            : (onlineMin > 0 ? Math.round((billingMin / onlineMin) * 100) : 0);
+        const onlineHours = (onlineMin / 60).toFixed(1);
+        const billingHours = (billingMin / 60).toFixed(1);
+        this.updateKPIs(avgUtil, `${onlineHours} Jam`, `${billingHours} Jam`);
 
         this.renderGroupPills(pcs);
         this.renderTableContent();
