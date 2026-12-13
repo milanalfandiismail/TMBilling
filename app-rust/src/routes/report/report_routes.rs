@@ -335,13 +335,14 @@ fn baris_billing(v: &serde_json::Value) -> Vec<String> {
         ),
         String::new(),
         "Rincian Transaksi".into(),
+        "No Nota | Tanggal | Keterangan | Jumlah | Metode".into(),
     ];
     if let Some(rows) = v.get("data").and_then(|d| d.as_array()) {
         for r in rows {
             out.push(format!(
                 "{} | {} | {} | Rp {} | {}",
                 r.get("no_nota").and_then(|x| x.as_str()).unwrap_or("-"),
-                r.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-"),
+                potong_tanggal(r.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")),
                 r.get("keterangan").and_then(|x| x.as_str()).unwrap_or("-"),
                 rapi(r.get("jumlah").and_then(|x| x.as_i64()).unwrap_or(0)),
                 r.get("metode_pembayaran")
@@ -351,6 +352,10 @@ fn baris_billing(v: &serde_json::Value) -> Vec<String> {
         }
     }
     out
+}
+
+fn potong_tanggal(t: &str) -> String {
+    t.chars().take(16).collect::<String>().replace('T', " ")
 }
 
 fn rapi(n: i64) -> String {
@@ -428,13 +433,14 @@ pub async fn export_kantin(State(st): St, kasir: Kasir, Query(q): Query<LaporanQ
         ),
         String::new(),
         "Rincian Pesanan".into(),
+        "No Nota | Tanggal | PC | Total".into(),
     ];
     if let Some(rows) = data.get("data").and_then(|d| d.as_array()) {
         for r in rows {
             baris.push(format!(
                 "{} | {} | PC {} | Rp {}",
                 r.get("no_nota").and_then(|x| x.as_str()).unwrap_or("-"),
-                r.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-"),
+                potong_tanggal(r.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")),
                 r.get("pc_kode").and_then(|x| x.as_str()).unwrap_or("-"),
                 rapi(r.get("total").and_then(|x| x.as_i64()).unwrap_or(0)),
             ));
