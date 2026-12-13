@@ -7,7 +7,7 @@ use axum::response::Response;
 use std::sync::OnceLock;
 
 /// Kebijakan dasar untuk respons non-HTML (tanpa nonce, tanpa script inline).
-pub const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/v1/csp-report";
+pub const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://www.google.com https://maps.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/v1/csp-report";
 
 const CSP_REPORT_ONLY: header::HeaderName =
     header::HeaderName::from_static("content-security-policy-report-only");
@@ -43,7 +43,7 @@ fn report_uri() -> &'static str {
 
 fn kebijakan(nonce: &str) -> String {
     format!(
-        "default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri {}",
+        "default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://www.google.com https://maps.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri {}",
         report_uri()
     )
 }
@@ -83,6 +83,7 @@ mod tests {
         let k = kebijakan(&a);
         assert!(k.contains(&format!("'nonce-{a}'")));
         assert!(k.contains("report-uri /api/v1/csp-report"));
+        assert!(k.contains("frame-src 'self' https://www.google.com https://maps.googleapis.com"));
         let mut h = HeaderMap::new();
         pasang_csp(&mut h, &a);
         let nama = if enforce() { CSP_ENFORCE } else { CSP_REPORT_ONLY };
