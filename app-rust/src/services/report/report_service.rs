@@ -474,7 +474,7 @@ pub async fn struk_menu(st: &AppState, t_menu_id: i64) -> Hasil<Value> {
     let mut total_qty = 0i64;
     for tm in &semua {
         rincian.push(json!({
-            "keterangan": tm.menu_nama.clone().unwrap_or_else(|| "Menu Terhapus".into()),
+            "keterangan": crate::utils::helpers::persen_dekode(&tm.menu_nama.clone().unwrap_or_else(|| "Menu Terhapus".into())),
             "durasi": tm.jumlah,
             "harga": tm.total_harga,
         }));
