@@ -158,6 +158,7 @@ const App = {
                 case 'settings_local_backup':
                 case 'settings_db_cleanup':
                 case 'settings_scheduler':
+                case 'settings_migration':
                     if (typeof Settings !== 'undefined' && typeof Settings.refreshLive === 'function') Settings.refreshLive();
                     break;
             }
@@ -201,7 +202,7 @@ const App = {
             return false;
         }
     },
-
+ 
     setupNavigation() {
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -210,7 +211,7 @@ const App = {
             });
         });
     },
-
+ 
     switchTab(tab) {
         if (tab === 'dashboard') tab = 'dash';
         if (tab === 'game') tab = 'game_management';
@@ -232,8 +233,9 @@ const App = {
             'game', 'game_management',
             'user', 'shift_history', 'user_logs', 'log',
             'server_statistic', 'monitor', 'hardware_checker', 'uptime', 'maintenance', 'screenshot', 'remote_server',
-            'settings', 'settings_general', 'settings_payment', 'settings_kiosk', 'settings_tv',
-            'settings_cloudflare_tunnel', 'settings_cloud_backup', 'settings_local_backup',
+            'settings', 'settings_general', 'settings_payment', 'settings_kiosk', 'settings_tv', 
+            'settings_cloudflare_tunnel', 'settings_cloud_backup', 'settings_local_backup', 
+            'settings_db_cleanup', 'settings_scheduler', 'settings_migration', 'settings_db_migration', 'whitelist_ip',
             'mikrotik', 'analytics'
         ];
         if (this.user && this.user.role === 'kasir' && kasirOnlyRestricted.includes(tab)) {
@@ -247,10 +249,10 @@ const App = {
         document.querySelectorAll('.tab-btn').forEach(btn => {
             const onClick = btn.getAttribute('onclick') || '';
             const dataTab = btn.getAttribute('data-tab') || '';
-
+            
             // Only match if data-tab exactly equals tab
             const matchData = dataTab === tab;
-
+            
             if (matchData) {
                 btn.classList.add('bg-neutral-100', 'text-[#050505]', 'font-bold');
                 btn.classList.remove('text-neutral-400', 'hover:text-neutral-100', 'hover:bg-[#121212]');
@@ -317,6 +319,8 @@ const App = {
             settings_local_backup: 'Berkas Backup Lokal',
             settings_db_cleanup: 'Pembersihan Database',
             settings_scheduler: 'Auto Scheduler',
+            settings_migration: 'Migrasi & Update',
+            settings_db_migration: 'Migrasi Database',
             analytics: 'Analytics Owner',
             plugins: 'Plugins & Ekstensi',
             mikrotik: 'MikroTik Hotspot'
@@ -325,7 +329,7 @@ const App = {
         const titleEl = document.getElementById('page-title');
         if (titleEl) titleEl.innerText = titles[tab] || 'Panel';
     },
-
+ 
     async loadTab(tab) {
         // Close modal on tab change
         const modal = document.getElementById('modal');
@@ -396,7 +400,7 @@ const App = {
 
         }
     },
-
+ 
     showTab(tab) { this.switchTab(tab); },
 
     async logout() {
@@ -410,9 +414,9 @@ const App = {
         });
     }
 };
-
+ 
 document.addEventListener('DOMContentLoaded', () => App.init());
-
+ 
 const Sidebar = {
     toggleDropdown(id) {
         const submenu = document.getElementById(`${id}-submenu`);

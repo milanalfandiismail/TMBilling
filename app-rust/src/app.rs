@@ -29,6 +29,7 @@ use crate::routes::server_monitor::server_monitor_routes;
 use crate::routes::sesi::sesi_routes;
 use crate::routes::settings::client_update_routes;
 use crate::routes::settings::database_routes;
+use crate::routes::settings::migration_routes;
 use crate::routes::settings::network_routes;
 use crate::routes::settings::settings_routes;
 use crate::routes::shift::shift_routes;
