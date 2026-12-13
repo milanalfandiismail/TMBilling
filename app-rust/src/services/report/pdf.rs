@@ -54,24 +54,12 @@ fn rata_kanan(teks: &str) -> bool {
             .all(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '-' | '(' | ')' | '%'))
 }
 
-fn lebar_kolom(baris: &[String], jumlah: usize) -> Vec<f32> {
-    let mut maks = vec![5usize; jumlah];
-    for b in baris {
-        if let Some(cells) = sel(b) {
-            if cells.len() != jumlah {
-                continue;
-            }
-            for (i, c) in cells.iter().enumerate() {
-                maks[i] = maks[i].max(c.chars().count().min(45));
-            }
-        }
+fn lebar_kolom(jumlah: usize) -> Vec<f32> {
+    match jumlah {
+        5 => vec![34.0, 24.0, 70.0, 30.0, 22.0],
+        n => vec![LEBAR_KONTEN / n as f32; n],
     }
-    let total = maks.iter().sum::<usize>().max(1) as f32;
-    maks.iter()
-        .map(|m| (*m as f32 / total) * LEBAR_KONTEN)
-        .collect()
 }
-
 fn halaman_baru(
     doc: &PdfDocumentReference,
     halaman: &mut (PdfPageIndex, PdfLayerIndex),
@@ -99,7 +87,7 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
         .max()
         .unwrap_or(0);
     let lebar = if jumlah_kolom > 1 {
-        lebar_kolom(baris, jumlah_kolom)
+        lebar_kolom(jumlah_kolom)
     } else {
         Vec::new()
     };
@@ -107,6 +95,7 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
     let mut halaman = (halaman_awal, layer_awal);
     let mut semua = vec![(halaman_awal, layer_awal)];
     let mut y = ATAS;
+    let mut header_done = false;
 
     tulis(&doc, halaman, font_judul, judul, 14.0, MARGIN_X, y);
     y -= 8.0;
@@ -121,6 +110,8 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
         }
         match sel(b).filter(|c| c.len() == jumlah_kolom && !lebar.is_empty()) {
             Some(cells) => {
+                let font_baris = if header_done { &font } else { font_judul };
+                header_done = true;
                 let mut x = MARGIN_X;
                 for (i, c) in cells.iter().enumerate() {
                     let maks = ((lebar[i] / (UKURAN_TABEL * 0.5)) as usize).max(1);
@@ -130,7 +121,7 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
                     } else {
                         x
                     };
-                    tulis(&doc, halaman, &font, &isi, UKURAN_TABEL, x_sel, y);
+                    tulis(&doc, halaman, font_baris, &isi, UKURAN_TABEL, x_sel, y);
                     x += lebar[i];
                 }
             }
