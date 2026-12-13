@@ -40,7 +40,16 @@ Object.assign(HardwareChecker, {
         }
 
         const nicBadgeHtml = this.getNicSpeedBadge(m.nic_speed);
-        const jamSingkat = (x) => { const t = x.hardware_last_sync || x.last_update; if (!t) return 'Baru saja'; return String(t).replace('T', ' ').slice(0, 16); };
+        const jamSingkat = (x) => {
+            const t = x.hardware_last_sync || x.last_update;
+            if (!t) return 'Baru saja';
+            const teks = String(t).replace('T', ' ');
+            const d = new Date(teks.slice(0, 10) + 'T' + teks.slice(11, 19) + 'Z');
+            if (isNaN(d.getTime())) return teks.slice(0, 16) + ' WITA';
+            const w = new Date(d.getTime() + 8 * 3600000);
+            const p = (v) => String(v).padStart(2, '0');
+            return w.getUTCFullYear() + '-' + p(w.getUTCMonth() + 1) + '-' + p(w.getUTCDate()) + ' ' + p(w.getUTCHours()) + ':' + p(w.getUTCMinutes()) + ' WITA';
+        };
 
         let mismatchPill = '';
         if (isHwMismatch) {
@@ -91,7 +100,7 @@ Object.assign(HardwareChecker, {
                 <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 text-center whitespace-nowrap w-28">
                     ${nicBadgeHtml}
                 </td>
-                <td class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3.5 text-center whitespace-nowrap font-mono text-[10px] xl:text-xs w-[110px] xl:w-[150px]">
+                <td class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3.5 text-center whitespace-nowrap font-mono text-[10px] xl:text-xs w-[130px] xl:w-[165px]">
                     <span class="text-neutral-400">${this.escapeHtml(jamSingkat(m))}</span>
                 </td>
                 <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center whitespace-nowrap w-[104px] sm:w-[156px] xl:w-[200px]">
@@ -133,7 +142,7 @@ Object.assign(HardwareChecker, {
                             <!-- Separate Headers (≥ 2xl) -->
                             <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[110px]">Total RAM</th>
                             <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-center font-bold whitespace-nowrap w-28">Network</th>
-                            <th class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[110px] xl:w-[150px]">Waktu</th>
+                            <th class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[130px] xl:w-[165px]">Waktu</th>
                             <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-14 sm:w-24 xl:w-36">Aksi</th>
                         </tr>
                     </thead>
