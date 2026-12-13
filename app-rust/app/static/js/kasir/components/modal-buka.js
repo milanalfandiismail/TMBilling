@@ -52,7 +52,7 @@ const BukaModal = {
         const targetPcDisplay = this.isBatch ? `
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider">Target ${this.pcList.length} Unit PC</span>
+                    <span class="text-[9px] lg:max-xl:text-xs xl:text-sm text-neutral-400 font-bold uppercase tracking-wider">Target ${this.pcList.length} Unit PC</span>
                     <span class="text-[10px] text-indigo-400 font-mono font-bold">${this.pcGrup ? Utils.escapeHtml(this.pcGrup.toUpperCase()) : 'MULTI ZONA'}</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5 max-h-[85px] overflow-y-auto pr-1 scrollbar-thin">
@@ -65,7 +65,7 @@ const BukaModal = {
             </div>
         ` : `
             <div>
-                <div class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider">Target PC &amp; Zona</div>
+                <div class="text-[9px] lg:max-xl:text-xs xl:text-sm text-neutral-400 font-bold uppercase tracking-wider">Target PC &amp; Zona</div>
                 <div class="font-bold text-xs lg:text-base text-neutral-200 mt-1 font-mono flex items-center gap-2">
                     <span class="text-neutral-100">${Utils.escapeHtml(this.pcKode)}</span>
                     <span class="text-neutral-500">&bull;</span>
@@ -78,19 +78,19 @@ const BukaModal = {
         const guestPlaceholder = this.isBatch ? 'Contoh: Squad atau Party' : 'Contoh: Guest1234';
 
         const modalHtml = `
-            <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-3.5 sm:p-5 md:p-6 max-w-md md:max-w-4xl lg:max-w-5xl xl:max-w-6xl 2xl:max-w-[1500px] w-full max-h-[90dvh] mx-auto flex flex-col my-auto shadow-2xl relative overflow-hidden">
+            <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3.5 sm:p-5 md:p-6 max-w-md md:max-w-4xl lg:max-w-5xl xl:max-w-6xl 2xl:max-w-[1500px] w-full max-h-[90dvh] mx-auto flex flex-col my-auto shadow-2xl relative overflow-hidden">
                 <!-- Header -->
-                <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#2a2a2a] shrink-0">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#1c1c1c] shrink-0">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] flex items-center justify-center">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <div class="w-9 h-9 lg:max-xl:w-10 lg:max-xl:h-10 xl:w-11 xl:h-11 rounded bg-[#171717] border border-[#262626] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4 lg:max-xl:w-5 lg:max-xl:h-5 xl:w-5 xl:h-5 text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </div>
                         <div>
-                            <h3 class="text-xs lg:text-base font-bold text-neutral-100 uppercase tracking-wider">${titleText}</h3>
-                            <p class="text-[9px] lg:text-base text-neutral-500 mt-0.5 font-mono">${subTitleText}</p>
+                            <h3 class="text-xs lg:max-xl:text-lg xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider">${titleText}</h3>
+                            <p class="text-[9px] lg:max-xl:text-xs xl:text-base text-neutral-500 mt-0.5 font-mono">${subTitleText}</p>
                         </div>
                     </div>
-                    <button  data-on-click="BukaModal.closeModalSafe" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
+                    <button  data-on-click="BukaModal.closeModalSafe" class="w-8 h-8 lg:max-xl:w-9 lg:max-xl:h-9 xl:w-10 xl:h-10 rounded bg-[#171717] border border-[#262626] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
                 </div>
 
                 <!-- Body (2-Column on lg/xl/2xl) -->
@@ -98,14 +98,14 @@ const BukaModal = {
                     <!-- Left Column: Sesi Info & Inputs -->
                     <div class="lg:col-span-1 space-y-3.5 flex flex-col justify-between">
                         <div class="space-y-3.5">
-                            <div class="bg-[#161616] border border-[#2a2a2a] rounded-lg p-3.5">
+                            <div class="bg-[#171717] border border-[#262626] rounded p-3.5 sm:p-4">
                                 ${targetPcDisplay}
                             </div>
 
-                            <div class="bg-[#161616] border border-[#2a2a2a] rounded-lg p-3.5">
-                                <label for="buka-guest" class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider block mb-1.5">${guestLabel}</label>
+                            <div class="bg-[#171717] border border-[#262626] rounded p-3.5 sm:p-4">
+                                <label for="buka-guest" class="text-[9px] lg:max-xl:text-xs xl:text-sm text-neutral-400 font-bold uppercase tracking-wider block mb-1.5">${guestLabel}</label>
                                 <input type="text" id="buka-guest" value="${defaultGuestName}" placeholder="${guestPlaceholder}"
-                                    class="w-full px-3 py-2 bg-[#050505] border border-[#2a2a2a] rounded-lg text-xs lg:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 font-bold font-mono transition-all"
+                                    class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-xs lg:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 font-bold font-mono transition-all"
                                      data-on-input="BukaModal.updatePreview">
                                 ${this.isBatch ? `
                                 <p id="buka-guest-preview-text" class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-mono">
@@ -114,17 +114,17 @@ const BukaModal = {
                                 <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Maksimal 30 karakter</p>`}
                             </div>
 
-                            <div class="bg-[#161616] border border-[#2a2a2a] rounded-lg p-3.5">
-                                <div class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider">Paket Terpilih</div>
+                            <div class="bg-[#171717] border border-[#262626] rounded p-3.5 sm:p-4">
+                                <div class="text-[9px] lg:max-xl:text-xs xl:text-sm text-neutral-400 font-bold uppercase tracking-wider">Paket Terpilih</div>
                                 <div class="mt-1" id="buka-paket-preview">
                                     <span class="text-xs text-neutral-500 italic">Pilih paket di daftar sebelah</span>
                                 </div>
                             </div>
 
-                            <div class="bg-[#161616] border border-[#2a2a2a] rounded-lg p-3.5">
-                                <label for="buka-metode-pembayaran" class="text-[9px] lg:text-xs text-neutral-500 uppercase font-bold tracking-wider block mb-1.5">Metode Pembayaran</label>
+                            <div class="bg-[#171717] border border-[#262626] rounded p-3.5 sm:p-4">
+                                <label for="buka-metode-pembayaran" class="text-[9px] lg:max-xl:text-xs xl:text-sm text-neutral-400 font-bold uppercase tracking-wider block mb-1.5">Metode Pembayaran</label>
                                 <select id="buka-metode-pembayaran" 
-                                    class="w-full px-3 py-2 bg-[#050505] border border-[#2a2a2a] rounded text-xs lg:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 font-bold transition-all">
+                                    class="w-full px-3 py-2 bg-[#050505] border border-[#262626] rounded text-xs lg:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 font-bold transition-all">
                                     ${paymentMethods.map(m => `<option value="${Utils.escapeHtml(m)}">${Utils.escapeHtml(m)}</option>`).join('')}
                                 </select>
                             </div>
@@ -134,8 +134,8 @@ const BukaModal = {
                     <!-- Right Column: Package List (Smooth Scrollable) -->
                     <div class="lg:col-span-2 xl:col-span-3 flex flex-col space-y-2.5 min-h-0">
                         <div class="flex items-center justify-between shrink-0">
-                            <label class="text-[9px] lg:text-xs text-neutral-400 uppercase font-bold tracking-wider font-mono block">Daftar Paket Billing</label>
-                            <span id="buka-total-paket-badge" class="text-[10px] lg:text-xs text-neutral-500 font-mono">0 Paket Aktif</span>
+                            <label class="text-[9px] lg:max-xl:text-xs xl:text-sm text-neutral-400 uppercase font-bold tracking-wider font-mono block">Daftar Paket Billing</label>
+                            <span id="buka-total-paket-badge" class="text-[10px] lg:max-xl:text-xs xl:text-sm text-neutral-500 font-mono">0 Paket Aktif</span>
                         </div>
 
                         <!-- Package List Container with smooth scrollbar -->
@@ -147,9 +147,9 @@ const BukaModal = {
                 </div>
 
                 <!-- Footer Actions -->
-                <div class="flex gap-3 justify-end mt-4 pt-3 border-t border-[#2a2a2a] shrink-0">
-                    <button  data-on-click="BukaModal.closeModalSafe" class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs lg:text-base font-bold rounded-lg transition-colors">Batal</button>
-                    <button  data-on-click="BukaModal.submit" class="px-5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:text-base font-bold rounded-lg transition-colors">
+                <div class="flex gap-3 justify-end mt-4 pt-3 border-t border-[#1c1c1c] shrink-0">
+                    <button  data-on-click="BukaModal.closeModalSafe" class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-200 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Batal</button>
+                    <button  data-on-click="BukaModal.submit" class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">
                         ${this.isBatch ? `Buka ${this.pcList.length} Sesi Sekaligus` : 'Mulai Sesi'}
                     </button>
                 </div>
@@ -202,22 +202,22 @@ const BukaModal = {
                     const totalPrice = this.isBatch ? pricePerPc * this.pcList.length : pricePerPc;
 
                     return `
-                        <div class="paket-card p-3 md:p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${isSelected ? 'bg-[#1e1e1e] border-neutral-400' : 'bg-[#141414] border-[#2a2a2a] hover:border-neutral-500'}"
+                        <div class="paket-card flex items-center justify-between p-3 md:p-3.5 bg-[#171717] border transition-all gap-4 cursor-pointer ${isSelected ? 'border-neutral-400' : 'border-[#262626] hover:border-neutral-500'}"
                             data-paket-id="${p.id}"  data-on-click="BukaModal.selectPaket" data-on-click-args='${JSON.stringify([p.id]).split("'").join("&#39;")}'>
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="check-indicator w-5 h-5 rounded-md border flex items-center justify-center text-[10px] font-bold ${isSelected ? 'bg-neutral-200 border-neutral-200 text-neutral-900' : 'border-[#2a2a2a] text-transparent bg-[#050505]'}">
+                                <div class="check-indicator w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold shrink-0 ${isSelected ? 'bg-neutral-200 border-neutral-200 text-neutral-900' : 'border-[#262626] text-transparent bg-[#050505]'}">
                                     ✓
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="font-bold text-xs lg:text-base text-neutral-100 font-mono truncate" title="${Utils.escapeHtml(p.nama)}">${Utils.escapeHtml(p.nama)}</div>
-                                    <div class="text-[10px] lg:text-xs text-neutral-400 font-mono mt-0.5 flex items-center gap-2">
+                                    <div class="font-bold text-xs lg:max-xl:text-sm xl:text-base text-neutral-200 break-words whitespace-normal" title="${Utils.escapeHtml(p.nama)}">${Utils.escapeHtml(p.nama)}</div>
+                                    <div class="font-mono text-[10px] lg:max-xl:text-xs xl:text-sm text-neutral-400 flex items-center gap-1.5 mt-0.5">
                                         <span>${Utils.formatDurasiFriendly(durasi)}</span>
-                                        ${this.isBatch ? `<span class="text-neutral-500">&bull;</span><span class="text-neutral-400">@ ${Utils.formatRupiah(pricePerPc)}</span>` : ''}
+                                        ${this.isBatch ? `<span class="text-neutral-500">&bull;</span><span class="text-emerald-400 font-bold">@ ${Utils.formatRupiah(pricePerPc)}</span>` : ''}
                                     </div>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
-                                <div class="font-black text-xs lg:text-base text-emerald-400 font-mono">${Utils.formatRupiah(totalPrice)}</div>
+                                <div class="font-black text-xs lg:max-xl:text-sm xl:text-base text-neutral-200 font-mono">${Utils.formatRupiah(totalPrice)}</div>
                                 ${this.isBatch ? `<div class="text-[9px] text-neutral-500 font-mono">${this.pcList.length} PC</div>` : ''}
                             </div>
                         </div>
@@ -240,17 +240,15 @@ const BukaModal = {
             const cardPaketId = parseInt(el.dataset.paketId);
             const isMatch = cardPaketId === this._selectedPaketId;
             
-            el.classList.toggle('bg-[#1e1e1e]', isMatch);
             el.classList.toggle('border-neutral-400', isMatch);
-            el.classList.toggle('bg-[#141414]', !isMatch);
-            el.classList.toggle('border-[#2a2a2a]', !isMatch);
+            el.classList.toggle('border-[#262626]', !isMatch);
 
             const check = el.querySelector('.check-indicator');
             if (check) {
                 check.classList.toggle('bg-neutral-200', isMatch);
                 check.classList.toggle('border-neutral-200', isMatch);
                 check.classList.toggle('text-neutral-900', isMatch);
-                check.classList.toggle('border-[#2a2a2a]', !isMatch);
+                check.classList.toggle('border-[#262626]', !isMatch);
                 check.classList.toggle('text-transparent', !isMatch);
                 check.classList.toggle('bg-[#050505]', !isMatch);
             }
