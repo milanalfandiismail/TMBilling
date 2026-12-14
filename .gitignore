@@ -662,3 +662,6 @@ local.properties
 # Installer build outputs
 installer/output/
 installer/tools/
+
+# Aturan agen lokal, sengaja tidak di-commit
+/AGENTS.md
