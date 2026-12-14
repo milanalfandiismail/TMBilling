@@ -82,16 +82,28 @@ pub fn is_revoked(state: &AppState, data: &SessionData) -> bool {
 }
 
 /// Mencabut sesi lama tanpa mematikan sesi yang baru diterbitkan pada detik yang sama.
-pub fn revoke_user_kecuali_baru(state: &AppState, uid: i64) {
+pub async fn revoke_user_kecuali_baru(state: &AppState, uid: i64) {
+    let cutoff = chrono::Utc::now().timestamp() - 1;
     if let Ok(mut m) = state.revoked_before.lock() {
-        m.insert(uid, chrono::Utc::now().timestamp() - 1);
+        m.insert(uid, cutoff);
     }
+    let _ = sqlx::query("UPDATE user SET sesi_revoked_sebelum = ? WHERE id = ?")
+        .bind(cutoff)
+        .bind(uid)
+        .execute(&state.pool)
+        .await;
 }
 
-pub fn revoke_user(state: &AppState, uid: i64) {
+pub async fn revoke_user(state: &AppState, uid: i64) {
+    let cutoff = chrono::Utc::now().timestamp();
     if let Ok(mut m) = state.revoked_before.lock() {
-        m.insert(uid, chrono::Utc::now().timestamp());
+        m.insert(uid, cutoff);
     }
+    let _ = sqlx::query("UPDATE user SET sesi_revoked_sebelum = ? WHERE id = ?")
+        .bind(cutoff)
+        .bind(uid)
+        .execute(&state.pool)
+        .await;
 }
 
 pub fn session_cookie(cfg: &Config, data: &SessionData) -> String {

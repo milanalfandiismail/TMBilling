@@ -146,7 +146,7 @@ const PC = {
         if (!this.arsipMode) return;
         try {
             const grupData = await API.grup.list({ include_arsip: true });
-            this._arsipGroups = grupData.grup || grupData.grup_list || grupData || [];
+            this._arsipGroups = (grupData.grup || grupData.grup_list || grupData || []).slice().sort((a, b) => Number(a.id) - Number(b.id));
             this._arsipCounts = ArsipList.counts(await ArsipList.fetch('pc'));
             this.renderTabs();
             if (this.arsipMode && this.currentGrupId && !this._arsipCounts[String(this.currentGrupId)]) {
@@ -177,7 +177,7 @@ const PC = {
                 <span class="tracking-wide uppercase">SEMUA</span>
                 <span class="text-[10px] 2xl:text-xs px-1.5 2xl:px-2 py-0.2 2xl:py-0.5 rounded font-mono ${!this.currentGrupId ? 'bg-[#242424] text-neutral-200 font-bold' : 'bg-[#141414] text-neutral-500 font-semibold'}">${total} UNIT</span>
             </button>`;
-        const source = this.arsipMode ? (this._arsipGroups || this.groups) : this.groups;
+        const source = (this.arsipMode ? (this._arsipGroups || this.groups) : this.groups || []).slice().sort((a, b) => Number(a.id) - Number(b.id));
         const tabsHtml = allTab + source.map(g => {
             const count = this.arsipMode
                 ? ((this._arsipCounts || {})[String(g.id)] || 0)

@@ -362,7 +362,7 @@
   },
   {
    "name": "user",
-   "create_sql": "CREATE TABLE user ( id INTEGER NOT NULL, username VARCHAR(50) NOT NULL, password_hash VARCHAR(256) NOT NULL, nama_lengkap VARCHAR(100), role VARCHAR(20), aktif BOOLEAN, dibuat_pada DATETIME, kuota_main_bulanan INTEGER, sisa_kuota_menit INTEGER, terakhir_reset_kuota VARCHAR(7), PRIMARY KEY (id), UNIQUE (username) )",
+   "create_sql": "CREATE TABLE user ( id INTEGER NOT NULL, username VARCHAR(50) NOT NULL, password_hash VARCHAR(256) NOT NULL, nama_lengkap VARCHAR(100), role VARCHAR(20), aktif BOOLEAN, dibuat_pada DATETIME, kuota_main_bulanan INTEGER, sisa_kuota_menit INTEGER, terakhir_reset_kuota VARCHAR(7), sesi_revoked_sebelum INTEGER, PRIMARY KEY (id), UNIQUE (username) )",
    "columns": [
     {
      "name": "id",
@@ -421,6 +421,12 @@
     {
      "name": "terakhir_reset_kuota",
      "type": "VARCHAR(7)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sesi_revoked_sebelum",
+     "type": "INTEGER",
      "nullable": true,
      "default": null
     }

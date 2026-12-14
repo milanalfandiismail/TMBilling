@@ -76,7 +76,7 @@ pub async fn login(
     match auth_kasir_service::login(&state.pool, &username, &password, &ip, &agent).await {
         Ok(user) => {
             login_throttle::ok(&ip, &username);
-            auth::revoke_user_kecuali_baru(&state, user.id);
+            auth::revoke_user_kecuali_baru(&state, user.id).await;
             let mut session = auth::build_session(&user);
             if let Some(existing) = auth::extract_session(&state.cfg, &headers) {
                 if existing.ipwh {
@@ -113,7 +113,7 @@ pub async fn logout(
         .unwrap_or("")
         .to_string();
     auth_kasir_service::logout(&kasir.user.username, &ip, "").await;
-    auth::revoke_user(&state, kasir.user.id);
+    auth::revoke_user(&state, kasir.user.id).await;
     let _ = &state;
     http::json_with_cookies(
         200,

@@ -77,6 +77,17 @@ impl AppState {
             revoked_before: std::sync::Mutex::new(std::collections::HashMap::new()),
             write: WriteLock::new(),
         };
+        let rows: Vec<(i64, i64)> = sqlx::query_as(
+            "SELECT id, sesi_revoked_sebelum FROM user WHERE sesi_revoked_sebelum IS NOT NULL",
+        )
+        .fetch_all(&state.pool)
+        .await
+        .unwrap_or_default();
+        if let Ok(mut m) = state.revoked_before.lock() {
+            for (id, cutoff) in rows {
+                m.insert(id, cutoff);
+            }
+        }
         crate::services::settings::ip_whitelist::seed_defaults(&state).await?;
         crate::services::auth::bootstrap::ensure_initial_admin(&state).await?;
         Ok(state)

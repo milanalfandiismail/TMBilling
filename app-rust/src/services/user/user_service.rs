@@ -253,7 +253,7 @@ pub async fn update(
     .map_err(|e| e.to_string())?;
 
     if password_hash.is_some() || !aktif {
-        crate::middleware::auth::revoke_user(state, id);
+        crate::middleware::auth::revoke_user(state, id).await;
     }
 
     audit(
@@ -292,7 +292,7 @@ pub async fn archive(state: &AppState, id: i64, operator: &str) -> Result<(u16, 
         .execute(&state.pool)
         .await
         .map_err(|e| e.to_string())?;
-    crate::middleware::auth::revoke_user(state, id);
+    crate::middleware::auth::revoke_user(state, id).await;
     audit(
         operator,
         "ARSIP_USER",

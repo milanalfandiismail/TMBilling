@@ -12,6 +12,9 @@ use crate::utils::time;
 /// Omzet agregat di-cache 5 detik: dashboard mem-polling tiap detik.
 static OMZET: Mutex<Option<(i64, (i64, i64))>> = Mutex::new(None);
 
+/// Metrik hardware di-cache 5 detik; klien mem-polling tiap detik.
+static METRIK: Mutex<Option<(i64, MetrikMap)>> = Mutex::new(None);
+
 async fn omzet(st: &AppState) -> (i64, i64) {
     let sekarang = chrono::Utc::now().timestamp();
     if let Ok(guard) = OMZET.lock() {
@@ -43,6 +46,14 @@ type MetrikMap = std::collections::HashMap<i64, (Option<String>, Option<String>,
 type MetrikRow = (i64, Option<String>, Option<String>, Option<i64>, Option<String>);
 
 async fn metrik(pool: &SqlitePool) -> MetrikMap {
+    let sekarang = chrono::Utc::now().timestamp();
+    if let Ok(g) = METRIK.lock() {
+        if let Some((stamp, nilai)) = g.as_ref() {
+            if sekarang - stamp < 5 {
+                return nilai.clone();
+            }
+        }
+    }
     // (active_window, nic_speed, mismatch flag, mismatch_desc)
     let rows: Vec<MetrikRow> = sqlx::query_as(
         "SELECT pc_id, active_window, nic_speed, hardware_mismatch, hardware_mismatch_desc FROM hardware_monitor",
@@ -50,9 +61,14 @@ async fn metrik(pool: &SqlitePool) -> MetrikMap {
     .fetch_all(pool)
     .await
     .unwrap_or_default();
-    rows.into_iter()
+    let map: MetrikMap = rows
+        .into_iter()
         .map(|(id, window, nic, mismatch, desc)| (id, (window, nic, mismatch.unwrap_or(0), desc)))
-        .collect()
+        .collect();
+    if let Ok(mut g) = METRIK.lock() {
+        *g = Some((sekarang, map.clone()));
+    }
+    map
 }
 
 pub async fn pc_list(st: &AppState) -> Value {
