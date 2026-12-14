@@ -144,8 +144,11 @@ const Member = {
         if (!this.arsipMode) return;
         try {
             const grupData = await API.grup.list({ include_arsip: true });
-            this._arsipGroups = grupData.grup || grupData.grup_list || grupData || [];
+            this._arsipGroups = (grupData.grup || grupData.grup_list || grupData || [])
+                .slice().sort((a, b) => Number(a.id) - Number(b.id));
             this._arsipCounts = ArsipList.counts(await ArsipList.fetch('member'));
+            // Chip hanya grup yang punya member terarsip, seperti tab arsip terpusat.
+            this._arsipGroups = this._arsipGroups.filter(g => this._arsipCounts[String(g.id)] > 0);
             if (this.currentGrupId && !this._arsipCounts[String(this.currentGrupId)]) {
                 this.currentGrupId = '';
                 ArsipList.setGrup(null);

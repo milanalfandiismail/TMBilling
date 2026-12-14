@@ -306,6 +306,61 @@ async fn tambah_waktu_batch_menambah_durasi_sekali_commit() {
 }
 
 #[tokio::test]
+async fn tambah_waktu_batch_banyak_sesi_memakai_selections() {
+    let (_dir, st) = state("tambah_banyak").await;
+    let (cookies, csrf) = admin_session(st.clone()).await;
+    let (paket_id, _pc_id) = siapkan(st.clone(), &cookies, &csrf).await;
+    let (sesi_a, _) = buka_guest(st.clone(), &cookies, &csrf, paket_id).await;
+
+    let pc2 = send(
+        st.clone(),
+        "POST",
+        "/api/v1/kasir/pc/",
+        &cookies,
+        Some(&csrf),
+        Some(json!({
+            "kode": "PC-02", "nama": "PC-02", "ip_address": "192.168.1.11", "grup": "vip"
+        })),
+    )
+    .await;
+    assert_eq!(pc2.status, StatusCode::CREATED, "{}", pc2.body);
+    let guest2 = send(
+        st.clone(),
+        "POST",
+        "/api/v1/kasir/sesi/buka-guest",
+        &cookies,
+        Some(&csrf),
+        Some(json!({
+            "pc_kode": "PC-02", "paket_id": paket_id, "nama_guest": "Sari",
+            "metode_pembayaran": "Tunai"
+        })),
+    )
+    .await;
+    assert_eq!(guest2.status, StatusCode::CREATED, "{}", guest2.body);
+    let sesi_b = guest2.json()["sesi_id"].as_i64().unwrap();
+
+    let reply = send(
+        st.clone(),
+        "POST",
+        "/api/v1/kasir/sesi/tambah-waktu-batch",
+        &cookies,
+        Some(&csrf),
+        Some(json!({
+            "sesi_ids": [sesi_a, sesi_b],
+            "selections": [{"paket_id": paket_id, "qty": 2}],
+            "metode_pembayaran": "Tunai",
+            "client_request_id": "req-banyak-1"
+        })),
+    )
+    .await;
+    assert_eq!(reply.status, StatusCode::OK, "{}", reply.body);
+    for id in [sesi_a, sesi_b] {
+        let durasi = hitung(&st, "SELECT durasi_beli_menit FROM sesi WHERE id = ?", id).await;
+        assert_eq!(durasi, 180);
+    }
+}
+
+#[tokio::test]
 async fn tambah_waktu_bersamaan_tidak_kehilangan_durasi() {
     let (_dir, st) = state("tambah_race").await;
     let (cookies, csrf) = admin_session(st.clone()).await;

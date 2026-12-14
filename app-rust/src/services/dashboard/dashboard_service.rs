@@ -23,9 +23,13 @@ async fn omzet(st: &AppState) -> (i64, i64) {
     }
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let hari_ini = time::today_local(&tz).format("%Y-%m-%d").to_string();
+    // Billing bersih: pemasukan dikurangi refund, sama seperti laporan.
     let billing = trx_repo::total_pemasukan(&st.pool, Some(&hari_ini), None, None, &tz)
         .await
-        .unwrap_or(0);
+        .unwrap_or(0)
+        - trx_repo::total_refund(&st.pool, Some(&hari_ini), None, None, &tz)
+            .await
+            .unwrap_or(0);
     let kantin = menu_repo::total_pemasukan_by_date(&st.pool, Some(&hari_ini), None, None, &tz)
         .await
         .unwrap_or(0);

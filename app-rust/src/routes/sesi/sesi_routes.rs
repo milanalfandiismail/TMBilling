@@ -214,21 +214,19 @@ pub async fn tambah_waktu_batch(
     if selections.is_empty() && default_paket.is_none() {
         return gagal(400, "Paket belum dipilih".into());
     }
-    let mut entries = Vec::new();
-    if sesi_ids.len() == 1 {
-        for (paket_id, qty) in &selections {
-            entries.push((sesi_ids[0], *paket_id, *qty));
-        }
-        if entries.is_empty() {
-            entries.push((sesi_ids[0], default_paket.unwrap_or(0), default_qty));
+    // Pilihan paket berlaku untuk semua sesi; paket_id tunggal tetap didukung.
+    let paket_dipakai: Vec<(i64, i64)> = if selections.is_empty() {
+        match default_paket {
+            Some(p) => vec![(p, default_qty)],
+            None => return gagal(400, "Paket belum dipilih".into()),
         }
     } else {
-        let paket_id = default_paket.unwrap_or(0);
-        if paket_id == 0 {
-            return gagal(400, "Paket belum dipilih".into());
-        }
-        for id in &sesi_ids {
-            entries.push((*id, paket_id, default_qty));
+        selections
+    };
+    let mut entries = Vec::new();
+    for id in &sesi_ids {
+        for (paket_id, qty) in &paket_dipakai {
+            entries.push((*id, *paket_id, *qty));
         }
     }
     match sesi_service::tambah_waktu_batch(

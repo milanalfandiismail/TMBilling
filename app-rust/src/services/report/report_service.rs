@@ -220,6 +220,8 @@ pub async fn kantin(
                     "kasir_nama": r.kasir_nama.clone().or(r.operator.clone()).unwrap_or_else(|| "Kasir".into()),
                     "waktu": r.tanggal.map(|d| time::format_display(d, &tz)).unwrap_or_default(),
                     "metode_pembayaran": r.metode_pembayaran.clone().unwrap_or_else(|| "Tunai".into()),
+                    "tunai": r.tunai,
+                    "kembalian": r.kembalian,
                 }),
                 Vec::new(),
                 0,

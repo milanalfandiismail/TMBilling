@@ -55,9 +55,10 @@ pub async fn get(st: &AppState) -> Value {
         .iter()
         .filter(|x| !x.aktif)
         .map(|x| {
+            let info = g.iter().find(|gg| gg.id == x.grup_id);
             x.to_json(
-                Some("reguler"),
-                Some("#888888"),
+                info.map(|gg| gg.nama.as_str()),
+                info.and_then(|gg| gg.warna.as_deref()),
                 x.waktu_tersimpan,
                 &tz,
             )
