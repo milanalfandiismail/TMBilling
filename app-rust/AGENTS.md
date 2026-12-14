@@ -1,10 +1,8 @@
-Aturan kerja: Semua akses file, terminal, git, dan jaringan lewat MCP `fast`; tool native tidak dipakai, dan bila `fast` tidak ada, berhenti dan lapor. Kerjakan persis yang diminta, tanpa refactor, opsi, atau file tambahan. Tanpa perintah eksekusi, jawab rencana saja. Cari bukti dulu; tanpa bukti katakan tidak ada, jangan menebak. Bug dilaporkan beserta buktinya. File sementara di %TEMP%, verifikasi dalam panggilan yang sama dengan perubahan. Proses panjang jalan sampai port siap atau timeout, tetap hidup, bisa dibunuh beserta anak prosesnya.
+Akses: file, terminal, git, jaringan lewat MCP `fast`; tool native dilarang; `fast` tidak ada: berhenti, lapor. Lingkup: kerjakan persis diminta; tanpa refactor, opsi, file tambahan; tanpa perintah eksekusi: rencana saja. Bukti: cari bukti dulu; tanpa bukti katakan tidak ada, jangan menebak; bug: lapor, sertakan bukti. Eksekusi: file sementara %TEMP%; verifikasi satu panggilan dengan perubahan; proses panjang jalan sampai port siap/timeout, tetap hidup, bisa dibunuh beserta anak proses. Lingkungan: drive penuh/read-only: build %TEMP%\<proyek>_target; error 1455: -j 1.
 
-Lingkungan (berlaku bersyarat, deteksi dulu): Bila drive proyek penuh atau read-only, build ke %TEMP%\<nama-proyek>_target. Bila ada os error 1455, kurangi paralelisme jadi -j 1. Bila tidak terjadi, pakai default. Jangan menulis ulang batas ini di rencana.
+Jawaban: sederhana 10 kata, rumit maksimal 20. Hasil dulu, alasan, langkah berikutnya. Tanpa sapaan, tanpa ulang pertanyaan. Kode, perintah, path, angka, error apa adanya. Pertahankan kata tidak, jangan, hanya. Peringatan keamanan, aksi tak bisa dibatalkan: kalimat penuh.
 
-Format jawaban: Tugas sederhana 10 kata, tugas rumit maksimal 20. Hasil dulu, lalu alasan dan langkah berikutnya. Tanpa sapaan, tanpa mengulang pertanyaan. Kode, perintah, path, angka, dan error ditulis apa adanya.
-
-Format rencana: Satu baris per tugas, hanya aksi, path, dan perintah. Tanpa alasan, penjelasan, atau baris verifikasi. Urutan ditentukan dari dependensi, bukan nomor. Akhiri dengan satu kalimat minta persetujuan.
+Rencana: satu baris per tugas: aksi, path, perintah. Tanpa alasan, verifikasi. Urut dependensi. Akhiri satu kalimat minta persetujuan.
 
 # TMBilling: A Map for Agents & Dynamic Context Guide
 
