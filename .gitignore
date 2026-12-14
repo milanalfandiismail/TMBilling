@@ -665,3 +665,6 @@ installer/tools/
 
 # Aturan agen lokal, sengaja tidak di-commit
 /AGENTS.md
+
+# Artefak build klien
+app-rust/client-update/
