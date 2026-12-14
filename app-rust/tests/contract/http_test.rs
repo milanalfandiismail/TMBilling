@@ -62,7 +62,7 @@ async fn header_keamanan_terpasang_di_semua_respons() {
     let h = res.headers();
     assert_eq!(h.get("x-content-type-options").unwrap(), "nosniff");
     assert_eq!(h.get("referrer-policy").unwrap(), "no-referrer");
-    let csp = h.get("content-security-policy-report-only").unwrap().to_str().unwrap();
+    let csp = h.get("content-security-policy").unwrap().to_str().unwrap();
     assert!(csp.contains("default-src 'self'"), "{csp}");
 }
 

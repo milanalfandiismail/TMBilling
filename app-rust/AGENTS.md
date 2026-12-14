@@ -99,7 +99,7 @@ Aturan bisnis inti:
 - `middleware/auth.rs`: ekstraktor `Kasir`, `admin_only`, `shift_required`, TTL sesi.
 - `middleware/csrf.rs`: double-submit, `ensure_cookie`, `cookie_header` (Max-Age 86400).
 - `middleware/whitelist.rs`: subnet check + bypass token, hanya path kasir.
-- `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode lewat `CSP_MODE` (`report-only` default, `enforce` produksi), laporan ke `CSP_REPORT_URI` (default `/api/v1/csp-report`). Keduanya dibaca dari `.env` via `Config` dan dicerminkan ke env proses saat startup.
+- `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode selalu `enforce` (tidak ada saklar), laporan ke `CSP_REPORT_URI` (default `/api/v1/csp-report`) yang dibaca dari `.env` via `Config` dan dicerminkan ke env proses saat startup.
 - `cache/` (7 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `command` (antrean FIFO), `mismatch` (API key salah).
 - `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, `shortcut:`), `instance` (lock), `constants`, `helpers`.
 - `scheduler.rs` (tick 60 detik), `tray.rs`, `update.rs` (tukar berkas ZIP), `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).

@@ -19,7 +19,6 @@ pub struct Config {
     pub notes_dir: PathBuf,
     pub timezone: String,
     pub client_api_key: String,
-    pub csp_mode: String,
     pub csp_report_uri: String,
 }
 
@@ -28,14 +27,9 @@ impl Config {
         let root = root.into();
         let env = read_env(&root.join(".env"));
         let secret_key = get_or_create_secret_key(&root, &env)?;
-        // Mode CSP dan URI laporan dibaca sekali saat startup lalu dicerminkan ke env proses
-        // agar middleware (`std::env`) melihat nilai dari `.env` juga.
-        let csp_mode = env_get(&env, "CSP_MODE").unwrap_or_else(|| "report-only".to_string());
+        // URI laporan CSP dibaca sekali saat startup lalu dicerminkan ke env proses.
         let csp_report_uri = env_get(&env, "CSP_REPORT_URI")
             .unwrap_or_else(|| "/api/v1/csp-report".to_string());
-        if std::env::var_os("CSP_MODE").is_none() {
-            std::env::set_var("CSP_MODE", &csp_mode);
-        }
         if std::env::var_os("CSP_REPORT_URI").is_none() {
             std::env::set_var("CSP_REPORT_URI", &csp_report_uri);
         }
@@ -53,7 +47,6 @@ impl Config {
             secret_key,
             timezone,
             client_api_key: env_get(&env, "CLIENT_API_KEY").unwrap_or_default(),
-            csp_mode,
             csp_report_uri,
             root,
         })

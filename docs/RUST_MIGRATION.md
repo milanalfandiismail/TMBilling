@@ -30,14 +30,14 @@ Dokumen ini mencatat keputusan arsitektur biner `tmbilling-server` dan prosedur 
 - Cek `version` di `/api/health` sama dengan `app-rust/Cargo.toml`.
 - Smoke manual: login, buka sesi, tambah waktu, tutup sesi, transaksi POS, dan cetak struk.
 
-## Prosedur CSP enforce
-CSP dikirim sebagai `Content-Security-Policy-Report-Only` secara default; mode dibaca sekali saat proses mulai lewat `OnceLock` di `app-rust/src/middleware/security.rs:17`, jadi perubahan `.env` butuh restart.
+## Kebijakan CSP
+CSP selalu dikirim dalam mode enforce sebagai `Content-Security-Policy` ber-nonce; tidak ada saklar runtime maupun variabel `.env`.
+Setiap `<script>` dan `<style>` inline di templat wajib memakai `nonce="{{ csp_nonce }}"`; tanpa nonce script diblokir browser.
 
-1. Set `CSP_MODE=enforce` di `app-rust/.env` (bawaan `report-only`).
-2. Restart `tmbilling-server.exe`.
-3. Verifikasi header: `curl -I http://127.0.0.1:7015/kasir/login` harus memuat `content-security-policy:`, bukan `content-security-policy-report-only:`.
-4. Buka halaman kasir, member, paket, dan specs; pastikan log `target: "csp"` kosong dan ringkasan `GET /api/v1/csp-report` bernilai nol.
-5. Bila muncul pelanggaran, kembalikan `CSP_MODE=report-only`, restart, dan catat pelanggaran di dokumen ini; jangan menambal template tanpa data laporan.
+1. Jalankan `tmbilling-server.exe`.
+2. Verifikasi header: `curl -I http://127.0.0.1:7015/kasir/login` harus memuat `content-security-policy:` dan `reporting-endpoints:`, tanpa `content-security-policy-report-only:`.
+3. Buka halaman kasir, member, paket, dan specs; pastikan log `target: "csp"` kosong.
+4. Bila muncul pelanggaran, periksa `logs/csp-report.jsonl` (bagian berikut), tambal templat dengan nonce, lalu ulangi.
 
 ## Diagnostik pelanggaran CSP
 Browser mengirim laporan ke `POST /api/v1/csp-report` (tanpa sesi, balasan `204`).
@@ -47,7 +47,7 @@ Browser mengirim laporan ke `POST /api/v1/csp-report` (tanpa sesi, balasan `204`
 - Body lebih dari 65536 byte ditolak `413`; berkas diputar ke `csp-report.jsonl.1` setelah melewati 5 MB.
 - Ringkasan 200 entri terakhir: `GET /api/v1/kasir/security/csp-report` (admin). Respons `{"success":true,"data":{"count":N,"items":[...],"file":"..."}}`.
 - Header `Reporting-Endpoints: csp="/api/v1/csp-report"` ikut dikirim bersama CSP.
-- Cara pakai: jalankan `CSP_MODE=enforce`, pakai aplikasi beberapa hari, lalu periksa berkas di atas sebelum menganggap enforce aman.
+- Cara pakai: pakai aplikasi seperti biasa, lalu periksa berkas di atas bila ada laporan pelanggaran.
 
 ## TLS dan cookie Secure
 Server hanya melayani HTTP: `app-rust/Cargo.toml` tidak memuat `axum-server` atau `rustls`, dan TLS hanya ada di fitur klien keluar `ureq`.

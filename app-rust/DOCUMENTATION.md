@@ -546,7 +546,7 @@ Backend TMBilling terbagi ke dalam **27 direktori domain** di `app-rust/src/rout
 
 Urutan guard di router: publik/client agent (tanpa guard) → `csrf` → `whitelist` → `admin_only`/`shift_required` pada domain sensitif. Halaman `/kasir/`, `/kasir/documentation`, dan `/kasir/login` dirender minijinja dari template ter-embed.
 
-CSP diterapkan `middleware/security.rs`: setiap respons HTML mendapat nonce 16 byte dan policy `script-src 'self' 'nonce-<acak>'` tanpa `unsafe-inline`. Mode diatur `CSP_MODE` (`report-only` bawaan, `enforce` untuk produksi) dan tujuan laporan `CSP_REPORT_URI` (default `/api/v1/csp-report`); keduanya boleh ditulis di `.env` karena `Config::load` mencerminkannya ke env proses. Konsekuensi: tidak boleh ada `onclick=` inline maupun `<script>` tanpa `nonce="{{ csp_nonce }}"`.
+CSP diterapkan `middleware/security.rs`: setiap respons HTML mendapat nonce 16 byte dan policy `script-src 'self' 'nonce-<acak>'` tanpa `unsafe-inline`. Mode selalu `enforce` tanpa saklar runtime; tujuan laporan `CSP_REPORT_URI` (default `/api/v1/csp-report`) boleh ditulis di `.env` karena `Config::load` mencerminkannya ke env proses. Konsekuensi: tidak boleh ada `onclick=` inline maupun `<script>` tanpa `nonce="{{ csp_nonce }}"`.
 
 ### 5.2 Service, Repository & Pola Arsitektur
 - **Service** (`app-rust/src/services/`, 63 file / 27 domain) memegang seluruh aturan bisnis; handler hanya memvalidasi request dan membentuk response JSON.

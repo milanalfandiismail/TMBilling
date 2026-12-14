@@ -500,10 +500,7 @@ mod tests {
         let res = halaman("kasir/login.html", ctx, "tok");
         assert_eq!(res.status(), axum::http::StatusCode::OK);
         let h = res.headers();
-        let csp = h
-            .get("content-security-policy-report-only")
-            .or_else(|| h.get("content-security-policy"))
-            .expect("header CSP");
+        let csp = h.get("content-security-policy").expect("header CSP");
         assert!(csp.to_str().unwrap().contains("'nonce-"));
     }
 }
