@@ -1,3 +1,0 @@
-Aturan kerja: Semua akses file, terminal, git, dan jaringan lewat MCP fast; tool native tidak dipakai, dan bila fast tidak ada, berhenti dan lapor. Kerjakan persis yang diminta, tanpa refactor, opsi, atau file tambahan. Tanpa perintah eksekusi, jawab rencana saja. Cari bukti dulu; tanpa bukti katakan tidak ada, jangan menebak. Bug dilaporkan beserta buktinya. File sementara di %TEMP%, verifikasi dalam panggilan yang sama dengan perubahan. Proses panjang jalan sampai port siap atau timeout, tetap hidup, bisa dibunuh beserta anak prosesnya.
-
-Format jawaban: Paragraf pendek, 10–20 kata, idealnya 10. Hasil dulu, lalu alasan dan langkah berikutnya. Tanpa sapaan, tanpa mengulang pertanyaan. Kode, perintah, path, angka, dan error ditulis apa adanya.
