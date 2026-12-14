@@ -93,36 +93,7 @@ pub fn int_range(
     Ok(num)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn pesan_rentang_memakai_titik_seperti_python() {
-        let err = int_range(
-            &serde_json::json!(999999),
-            0,
-            720 * 60,
-            "Kuota main bulanan (menit)",
-        )
-        .unwrap_err();
-        assert_eq!(
-            err,
-            "Kuota main bulanan (menit) harus antara 0 sampai 43.200"
-        );
-    }
-
-    #[test]
-    fn string_dari_form_diterima() {
-        assert_eq!(
-            int_range(&serde_json::json!("90"), 0, 100, "x").unwrap(),
-            90
-        );
-        assert!(int_range(&serde_json::json!("abc"), 0, 100, "x").is_err());
-    }
-}
-
-/// IPv4 opsional: kosong → Ok(None), format salah → pesan Python.
+/// IPv4 opsional: kosong â†’ Ok(None), format salah â†’ pesan Python.
 pub fn ip_address(raw: &str) -> Result<Option<String>, String> {
     let cleaned = raw.trim();
     if cleaned.is_empty() {
@@ -249,4 +220,33 @@ pub fn int_opt(
         max_val,
         field,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pesan_rentang_memakai_titik_seperti_python() {
+        let err = int_range(
+            &serde_json::json!(999999),
+            0,
+            720 * 60,
+            "Kuota main bulanan (menit)",
+        )
+        .unwrap_err();
+        assert_eq!(
+            err,
+            "Kuota main bulanan (menit) harus antara 0 sampai 43.200"
+        );
+    }
+
+    #[test]
+    fn string_dari_form_diterima() {
+        assert_eq!(
+            int_range(&serde_json::json!("90"), 0, 100, "x").unwrap(),
+            90
+        );
+        assert!(int_range(&serde_json::json!("abc"), 0, 100, "x").is_err());
+    }
 }

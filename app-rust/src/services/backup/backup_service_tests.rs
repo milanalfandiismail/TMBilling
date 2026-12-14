@@ -349,7 +349,7 @@
         assert_eq!(daftar[1]["size"], 9);
 
         let usia = latest_age_hours(&st).unwrap();
-        assert!(usia >= 0.0 && usia < 1.0);
+        assert!((0.0..1.0).contains(&usia));
     }
 
     #[test]

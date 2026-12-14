@@ -42,24 +42,6 @@ fn gagal_page(pesan: &str) -> Response {
         .into_response()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn halaman_memasang_header_csp_ber_nonce() {
-        let ctx = json!({"version": "x", "v_cache": "1"});
-        let res = halaman("kasir/login.html", ctx, "tok");
-        assert_eq!(res.status(), axum::http::StatusCode::OK);
-        let h = res.headers();
-        let csp = h
-            .get("content-security-policy-report-only")
-            .or_else(|| h.get("content-security-policy"))
-            .expect("header CSP");
-        assert!(csp.to_str().unwrap().contains("'nonce-"));
-    }
-}
-
 pub(crate) fn halaman(nama: &str, mut ctx: Value, csrf: &str) -> Response {
     let nonce = crate::middleware::security::nonce();
     if let Some(peta) = ctx.as_object_mut() {
@@ -508,3 +490,20 @@ pub async fn kasir_index(
     halaman_csrf("kasir/index.html", ctx, &headers)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn halaman_memasang_header_csp_ber_nonce() {
+        let ctx = json!({"version": "x", "v_cache": "1"});
+        let res = halaman("kasir/login.html", ctx, "tok");
+        assert_eq!(res.status(), axum::http::StatusCode::OK);
+        let h = res.headers();
+        let csp = h
+            .get("content-security-policy-report-only")
+            .or_else(|| h.get("content-security-policy"))
+            .expect("header CSP");
+        assert!(csp.to_str().unwrap().contains("'nonce-"));
+    }
+}

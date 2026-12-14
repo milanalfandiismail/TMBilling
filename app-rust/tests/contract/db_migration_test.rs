@@ -189,8 +189,8 @@ async fn preview_mengenali_database_python_dan_selisih_skema() {
     let p = &body["preview"];
     assert_eq!(p["tables"], 10, "{body}");
     assert!(p["missing_tables"].as_array().unwrap().len() >= 10, "{body}");
-    assert!(p["missing_indexes"].as_array().unwrap().len() >= 1, "{body}");
-    assert!(p["missing_columns"].as_array().unwrap().len() >= 1, "{body}");
+    assert!(!p["missing_indexes"].as_array().unwrap().is_empty(), "{body}");
+    assert!(!p["missing_columns"].as_array().unwrap().is_empty(), "{body}");
     assert_eq!(p["python_revision"], Value::Null);
 }
 

@@ -39,6 +39,12 @@ CSP dikirim sebagai `Content-Security-Policy-Report-Only` secara default; mode d
 4. Buka halaman kasir, member, paket, dan specs; pastikan log `target: "csp"` kosong dan ringkasan `GET /api/v1/csp-report` bernilai nol.
 5. Bila muncul pelanggaran, kembalikan `CSP_MODE=report-only`, restart, dan catat pelanggaran di dokumen ini; jangan menambal template tanpa data laporan.
 
+## TLS dan cookie Secure
+Server hanya melayani HTTP: `app-rust/Cargo.toml` tidak memuat `axum-server` atau `rustls`, dan TLS hanya ada di fitur klien keluar `ureq`.
+Cookie sesi di `app-rust/src/middleware/auth.rs` sengaja tidak diberi flag `Secure`; flag itu membuat login gagal di LAN yang memakai `http://`.
+Keputusan: TLS diterminasi reverse proxy (Caddy/nginx) di depan port 7015, atau trafik dibungkus WireGuard/VPN.
+Flag `Secure` baru dinyalakan setelah seluruh akses dipaksa lewat HTTPS.
+
 ## Rollback
 1. Hentikan `tmbilling-server.exe`.
 2. Kembalikan `backups/manual_pre_update.db` (atau snapshot otomatis) menjadi `instance/warnet.db`.
