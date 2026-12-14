@@ -29,20 +29,31 @@ pub(crate) fn publik_routes() -> Router<Arc<AppState>> {
         .route("/tv/static", get(pages::tv_static))
         .route("/tv-static", get(pages::tv_static))
         .route("/tv/dynamic", get(pages::tv))
-        .route("/member", get(pages::member_login))
-        .route("/member/login", get(pages::member_login))
-        .route("/member/dashboard", get(pages::member_dashboard))
         .route("/pc-status", get(pages::pc_status))
-        .route("/member/login", post(member_portal::login))
+        .route("/api/v1/public/auth/login", post(crate::routes::public::client_auth::login))
+        .route("/api/v1/public/auth/logout", post(member_portal::logout))
+        .route("/api/v1/public/auth/status", post(member_portal::status))
+}
+
+/// Rute portal member: seluruh mutasi wajib lolos CSRF double-submit.
+pub(crate) fn member_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
+    Router::new()
+        .route("/member", get(pages::member_login))
+        .route(
+            "/member/login",
+            get(pages::member_login).post(member_portal::login),
+        )
+        .route("/member/dashboard", get(pages::member_dashboard))
         .route("/member/logout", post(member_portal::logout))
         .route(
             "/member/profile/update",
             post(member_portal::profile_update),
         )
-        .route("/api/v1/public/auth/login", post(crate::routes::public::client_auth::login))
-        .route("/api/v1/public/auth/logout", post(member_portal::logout))
-        .route("/api/v1/public/auth/status", post(member_portal::status))
         .route("/api/v1/public/member/history", get(member_portal::history))
+        .layer(axum::middleware::from_fn_with_state(
+            state,
+            crate::middleware::csrf::guard,
+        ))
 }
 
 pub(crate) fn kasir_monitor_routes() -> Router<Arc<AppState>> {

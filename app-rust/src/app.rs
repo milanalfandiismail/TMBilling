@@ -42,6 +42,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/v1/public/health", get(health::health))
         .merge(app_routes::client_api_routes())
         .merge(app_routes::publik_routes())
+        .merge(app_routes::member_routes(state.clone()))
         .merge(monitor)
         .merge(guarded)
         .route("/favicon.ico", get(|| static_file(Path("favicon.ico".to_string()))))

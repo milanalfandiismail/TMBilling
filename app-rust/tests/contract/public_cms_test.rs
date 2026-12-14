@@ -507,3 +507,38 @@ async fn member_portal_profil_update_dan_sanitasi() {
     assert_eq!(nama.as_deref(), Some("Member Diperbarui"));
     assert_eq!(email.as_deref(), Some("baru@tm.id"));
 }
+
+#[tokio::test]
+async fn member_portal_tolak_mutasi_tanpa_csrf() {
+    let (_dir, st) = state("mem_csrf").await;
+
+    let page = send(st.clone(), "GET", "/member/login", "", None, None).await;
+    assert_eq!(page.status, StatusCode::OK);
+    let tok = cookie_of(&page.headers, "csrf_token").expect("cookie csrf dari halaman member");
+    let cookie = format!("csrf_token={tok}");
+
+    let update = send(
+        st.clone(),
+        "POST",
+        "/member/profile/update",
+        &cookie,
+        None,
+        Some(json!({"nama_lengkap": "Tanpa CSRF"})),
+    )
+    .await;
+    assert_eq!(update.status, StatusCode::BAD_REQUEST, "{}", update.body);
+
+    let logout = send(st.clone(), "POST", "/member/logout", &cookie, None, None).await;
+    assert_eq!(logout.status, StatusCode::BAD_REQUEST, "{}", logout.body);
+
+    let login = send(
+        st.clone(),
+        "POST",
+        "/member/login",
+        &cookie,
+        None,
+        Some(json!({"username": "member01", "password": "member123"})),
+    )
+    .await;
+    assert_eq!(login.status, StatusCode::BAD_REQUEST, "{}", login.body);
+}

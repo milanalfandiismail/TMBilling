@@ -271,11 +271,7 @@ pub async fn member_login(
     headers: axum::http::HeaderMap,
 ) -> Response {
     let ctx = dasar(&st).await;
-    halaman(
-        "public/member/login.html",
-        ctx,
-        &crate::utils::http::cookie(&headers, "csrf_token").unwrap_or_default(),
-    )
+    halaman_csrf("public/member/login.html", ctx, &headers)
 }
 
 pub async fn member_dashboard(
@@ -388,11 +384,7 @@ pub async fn member_dashboard(
             "has_next": page < pages, "next_num": page + 1
         }
     }));
-    halaman(
-        "public/member/dashboard.html",
-        ctx,
-        &crate::utils::http::cookie(&headers, "csrf_token").unwrap_or_default(),
-    )
+    halaman_csrf("public/member/dashboard.html", ctx, &headers)
 }
 
 /// `/pc-status` publik: status meja tanpa membocorkan nama member.

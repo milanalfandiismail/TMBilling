@@ -679,4 +679,6 @@ pub(super) fn ops_routes() -> Router<Arc<AppState>> {
 
 #[path = "app_routes_public.rs"]
 mod app_routes_public;
-pub(super) use app_routes_public::{client_api_routes, kasir_monitor_routes, publik_routes};
+pub(super) use app_routes_public::{
+    client_api_routes, kasir_monitor_routes, member_routes, publik_routes,
+};
