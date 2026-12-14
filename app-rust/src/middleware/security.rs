@@ -4,7 +4,6 @@ use axum::extract::Request;
 use axum::http::{header, HeaderMap, HeaderName, HeaderValue};
 use axum::middleware::Next;
 use axum::response::Response;
-use std::sync::OnceLock;
 
 const CSP_ENFORCE: header::HeaderName = header::HeaderName::from_static("content-security-policy");
 
@@ -17,15 +16,9 @@ pub fn nonce() -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(rand::random::<[u8; 16]>())
 }
 
-/// URI laporan pelanggaran CSP; bisa diubah lewat env `CSP_REPORT_URI`.
+/// URI laporan pelanggaran CSP; tetap, mengikuti rute `POST /api/v1/csp-report`.
 fn report_uri() -> &'static str {
-    static URI: OnceLock<String> = OnceLock::new();
-    URI.get_or_init(|| {
-        std::env::var("CSP_REPORT_URI")
-            .ok()
-            .filter(|v| !v.trim().is_empty())
-            .unwrap_or_else(|| "/api/v1/csp-report".to_string())
-    })
+    "/api/v1/csp-report"
 }
 
 fn kebijakan(nonce: &str) -> String {
