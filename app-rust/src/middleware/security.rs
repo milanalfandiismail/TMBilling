@@ -59,8 +59,11 @@ pub fn pasang_csp(h: &mut HeaderMap, nonce: &str) {
 pub async fn headers(req: Request, next: Next) -> Response {
     let mut res = next.run(req).await;
     let h = res.headers_mut();
-    h.entry(CSP_REPORT_ONLY)
-        .or_insert_with(|| HeaderValue::from_static(CSP));
+    // Saat enforce aktif, halaman sudah memasang header nonce; jangan tambah report-only statis yang memicu laporan palsu.
+    if !enforce() {
+        h.entry(CSP_REPORT_ONLY)
+            .or_insert_with(|| HeaderValue::from_static(CSP));
+    }
     h.entry(header::X_CONTENT_TYPE_OPTIONS)
         .or_insert(HeaderValue::from_static("nosniff"));
     h.entry(header::REFERRER_POLICY)
