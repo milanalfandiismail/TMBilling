@@ -38,7 +38,7 @@ const Grup = {
         }
         try {
             const data = await API.grup.list();
-            const list = data.grup || data.grup_list || [];
+            const list = (data.grup || data.grup_list || []).slice().sort((a, b) => Number(a.id) - Number(b.id));
             
             const newFingerprint = JSON.stringify(list.map(g => ({ id: g.id, nama: g.nama, warna: g.warna, count: g.pc_count })));
             if (isSilent && this._lastFingerprint === newFingerprint) {
@@ -58,13 +58,11 @@ const Grup = {
     },
 
     getAdaptivePerPage() {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        if (w >= 1536 || h >= 950) return 8; // 2XL / Ultrawide
-        if (w >= 1280 || h >= 800) return 7; // XL Desktop
-        if (w >= 1024) return 6;             // Laptop
-        if (w >= 768) return 5;              // Tablet
-        return 4;                            // Mobile
+        const width = window.innerWidth;
+        if (width >= 1536) return 10; // 2xl
+        if (width >= 1280) return 8;  // xl
+        if (width >= 768)  return 7;  // md, lg
+        return 5;                     // < md
     },
 
     initSearch() {
@@ -391,25 +389,28 @@ const Grup = {
 
         let paginationHtml = '';
         if (totalPages > 1) {
+            const btnCls = 'px-3.5 py-1.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-200 text-xs font-bold rounded transition-colors';
+            const pageArgs = (n) => JSON.stringify([n]).split("'").join("&#39;");
             paginationHtml = `
-                <div class="flex items-center justify-between py-1.5 2xl:py-2 px-2.5 2xl:px-4 mt-2 2xl:mt-3 bg-[#050505] border border-[#1c1c1c] rounded text-xs 2xl:text-sm font-mono">
-                    <button  data-on-click="Grup.changePage" data-on-click-args='${JSON.stringify([safePage - 1]).split("'").join("&#39;")}' 
-                        ${safePage <= 1 ? 'disabled class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded text-neutral-600 cursor-not-allowed"' : 'class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded text-neutral-300 hover:text-white hover:bg-[#161616] transition-colors"'}>
-                        &larr; Prev
-                    </button>
-                    <span class="text-neutral-400 text-[10px] sm:text-xs 2xl:text-sm">
-                        Hal <strong class="text-neutral-100">${safePage}</strong> dari <strong class="text-neutral-100">${totalPages}</strong> (${total} Grup)
-                    </span>
-                    <button  data-on-click="Grup.changePage" data-on-click-args='${JSON.stringify([safePage + 1]).split("'").join("&#39;")}' 
-                        ${safePage >= totalPages ? 'disabled class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded text-neutral-600 cursor-not-allowed"' : 'class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded text-neutral-300 hover:text-white hover:bg-[#161616] transition-colors"'}>
-                        Next &rarr;
-                    </button>
+                <div class="flex items-center justify-between min-h-[34px] mt-4 pt-3 border-t border-[#1c1c1c]">
+                    <span class="text-[11px] sm:text-xs text-neutral-500 font-mono">Halaman ${safePage} dari ${totalPages}</span>
+                    <div class="flex gap-2">
+                        <button type="button" data-on-click="Grup.changePage" data-on-click-args='${pageArgs(safePage - 1)}' class="${btnCls} ${safePage <= 1 ? 'opacity-30 cursor-not-allowed' : ''}" ${safePage <= 1 ? 'disabled' : ''}>
+                            &larr; Sebelum
+                        </button>
+                        <button type="button" data-on-click="Grup.changePage" data-on-click-args='${pageArgs(safePage + 1)}' class="${btnCls} ${safePage >= totalPages ? 'opacity-30 cursor-not-allowed' : ''}" ${safePage >= totalPages ? 'disabled' : ''}>
+                            Selanjutnya &rarr;
+                        </button>
+                    </div>
                 </div>
             `;
         }
 
         // xss-reviewed: HTML dihasilkan builder internal yang meng-escape nilai dinamis
         area.innerHTML = `
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] sm:text-xs text-neutral-500 font-mono">${total} Grup (${perPage} per Halaman)</span>
+            </div>
             <div class="overflow-x-auto w-full border border-[#1c1c1c] rounded">
                 <table class="w-full text-xs 2xl:text-sm">
                     <thead>

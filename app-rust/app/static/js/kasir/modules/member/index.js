@@ -56,6 +56,12 @@ const Member = {
                 this.currentPage = 1;
                 this.load();
             }
+            const paketPerPage = window.innerWidth >= 1536 ? 6 : (window.innerWidth >= 1024 ? 5 : (window.innerWidth >= 640 ? 4 : 3));
+            if (document.getElementById('mem-paket-cards') && typeof MemberRefill !== 'undefined' && MemberRefill._paketPerPage !== paketPerPage) {
+                MemberRefill._paketPerPage = paketPerPage;
+                MemberRefill._paketPage = 1;
+                MemberRefill._renderPaketList();
+            }
         }, 200));
     },
 
@@ -124,8 +130,9 @@ const Member = {
             this._grupCounts = memberData.grup_counts || {};
 
             const groups = grupData.grup || grupData.grup_list || grupData || [];
-            this._allGroups = groups;
-            this.renderGroupTabs(groups);
+            this._allGroups = groups.slice().sort((a, b) => Number(a.id) - Number(b.id))
+                .filter(g => (this._grupCounts[String(g.id)] || 0) > 0 || String(g.id) === String(this.currentGrupId));
+            this.renderGroupTabs(this._allGroups);
 
             const addGrupSelect = document.getElementById('inp-mem-grup');
             if (addGrupSelect && !isSilent) {
