@@ -39,6 +39,16 @@ CSP dikirim sebagai `Content-Security-Policy-Report-Only` secara default; mode d
 4. Buka halaman kasir, member, paket, dan specs; pastikan log `target: "csp"` kosong dan ringkasan `GET /api/v1/csp-report` bernilai nol.
 5. Bila muncul pelanggaran, kembalikan `CSP_MODE=report-only`, restart, dan catat pelanggaran di dokumen ini; jangan menambal template tanpa data laporan.
 
+## Diagnostik pelanggaran CSP
+Browser mengirim laporan ke `POST /api/v1/csp-report` (tanpa sesi, balasan `204`).
+
+- Setiap laporan ditulis ke `logs/csp-report.jsonl`, satu objek JSON per baris: `{"waktu":"...","laporan":{...}}`.
+- Kedua format diterima: `application/csp-report` (objek `csp-report`) dan `application/reports+json` (array `type: "csp-violation"`).
+- Body lebih dari 65536 byte ditolak `413`; berkas diputar ke `csp-report.jsonl.1` setelah melewati 5 MB.
+- Ringkasan 200 entri terakhir: `GET /api/v1/kasir/security/csp-report` (admin). Respons `{"success":true,"data":{"count":N,"items":[...],"file":"..."}}`.
+- Header `Reporting-Endpoints: csp="/api/v1/csp-report"` ikut dikirim bersama CSP.
+- Cara pakai: jalankan `CSP_MODE=enforce`, pakai aplikasi beberapa hari, lalu periksa berkas di atas sebelum menganggap enforce aman.
+
 ## TLS dan cookie Secure
 Server hanya melayani HTTP: `app-rust/Cargo.toml` tidak memuat `axum-server` atau `rustls`, dan TLS hanya ada di fitur klien keluar `ureq`.
 Cookie sesi di `app-rust/src/middleware/auth.rs` sengaja tidak diberi flag `Secure`; flag itu membuat login gagal di LAN yang memakai `http://`.

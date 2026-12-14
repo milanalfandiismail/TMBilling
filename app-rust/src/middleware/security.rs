@@ -1,13 +1,13 @@
 //! Header keamanan respons: CSP (report-only/enforce), nosniff, referrer policy, frame guard.
 
 use axum::extract::Request;
-use axum::http::{header, HeaderMap, HeaderValue};
+use axum::http::{header, HeaderMap, HeaderName, HeaderValue};
 use axum::middleware::Next;
 use axum::response::Response;
 use std::sync::OnceLock;
 
 /// Kebijakan dasar untuk respons non-HTML (tanpa nonce, tanpa script inline).
-pub const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://www.google.com https://maps.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/v1/csp-report";
+pub const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://www.google.com https://maps.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/v1/csp-report; report-to csp";
 
 const CSP_REPORT_ONLY: header::HeaderName =
     header::HeaderName::from_static("content-security-policy-report-only");
@@ -43,7 +43,7 @@ fn report_uri() -> &'static str {
 
 fn kebijakan(nonce: &str) -> String {
     format!(
-        "default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://www.google.com https://maps.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri {}",
+        "default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://www.google.com https://maps.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri {}; report-to csp",
         report_uri()
     )
 }
@@ -63,6 +63,10 @@ pub async fn headers(req: Request, next: Next) -> Response {
     if !enforce() {
         h.entry(CSP_REPORT_ONLY)
             .or_insert_with(|| HeaderValue::from_static(CSP));
+    }
+    if let Ok(v) = HeaderValue::from_str(&format!("csp=\"{}\"", report_uri())) {
+        h.entry(HeaderName::from_static("reporting-endpoints"))
+            .or_insert(v);
     }
     h.entry(header::X_CONTENT_TYPE_OPTIONS)
         .or_insert(HeaderValue::from_static("nosniff"));
