@@ -239,7 +239,7 @@ async fn stress_test_1000_pc_polling_1s() {
 
     // Baseline Metrik
     let mem_start = get_memory_mb();
-    let cpu_sample_start = CpuSample::capture();
+    let _cpu_sample_start = CpuSample::capture();
     let test_duration = Duration::from_secs(15); // Uji 15 detik kontinu (15.000 requests)
 
     println!("\n>>> Tahap 2: SUSTAINED STRESS TEST 1.000 PC POLLING 1 DETIK");
@@ -250,10 +250,10 @@ async fn stress_test_1000_pc_polling_1s() {
     let total_latency_ms = Arc::new(AtomicUsize::new(0));
     let max_latency_ms = Arc::new(AtomicUsize::new(0));
 
-    let stop_signal = Arc::new(tokio::sync::Notify::new());
+    let _stop_signal = Arc::new(tokio::sync::Notify::new());
     let mut handles = Vec::with_capacity(1000);
 
-    let start_instant = Instant::now();
+    let _start_instant = Instant::now();
 
     for i in 1..=1000 {
         let b3 = (i / 254) % 254;
@@ -268,7 +268,7 @@ async fn stress_test_1000_pc_polling_1s() {
         let max_lat_ref = max_latency_ms.clone();
 
         // Stagger inisiasi dalam 1000ms pertama agar merata 1000 req/sec
-        let initial_delay = Duration::from_millis((i as u64 % 1000));
+        let initial_delay = Duration::from_millis(i as u64 % 1000);
 
         let h = tokio::spawn(async move {
             tokio::time::sleep(initial_delay).await;

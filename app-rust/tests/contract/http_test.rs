@@ -70,10 +70,6 @@ const LAN: SocketAddr = SocketAddr::new(
     std::net::IpAddr::V4(std::net::Ipv4Addr::new(192, 168, 1, 50)),
     5000,
 );
-const LOCAL: SocketAddr = SocketAddr::new(
-    std::net::IpAddr::V4(std::net::Ipv4Addr::new(127, 0, 0, 1)),
-    5000,
-);
 
 #[tokio::test]
 async fn health_tanpa_angka_atau_path() {

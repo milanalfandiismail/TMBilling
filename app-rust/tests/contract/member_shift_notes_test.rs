@@ -123,57 +123,6 @@ async fn send(
     }
 }
 
-async fn send_raw(
-    st: Arc<AppState>,
-    method: &str,
-    uri: &str,
-    cookies: &str,
-    csrf: Option<&str>,
-    content_type: &str,
-    payload: Vec<u8>,
-) -> Reply {
-    let mut builder = Request::builder()
-        .method(method)
-        .uri(uri)
-        .header("content-type", content_type);
-    if !cookies.is_empty() {
-        builder = builder.header("cookie", cookies);
-    }
-    if let Some(token) = csrf {
-        builder = builder.header("x-csrftoken", token);
-    }
-    let mut req = builder.body(Body::from(payload)).unwrap();
-    req.extensions_mut().insert(ConnectInfo(LAN));
-    let res = router(st).oneshot(req).await.unwrap();
-    let status = res.status();
-    let headers = res.headers().clone();
-    let body = res.into_body().collect().await.unwrap().to_bytes();
-    Reply {
-        status,
-        headers,
-        body: String::from_utf8_lossy(&body).to_string(),
-    }
-}
-
-/// Cookie sesi admin + token CSRF siap pakai untuk mutasi.
-async fn admin_session(st: Arc<AppState>) -> (String, String) {
-    let reply = send(st.clone(), "GET", "/kasir/login", "", None, None).await;
-    let csrf = cookie_of(&reply.headers, "csrf_token").expect("csrf cookie");
-    let reply = send(
-        st,
-        "POST",
-        "/api/v1/kasir/auth/login",
-        &format!("csrf_token={csrf}"),
-        Some(&csrf),
-        Some(json!({ "username": "admin", "password": "rahasia123" })),
-    )
-    .await;
-    assert_eq!(reply.status, StatusCode::OK, "{}", reply.body);
-    let sesi = cookie_of(&reply.headers, "tm_session").expect("cookie sesi");
-    let csrf = cookie_of(&reply.headers, "csrf_token").unwrap_or(csrf);
-    (format!("tm_session={sesi}; csrf_token={csrf}"), csrf)
-}
-
 async fn csrf_token(st: Arc<AppState>) -> String {
     let reply = send(st, "GET", "/kasir/login", "", None, None).await;
     cookie_of(&reply.headers, "csrf_token").unwrap_or_default()

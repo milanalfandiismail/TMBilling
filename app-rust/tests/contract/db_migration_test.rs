@@ -67,16 +67,6 @@ fn fixture(nama: &str) -> PathBuf {
         .join(nama)
 }
 
-struct Reply {
-    status: StatusCode,
-    body: String,
-}
-impl Reply {
-    fn json(&self) -> Value {
-        serde_json::from_str(&self.body).unwrap_or(Value::Null)
-    }
-}
-
 fn cookie_of(headers: &HeaderMap, name: &str) -> Option<String> {
     headers
         .get_all("set-cookie")

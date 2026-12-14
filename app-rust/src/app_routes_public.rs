@@ -1,51 +1,20 @@
 //! Router aplikasi: aset embed, health publik, dan guard whitelist.
 
-use crate::assets::StaticAssets;
-use crate::middleware::{csrf, whitelist};
-use crate::routes::arsip::arsip_routes;
-use crate::routes::auth::auth_kasir;
-use crate::routes::backup::backup_routes;
-use crate::routes::blackout::blackout_routes;
 use crate::routes::client::client_routes;
 use crate::routes::csp;
-use crate::routes::dashboard::dashboard_routes;
-use crate::routes::game::{game_public_routes, game_routes};
-use crate::routes::grup::grup_routes;
 use crate::routes::hardware::uptime_routes;
-use crate::routes::maintenance::maintenance_routes;
-use crate::routes::member::member_routes;
-use crate::routes::menu::menu_routes;
 use crate::routes::mikrotik::mikrotik_routes;
 use crate::routes::monitor::monitor_routes;
-use crate::routes::notes::note_routes;
 use crate::routes::pages;
-use crate::routes::paket::paket_routes;
-use crate::routes::pc::pc_routes;
-use crate::routes::public::health;
 use crate::routes::public::member_portal;
 use crate::routes::public::tv_public_routes;
-use crate::routes::report::report_routes;
 use crate::routes::server_monitor::server_monitor_routes;
-use crate::routes::sesi::sesi_routes;
-use crate::routes::settings::client_update_routes;
-use crate::routes::settings::database_routes;
-use crate::routes::settings::migration_routes;
-use crate::routes::settings::network_routes;
-use crate::routes::settings::settings_routes;
-use crate::routes::shift::shift_routes;
-use crate::routes::tournament::tournament_routes;
-use crate::routes::user::user_routes;
 use crate::routes::vnc::vnc_routes;
 use crate::state::AppState;
-use axum::body::Body;
-use axum::extract::{DefaultBodyLimit, Path};
-use axum::http::{header, HeaderValue, StatusCode};
-use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post, put};
+use axum::routing::{get, post};
 use axum::Router;
 use std::sync::Arc;
 
-const IMMUTABLE: &str = "public, max-age=31536000, immutable";
 
 
 pub(crate) fn publik_routes() -> Router<Arc<AppState>> {

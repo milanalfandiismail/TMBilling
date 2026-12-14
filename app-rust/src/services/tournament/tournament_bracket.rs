@@ -7,10 +7,8 @@ use sqlx::SqlitePool;
 
 use crate::models::tournament::Match;
 use crate::repositories::tournament as repo;
-use crate::state::AppState;
 use crate::utils::time;
 
-pub type Hasil<T> = Result<T, (u16, String)>;
 
 
 pub(super) fn salah(pesan: impl Into<String>) -> (u16, String) {

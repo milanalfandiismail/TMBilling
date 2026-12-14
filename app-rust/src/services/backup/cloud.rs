@@ -103,23 +103,6 @@ fn multipart_footer(boundary: &str) -> Vec<u8> {
     format!("\r\n--{boundary}--\r\n").into_bytes()
 }
 
-fn multipart(boundary: &str, fields: &[(&str, &str)], file: Option<(&Path, &[u8])>) -> Vec<u8> {
-    let nama = file.map(|(path, _)| {
-        path.file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .to_string()
-    });
-    let mut body = multipart_head(boundary, fields, nama.as_deref());
-    if let Some((_, bytes)) = file {
-        body.extend_from_slice(bytes);
-        body.extend_from_slice(&multipart_footer(boundary));
-    } else {
-        body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
-    }
-    body
-}
-
 /// Rangkai head + isi berkas + tail menjadi satu aliran tanpa menyalin arsip ke memori.
 fn send_streamed(req: ureq::Request, head: &[u8], path: &Path, tail: &[u8]) -> Result<(), String> {
     let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
@@ -288,23 +271,4 @@ pub async fn test(kind: &str, data: &Value) -> bool {
     tokio::task::spawn_blocking(move || target.test())
         .await
         .unwrap_or(false)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn multipart_memuat_field_dan_berkas() {
-        let body = multipart(
-            "b",
-            &[("content", "halo")],
-            Some((Path::new("backup.zip"), b"zip")),
-        );
-        let teks = String::from_utf8(body).unwrap();
-        assert!(teks.starts_with("--b\r\nContent-Disposition: form-data; name=\"content\""));
-        assert!(teks.contains("filename=\"backup.zip\""));
-        assert!(teks.contains("\r\nzip\r\n"));
-        assert!(teks.ends_with("--b--\r\n"));
-    }
 }

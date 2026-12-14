@@ -1,22 +1,19 @@
 //! Mesin sesi bermain: buka, tambah waktu, pindah PC, tutup, refund, cleanup.
 
 use chrono::{Duration, NaiveDateTime};
-use serde_json::{json, Value};
-use sqlx::{Sqlite, Transaction};
+use serde_json::json;
 
 use crate::models::sesi::Sesi;
 use crate::repositories::{
-    member as member_repo, paket as paket_repo, pc as pc_repo, sesi as repo,
+    member as member_repo, pc as pc_repo, sesi as repo,
 };
-use crate::services::menu::menu_service;
 use crate::services::transaksi as nota;
 use crate::state::AppState;
 use crate::utils::logger;
 use crate::utils::time::{db_str, now_db, parse_dt};
-use crate::utils::validators::{int_range, text};
 
 /// Nama tampilan pemakai guest (fallback "Guest").
-use super::{insert_sesi, insert_transaksi, nama_guest, update_saldo_pemakai, SesiBaru};
+use super::{insert_sesi, insert_transaksi, update_saldo_pemakai, SesiBaru};
 
 pub async fn tutup(st: &AppState, sesi_id: i64, operator: &str) -> Result<(), String> {
     let _guard = st.write().await;

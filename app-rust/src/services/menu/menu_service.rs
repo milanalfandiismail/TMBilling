@@ -1,19 +1,15 @@
 //! Business logic katalog F&B: CRUD menu, restock, arsip, checkout, log stok.
 
 use crate::models::menu::MenuItem;
-use crate::models::user::User;
 use crate::repositories::menu as repo;
-use crate::repositories::user as user_repo;
 use crate::services::settings::settings_service;
 use crate::state::AppState;
 use crate::utils::{http::Upload, logger, time, validators};
-use chrono::NaiveDate;
 use serde_json::{json, Value};
 
 const GAMBAR_PREFIX: &str = "/static/uploads/menu/";
 const EXT_GAMBAR: [&str; 5] = ["png", "jpg", "jpeg", "gif", "webp"];
 const MAX_PIKSEL: u64 = 40_000_000;
-const METODE_DEFAULT: [&str; 5] = ["Tunai", "QRIS", "Transfer", "Transfer Bank", "Deposit"];
 
 pub async fn tz_name(st: &AppState) -> String {
     settings_service::get_or(st, "timezone", time::DEFAULT_TZ).await

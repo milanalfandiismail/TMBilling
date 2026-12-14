@@ -44,7 +44,6 @@ async fn state(tag: &str) -> (TempDir, Arc<AppState>) {
 }
 
 struct Reply { status: StatusCode, headers: HeaderMap, body: String }
-impl Reply { fn json(&self) -> Value { serde_json::from_str(&self.body).unwrap_or(Value::Null) } }
 
 fn cookie_of(headers: &HeaderMap, name: &str) -> Option<String> {
     headers.get_all("set-cookie").iter().filter_map(|v| v.to_str().ok())
@@ -79,30 +78,6 @@ async fn admin_session(st: Arc<AppState>) -> (String, String) {
     let sesi = cookie_of(&reply.headers, "tm_session").expect("cookie sesi");
     let csrf = cookie_of(&reply.headers, "csrf_token").unwrap_or(csrf);
     (format!("tm_session={sesi}; csrf_token={csrf}"), csrf)
-}
-
-async fn siapkan(st: Arc<AppState>, cookies: &str, csrf: &str) -> (i64, i64) {
-    let grup = send(st.clone(), "POST", "/api/v1/kasir/grup/", cookies, Some(csrf), Some(json!({ "nama": "vip", "warna": "#123456" }))).await;
-    assert_eq!(grup.status, StatusCode::CREATED, "{}", grup.body);
-    let paket = send(st.clone(), "POST", "/api/v1/kasir/paket/", cookies, Some(csrf),
-        Some(json!({ "nama": "Paket 1 Jam", "durasi_menit": 60, "harga": 8000, "grup": "vip" }))).await;
-    assert_eq!(paket.status, StatusCode::CREATED, "{}", paket.body);
-    let pc = send(st, "POST", "/api/v1/kasir/pc/", cookies, Some(csrf),
-        Some(json!({ "kode": "PC-01", "nama": "PC-01", "ip_address": "192.168.1.10", "grup": "vip" }))).await;
-    assert_eq!(pc.status, StatusCode::CREATED, "{}", pc.body);
-    (paket.json()["id"].as_i64().unwrap(), pc.json()["pc"]["id"].as_i64().unwrap())
-}
-
-async fn buka_guest(st: Arc<AppState>, cookies: &str, csrf: &str, paket_id: i64) -> (i64, Value) {
-    let reply = send(st, "POST", "/api/v1/kasir/sesi/buka-guest", cookies, Some(csrf),
-        Some(json!({ "pc_kode": "PC-01", "paket_id": paket_id, "nama_guest": "Budi", "metode_pembayaran": "Tunai" }))).await;
-    assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
-    let v = reply.json();
-    (v["sesi_id"].as_i64().unwrap(), v)
-}
-
-async fn hitung(st: &AppState, sql: &str, id: i64) -> i64 {
-    sqlx::query_scalar::<_, i64>(sql).bind(id).fetch_one(&st.pool).await.unwrap()
 }
 
 async fn purge(st: Arc<AppState>, cookies: &str, csrf: &str, bulan: i64) -> Reply {

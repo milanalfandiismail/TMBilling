@@ -6,16 +6,13 @@ use crate::repositories::menu as repo;
 use crate::repositories::user as user_repo;
 use crate::services::settings::settings_service;
 use crate::state::AppState;
-use crate::utils::{http::Upload, logger, time, validators};
+use crate::utils::{logger, time, validators};
 use chrono::NaiveDate;
 use serde_json::{json, Value};
 
-const GAMBAR_PREFIX: &str = "/static/uploads/menu/";
-const EXT_GAMBAR: [&str; 5] = ["png", "jpg", "jpeg", "gif", "webp"];
-const MAX_PIKSEL: u64 = 40_000_000;
 const METODE_DEFAULT: [&str; 5] = ["Tunai", "QRIS", "Transfer", "Transfer Bank", "Deposit"];
 
-use super::{menu_aktif, tz_name};
+use super::tz_name;
 
 pub async fn metode_pembayaran(st: &AppState, raw: Option<&str>) -> Result<String, String> {
     let raw = raw

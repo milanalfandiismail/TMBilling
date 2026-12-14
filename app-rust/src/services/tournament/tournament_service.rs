@@ -1,14 +1,12 @@
 //! Logika bracket Playoffs (single elimination) dan Swiss matchmaking.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use serde_json::{json, Value};
-use sqlx::SqlitePool;
 
 use crate::models::tournament::Match;
 use crate::repositories::tournament as repo;
 use crate::state::AppState;
-use crate::utils::time;
 
 pub type Hasil<T> = Result<T, (u16, String)>;
 

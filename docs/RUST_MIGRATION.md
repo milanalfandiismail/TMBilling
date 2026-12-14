@@ -30,6 +30,15 @@ Dokumen ini mencatat keputusan arsitektur biner `tmbilling-server` dan prosedur 
 - Cek `version` di `/api/health` sama dengan `app-rust/Cargo.toml`.
 - Smoke manual: login, buka sesi, tambah waktu, tutup sesi, transaksi POS, dan cetak struk.
 
+## Prosedur CSP enforce
+CSP dikirim sebagai `Content-Security-Policy-Report-Only` secara default; mode dibaca sekali saat proses mulai lewat `OnceLock` di `app-rust/src/middleware/security.rs:17`, jadi perubahan `.env` butuh restart.
+
+1. Set `CSP_MODE=enforce` di `app-rust/.env` (bawaan `report-only`).
+2. Restart `tmbilling-server.exe`.
+3. Verifikasi header: `curl -I http://127.0.0.1:7015/kasir/login` harus memuat `content-security-policy:`, bukan `content-security-policy-report-only:`.
+4. Buka halaman kasir, member, paket, dan specs; pastikan log `target: "csp"` kosong dan ringkasan `GET /api/v1/csp-report` bernilai nol.
+5. Bila muncul pelanggaran, kembalikan `CSP_MODE=report-only`, restart, dan catat pelanggaran di dokumen ini; jangan menambal template tanpa data laporan.
+
 ## Rollback
 1. Hentikan `tmbilling-server.exe`.
 2. Kembalikan `backups/manual_pre_update.db` (atau snapshot otomatis) menjadi `instance/warnet.db`.

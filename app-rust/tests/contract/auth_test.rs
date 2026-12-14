@@ -11,7 +11,6 @@ use std::sync::Arc;
 use tmbilling_server::app::router;
 use tmbilling_server::config::Config;
 use tmbilling_server::models::user::hash_password;
-use tmbilling_server::repositories::settings as settings_repo;
 use tmbilling_server::state::AppState;
 use tower::ServiceExt;
 
