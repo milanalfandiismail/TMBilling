@@ -15,6 +15,13 @@ static OMZET: Mutex<Option<(i64, (i64, i64))>> = Mutex::new(None);
 /// Metrik hardware di-cache 5 detik; klien mem-polling tiap detik.
 static METRIK: Mutex<Option<(i64, MetrikMap)>> = Mutex::new(None);
 
+/// Kosongkan cache metrik setelah impor/restore database.
+pub fn invalidate_metrik() {
+    if let Ok(mut g) = METRIK.lock() {
+        *g = None;
+    }
+}
+
 async fn omzet(st: &AppState) -> (i64, i64) {
     let sekarang = chrono::Utc::now().timestamp();
     if let Ok(guard) = OMZET.lock() {
