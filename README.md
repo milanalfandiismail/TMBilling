@@ -28,7 +28,7 @@
 **TMBilling** adalah solusi manajemen operasional terpadu untuk warnet, cybercafe, dan arena esports modern. Dirancang dengan arsitektur **3-Layer Separation of Concerns (SoC)** yang tangguh, sistem ini mengintegrasikan server billing kasir, kasir kantin/FnB terpadu, kendali jarak jauh (remote control TightVNC berbasis web), monitoring hardware baseline anti-maling, dan pertahanan klien 5-lapis (*5-Layer Anti-Tamper Security*).
 
 > 📚 **Dokumentasi Lengkap (Single Source of Truth):**  
-> Untuk panduan arsitektur mendalam, spesifikasi fitur lengkap, katalog 254 route API, dan skema database, buka **[app-rust/DOCUMENTATION.md](file:///c:/Project%20GIT/TMBilling/app-rust/DOCUMENTATION.md)**.
+> Untuk panduan arsitektur mendalam, spesifikasi fitur lengkap, katalog 251 pendaftaran route API, dan skema database, buka **[app-rust/DOCUMENTATION.md](app-rust/DOCUMENTATION.md)**.
 
 ---
 
@@ -44,7 +44,6 @@
 - 🔒 **Kunci Meja AFK / Istirahat Sementara (Screen Lock)**: Fitur penguncian layar PC klien saat ditinggal istirahat dengan tampilan hitam polos minimalis, countdown billing real-time, autentikasi password member / PIN guest, remote control kasir, dan master unlock.
 - 💼 **Shift Kasir & Hitung Buta (*Blind Cash Reconciliation*)**: Sistem serah terima shift anti-manipulasi kasir dengan input modal awal dinamis, *blind count* uang fisik laci, auto-audit selisih (surplus/defisit), cetak struk handover thermal 58mm, dan fitur *Admin Force Close*.
 - 🍔 **POS Kantin & Log Mutasi Stok Inventaris**: Kasir penjualan makanan/minuman dengan stok unlimited/limited, audit log mutasi stok (`MenuStockLog`), restock barang, multi-payment (Tunai/QRIS/Transfer), dan cetak struk thermal 58mm/80mm.
-- 📋 **Dynamic Tutorials CMS**: Modul SOP dan panduan operator warnet bawaan berbasis custom CKEditor 5 WYSIWYG.
 - 📂 **Process Monitor**: Pantau dan matikan proses aplikasi yang not-responding dari jarak jauh.
 - 🗂️ **Arsip vs Hapus Permanen Terpisah**: Setiap PC, paket, member, user, game, grup, dan menu punya dua aksi berbeda — arsip (nonaktifkan, bisa dipulihkan) dan hapus permanen yang meminta konfirmasi centang, melepas relasi riwayat tanpa menghapus data transaksi. Semua data terarsip terkumpul di tab **Data Diarsipkan** dengan pill kategori + pill grup, footer `Total N arsip`, dan tombol pulihkan yang langsung menyegarkan daftar.
 - 📱 **Responsive Dual-Layout**: Antarmuka adaptif untuk layar 1024px, 1920px Full HD, serta layar sentuh tablet/smartphone.
@@ -57,10 +56,10 @@
 c:\Project GIT\TMBilling
 ├── app-rust/                   # Backend Rust 2.0.5 (biner tmbilling-server.exe)
 │   ├── Cargo.toml              # Single Source of Version (2.0.5)
-│   ├── src/                    # 64 file route (254 route), 63 service, repositories, models, db
+│   ├── src/                    # 63 file route (251 pendaftaran .route()), 67 file service, repositories, models, db
 │   ├── app/                    # Aset frontend yang di-embed ke biner (Vanilla ES6 + Jinja2)
 │   ├── migrations/             # Skema head 24 tabel + 12 indeks relasional & performa
-│   └── tests/                  # 14 suite contract + 6 suite unit (20 total)
+│   └── tests/                  # 17 suite contract + 6 suite unit (23 total)
 ├── WarnetAgent/                # Klien Aktif
 │   ├── TMBilling/              # Klien PC GPUI Modern (Rust 2.0.5, Zed GPUI framework)
 │   ├── TMBillingAndroidTV/     # Klien TV Rental PS (Kotlin + Jetpack Compose 2.0.5)
@@ -92,9 +91,9 @@ c:\Project GIT\TMBilling
    - **Wizard (disarankan)**: jalankan `TMBilling_Server_Setup_v2.0.5.exe`, isi port, `CLIENT_API_KEY`, dan akun admin, lalu selesaikan wizard. Autostart memakai shortcut di folder Startup dengan WorkingDirectory folder aplikasi.
    - **Manual**: ekstrak paket ZIP ke komputer server (contoh: `C:\TMBilling`), lalu jalankan:
      ```cmd
-     install.bat
+     install_server.bat
      ```
-     > Skrip menyalin `tmbilling-server.exe` ke folder induk, menggabungkan `.env` tanpa menghapus nilai lain, dan mendaftarkan shortcut autostart di folder Startup.
+     > Skrip menyiapkan direktori runtime, menggabungkan `.env` tanpa menghapus nilai lain (kecuali `PORT` dan `CLIENT_API_KEY` yang ditanyakan), menjalankan `--init-admin`, dan mendaftarkan shortcut autostart di folder Startup.
 3. **Menyalakan Server**:
    ```cmd
    tmbilling-server.exe
@@ -118,7 +117,7 @@ c:\Project GIT\TMBilling
 6. **Backup, Rollback & Retensi Data**:
    - **Backup sebelum update/uninstall**: salin `instance\warnet.db` (beserta `instance\warnet.db-wal` dan `instance\warnet.db-shm` bila ada), folder `app\static\uploads`, `backups`, `logs`, `client-update`, dan file `.env` ke media terpisah.
    - **Restore / rollback**: hentikan server, simpan salinan folder saat ini, salin kembali file backup ke lokasi semula, lalu jalankan `tmbilling-server.exe`.
-   - Uninstaller server tidak menghapus `instance`, `app\static\uploads`, `backups`, `.env`, `logs`, maupun `client-update`; data tetap perlu dibackup sebelum upgrade besar.
+   - Uninstaller server menghapus seluruh isi folder aplikasi (termasuk `app\static`/uploads, `logs`, dan `client-update`) serta data `instance` lain; hanya `.env`, `instance\warnet.db*`, dan folder `backups` yang dipertahankan. Data tetap perlu dibackup sebelum upgrade besar.
 
 > Instalasi baru selalu memakai paket Rust di atas; tidak ada jalur server lain.
 
@@ -178,24 +177,23 @@ c:\Project GIT\TMBilling
    Jalankan `installer\build_release.bat` (butuh Inno Setup 6 `ISCC.exe`). Artefak di `installer\output\release\`: `TMBilling_Server_Setup_v<versi>.exe`, `TMBilling_Client_Setup_v<versi>.exe`, `TMBilling_Server_v<versi>.zip`, `TMBilling_Client_v<versi>.zip`, `TMBilling.exe`, dan `SHA256SUMS.txt`.
 5. **Frontend & Klien**:
    ```cmd
+   cd app-rust
    npm install
    npm run build:css
+   cd ..
    build_and_deploy.bat
    ```
-   > `build_and_deploy.bat` mengompilasi seluruh modul klien Rust/Tauri, `TMLHMService`, dan menyalin biner ke `app-rust\WarnetAgent\Deploy\`.
-6. **E2E Browser (Playwright)**:
-   ```powershell
-   npm run test:e2e
-   ```
-   > 15 suite Chromium berjalan paralel dengan sandbox terisolasi (database, port, catatan, backup sendiri); DB produksi dijaga guard sha256.
+   > `build_and_deploy.bat` mengompilasi klien GPUI Rust (`TMBilling`, `TMGameLauncher`), watchdog (`MGCTM`, `mtm`), `TMMonitor`, `TMBilling_Uninstaller`, dan `TMLHMService` (C#), lalu menyalin biner ke `WarnetAgent\Deploy\`.
+6. **E2E Browser (Playwright) — Arsip**:
+   > Proyek aktif 2.0.5 tidak memiliki skrip `npm run test:e2e` maupun folder `tests/e2e/`. Suite E2E Playwright 1.6.5 hanya tersedia sebagai referensi historis di `archive-1.6.5/tests/`.
 
 ---
 ## 📚 Navigasi Dokumentasi
 
 | Dokumen | Deskripsi |
 | :--- | :--- |
-| **[app-rust/DOCUMENTATION.md](file:///c:/Project%20GIT/TMBilling/app-rust/DOCUMENTATION.md)** | **Master Dokumentasi Teknis (Single Source of Truth)** — Memuat arsitektur sistem, katalog 31 domain fitur, 248 route REST API, skema 24 tabel, panduan backend Rust/frontend/klien, dan spesifikasi VNC bridge. |
-| **[CHANGELOG.md](file:///c:/Project%20GIT/TMBilling/CHANGELOG.md)** | **Catatan Rilis** — Riwayat log perubahan dan rilis; entri terbaru mengikuti versi `app-rust/Cargo.toml`. |
+| **[app-rust/DOCUMENTATION.md](app-rust/DOCUMENTATION.md)** | **Master Dokumentasi Teknis (Single Source of Truth)** — Memuat arsitektur sistem, 26 direktori domain route (63 file route, 251 pendaftaran `.route(`), skema 24 tabel, panduan backend Rust/frontend/klien, dan spesifikasi VNC bridge. |
+| **[CHANGELOG.md](CHANGELOG.md)** | **Catatan Rilis** — Riwayat log perubahan dan rilis; entri terbaru mengikuti versi `app-rust/Cargo.toml`. |
 
 ---
 

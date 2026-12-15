@@ -29,7 +29,7 @@
    - [4.6 Remote Process Monitor & Task Killer](#46-remote-process-monitor--task-killer)
    - [4.7 Screenshot Monitor with Natural Sorting](#47-screenshot-monitor-with-natural-sorting)
    - [4.8 POS Kantin & Billing FnB Multi-Payment (Cash/QRIS/Bank + Struk Thermal)](#48-pos-kantin--billing-fnb-multi-payment)
-   - [4.9 Dynamic Tutorials CMS & Custom CKEditor Builder](#49-dynamic-tutorials-cms--custom-ckeditor-builder)
+   - [4.9 Catatan: Dynamic Tutorials CMS (Arsip 1.6.5)](#49-catatan-dynamic-tutorials-cms-arsip-165)
    - [4.10 Cloudflare Tunnel Auto-Service](#410-cloudflare-tunnel-auto-service)
    - [4.11 Centralized Versioning System (`Cargo.toml` Truth)](#411-centralized-versioning-system)
    - [4.12 RBAC Kasir & Centralized Audit Log System](#412-rbac-kasir--centralized-audit-log-system)
@@ -146,7 +146,7 @@ c:\Project GIT\TMBilling
 │   │   ├── 0001_schema_head.sql        # Skema head 24 tabel + 12 indeks relasional & performa
 │   │   └── 0001_schema.json            # Metadata parity test
 │   ├── packaging/                      # install.bat, update.bat
-│   ├── tests/                          # 14 suite contract + 6 suite unit (20 total)
+│   ├── tests/                          # 17 suite contract + 6 suite unit (23 total)
 │   ├── instance/                       # Runtime: warnet.db, server.lock, backups (tidak di-commit)
 │   └── target/                         # Artefak cargo (tidak di-commit)
 ├── app/                                # Aset frontend bersama (di-embed ke biner)
@@ -158,16 +158,14 @@ c:\Project GIT\TMBilling
 ├── docs/                               # Dokumentasi operasional
 │   ├── RUST_MIGRATION.md               # Arsitektur, upgrade & rollback
 │   └── superpowers/                    # Specs & plans agent
-├── tools/ckeditor-builder/             # Custom CKEditor 5 build untuk CMS
-├── tests/                              # 15 suite E2E Playwright
-├── WarnetAgent/                        # Klien: Tauri, watchdog C++/C#, monitor, uninstaller, Deploy
+├── WarnetAgent/                        # Klien GPUI Rust, watchdog (Rust), monitor, uninstaller, TMLHMService C#, Deploy
 ├── build_and_deploy.bat                # Build biner klien & aset CSS
 ├── CHANGELOG.md
 └── README.md
 ```
 
 ---
-## 4. Katalog & Spesifikasi Mendalam Seluruh Fitur (31 Domain Fitur)
+## 4. Katalog & Spesifikasi Mendalam Seluruh Fitur (26 Domain Route)
 
 ### 4.1 Multi-PC Selection & Batch Actions Engine (`remoteBatch`)
 - **Deskripsi**: Operator kasir dapat memilih banyak PC sekaligus untuk melakukan aksi massal hanya dengan beberapa klik.
@@ -181,16 +179,16 @@ c:\Project GIT\TMBilling
   - `Batch Clear Sesi`: Menutup seluruh sesi yang telah selesai.
   - `Batch Move PC`: Memindahkan antrian sesi ke blok PC lain.
   - `Batch Apply Paket`: Menerapkan paket promosi secara bersamaan ke beberapa PC.
-- **Implementasi API**: `API.monitor.remoteBatch({ action, pc_ids })` di [app/static/js/kasir/core/api.js](file:///c:/Project%20GIT/TMBilling/app/static/js/kasir/core/api.js) memanggil endpoint `/api/monitor/remote-batch`.
+- **Implementasi API**: `API.monitor.remoteBatch({ action, pc_ids })` di [app/static/js/kasir/core/api.js](app/static/js/kasir/core/api.js) memanggil endpoint `/api/monitor/remote-batch`.
 
 ### 4.2 TightVNC Remote Control System & Bi-directional Clipboard Sync
 - **Deskripsi**: Kasir dapat melihat layar dan mengontrol keyboard/mouse PC klien secara *real-time* langsung dari browser tanpa perlu menginstall VNC viewer eksternal.
 - **Arsitektur Loopback 5900**: TightVNC Server di klien mendengarkan pada port `127.0.0.1:5900`.
 - **WebSocket RFB Proxy**: Relay di `app-rust/src/routes/vnc/` meneruskan binary frame RFB dari TightVNC ke canvas HTML5 di dashboard (`vnc_client.js`); route hanya mengatur start/stop/status dan token proxy.
 - **Bi-directional Clipboard Sync**: Teks yang disalin di browser kasir otomatis terkirim ke clipboard Windows PC klien, dan sebaliknya teks yang disalin di PC klien disinkronkan ke browser kasir melalui kanal WebSocket relay server.
-- **Auto-Firewall & Fail-Fast Multiplexing**: Skrip `allow_firewall.bat` memastikan port TightVNC diizinkan oleh Windows Firewall, dan mekanisme multiplexing token mencegah tabrakan sesi VNC antar kasir. Token proxy kini acak per sesi (`secrets.token_urlsafe(24)`), bukan pola `client_<id>` yang bisa ditebak.
-- **Auto-Generated Random VNC Password**: Sistem secara otomatis meng-generate password acak 8 karakter saat pertama kali dijalankan jika belum dikonfigurasi di tabel settings (`SettingsService.get_or_create_vnc_password`), menggantikan ketergantungan pada password default statis demi keamanan jaringan LAN.
-- **Otorisasi & Non-Blocking Start**: Seluruh route VNC wajib `@login_required` + `@admin_required`. Permintaan start tidak lagi menahan worker 25 detik: server membalas `202 {pending: true}` dan route status mem-poll hasil (`poll_vnc_result`) lalu memulai proxy saat TightVNC siap. Token lama dicabut saat proxy dimulai ulang, file token ditulis atomik (`os.replace`), dan reaper mematikan proxy milik PC offline maupun proxy yang idle melewati batas.
+- **Auto-Firewall & Multiplexing Token**: Listener WebSocket tunggal berjalan di port `8081` dan memilih target TightVNC berdasarkan token pada query string. Token proxy dibuat acak per PC oleh `vnc_service::start_proxy` (`token_baru`), lalu dipetakan ke target TightVNC di memori. Pastikan Windows Firewall PC klien mengizinkan TightVNC pada port `5900`.
+- **Auto-Generated Random VNC Password**: `settings_service::get_or_create_vnc_password` membuat password acak 12 karakter alfanumerik (`rand`) saat pertama kali diakses jika belum disetel di tabel settings (regenerasi bila kosong atau masih `tmbilling123`), menggantikan password default statis demi keamanan jaringan LAN.
+- **Otorisasi & Alur Start**: Seluruh route VNC memakai guard `Kasir` dan `auth::admin_only`. `start`/`status` memeriksa port TightVNC dan mengembalikan password VNC; `client_start` mengantrekan perintah `vnc_start` ke PC lalu langsung membuka proxy bila port TightVNC sudah terbuka. Token lama dicabut saat proxy dimulai ulang (`state.vnc.reset`).
 
 ### 4.3 Blackout Auto-Recovery System (Toleransi Mati Lampu & Uptime Tracker)
 - **Deskripsi**: Proteksi otomatis terhadap pemadaman listrik (*blackout*) mendadak di warnet.
@@ -205,7 +203,7 @@ c:\Project GIT\TMBilling
 - **Lapis 3 - Dual-Hive SHA-256 Binary Integrity**:
   - Binary hash SHA-256 dari seluruh file executable klien disimpan di Registry Windows pada dua hive independen (`HKCU` dan `HKLM`):
     - `Hash_MGCTM` (Hash binary Watchdog)
-    - `Hash_TMBilling` (Hash binary Tauri Kiosk)
+    - `Hash_TMBilling` (Hash binary `TMBilling.exe` GPUI)
     - `Hash_TMMonitor` / `Hash_mtm` (Hash modul monitor)
     - `Hash_Uninstaller` (Hash binary uninstaller)
   - Sebelum eksekusi, hash file fisik diverifikasi terhadap registry. Jika terjadi perbedaan (file dimodifikasi/di-patch), klien menolak berjalan dan mengunci PC.
@@ -258,9 +256,9 @@ c:\Project GIT\TMBilling
 - **Deskripsi**: Layar pengawasan visual yang menampilkan *thumbnail live screenshot* dari seluruh PC klien yang aktif.
 - **Natural Sorting**: Daftar PC terurut secara natural (`PC-01`, `PC-02`, ..., `PC-09`, `PC-10`, `PC-11`, bukan urutan ASCII yang melompat).
 - **Live Zoom**: Klik thumbnail untuk memperbesar screenshot secara instan tanpa lag.
-- **Nama Berkas Aman**: `_screenshot_filename()` membuang pemisah path sebelum `secure_filename`, sehingga kode PC seperti `PC/01` tetap menjadi `PC01.png` dan tidak bisa menulis di luar folder screenshot.
-- **Identitas & Validasi Unggah**: Endpoint unggah menentukan PC dari IP koneksi peer (`IpWhitelistService.extract_client_ip`), bukan header `X-IP-Address`, sehingga satu PC tidak bisa menimpa screenshot PC lain. Byte gambar divalidasi Pillow (`verify()` lalu dibuka ulang), dinormalkan ke PNG dengan sisi maksimum 1280 px, disimpan di `instance/uploads/screenshots` (folder privat, **bukan** static publik), dan data tidak valid ditolak `400`.
-- **Akses Admin-Only**: `GET /api/v1/kasir/monitor/screenshot/all`, `.../screenshot/status/<pc_id>`, dan `.../screenshot/image/<pc_id>` memakai `@login_required` + `@admin_required`, sehingga kasir tidak bisa membaca metadata maupun byte gambar. JSON tetap memuat kunci `screenshot_url`, kini menunjuk route gambar terproteksi; folder privat `instance/uploads/screenshots` tidak pernah disajikan sebagai static, disk guard auto-screenshot gagal tertutup bila kapasitas tidak terbaca, dan hard-delete PC ikut menghapus berkas screenshot privatnya.
+- **Nama Berkas Aman**: `services/monitor/screenshot.rs::filename` membuang pemisah path dan menormalkan karakter non-alfanumerik menjadi `_` sebelum menambahkan `.png`, sehingga kode PC seperti `PC/01` tetap aman di folder screenshot.
+- **Validasi Unggah**: Byte gambar divalidasi backend Rust memakai crate `image`: ukuran maksimum 10 MB, area gambar ≤ 40.000.000 px, didekode ulang, lalu diperkecil ke maksimum 1280 px dan disimpan sebagai PNG di `instance/uploads/screenshots` (folder privat, **bukan** static publik). Data tidak valid ditolak `400`.
+- **Akses Admin-Only**: `GET /api/v1/kasir/monitor/screenshot/all`, `.../screenshot/status/<pc_id>`, dan `.../screenshot/image/<pc_id>` memakai guard `Kasir` + `auth::admin_only`, sehingga kasir tidak bisa membaca metadata maupun byte gambar. JSON tetap memuat kunci `screenshot_url`, kini menunjuk route gambar terproteksi; folder privat `instance/uploads/screenshots` tidak pernah disajikan sebagai static, disk guard auto-screenshot gagal tertutup bila kapasitas tidak terbaca, dan hard-delete PC ikut menghapus berkas screenshot privatnya.
 
 ### 4.8 POS Kantin & Billing FnB Multi-Payment (Cash/QRIS/Bank + Struk Thermal)
 - **Deskripsi**: Modul kasir kantin / FnB lengkap yang terintegrasi langsung dengan billing PC.
@@ -269,23 +267,17 @@ c:\Project GIT\TMBilling
   - Opsi *Unlimited Stock* untuk item yang tidak memerlukan pengurangan inventaris otomatis.
   - **Multi-Metode Pembayaran**: Tunai (Cash), QRIS Dinamis/Statis, dan Transfer Bank. Metode Tunai wajib menyertakan nominal `>= total_tagihan`; tunai kosong atau kurang ditolak.
   - **Charge to PC**: Tagihan makanan/minuman bisa langsung dibebankan ke sesi PC pelanggan dan dibayar saat sesi selesai.
-  - **Validasi Gambar Menu**: Unggah gambar menu memvalidasi byte dengan Pillow (`verify()` lalu `seek(0)`) setelah cek ekstensi; file non-gambar yang dinamai `.png` ditolak `400`.
-  - **Gambar QRIS Statis**: Upload di Pengaturan divalidasi Pillow, diperkecil maks 800 px (PNG optimize / JPEG q90) dan disimpan dengan nama bertimestamp agar cache client otomatis berganti. Server mengirim `qris_path` relatif ke client (client membentuk URL dari `server_url` sendiri) serta `qris_url` absolut dari setting `app_public_url`; `/static/uploads/qris/` di-cache immutable 1 tahun.
-  - **Refresh Konfigurasi Client**: Kiosk Tauri memuat konfigurasi sekali saja melalui `src/main.js` (loop 60 detik saat sehat, 5 detik saat gagal, refresh saat tab QRIS dibuka). Gambar QRIS diunduh ke data URI hanya bila URL berubah dan disimpan di RAM; bila unduhan gagal, client menampilkan "QRIS belum tersedia" (tidak menampilkan QRIS lama) agar tidak salah bayar.
+  - **Validasi Gambar Menu**: Unggah gambar menu memvalidasi byte gambar di backend Rust setelah cek ekstensi; file non-gambar yang dinamai `.png` ditolak `400`.
+  - **Gambar QRIS Statis**: Upload di Pengaturan divalidasi backend Rust, diperkecil maks 800 px (PNG optimize / JPEG q90) dan disimpan dengan nama bertimestamp agar cache client otomatis berganti. Server mengirim `qris_path` relatif ke client (client membentuk URL dari `server_url` sendiri) serta `qris_url` absolut dari setting `app_public_url`; `/static/uploads/qris/` di-cache immutable 1 tahun.
+  - **Refresh Konfigurasi Client**: Klien GPUI Rust (`WarnetAgent/TMBilling/src/`, modul API/polling & `qris_cache`) memuat konfigurasi dan QRIS dari server secara berkala. Gambar QRIS hanya diunduh ulang bila URL berubah dan disimpan di memori; bila unduhan gagal, klien menampilkan "QRIS belum tersedia" (tidak menampilkan QRIS lama) agar tidak salah bayar.
   - **Cetak Struk Thermal**: Format struk 58mm / 80mm ESC/POS dengan logo warnet, rincian pesanan, total rupiah, dan footer terima kasih.
   - **Log Mutasi Stok Menu (`MenuStockLog`) & Restock Audit**:
     - Riwayat mutasi inventaris secara real-time: pencatatan otomatis setiap penambahan stok (*Restock*), penjualan pesanan kantin, ataupun penyesuaian/koreksi audit fisik.
     - Tab **Log Stok Menu** dengan filter rentang tanggal cepat (Hari Ini, 7 Hari, 30 Hari, Bulan Ini, Semua), filter operator, pagination server-side, dan fit-to-table responsive layout.
     - Otorisasi RBAC: Kasir/Staff dapat melakukan restock barang dengan pencatatan audit log otomatis dan identitas operator.
 
-### 4.9 Dynamic Tutorials CMS & Custom CKEditor Builder
-- **Deskripsi**: Sistem Content Management System (CMS) mandiri di dalam aplikasi kasir untuk membuat SOP, tutorial pemakaian, dan panduan operator warnet.
-- **Fitur**:
-  - Custom CKEditor 5 Build (berada di `tools/ckeditor-builder`) yang mendukung format teks kaya, tabel, highlight, dan upload gambar lokal otomatis saat artikel disimpan.
-  - **Validasi Gambar Tutorial**: Endpoint `/api/v1/kasir/tutorials/upload-image` memvalidasi byte dengan Pillow setelah cek ekstensi; file non-gambar ditolak `400` dan tidak disimpan ke folder temp.
-  - **Validasi Input & Cleanup Per-Editor**: Judul/isi yang tidak memenuhi aturan service dibalas `400` (bukan `500`). Saat editor ditutup, `POST /api/v1/kasir/tutorials/cleanup-temp` hanya menghapus berkas di `static/assets/tutorials/temp/` yang dirujuk payload editor tersebut, sehingga draft admin lain tidak ikut terhapus.
-  - *Smart Tutorial Seeding*: Server otomatis menginisialisasi panduan standar saat database baru dibuat.
-  - *Export / Import Tutorial*: Kemampuan backup dan restore artikel panduan.
+### 4.9 Catatan: Dynamic Tutorials CMS (Arsip 1.6.5)
+- **Status**: Fitur Dynamic Tutorials CMS/CKEditor tidak tersedia di backend Rust 2.0.5 (tidak ada route, template, atau modul tutorial aktif). Implementasi historis 1.6.5 diarsipkan di `archive-1.6.5/tools/ckeditor-builder` dan `archive-1.6.5/tests/`.
 
 ### 4.10 Cloudflare Tunnel Auto-Service
 - **Deskripsi**: Integrasi Cloudflare Tunnel bawaan untuk menghubungkan server billing lokal ke domain internet secara aman tanpa perlu port forwarding atau IP publik statis.
@@ -462,7 +454,7 @@ c:\Project GIT\TMBilling
      - Berjalan di `app-rust/src/scheduler.rs` setiap **60 detik** di dalam biner server.
      - Memanggil `sesi_service::cleanup_expired()` untuk memeriksa sesi aktif, menutup sesi kadaluwarsa lewat `tutup_sesi` (tercatat transaksi Rp0), lalu memicu sinyal penguncian.
   2. **Layer 2 - Realtime Client Polling (WarnetAgent Klien)**:
-     - Klien PC warnet (Tauri) mengirimkan request heartbeat/status setiap **1 s/d 3 detik** ke `/api/v1/public/client/status`.
+     - Klien PC warnet (GPUI Rust) mengirimkan request heartbeat/status setiap **1 s/d 3 detik** ke `/api/v1/public/client/status`.
      - Handler `ClientService.get_status()` memanggil `SesiService.hitung_sisa_menit()` dan menutup sesi lewat `SesiService.tutup_sesi(id, operator="system")` saat sisa waktu `<= 0`, sehingga tercatat satu transaksi `tutup_sesi` Rp0 sebelum payload lockscreen dikembalikan ke klien.
      - Heartbeat `sesi.last_sync` diperbarui maksimal tiap 30 detik lewat UPDATE bersyarat tanpa SELECT tambahan; kegagalan sinkronisasi waktu member hanya dicatat dan tidak menutup sesi berbayar. Takeover `emergency_login`/`admin_login` menutup sesi lama lewat `SesiService.tutup_sesi` sehingga sisa waktu tercatat sebagai transaksi penutupan.
      - Identitas PC diambil dari IP koneksi; bila IP berubah, fallback MAC hanya dipakai untuk PC yang masih `aktif=True`. PC yang dinonaktifkan/diarsipkan dibalas `{"status": "kosong", "message": "PC tidak dikenal"}` sehingga sesi lama tidak lanjut di meja yang sedang maintenance.
@@ -474,12 +466,12 @@ c:\Project GIT\TMBilling
 
 ### 4.29 Standardized Skeleton Loader Engine v1.6.3 di Seluruh Tab Kasir
 - **Deskripsi**: Standarisasi transisi pemuatan data menggunakan placeholder skeleton statis bernuansa gelap (tanpa animasi) di seluruh 31 tab view antarmuka kasir.
-- **Engine Terpusat**: [`app/static/js/kasir/core/skeleton.js`](file:///c:/Project%20GIT/TMBilling/app/static/js/kasir/core/skeleton.js).
+- **Engine Terpusat**: [`app/static/js/kasir/core/skeleton.js`](app/static/js/kasir/core/skeleton.js).
 - **Metode Pembantu**:
   - `Skeleton.renderTableSkeleton(tbody, cols, rows)`: Skeleton baris tabel tabular.
   - `Skeleton.renderCardSkeleton(container, count)`: Skeleton kartu grid.
   - `Skeleton.renderDetailSkeleton(container)`: Skeleton formulir/modal detail.
-- **Cakupan 31 tab view**: Dashboard PC, POS Kantin, Manajemen Member, Paket Billing, Hardware Checker, Process Monitor, Shift Kasir, Log Mutasi Stok, Audit Log, Blackout Recovery, Tournament, Mikrotik, Tutorial CMS, Backup, dll.
+- **Cakupan 31 tab view**: Dashboard PC, POS Kantin, Manajemen Member, Paket Billing, Hardware Checker, Process Monitor, Shift Kasir, Log Mutasi Stok, Audit Log, Blackout Recovery, Tournament, Mikrotik, Backup, dll.
 - **Zero-Slop UI**: Mengeliminasi seluruh spinner berputar usang (`fa-spin`, `animate-spin`) demi pengalaman pengguna yang mulus dan elegan.
 
 ### 4.30 In-Place Reactive Rerender & Zero Page Reload Engine
@@ -490,19 +482,19 @@ c:\Project GIT\TMBilling
 ### 4.31 Zero-Config Security & Credential Bootstrap Architecture
 - **Filosofi**: Memberikan perlindungan keamanan maksimal pada instalasi warnet baru secara *out-of-the-box* tanpa menuntut keahlian konfigurasi rumit dari operator.
 - **Auto-Generated Persistent `SECRET_KEY`**:
-  - Saat startup pertama, jika `.env` belum memiliki `SECRET_KEY` atau masih menggunakan nilai insecure default, sistem otomatis meng-generate string heksadesimal acak 64-karakter menggunakan `secrets.token_hex(32)`.
+  - Saat startup pertama, jika `.env` belum memiliki `SECRET_KEY` atau masih menggunakan nilai insecure default, sistem otomatis meng-generate string heksadesimal acak 64-karakter menggunakan `rand` (`get_or_create_secret_key` di `config.rs`: 64 karakter alfanumerik).
   - Kunci ini langsung ditulis persisten ke berkas `.env` lokal untuk menjamin integritas sesi cookie kasir.
 - **Superadmin Password Randomizer & Root Storage**:
-  - Pada pembuatan database awal (tabel `user` kosong), sistem meng-generate password acak 12-karakter alfanumerik unik via `secrets.choice()`.
+  - Pada pembuatan database awal (tabel `user` kosong), sistem meng-generate password acak 12-karakter alfanumerik unik via `rand` (`services/auth/bootstrap.rs`).
   - Kredensial dicetak ke terminal dan disimpan ke berkas satu-kali-pakai `initial_admin.txt` di root direktori.
   - Berkas `initial_admin.txt` otomatis dilindungi oleh `.gitignore` agar tidak sengaja ter-commit ke repositori publik.
   - Operator diarahkan untuk mengganti password di menu **Manajemen Staff > Akun Kasir & Admin**.
 - **Bootstrap Skema & Seed Terkontrol**:
-  - `AppState::new` menjalankan `db::migrate::ensure_schema` sebelum seed pengaturan/whitelist/admin/tutorial: database baru dibangun dari `migrations/0001_schema_head.sql`, database lama hanya menerima perubahan aditif lalu di-stamp `HEAD_REVISION`.
+  - `AppState::new` menjalankan `db::migrate::ensure_schema` sebelum seed pengaturan/whitelist/admin: database baru dibangun dari `migrations/0001_schema_head.sql`, database lama hanya menerima perubahan aditif lalu di-stamp `HEAD_REVISION`.
   - Seed hanya mengisi baris yang belum ada; data operator tidak pernah ditimpa dan tidak ada `DROP TABLE`.
   - Bootstrap superadmin berjalan saat tabel `user` kosong, dengan kredensial dicetak ke terminal dan `initial_admin.txt`.
 - **Dynamic Random VNC Password**:
-  - Pengaturan password VNC otomatis di-generate acak 8 karakter (`secrets.token_urlsafe(8)`) saat pertama kali diakses jika belum disetel di tabel database settings.
+  - Pengaturan password VNC otomatis di-generate acak 12 karakter alfanumerik (`rand`, `settings_service::get_or_create_vnc_password`) saat pertama kali diakses jika belum disetel di tabel database settings.
 - **Anti-SSRF Protection & Active Session Guard**:
   - Endpoint updater `/api/v1/kasir/settings/migration/update_github` membatasi domain unduhan secara ketat hanya pada domain resmi GitHub (`https://github.com/milanalfandiismail/` dan `https://objects.githubusercontent.com/`).
   - Indikator pembaruan mendeteksi jumlah sesi bermain aktif (`status="aktif"`) sebelum proses update dijalankan.
@@ -512,7 +504,7 @@ c:\Project GIT\TMBilling
 ## 5. Panduan Teknis Backend Rust (axum & sqlx)
 
 ### 5.1 Modul Routing Rust
-Backend TMBilling terbagi ke dalam **27 direktori domain** di `app-rust/src/routes/` (64 file) dengan **254 registrasi `.route(`** di `app-rust/src/app.rs`:
+Backend TMBilling terbagi ke dalam **26 direktori domain** di `app-rust/src/routes/` (63 file route) dengan **251 registrasi `.route(`** yang tersebar di seluruh `app-rust/src`:
 
 | Domain | Prefix utama | Endpoint | Tanggung Jawab |
 |---|---|---|---|
@@ -537,19 +529,18 @@ Backend TMBilling terbagi ke dalam **27 direktori domain** di `app-rust/src/rout
 | `maintenance/` | `/api/v1/kasir/maintenance` | 6 | Tiket servis & status perbaikan. |
 | `game/` | `/api/v1/kasir/game`, publik | 9 | Katalog game, ikon, katalog publik. |
 | `tournament/` | `/api/v1/kasir/tournament` | 6 | Turnamen, tim, bagan bracket. |
-| `tutorial/` | `/api/v1/kasir/tutorials` | 8 | CMS artikel & upload media. |
 | `user/` | `/api/v1/kasir/user` | 6 | RBAC user & audit log. |
 | `arsip/` | `/api/v1/kasir/arsip` | 2 | Agregat data terarsip lintas kategori. |
 | `mikrotik/` | `/api/v1/kasir/mikrotik` | 3 | Konfigurasi RouterOS, test, sync member. |
 | `server_monitor/` | `/api/v1/kasir/server-monitor` | 4 | Telemetri CPU/RAM/disk server + LHM. |
 | `public/` | `/tv`, `/livepc`, `/paket`, `/spesifikasi`, `/games`, `/api/health` | 7 | Billboard, scoreboard, landing, health check. |
 
-Urutan guard di router: publik/client agent (tanpa guard) → `csrf` → `whitelist` → `admin_only`/`shift_required` pada domain sensitif. Halaman `/kasir/`, `/kasir/documentation`, dan `/kasir/login` dirender minijinja dari template ter-embed.
+Urutan guard di router: publik/client agent (tanpa guard) → `csrf` → `whitelist` → `admin_only`/`shift_required` pada domain sensitif. Halaman `/kasir/` dan `/kasir/login` dirender minijinja dari template ter-embed.
 
 CSP diterapkan `middleware/security.rs`: setiap respons HTML mendapat nonce 16 byte dan policy `script-src 'self' 'nonce-<acak>'` tanpa `unsafe-inline`. Mode selalu `enforce` tanpa saklar runtime; tujuan laporan tetap `/api/v1/csp-report` (konstanta di modul, bukan `.env`). Konsekuensi: tidak boleh ada `onclick=` inline maupun `<script>` tanpa `nonce="{{ csp_nonce }}"`.
 
 ### 5.2 Service, Repository & Pola Arsitektur
-- **Service** (`app-rust/src/services/`, 63 file / 27 domain) memegang seluruh aturan bisnis; handler hanya memvalidasi request dan membentuk response JSON.
+- **Service** (`app-rust/src/services/`, 67 file / 26 domain) memegang seluruh aturan bisnis; handler hanya memvalidasi request dan membentuk response JSON.
 - **Repository** (`app-rust/src/repositories/`, 18 file) memegang query SQL; tidak ada query di handler.
 - **Tulis**: semua jalur tulis memakai `AppState::write()` (satu lock global) agar SQLite tidak mengalami `SQLITE_BUSY`.
 - **Cache**: data polling disimpan di `app-rust/src/cache/` (7 store) untuk menghindari query disk berulang.
@@ -698,8 +689,8 @@ Jika terjadi kegagalan:
 }
 ```
 
-### 8.2 Katalog Endpoint REST API (254 Route Rust)
-Total registrasi `.route(` di `app-rust/src/app.rs`: **254 route**. Sumber kebenaran endpoint adalah file tersebut; tabel di bawah merangkum per domain (jumlah = perkiraan per prefix, beberapa domain berbagi prefix).
+### 8.2 Katalog Endpoint REST API (251 Registrasi Route Rust)
+Total registrasi `.route(` di seluruh `app-rust/src` (63 file route): **251 registrasi**. Sumber kebenaran endpoint adalah file route per domain; tabel di bawah merangkum per domain (jumlah = perkiraan per prefix, beberapa domain berbagi prefix).
 
 > Endpoint kesehatan `GET /api/health` bersifat publik dan dipakai probe eksternal; payload-nya tidak memuat path atau angka sensitif.
 >
@@ -808,30 +799,15 @@ Endpoint dashboard memakai jalur yang sama: unduhan ditulis ke berkas sementara,
 ## 10. Panduan Kontribusi, Testing & Verifikasi
 
 ### 10.1 Standar Testing Backend (Rust)
-Backend diuji dengan dua kelompok suite Cargo: **12 suite contract** di `app-rust/tests/contract/` (auth, client_agent, device, http, master_data, member_shift_notes, ops, public_cms, report, sesi, settings, mikrotik) dan **6 suite unit** di `app-rust/tests/unit/` (cache, config, idempotency, logger, scheduler, schema_parity).
+Backend diuji dengan dua kelompok suite Cargo: **17 suite contract** di `app-rust/tests/contract/` dan **6 suite unit** di `app-rust/tests/unit/` (cache, config, idempotency, logger, scheduler, schema_parity), total **23 suite**.
 ```powershell
 cd app-rust
 cargo test -j 2 -- --test-threads=2
 ```
 Seluruh target harus **passed, 0 failed** sebelum commit atau push.
 
-### 10.1.1 Pengujian End-to-End Browser (Playwright)
-`tests/e2e/` menjalankan **15 suite Chromium sungguhan** (385 check) secara paralel terhadap sandbox terisolasi:
-
-```powershell
-npm run test:e2e                    # semua suite, worker = jumlah CPU
-node tests/e2e/run_all_e2e.js --suite pc_billing --jobs 2
-npm run test:e2e:sandbox            # server sandbox interaktif port 7016
-```
-
-- Setiap suite berjalan di proses sandbox sendiri dengan database `instance/e2e/<suite>/warnet.db`, port dinamis, catatan `instance/e2e/<suite>/notes`, dan backup `instance/e2e/<suite>/backups`; `E2E_BASE_URL` dan `E2E_SANDBOX_DB` diteruskan ke runner Node.
-- `instance/warnet.db` (sha256 + jumlah baris), `backups/`, `instance/notes/`, `.env`, dan `initial_admin.txt` dijaga read-only; kegagalan guard membuat exit code 1.
-- Direktori catatan diisolasi lewat `TM_NOTES_DIR`, jadi test tidak menyentuh catatan produksi.
-- Cakupan: 30 tab container, 10 sub-tab settings, 8 portal publik, siklus billing, POS kantin, member/paket/grup, shift & rekonsiliasi kas, telemetri hardware & anti-maling, turnamen, RBAC/redaksi setting, blackout & emergency login, invarian zero-thrash dan reflow responsif.
-- **Gerbang cakupan rute:** sandbox mencatat setiap `endpoint method` yang benar-benar dipanggil, lalu gerbang cakupan membandingkannya dengan daftar seluruh rute yang terdaftar. Rute yang belum dipanggil harus ditutup suite bisnis atau suite `route_smoke`, atau didaftarkan sebagai pengecualian dengan alasan nyata (proses/jaringan eksternal). Gerbang hanya berjalan bila semua suite lulus dan menggagalkan run bila ada rute tertinggal.
-- Suite khusus hasil audit: `update_restore` (klaim pembaruan tunggal, restore menolak DB asing, tukar berkas + pemulihan jurnal), `screenshot_whitelist` (screenshot privat admin-only, revalidasi role whitelist), `analytics_cleanup` (top paket tanpa baris siklus hidup, guard hapus tanggal), dan `route_smoke` (memanggil seluruh rute sisa dengan payload aman dan memastikan tidak ada balasan 5xx).
-- Check harus membuktikan transisi state, baris database, aritmetika uang, atau kontrak error — bukan sekadar "elemen ada".
-
+### 10.1.1 Pengujian End-to-End Browser (Arsip 1.6.5)
+Proyek aktif 2.0.5 tidak memiliki folder `tests/e2e/`, runner `run_all_e2e.js`, maupun skrip `npm run test:e2e`. Suite E2E Playwright 15 suite (385 check) merupakan bagian arsip 1.6.5 di `archive-1.6.5/tests/e2e/` dan tidak dijalankan oleh pipeline aktif.
 
 ### 10.2 Standar Rekayasa & Verifikasi
 Seluruh aktivitas rekayasa perangkat lunak wajib mematuhi protokol verifikasi dua tahap:
@@ -851,7 +827,7 @@ Seluruh aktivitas rekayasa perangkat lunak wajib mematuhi protokol verifikasi du
 Repositori menyediakan skrip batch untuk instalasi server dan build aset:
 | Skrip Batch | Direktori | Fungsi Utama |
 | :--- | :--- | :--- |
-| **`install.bat`** | `app-rust/packaging/` | Menyalin `tmbilling-server.exe`, menyiapkan direktori runtime, dan mendaftarkan autostart `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. |
+| **`install.bat`** | `app-rust/packaging/` | Skrip instalasi legacy: menyalin `tmbilling-server.exe` dan menyiapkan direktori runtime; installer server aktif memakai `installer\assets\server\install_server.bat` yang mendaftarkan shortcut autostart di folder Startup. |
 | **`update.bat`** | `app-rust/packaging/` | Meneruskan ZIP ke `tmbilling-server.exe --apply-update` (CLI atau drag-and-drop). |
 | **`build_and_deploy.bat`** | Root (`/`) | Kompilasi seluruh binary klien Rust (`TMBilling`, `TMBilling_Monitor`, `MGCTM`, `TMBilling_Uninstaller`, `mtm`, `TMLHMService`) dan menyalin binary rilis ke `WarnetAgent/Deploy/`. |
 | **`install.bat`** | `WarnetAgent/Deploy/` | Instalasi otomatis klien PC warnet (konfigurasi IP server, registry, firewall, startup). |
@@ -865,4 +841,4 @@ cd app-rust
 cargo build --release
 # hasil: target/release/tmbilling-server.exe, salin ke app-rust/packaging/
 ```
-Build CSS dashboard dan aset vendor memakai `npm run build:css`. Setelah build, jalankan `cargo test -j 2 -- --test-threads=2` dan `npm run test:e2e` sebelum menandai rilis. Perubahan skema hanya boleh berupa migrasi aditif; database produksi tidak pernah di-drop.
+Build CSS dashboard dan aset vendor memakai `npm run build:css`. Setelah build, jalankan `cargo test -j 2 -- --test-threads=2` sebelum menandai rilis. Suite E2E Playwright 1.6.5 hanya tersedia di arsip `archive-1.6.5/tests/`. Perubahan skema hanya boleh berupa migrasi aditif; database produksi tidak pernah di-drop.
