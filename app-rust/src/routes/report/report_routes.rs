@@ -382,7 +382,7 @@ pub async fn export_billing(
         q.tanggal.as_deref(),
         kasir_filter(&st, &kasir, q.kasir_id).await,
         Some(1),
-        Some(100_000),
+        Some(1_000),
         q.metode_pembayaran.as_deref().filter(|m| !m.is_empty()),
         None,
     )
@@ -397,7 +397,10 @@ pub async fn export_billing(
         "Laporan Billing {}",
         data.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")
     );
-    let bytes = pdf::render(&judul, &nama, &baris_billing(&data, &tz));
+    let bytes = match pdf::render(&judul, &nama, &baris_billing(&data, &tz)) {
+        Ok(b) => b,
+        Err(e) => return http::json(500, json!({"error": e})),
+    };
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")
         .to_string();
@@ -410,7 +413,7 @@ pub async fn export_kantin(State(st): St, kasir: Kasir, Query(q): Query<LaporanQ
         q.tanggal.as_deref(),
         kasir_filter(&st, &kasir, q.kasir_id).await,
         Some(1),
-        Some(100_000),
+        Some(1_000),
         q.metode_pembayaran.as_deref().filter(|m| !m.is_empty()),
         None,
     )
@@ -449,7 +452,10 @@ pub async fn export_kantin(State(st): St, kasir: Kasir, Query(q): Query<LaporanQ
         "Laporan Kantin {}",
         data.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")
     );
-    let bytes = pdf::render(&judul, &nama, &baris);
+    let bytes = match pdf::render(&judul, &nama, &baris) {
+        Ok(b) => b,
+        Err(e) => return http::json(500, json!({"error": e})),
+    };
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")
         .to_string();
@@ -465,7 +471,7 @@ pub async fn export_pnl(State(st): St, kasir: Kasir, Query(q): Query<LaporanQuer
         q.tanggal.as_deref(),
         None,
         Some(1),
-        Some(100_000),
+        Some(1_000),
         None,
         None,
     )
@@ -501,7 +507,10 @@ pub async fn export_pnl(State(st): St, kasir: Kasir, Query(q): Query<LaporanQuer
         "Laporan Laba Rugi {}",
         data.get("tanggal").and_then(|x| x.as_str()).unwrap_or("-")
     );
-    let bytes = pdf::render(&judul, &nama, &baris);
+    let bytes = match pdf::render(&judul, &nama, &baris) {
+        Ok(b) => b,
+        Err(e) => return http::json(500, json!({"error": e})),
+    };
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")
         .to_string();
@@ -526,7 +535,10 @@ pub async fn export_audit_pdf(State(st): St, kasir: Kasir, Query(q): Query<LogQu
         }
     }
     let nama = crate::services::settings::settings_service::get_or(&st, "warnet_title", "TMBilling").await;
-    let bytes = pdf::render("Audit Log Sistem", &nama, &baris);
+    let bytes = match pdf::render("Audit Log Sistem", &nama, &baris) {
+        Ok(b) => b,
+        Err(e) => return http::json(500, json!({"error": e})),
+    };
     let tz = crate::services::settings::settings_service::active_timezone(&st).await;
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")
@@ -572,7 +584,7 @@ pub async fn export_billing_csv(
         q.tanggal.as_deref(),
         kasir_filter(&st, &kasir, q.kasir_id).await,
         Some(1),
-        Some(100_000),
+        Some(1_000),
         q.metode_pembayaran.as_deref().filter(|m| !m.is_empty()),
         None,
     )
@@ -614,7 +626,7 @@ pub async fn export_kantin_csv(
         q.tanggal.as_deref(),
         kasir_filter(&st, &kasir, q.kasir_id).await,
         Some(1),
-        Some(100_000),
+        Some(1_000),
         q.metode_pembayaran.as_deref().filter(|m| !m.is_empty()),
         None,
     )

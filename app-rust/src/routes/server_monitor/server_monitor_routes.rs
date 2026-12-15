@@ -119,7 +119,9 @@ pub async fn lhm_stop(State(state): St, kasir: Kasir) -> Response {
 }
 
 pub async fn lhm_status(State(_state): St, kasir: Kasir) -> Response {
-    let _ = kasir;
+    if let Err(res) = auth::admin_only(&kasir) {
+        return res;
+    }
     let out = tokio::process::Command::new("tasklist")
         .args(["/FI", "IMAGENAME eq TMLHMService.exe"])
         .output()

@@ -172,7 +172,7 @@ window.DashboardModalCore = {
         this.lastScreenshotTime = pc.screenshot_time || null;
         this.lastScreenshotUrl = pc.screenshot_url || null;
 
-        const isOnline = pc.status !== 'offline';
+        const isOnline = pc.status_koneksi !== 'offline';
         const sesi = pc.sesi_detail;
         const isAfk = pc.is_afk || sesi?.is_afk;
         const isSystemMode = pc.is_system_mode || pc.status === 'system' || (sesi?.tipe === 'admin' && ((sesi?.nama_guest || '').toUpperCase() === 'SYSTEM' || (sesi?.member_nama || '').toUpperCase() === 'SYSTEM'));
@@ -183,14 +183,14 @@ window.DashboardModalCore = {
                 <div class="px-5 md:px-6 py-3.5 md:py-4 border-b border-[#2a2a2a] flex items-center justify-between shrink-0">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 class="text-xs md:text-sm lg:text-base font-bold text-neutral-100 tracking-wide font-mono">${pc.kode}</h3>
+                            <h3 class="text-xs md:text-sm lg:text-base font-bold text-neutral-100 tracking-wide font-mono">${Utils.escapeHtml(pc.kode)}</h3>
                             <div id="pc-detail-modal-mode-badge" class="inline-flex items-center">
                                 ${isAfk ? '<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded">🔒 AFK / Istirahat</span>' : (isSystemMode ? '<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 rounded">SYSTEM MODE</span>' : (isAdminMode ? '<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded">ADMIN MODE</span>' : ''))}
                             </div>
                         </div>
                         <div class="flex items-center gap-2 mt-0.5">
-                            <span class="text-[10px] lg:text-xs font-bold text-neutral-400 uppercase font-mono">${pc.grup}</span>
-                            <span class="text-[9px] lg:text-xs text-neutral-600 font-mono">${pc.ip_address}</span>
+                            <span class="text-[10px] lg:text-xs font-bold text-neutral-400 uppercase font-mono">${Utils.escapeHtml(pc.grup)}</span>
+                            <span class="text-[9px] lg:text-xs text-neutral-600 font-mono">${Utils.escapeHtml(pc.ip_address)}</span>
                         </div>
                     </div>
                     <button  data-on-click="Modal.closeModal" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
@@ -213,11 +213,11 @@ window.DashboardModalCore = {
                                 <div class="flex items-center justify-between mb-2 shrink-0">
                                     <span class="text-[10px] lg:text-xs font-bold text-neutral-400 uppercase tracking-wider font-mono">Waktu Pengambilan</span>
                                     <span id="screenshot-time" class="text-[9px] lg:text-xs text-neutral-500 font-mono">
-                                        ${pc.screenshot_time ? pc.screenshot_time : 'BELUM DIAMBIL'}
+                                        ${pc.screenshot_time ? Utils.escapeHtml(pc.screenshot_time) : 'BELUM DIAMBIL'}
                                     </span>
                                 </div>
                                 <div class="relative w-full aspect-video rounded-lg overflow-hidden border border-[#1a1a1a] bg-black flex items-center justify-center group flex-1">
-                                    <img id="screenshot-img" src="${pc.screenshot_url && window.API ? API.resolveMediaUrl(pc.screenshot_url) + '?t=' + Date.now() : (pc.screenshot_url ? pc.screenshot_url + '?t=' + Date.now() : '')}" 
+                                    <img id="screenshot-img" src="${Utils.escapeHtml(pc.screenshot_url && window.API ? API.resolveMediaUrl(pc.screenshot_url) + '?t=' + Date.now() : (pc.screenshot_url ? pc.screenshot_url + '?t=' + Date.now() : ''))}"
                                         class="w-full h-full object-contain cursor-pointer transition-opacity duration-200 hover:opacity-90 ${pc.screenshot_url ? '' : 'hidden'}" 
                                          data-on-click="DashboardDetailModal.viewFullscreen" data-on-click-el />
                                     <div id="screenshot-placeholder" class="text-neutral-600 text-xs lg:text-sm font-mono ${pc.screenshot_url ? 'hidden' : ''}">Tidak ada gambar</div>
@@ -436,12 +436,14 @@ window.DashboardModalCore = {
                 this.lastScreenshotUrl = statusData.screenshot_url;
             }
         } catch (e) {
-            // Abaikan jika request gagal atau modal telah ditutup
+            console.warn('[DashboardDetailModal] Gagal memuat status screenshot:', e);
         }
     },
 
     async takeScreenshot(pcId) {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
+        const isStillOpen = () => this.currentPcId !== null && String(this.currentPcId) === String(pcId) && !!document.getElementById('pc-detail-modal-card');
+        if (!isStillOpen()) return;
         const btn = document.getElementById(`btn-screenshot-${pcId}`);
         const text = document.getElementById(`text-screenshot-${pcId}`);
         if (!btn) return;
@@ -456,16 +458,19 @@ window.DashboardModalCore = {
             let initialMtime = 0;
             try {
                 const initRes = await API.request(`/api/v1/kasir/monitor/screenshot/status/${pcId}`);
+                if (!isStillOpen()) return;
                 if (initRes && initRes.success && initRes.mtime) {
                     initialMtime = initRes.mtime;
                 }
             } catch (e) {
                 // Abaikan error initial check
             }
+            if (!isStillOpen()) return;
 
             const result = await API.request(`/api/v1/kasir/monitor/screenshot/trigger/${pcId}`, {
                 method: 'POST'
             });
+            if (!isStillOpen()) return;
             if (!result.success) {
                 throw new Error(result.error || 'Gagal memicu screenshot');
             }
@@ -481,9 +486,23 @@ window.DashboardModalCore = {
             let attempts = 0;
             const maxAttempts = 15; // 15 attempts * 2 seconds = 30 seconds total timeout
             this._screenshotTimer = setInterval(async () => {
+                if (!isStillOpen()) {
+                    if (this._screenshotTimer) {
+                        clearInterval(this._screenshotTimer);
+                        this._screenshotTimer = null;
+                    }
+                    return;
+                }
                 attempts++;
                 try {
                     const statusData = await API.request(`/api/v1/kasir/monitor/screenshot/status/${pcId}`);
+                    if (!isStillOpen()) {
+                        if (this._screenshotTimer) {
+                            clearInterval(this._screenshotTimer);
+                            this._screenshotTimer = null;
+                        }
+                        return;
+                    }
                     if (statusData.success && statusData.screenshot_url) {
                         const timeSpan = document.getElementById('screenshot-time');
                         const img = document.getElementById('screenshot-img');
@@ -520,6 +539,14 @@ window.DashboardModalCore = {
                     console.error('[DashboardDetailModal] Error polling screenshot:', err);
                 }
 
+                if (!isStillOpen()) {
+                    if (this._screenshotTimer) {
+                        clearInterval(this._screenshotTimer);
+                        this._screenshotTimer = null;
+                    }
+                    return;
+                }
+
                 if (attempts >= maxAttempts) {
                     if (this._screenshotTimer) {
                         clearInterval(this._screenshotTimer);
@@ -534,6 +561,7 @@ window.DashboardModalCore = {
 
         } catch (err) {
             console.error('[DashboardDetailModal] Screenshot error:', err);
+            if (!isStillOpen()) return;
             Toast.error(err.message || 'Gagal memicu screenshot');
             btn.disabled = false;
             btn.classList.remove('opacity-40', 'cursor-not-allowed');

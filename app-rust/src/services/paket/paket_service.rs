@@ -276,7 +276,7 @@ pub async fn restore(st: &AppState, id: i64, operator: &str) -> Result<(), Strin
     Ok(())
 }
 
-/// Hapus permanen: riwayat sesi/transaksi dilepas (`paket_id = NULL`), bukan dihapus.
+/// Hapus (soft delete): paket dinonaktifkan agar riwayat sesi/transaksi tetap merujuk paket.
 pub async fn delete(st: &AppState, id: i64, operator: &str) -> Result<(), String> {
     let paket = paket_repo::get_by_id(&st.pool, id)
         .await
@@ -290,27 +290,15 @@ pub async fn delete(st: &AppState, id: i64, operator: &str) -> Result<(), String
         return Err("Paket ini sedang dipakai member/guest yang sedang main!".into());
     }
     let _guard = st.write().await;
-    let mut tx = st.pool.begin().await.map_err(|e| e.to_string())?;
-    sqlx::query("UPDATE sesi SET paket_id = NULL WHERE paket_id = ?")
+    sqlx::query("UPDATE paket SET aktif = 0 WHERE id = ?")
         .bind(id)
-        .execute(&mut *tx)
+        .execute(&st.pool)
         .await
         .map_err(|e| e.to_string())?;
-    sqlx::query("UPDATE transaksi SET paket_id = NULL WHERE paket_id = ?")
-        .bind(id)
-        .execute(&mut *tx)
-        .await
-        .map_err(|e| e.to_string())?;
-    sqlx::query("DELETE FROM paket WHERE id = ?")
-        .bind(id)
-        .execute(&mut *tx)
-        .await
-        .map_err(|e| e.to_string())?;
-    tx.commit().await.map_err(|e| e.to_string())?;
     logger::audit_json(
         operator,
         "HAPUS_PAKET",
-        &format!("Paket {} dihapus permanen", paket.nama),
+        &format!("Paket {} dinonaktifkan (soft delete)", paket.nama),
         None,
         "",
         "",

@@ -187,7 +187,7 @@ const App = {
                         ${Utils.escapeHtml(displayName.charAt(0).toUpperCase())}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="text-sm font-semibold text-neutral-200 lg:truncate break-words whitespace-normal">${displayName}</div>
+                        <div class="text-sm font-semibold text-neutral-200 lg:truncate break-words whitespace-normal">${Utils.escapeHtml(displayName)}</div>
                         <div class="text-[10px] text-neutral-400 font-medium flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-neutral-500"></span>
                             Online
@@ -204,7 +204,7 @@ const App = {
     },
  
     setupNavigation() {
-        document.querySelectorAll('.tab-btn').forEach(btn => {
+        document.querySelectorAll('.tab-btn:not([data-on-click])').forEach(btn => {
             btn.addEventListener('click', () => {
                 const tab = btn.dataset.tab;
                 if (tab) this.switchTab(tab);

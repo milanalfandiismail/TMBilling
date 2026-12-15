@@ -115,7 +115,7 @@ const Member = {
                 page: this.currentPage,
                 per_page: this.perPage,
                 grup: this.currentGrupId,
-                members: fetchedMembers.map(m => ({ id: m.id, saldo: m.saldo, sisa_waktu: m.sisa_waktu, status: m.status }))
+                members: fetchedMembers.map(m => ({ id: m.id, saldo: m.saldo, sisa_waktu_display: m.sisa_waktu_display, status: m.status }))
             });
 
             if (isSilent && this._lastFingerprint === newFingerprint) {
@@ -189,7 +189,7 @@ const Member = {
             if (this.arsipMode && count === 0) return '';
             const countLabel = count > 0 ? ` (${count})` : '';
             const isActive = String(this.currentGrupId) === String(g.id);
-            const gColor = g.warna || '#3B82F6';
+            const gColor = Utils.escapeHtml(g.warna || '#3B82F6');
 
             if (isActive) {
                 return `
@@ -271,15 +271,15 @@ const Member = {
                 <div class="flex items-center justify-between border-b border-[#262626] pb-2.5">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-200 font-bold text-xs">
-                            ${username.charAt(0).toUpperCase()}
+                            ${Utils.escapeHtml(username.charAt(0).toUpperCase())}
                         </div>
                         <div>
                             <div class="font-bold text-neutral-200 text-sm">${Utils.escapeHtml(username)}</div>
                             <div class="text-[11px] text-neutral-500">${Utils.escapeHtml(m.nama_lengkap || '-')}</div>
                         </div>
                     </div>
-                    <span class="text-[10px] px-2 py-0.5 rounded font-bold uppercase" style="background-color: ${m.grup_warna}20; color: ${m.grup_warna}; border: 1px solid ${m.grup_warna}40;">
-                        ${grupNama}
+                    <span class="text-[10px] px-2 py-0.5 rounded font-bold uppercase" style="background-color: ${Utils.escapeHtml(m.grup_warna || '#737373')}20; color: ${Utils.escapeHtml(m.grup_warna || '#737373')}; border: 1px solid ${Utils.escapeHtml(m.grup_warna || '#737373')}40;">
+                        ${Utils.escapeHtml(grupNama)}
                     </span>
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-xs font-mono py-1">
@@ -469,12 +469,13 @@ const Member = {
                     if (qty < 1 || qty > 100) {
                         hasInvalidQty = true;
                     }
-                    selections.push({ paket_id: paketId, qty: Math.max(1, Math.min(100, qty)) });
+                    const safeQty = Math.max(1, Math.min(100, qty));
+                    selections.push({ paket_id: paketId, qty: safeQty });
                     const paket = (paketList || []).find(p => p.id === paketId);
                     if (paket) {
                         const durasi = (paket.durasi_menit !== undefined ? paket.durasi_menit : (paket.durasi || 0));
-                        totalMenit += durasi * qty;
-                        totalHarga += (paket.harga || 0) * qty;
+                        totalMenit += durasi * safeQty;
+                        totalHarga += (paket.harga || 0) * safeQty;
                     }
                 }
             });
@@ -486,13 +487,14 @@ const Member = {
                 if (qty < 1 || qty > 100) {
                     hasInvalidQty = true;
                 }
-                selections.push({ paket_id: paketId, qty: Math.max(1, Math.min(100, qty)) });
+                const safeQty = Math.max(1, Math.min(100, qty));
+                selections.push({ paket_id: paketId, qty: safeQty });
                 
                 const paket = (paketList || []).find(p => p.id === paketId);
                 if (paket) {
                     const durasi = (paket.durasi_menit !== undefined ? paket.durasi_menit : (paket.durasi || 0));
-                    totalMenit += durasi * qty;
-                    totalHarga += (paket.harga || 0) * qty;
+                    totalMenit += durasi * safeQty;
+                    totalHarga += (paket.harga || 0) * safeQty;
                 }
             });
         }
@@ -583,7 +585,7 @@ const Member = {
                 <div class="bg-[#050505] border border-[#2a2a2a] rounded-lg p-3 my-2 text-left space-y-1.5 font-mono">
                     <div class="flex justify-between text-neutral-300 text-xs lg:text-sm">
                         <span>Paket:</span>
-                        <span class="font-bold text-neutral-200 text-right">${namaPaket}</span>
+                        <span class="font-bold text-neutral-200 text-right">${Utils.escapeHtml(namaPaket)}</span>
                     </div>
                     <div class="flex justify-between text-neutral-300 text-xs lg:text-sm border-t border-[#1c1c1c] pt-1.5">
                         <span>Total Waktu Sekarang:</span>
@@ -599,7 +601,7 @@ const Member = {
                     </div>
                     <div class="flex justify-between text-neutral-300 text-xs lg:text-sm border-t border-[#1c1c1c]/80 pt-1.5">
                         <span>Pembelian:</span>
-                        <span class="text-neutral-400 text-right">${dibuatPada}</span>
+                        <span class="text-neutral-400 text-right">${Utils.escapeHtml(dibuatPada)}</span>
                     </div>
                 </div>
                 <p class="text-[10px] lg:text-base text-neutral-500 mt-1">Total waktu bermain member akan dikurangi menjadi <strong>${setelahDeductionFriendly}</strong>.</p>

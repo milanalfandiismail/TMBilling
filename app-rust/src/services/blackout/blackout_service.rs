@@ -73,11 +73,14 @@ pub async fn deteksi(st: &AppState, menit_threshold: Option<i64>) -> Result<i64,
         let mut tx = st.pool.begin().await.map_err(|e| e.to_string())?;
         if sesi.tipe == "member" {
             if let Some(member_id) = sesi.member_id {
-                let _ = sqlx::query("UPDATE member SET waktu_tersimpan = ? WHERE id = ?")
+                if let Err(e) = sqlx::query("UPDATE member SET waktu_tersimpan = ? WHERE id = ?")
                     .bind(sisa_audit)
                     .bind(member_id)
                     .execute(&mut *tx)
-                    .await;
+                    .await
+                {
+                    tracing::warn!(error = %e, member_id, sesi_id = sesi.id, "gagal menyimpan waktu member saat deteksi blackout");
+                }
             }
         }
         sqlx::query(
@@ -147,14 +150,23 @@ pub async fn audit_list(st: &AppState, date: Option<&str>) -> Result<Value, Stri
 }
 
 pub async fn audit_dates(st: &AppState) -> Vec<String> {
-    let mentah = repo::blackout_audit_dates(&st.pool)
-        .await
-        .unwrap_or_default();
+    let mentah = match repo::blackout_audit_dates(&st.pool).await {
+        Ok(v) => v,
+        Err(e) => {
+            tracing::warn!(error = %e, "gagal membaca tanggal audit blackout");
+            Vec::new()
+        }
+    };
     let tz_name = crate::services::settings::settings_service::active_timezone(st).await;
     let mut hasil: Vec<String> = mentah
         .iter()
         .filter_map(|s| parse_dt(s))
-        .map(|dt| crate::utils::time::format_local(dt, &tz_name, "%Y-%m-%d"))
+        .map(|dt| {
+            chrono::DateTime::<chrono::Utc>::from_naive_utc_and_offset(dt, chrono::Utc)
+                .with_timezone(&crate::utils::time::tz(&tz_name))
+                .format("%Y-%m-%d")
+                .to_string()
+        })
         .collect();
     hasil.sort();
     hasil.dedup();
@@ -466,11 +478,14 @@ pub async fn force_all_and_detect(st: &AppState, operator: &str) -> Result<(i64,
             let sisa = sesi.hitung_sisa_pada(referensi);
             if sesi.tipe == "member" {
                 if let Some(member_id) = sesi.member_id {
-                    let _ = sqlx::query("UPDATE member SET waktu_tersimpan = ? WHERE id = ?")
+                    if let Err(e) = sqlx::query("UPDATE member SET waktu_tersimpan = ? WHERE id = ?")
                         .bind(sisa)
                         .bind(member_id)
                         .execute(&mut *tx)
-                        .await;
+                        .await
+                    {
+                        tracing::warn!(error = %e, member_id, sesi_id = sesi.id, "gagal menyimpan waktu member saat force blackout");
+                    }
                 }
             }
             sqlx::query(

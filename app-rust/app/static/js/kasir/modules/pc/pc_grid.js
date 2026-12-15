@@ -32,9 +32,8 @@ const PCGrid = {
         const totalPages = Math.ceil(total / perPage) || 1;
         const safePage = Math.min(Math.max(1, page), totalPages);
         const startIndex = (safePage - 1) * perPage;
+        pcList.sort((a, b) => (a.kode || '').localeCompare(b.kode || '', undefined, { numeric: true, sensitivity: 'base' }));
         const pagedList = pcList.slice(startIndex, startIndex + perPage);
-
-        pagedList.sort((a, b) => (a.kode || '').localeCompare(b.kode || '', undefined, { numeric: true, sensitivity: 'base' }));
 
         const cardsHtml = pagedList.map(pc => {
             const pcGrupNama = (pc.grup || (activeGroup ? activeGroup.nama : 'reguler')).toLowerCase();

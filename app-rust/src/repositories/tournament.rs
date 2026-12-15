@@ -209,14 +209,16 @@ pub async fn set_status(pool: &SqlitePool, id: i64, status: &str) -> sqlx::Resul
 }
 
 pub async fn delete(pool: &SqlitePool, id: i64) -> sqlx::Result<()> {
+    let mut tx = pool.begin().await?;
     for sql in [
         "DELETE FROM turnamen_match WHERE turnamen_id = ?",
         "DELETE FROM turnamen_tahap WHERE turnamen_id = ?",
         "DELETE FROM turnamen_tim WHERE turnamen_id = ?",
         "DELETE FROM turnamen WHERE id = ?",
     ] {
-        sqlx::query(sql).bind(id).execute(pool).await?;
+        sqlx::query(sql).bind(id).execute(&mut *tx).await?;
     }
+    tx.commit().await?;
     Ok(())
 }
 

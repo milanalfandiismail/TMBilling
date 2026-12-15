@@ -9,7 +9,14 @@ use axum::http::{header, HeaderMap, Method};
 use axum::middleware::Next;
 use axum::response::Response;
 use rand::Rng;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+
+static SECURE: AtomicBool = AtomicBool::new(false);
+
+pub fn set_secure(v: bool) {
+    SECURE.store(v, Ordering::Relaxed);
+}
 
 pub const COOKIE: &str = "csrf_token";
 pub const HEADER: &str = "x-csrftoken";
@@ -23,8 +30,9 @@ pub fn new_token() -> String {
 
 pub fn cookie_header(token: &str) -> String {
     // Umur sama dengan sesi: cookie sesi-browser hilang lebih cepat dari login.
+    let secure = if SECURE.load(Ordering::Relaxed) { "; Secure" } else { "" };
     format!(
-        "{COOKIE}={token}; Path=/; SameSite=Lax; Max-Age={}",
+        "{COOKIE}={token}; Path=/; SameSite=Strict{secure}; Max-Age={}",
         crate::middleware::auth::SESSION_TTL_SECONDS
     )
 }

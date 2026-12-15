@@ -257,6 +257,11 @@ Object.assign(window.ShiftCore, {
         let nonTunaiList = [];
         if (rincian && Array.isArray(rincian.non_tunai)) {
             nonTunaiList = rincian.non_tunai;
+        } else if (rincian && rincian.non_tunai && typeof rincian.non_tunai === 'object') {
+            for (const [method, amount] of Object.entries(rincian.non_tunai)) {
+                const val = typeof amount === 'object' ? (amount.total || 0) : (amount || 0);
+                nonTunaiList.push({ method, total: val });
+            }
         } else if (result.breakdown) {
             for (const [m, a] of Object.entries(result.breakdown)) {
                 if (m !== 'Tunai') nonTunaiList.push({ method: m, total: a || 0 });
@@ -267,7 +272,7 @@ Object.assign(window.ShiftCore, {
         if (nonTunaiList.length > 0) {
             nonTunaiPrint = '<div class="line"></div><div class="header" style="font-size:9px; text-align:left; margin-bottom:2px;">NON-TUNAI (DIGITAL):</div>';
             nonTunaiList.forEach(item => {
-                nonTunaiPrint += `<div class="row"><span class="label"> - ${item.method}</span><span class="value">Rp ${Utils.formatRawRupiah(item.total || 0)}</span></div>`;
+                nonTunaiPrint += `<div class="row"><span class="label"> - ${Utils.escapeHtml(item.method)}</span><span class="value">Rp ${Utils.formatRawRupiah(item.total || 0)}</span></div>`;
             });
         }
 
@@ -304,11 +309,11 @@ Object.assign(window.ShiftCore, {
 </head>
 <body>
     <div class="header">LAPORAN HANDOVER SHIFT</div>
-    <div class="sub">${waktuSelesai}</div>
+    <div class="sub">${Utils.escapeHtml(waktuSelesai)}</div>
     <div class="line"></div>
-    <div class="row"><span class="label">Kasir</span><span class="value">${kasirNama}</span></div>
-    <div class="row"><span class="label">Mulai</span><span class="value">${waktuMulai}</span></div>
-    <div class="row"><span class="label">Selesai</span><span class="value">${waktuSelesai}</span></div>
+    <div class="row"><span class="label">Kasir</span><span class="value">${Utils.escapeHtml(kasirNama)}</span></div>
+    <div class="row"><span class="label">Mulai</span><span class="value">${Utils.escapeHtml(waktuMulai)}</span></div>
+    <div class="row"><span class="label">Selesai</span><span class="value">${Utils.escapeHtml(waktuSelesai)}</span></div>
     <div class="line"></div>
     <div class="row"><span class="label">Billing Tunai</span><span class="value">Rp ${Utils.formatRawRupiah(billingTunai)}</span></div>
     <div class="row"><span class="label">Kantin Tunai</span><span class="value">Rp ${Utils.formatRawRupiah(kantinTunai)}</span></div>

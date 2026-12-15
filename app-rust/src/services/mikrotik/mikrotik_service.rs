@@ -109,8 +109,12 @@ impl Client {
 
     /// Login RouterOS 6.43+/7 (plain), fallback CHAP `=ret=` untuk RouterOS <6.43.
     pub fn login(&mut self) -> Result<(), String> {
-        let sock =
-            TcpStream::connect((self.host.as_str(), self.port)).map_err(|e| e.to_string())?;
+        let addr = std::net::ToSocketAddrs::to_socket_addrs(&(self.host.as_str(), self.port))
+            .map_err(|e| e.to_string())?
+            .next()
+            .ok_or_else(|| "MikroTik host tidak dapat di-resolve".to_string())?;
+        let sock = TcpStream::connect_timeout(&addr, Duration::from_secs(5))
+            .map_err(|e| e.to_string())?;
         sock.set_read_timeout(Some(Duration::from_secs(5)))
             .map_err(|e| e.to_string())?;
         self.sock = Some(sock);

@@ -21,11 +21,11 @@ const HardwareChecker = {
         const lower = str.toLowerCase();
         
         let isGigabitOrMore = false;
+        const nums = (lower.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => !isNaN(n));
+        const val = nums.length ? Math.max(...nums) : NaN;
         if (lower.includes('gbps')) {
-            const val = parseFloat(lower.replace(/[^0-9.]/g, ''));
             isGigabitOrMore = !isNaN(val) && val >= 1.0;
         } else if (lower.includes('mbps')) {
-            const val = parseFloat(lower.replace(/[^0-9.]/g, ''));
             isGigabitOrMore = !isNaN(val) && val >= 1000.0;
         }
 

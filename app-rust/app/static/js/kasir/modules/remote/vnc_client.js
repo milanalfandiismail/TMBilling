@@ -45,7 +45,7 @@ const VNCClient = {
                         return `wss://${u.host}/ws/vnc?token=${encodeURIComponent(token)}`;
                     } else {
                         const port = u.port || defaultPort;
-                        return `ws://${u.hostname}:${port}/?token=${encodeURIComponent(token)}`;
+                        return `ws://${u.hostname}:${port}/ws/vnc?token=${encodeURIComponent(token)}`;
                     }
                 } catch (e) {
                     console.warn('[VNC] Gagal parse URL remote branch:', e);
@@ -57,7 +57,7 @@ const VNCClient = {
         if (window.location.protocol === 'https:') {
             return `wss://${window.location.host}/ws/vnc?token=${encodeURIComponent(token)}`;
         } else {
-            return `ws://${window.location.hostname}:${defaultPort}/?token=${encodeURIComponent(token)}`;
+            return `ws://${window.location.hostname}:${defaultPort}/ws/vnc?token=${encodeURIComponent(token)}`;
         }
     },
 
@@ -119,14 +119,15 @@ const VNCClient = {
             this.rfb = null;
         }
 
-        this.session = new VNCSession({
+        const session = new VNCSession({
             screenContainer: screen,
             vncContainer: container,
             wsUrl: url,
             password: vncPassword,
             scaleViewport: this.scaleFactor,
             onConnect: () => {
-                this.rfb = this.session.rfb;
+                if (this.session !== session) return;
+                this.rfb = session.rfb;
                 badge.textContent = 'Terhubung';
                 badge.className = 'px-2 py-1 md:px-3 md:py-1.5 rounded text-[10px] md:text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
                 if (placeholder) placeholder.classList.add('hidden');
@@ -135,6 +136,7 @@ const VNCClient = {
                 Toast.success('Koneksi VNC Server Terhubung');
             },
             onDisconnect: (e) => {
+                if (this.session !== session) return;
                 badge.textContent = 'Terputus';
                 badge.className = 'px-2 py-1 md:px-3 md:py-1.5 rounded text-[10px] md:text-xs font-semibold bg-neutral-800 text-neutral-400 border border-neutral-700';
                 if (placeholder) placeholder.classList.remove('hidden');
@@ -158,6 +160,7 @@ const VNCClient = {
                 this.rfb = null;
             },
             onError: (err) => {
+                if (this.session !== session) return;
                 badge.textContent = 'Gagal Koneksi';
                 badge.className = 'px-2 py-1 md:px-3 md:py-1.5 rounded text-[10px] md:text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30';
                 Toast.error('Gagal VNC: ' + err.message);
@@ -165,6 +168,7 @@ const VNCClient = {
                 this.rfb = null;
             },
             onResolution: (w, h) => {
+                if (this.session !== session) return;
                 this.remoteResolution = { width: w, height: h };
                 const resBadge = document.getElementById('vnc-resolution-badge');
                 if (resBadge) {
@@ -174,6 +178,7 @@ const VNCClient = {
                 }
             },
             onClipboard: (text) => {
+                if (this.session !== session) return;
                 this.lastReceivedClipboard = text;
                 const recInput = document.getElementById('vnc-clipboard-received-text');
                 if (recInput) recInput.value = text;
@@ -191,8 +196,9 @@ const VNCClient = {
                 }
             }
         });
+        this.session = session;
 
-        await this.session.connect();
+        await session.connect();
     },
 
     disconnect() {

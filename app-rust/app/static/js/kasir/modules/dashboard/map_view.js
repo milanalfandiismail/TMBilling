@@ -18,6 +18,7 @@ const MapView = {
         return { cols: 12, rows: 7 };
     },
 
+    // Grid size hanya disimpan lokal di browser (localStorage), tidak disinkronkan ke server.
     _setGridSize: function(grup, cols, rows) {
         try { localStorage.setItem('map_grid_'+grup, JSON.stringify({c:cols,r:rows})); } catch(e) {}
     },
@@ -53,7 +54,7 @@ const MapView = {
             return '<div class="flex items-center gap-2 px-3 py-2 rounded cursor-pointer hover:bg-[#1a1a1a] text-xs lg:text-base text-neutral-300 font-semibold transition-colors select-none sidebar-pc-item"'
                 +' data-pc-id="'+pc.id+'" data-pc-kode="'+self._esc(pc.kode)+'"'
                 +' data-on-click="MapView._selectPc" data-on-click-args="['+pc.id+', this]"'
-                +' data-on-contextmenu="MapView._editCtx" data-on-contextmenu-args="[event, this.dataset.pcKode]">'
+                +' data-on-contextmenu="MapView._editCtx" data-on-contextmenu-args="[event, this.dataset.pcId]">'
                 +'<span class="w-2.5 h-2.5 rounded-full shrink-0 '+s.dot+'"></span>'+self._esc(pc.kode)
                 +(onG?' <span class="text-[8px] text-neutral-500 ml-auto">('+(pc.pos_x+1)+','+(pc.pos_y+1)+')</span>':' <span class="text-[8px] text-neutral-600 ml-auto">baru</span>')
                 +'</div>';
@@ -101,11 +102,11 @@ const MapView = {
                 var gy = Math.max(0, Math.min(rows-1, Math.round((e.clientY-rect.top-self.editorCellH/2)/self.editorCellH)));
 
                 var old = grid.querySelector('[data-editor-pc="'+self._selectedPcId+'"]');
-                if (old) old.remove();
 
                 // Cek tabrakan — kalau ada PC lain, TOLAK, keluarin alert
                 var conflict = false;
                 grid.querySelectorAll('[data-editor-pc]').forEach(function(o){
+                    if (o.getAttribute('data-editor-pc') === String(self._selectedPcId)) return;
                     var ox = Math.round((parseInt(o.style.left)-self.editorCellW/2)/self.editorCellW);
                     var oy = Math.round((parseInt(o.style.top)-self.editorCellH/2)/self.editorCellH);
                     if (ox===gx && oy===gy) conflict = true;
@@ -117,6 +118,8 @@ const MapView = {
                     return;
                 }
 
+                if (old) old.remove();
+
                 var sbi = document.querySelector('.sidebar-pc-item[data-pc-id="'+self._selectedPcId+'"]');
                 var kode = sbi ? sbi.dataset.pcKode : 'PC';
                 var st = self._state({status:'kosong',status_koneksi:'online'});
@@ -125,7 +128,7 @@ const MapView = {
                 dot.style.left = (gx*self.editorCellW+self.editorCellW/2)+'px';
                 dot.style.top = (gy*self.editorCellH+self.editorCellH/2)+'px';
                 dot.setAttribute('data-editor-pc', self._selectedPcId);
-                dot.innerHTML = '<span class="w-4 h-4 lg:w-5 lg:h-5 rounded-full shrink-0 '+st.dot+' ring-1 ring-neutral-600"></span><span class="text-[10px] lg:text-xs font-bold mt-1 text-neutral-300">'+kode+'</span>';
+                dot.innerHTML = '<span class="w-4 h-4 lg:w-5 lg:h-5 rounded-full shrink-0 '+st.dot+' ring-1 ring-neutral-600"></span><span class="text-[10px] lg:text-xs font-bold mt-1 text-neutral-300">'+self._esc(kode)+'</span>';
                 grid.appendChild(dot);
 
                 if (sbi) {
@@ -191,6 +194,7 @@ const MapView = {
             }
         }
         
+        // Grid size hanya lokal (localStorage), tidak disinkronkan ke server.
         this._setGridSize(grup, nc, nr);
         Modal.closeModal();
         this.openEditor(grup);
@@ -203,7 +207,7 @@ const MapView = {
         return '<div class="absolute inset-0 pointer-events-none">'+l+'</div>';
     },
 
-    _editCtx: function(e,pcId,kode){e.preventDefault();if(typeof Dashboard!=='undefined'&&Dashboard.showContextMenu)Dashboard.showContextMenu(e,pcId);},
+    _editCtx: function(e,pcId){e.preventDefault();if(typeof Dashboard!=='undefined'&&Dashboard.showContextMenu)Dashboard.showContextMenu(e,parseInt(pcId,10));},
 
     _save: async function() {
         var grup = this._editorGrup;
@@ -235,6 +239,12 @@ const MapView = {
                 pcsInGroup = data.pc_list.filter(function(p) { return p.grup === grup; });
             }
         }
+
+        // Snapshot posisi lama untuk rollback bila penyimpanan gagal
+        var prevPositions = {};
+        pcsInGroup.forEach(function(pc) {
+            prevPositions[pc.id] = { pos_x: pc.pos_x, pos_y: pc.pos_y };
+        });
 
         // Siapkan batch request update posisi untuk SEMUA PC di grup (termasuk yang dikeluarkan/unmapped)
         var ps = [];
@@ -281,6 +291,26 @@ const MapView = {
             Toast.success('Denah berhasil disimpan dan diperbarui');
         } catch (err) {
             console.error('[MapView] Error saving positions:', err);
+            // Rollback posisi lokal ke snapshot sebelum perubahan
+            if (data) {
+                pcsInGroup.forEach(function(pc) {
+                    if (prevPositions[pc.id]) {
+                        pc.pos_x = prevPositions[pc.id].pos_x;
+                        pc.pos_y = prevPositions[pc.id].pos_y;
+                    }
+                });
+                if (data.pc_list) {
+                    data.pc_list.forEach(function(p) {
+                        if (p.grup === grup && prevPositions[p.id]) {
+                            p.pos_x = prevPositions[p.id].pos_x;
+                            p.pos_y = prevPositions[p.id].pos_y;
+                        }
+                    });
+                }
+                if (window.Dashboard && typeof window.Dashboard._render === 'function') {
+                    window.Dashboard._render(data, true);
+                }
+            }
             Toast.error('Gagal menyimpan beberapa posisi: ' + (err.message || 'Error'));
         } finally {
             if (window.Dashboard && typeof window.Dashboard.load === 'function') {
@@ -318,7 +348,7 @@ const MapView = {
 
     _act: function(pcs){return pcs.filter(function(p){return p.status==='terpakai';}).length;},
     _isAdmin: function(){return(document.body.dataset.kasirRole||'')==='admin';},
-    _esc: function(s){if(!s)return'';var d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
+    _esc: function(s){if(s===null||s===undefined)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 };
 
 window.MapView = MapView;

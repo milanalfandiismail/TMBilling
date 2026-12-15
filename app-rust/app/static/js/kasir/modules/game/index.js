@@ -241,7 +241,7 @@ const GameManagement = {
 
             let tagsHtml = '';
             if (katList.length > 0) {
-                tagsHtml = katList.map(tag => `<span class="px-1.5 py-0.5 bg-[#141414] border border-[#1c1c1c] rounded text-[10px] 2xl:text-xs text-neutral-300 font-mono inline-block">${tag}</span>`).join(' ');
+                tagsHtml = katList.map(tag => `<span class="px-1.5 py-0.5 bg-[#141414] border border-[#1c1c1c] rounded text-[10px] 2xl:text-xs text-neutral-300 font-mono inline-block">${Utils.escapeHtml(tag)}</span>`).join(' ');
             } else {
                 tagsHtml = '<span class="text-neutral-600 text-xs">-</span>';
             }
@@ -253,7 +253,7 @@ const GameManagement = {
                         <!-- Col 1: Cover + Nama + Tipe (50%) -->
                         <td class="px-2.5 sm:px-3 2xl:px-4 py-1.5 sm:py-2 2xl:py-3 align-middle overflow-hidden">
                             <div class="flex items-center gap-2">
-                                <img src="${iconUrl}" alt="${Utils.escapeHtml(g.nama)}" 
+                                <img src="${Utils.escapeHtml(iconUrl)}" alt="${Utils.escapeHtml(g.nama)}"
                                     class="w-8 h-11 rounded object-cover border border-[#1c1c1c] bg-[#141414] shadow-sm flex-shrink-0 ${g.icon ? 'cursor-pointer' : ''}" 
                                     data-on-error="gambarGagal" data-on-error-args='["${defaultIcon}"]' data-on-error-el 
                                     ${g.icon ? ` data-on-click="GameManagement.openLightbox" data-on-click-args='${JSON.stringify([iconUrl, g.nama, (g.tipe || 'game'), (g.kategori || '')]).split("'").join("&#39;")}'` : ''}>
@@ -265,7 +265,7 @@ const GameManagement = {
                         </td>
                         <!-- Col 2: Kategori & Status (30%) -->
                         <td class="px-2.5 sm:px-3 2xl:px-4 py-1.5 sm:py-2 2xl:py-3 align-middle overflow-hidden">
-                            <div class="truncate max-w-[100px] text-[10px] 2xl:text-xs text-neutral-400 leading-tight">${katList.slice(0, 2).join(', ') || '-'}</div>
+                            <div class="truncate max-w-[100px] text-[10px] 2xl:text-xs text-neutral-400 leading-tight">${Utils.escapeHtml(katList.slice(0, 2).join(', ') || '-')}</div>
                             <div class="mt-0.5">
                                 <span class="font-mono text-[10px] font-bold ${g.aktif ? 'text-emerald-400' : 'text-neutral-500'}">
                                     ${g.aktif ? '● AKTIF' : '○ NONAKTIF'}
@@ -298,13 +298,13 @@ const GameManagement = {
                         <!-- Col 1: Cover + Nama + Path (36%) -->
                         <td class="px-2.5 sm:px-3 2xl:px-4 py-1.5 sm:py-2 2xl:py-3 align-middle overflow-hidden">
                             <div class="flex items-center gap-3">
-                                <img src="${iconUrl}" alt="${Utils.escapeHtml(g.nama)}" 
+                                <img src="${Utils.escapeHtml(iconUrl)}" alt="${Utils.escapeHtml(g.nama)}"
                                     class="w-8 h-11 xl:w-9 xl:h-12 rounded object-cover border border-[#1c1c1c] bg-[#141414] shadow-sm flex-shrink-0 ${g.icon ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}" 
                                     data-on-error="gambarGagal" data-on-error-args='["${defaultIcon}"]' data-on-error-el 
                                     ${g.icon ? ` data-on-click="GameManagement.openLightbox" data-on-click-args='${JSON.stringify([iconUrl, g.nama, (g.tipe || 'game'), (g.kategori || '')]).split("'").join("&#39;")}' title="Klik untuk lihat ukuran penuh"` : ''}>
                                 <div class="min-w-0 flex-1">
                                     <div class="font-bold text-neutral-100 text-xs 2xl:text-sm truncate">${Utils.escapeHtml(g.nama)}</div>
-                                    <div class="text-[10px] 2xl:text-xs text-neutral-500 font-mono mt-0.5 truncate max-w-xs" title="${g.exe_path || '-'}">${g.exe_path || '-'}</div>
+                                    <div class="text-[10px] 2xl:text-xs text-neutral-500 font-mono mt-0.5 truncate max-w-xs" title="${Utils.escapeHtml(g.exe_path || '-')}">${Utils.escapeHtml(g.exe_path || '-')}</div>
                                 </div>
                             </div>
                         </td>

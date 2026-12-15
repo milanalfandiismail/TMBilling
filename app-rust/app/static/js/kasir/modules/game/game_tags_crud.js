@@ -16,7 +16,7 @@ Object.assign(GameManagement, {
         this.selectedCategories.forEach(tag => {
             html += `
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold">
-                    <span>${tag}</span>
+                    <span>${Utils.escapeHtml(tag)}</span>
                     <button type="button"  data-on-click="GameManagement.removeCategoryTag" data-on-click-args='${JSON.stringify([tag]).split("'").join("&#39;")}' class="text-emerald-400/70 hover:text-emerald-200 hover:bg-emerald-500/20 rounded px-1 leading-none transition-colors">
                         ×
                     </button>
@@ -237,8 +237,8 @@ Object.assign(GameManagement, {
         this.openLightbox(dataUrl, nama, tipe, kategori);
     },
 
-    openLightbox(iconUrl, nama, tipe, kategori) {
-        event?.stopPropagation();
+    openLightbox(iconUrl, nama, tipe, kategori, evt) {
+        evt?.stopPropagation();
         const modal = document.getElementById("game-lightbox-modal");
         const img = document.getElementById("game-lightbox-img");
         const title = document.getElementById("game-lightbox-title");

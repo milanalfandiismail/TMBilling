@@ -33,7 +33,7 @@ pub async fn analytics(st: &AppState, start: Option<&str>, end: Option<&str>, re
         Some(s) => tanggal(s)?,
         None => akhir - Duration::days(6),
     };
-    if awal >= akhir {
+    if awal > akhir {
         return Err("Tanggal awal harus sebelum tanggal akhir".into());
     }
     if (akhir - awal).num_days() > 366 {

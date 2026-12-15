@@ -107,6 +107,12 @@ fn write_entry(
     if let Some(parent) = path.parent() {
         let _ = fs::create_dir_all(parent);
     }
+    const MAX_LOG_BYTES: u64 = 5 * 1024 * 1024;
+    if fs::metadata(&path).map(|m| m.len()).unwrap_or(0) + line.len() as u64 > MAX_LOG_BYTES {
+        let arsip = path.with_extension("log.1");
+        let _ = fs::remove_file(&arsip);
+        let _ = fs::rename(&path, &arsip);
+    }
     if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(&path) {
         let _ = f.write_all(line.as_bytes());
     }

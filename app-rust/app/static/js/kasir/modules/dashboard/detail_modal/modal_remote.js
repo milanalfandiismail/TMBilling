@@ -159,7 +159,7 @@ window.DashboardModalRemote = {
             await this.vncSession.connect();
 
         } catch (err) {
-            Toast.error(err.message || 'Gagal memulai remote session');
+            Toast.error(Utils.escapeHtml(err.message || 'Gagal memulai remote session'));
             if (loading) loading.classList.add('hidden');
             if (connectBtn) connectBtn.classList.remove('hidden');
             this._resetRemoteUi();

@@ -102,17 +102,17 @@ const Maintenance = {
         Object.keys(grouped).sort((a, b) => (groupIds[a] || 0) - (groupIds[b] || 0)).forEach(gName => {
             const gColor = groupColors[gName] || '#888888';
             html += `
-                <div class="pc-group-section" data-group="${gName}">
-                    <div class="text-[10px] lg:max-xl:text-[10px] xl:text-xs uppercase font-bold tracking-wider mb-2 pb-1 border-b" style="color: ${gColor}; border-color: ${gColor}33;">${gName}</div>
+                <div class="pc-group-section" data-group="${Utils.escapeHtml(gName)}">
+                    <div class="text-[10px] lg:max-xl:text-[10px] xl:text-xs uppercase font-bold tracking-wider mb-2 pb-1 border-b" style="color: ${Utils.escapeHtml(gColor)}; border-color: ${Utils.escapeHtml(gColor)}33;">${Utils.escapeHtml(gName)}</div>
                     <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                         ${grouped[gName].map(pc => `
                             <button type="button" 
                                 class="pc-item-btn p-2 sm:p-2.5 bg-[#050505] border border-[#1c1c1c] rounded text-center hover:bg-neutral-100 hover:text-black hover:border-white transition-all text-xs font-bold flex flex-col items-center justify-center gap-1 group"
                                 data-id="${pc.id}" 
-                                data-kode="${pc.kode}" 
+                                data-kode="${Utils.escapeHtml(pc.kode)}"
                                 data-nama="${Utils.escapeHtml(pc.nama || '')}"
                                  data-on-click="Maintenance.selectPCFromModal" data-on-click-args='${JSON.stringify([pc.id, pc.kode]).split("'").join("&#39;")}'>
-                                <span class="font-mono text-neutral-200 group-hover:text-black font-bold text-xs lg:max-xl:text-xs xl:text-sm">${pc.kode}</span>
+                                <span class="font-mono text-neutral-200 group-hover:text-black font-bold text-xs lg:max-xl:text-xs xl:text-sm">${Utils.escapeHtml(pc.kode)}</span>
                                 <span class="text-[9px] lg:max-xl:text-[9px] xl:text-[11px] text-neutral-500 group-hover:text-neutral-700 font-normal truncate max-w-full">${Utils.escapeHtml(pc.nama || '')}</span>
                             </button>
                         `).join('')}
@@ -369,31 +369,31 @@ const Maintenance = {
                 <tr class="hover:bg-[#121212] transition-colors border-b border-[#1c1c1c] last:border-b-0">
                     <td class="py-1 lg:py-0.5 xl:py-0.5 2xl:py-1.5 px-1 sm:px-2 xl:px-2.5 2xl:px-3 align-middle whitespace-nowrap">
                         <div class="flex flex-col">
-                            <span class="font-mono font-bold text-neutral-100 text-[11px] sm:text-xs lg:text-[11px] xl:text-xs 2xl:text-sm">${t.pc_kode}</span>
+                            <span class="font-mono font-bold text-neutral-100 text-[11px] sm:text-xs lg:text-[11px] xl:text-xs 2xl:text-sm">${Utils.escapeHtml(t.pc_kode)}</span>
                             <div class="flex items-center gap-0.5 sm:gap-1 mt-0.5 whitespace-nowrap">
-                                <span class="px-1 py-0.2 rounded text-[7.5px] sm:text-[8px] xl:text-[9px] font-bold ${prioritasClass}">${t.prioritas}</span>
-                                <span class="px-1 py-0.2 rounded bg-neutral-800 text-neutral-400 font-bold uppercase text-[7.5px] sm:text-[8px] xl:text-[9px]">${t.kategori}</span>
+                                <span class="px-1 py-0.2 rounded text-[7.5px] sm:text-[8px] xl:text-[9px] font-bold ${prioritasClass}">${Utils.escapeHtml(t.prioritas)}</span>
+                                <span class="px-1 py-0.2 rounded bg-neutral-800 text-neutral-400 font-bold uppercase text-[7.5px] sm:text-[8px] xl:text-[9px]">${Utils.escapeHtml(t.kategori)}</span>
                             </div>
                         </div>
                     </td>
                     <td class="py-1 lg:py-0.5 xl:py-0.5 2xl:py-1.5 px-1 sm:px-2 xl:px-2.5 2xl:px-3 align-middle text-neutral-200 cursor-pointer group"  data-on-click="Maintenance.openDetailModal" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}' title="Klik untuk melihat detail masalah">
                         <div class="flex flex-col min-w-0 max-w-[55px] sm:max-w-[150px] md:max-w-[200px] xl:max-w-xs">
                             <div class="font-bold text-neutral-100 group-hover:text-white group-hover:underline transition-colors truncate text-[11px] sm:text-xs lg:text-[11px] xl:text-xs 2xl:text-sm">${Utils.escapeHtml(t.judul)}</div>
-                            ${t.deskripsi ? `<div class="text-[8.5px] sm:text-[9px] xl:text-[10px] text-neutral-500 truncate mt-0.5">${t.deskripsi}</div>` : ''}
+                            ${t.deskripsi ? `<div class="text-[8.5px] sm:text-[9px] xl:text-[10px] text-neutral-500 truncate mt-0.5">${Utils.escapeHtml(t.deskripsi)}</div>` : ''}
                         </div>
                     </td>
                     <td class="py-1 lg:py-0.5 xl:py-0.5 2xl:py-1.5 px-1 sm:px-2 xl:px-2.5 2xl:px-3 align-middle">
                         <div class="lg:hidden flex flex-col min-w-0">
-                            <span class="px-1.5 py-0.5 rounded text-[8px] font-bold self-start ${statusClass}">${t.status}</span>
-                            <span class="text-[9px] text-neutral-300 font-medium truncate mt-0.5">${t.reporter}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[8px] font-bold self-start ${statusClass}">${Utils.escapeHtml(t.status)}</span>
+                            <span class="text-[9px] text-neutral-300 font-medium truncate mt-0.5">${Utils.escapeHtml(t.reporter)}</span>
                         </div>
                         <div class="hidden lg:flex flex-col min-w-0">
-                            <span class="font-bold text-neutral-200 text-xs lg:text-[11px] xl:text-xs 2xl:text-sm truncate">${t.reporter}</span>
-                            <span class="text-[9px] xl:text-[10px] text-neutral-500 font-mono mt-0.5 truncate">${t.created_at}</span>
+                            <span class="font-bold text-neutral-200 text-xs lg:text-[11px] xl:text-xs 2xl:text-sm truncate">${Utils.escapeHtml(t.reporter)}</span>
+                            <span class="text-[9px] xl:text-[10px] text-neutral-500 font-mono mt-0.5 truncate">${Utils.escapeHtml(t.created_at)}</span>
                         </div>
                     </td>
                     <td class="hidden lg:table-cell py-1 lg:py-0.5 xl:py-0.5 2xl:py-1.5 px-1.5 sm:px-2 xl:px-2.5 2xl:px-3 align-middle whitespace-nowrap">
-                        <span class="px-1.5 py-0.5 rounded text-[8px] xl:text-[9px] font-bold ${statusClass}">${t.status}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[8px] xl:text-[9px] font-bold ${statusClass}">${Utils.escapeHtml(t.status)}</span>
                     </td>
                     <td class="py-1 lg:py-0.5 xl:py-0.5 2xl:py-1.5 px-0.5 sm:px-2 xl:px-2.5 2xl:px-3 align-middle text-right whitespace-nowrap">
                         <div class="flex items-center justify-end gap-0.5 sm:gap-1 whitespace-nowrap">${actionButtons}</div>
@@ -450,6 +450,8 @@ const Maintenance = {
                 Toast.success('Laporan perbaikan berhasil dikirim.');
                 this.closeCreateModal();
                 await this.init();
+            } else {
+                Toast.error((res && res.error) || 'Gagal mengirim laporan perbaikan.');
             }
         } catch (err) {
             Toast.error(err.message || 'Gagal mengirim laporan perbaikan.');

@@ -31,6 +31,19 @@ async fn simpan_icon(st: &AppState, upload: &Upload) -> Result<String, String> {
             upload.filename
         ));
     }
+    let cek = upload.bytes.clone();
+    tokio::task::spawn_blocking(move || {
+        let gambar = image::load_from_memory(&cek).map_err(|_| "File gambar tidak valid")?;
+        if gambar.width() == 0
+            || gambar.height() == 0
+            || u64::from(gambar.width()) * u64::from(gambar.height()) > 40_000_000
+        {
+            return Err("Gambar tidak valid atau terlalu besar".to_string());
+        }
+        Ok::<(), String>(())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
     let folder = st.cfg.root.join("app/static/uploads/games");
     tokio::fs::create_dir_all(&folder).await.map_err(|e| e.to_string())?;
     let unik = format!("{}_{}", chrono::Utc::now().timestamp(), nama);

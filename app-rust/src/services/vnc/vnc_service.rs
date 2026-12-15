@@ -108,7 +108,10 @@ pub fn start_proxy(
     host: &str,
 ) -> Result<Proxy, String> {
     if let Some(p) = st.vnc.get(pc_id) {
-        return Ok(p);
+        if p.client_ip == host {
+            return Ok(p);
+        }
+        st.vnc.hapus_token(&p.token);
     }
     let token = token_baru();
     st.vnc.daftar_token(&token, host, VNC_PORT);
@@ -147,10 +150,10 @@ pub fn ensure_listener(st: Arc<crate::state::AppState>) {
             let app = Router::new()
                 .route("/", get(ws_handler))
                 .with_state(st.clone());
-            let addr = std::net::SocketAddr::from(([0, 0, 0, 0], LISTEN_PORT));
+            let addr = std::net::SocketAddr::from(([127, 0, 0, 1], LISTEN_PORT));
             match tokio::net::TcpListener::bind(addr).await {
                 Ok(lis) => {
-                    tracing::info!("proxy VNC mendengarkan 0.0.0.0:{}", LISTEN_PORT);
+                    tracing::info!("proxy VNC mendengarkan 127.0.0.1:{}", LISTEN_PORT);
                     let _ = axum::serve(lis, app).await;
                 }
                 Err(e) => tracing::warn!("proxy VNC gagal bind :{}: {e}", LISTEN_PORT),

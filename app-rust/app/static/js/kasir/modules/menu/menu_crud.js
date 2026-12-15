@@ -230,7 +230,7 @@ window.MenuCrud = {
         modal.classList.remove("hidden");
     },
 
-    showEditModal(menuId) {
+    showEditModal(menuId, event) {
         event?.stopPropagation();
         if (window.App && App.user && App.user.role === 'kasir') {
             Toast.error("Akses terbatas hanya untuk Administrator");
@@ -263,16 +263,27 @@ window.MenuCrud = {
         if (zoomText) zoomText.textContent = '1.0x';
 
         const resolvedImg = menu.gambar_path && window.API ? API.resolveMediaUrl(menu.gambar_path) : (menu.gambar_path || '');
+        const editMenuId = String(menu.id);
+        const imageLoadToken = (this._editImageLoadToken || 0) + 1;
+        this._editImageLoadToken = imageLoadToken;
         if (resolvedImg) {
             this.cropperState.existingImageUrl = resolvedImg;
             const img = new Image();
             img.crossOrigin = "anonymous";
             img.onload = () => {
+                if (this._editImageLoadToken !== imageLoadToken) return;
+                const idInput = document.getElementById("menu-id-input");
+                const modalEl = document.getElementById("menu-modal");
+                if (!idInput || idInput.value !== editMenuId || !modalEl || modalEl.classList.contains("hidden")) return;
                 this.cropperState.image = img;
                 this.cropperState.isImageModified = false;
                 this.renderCropperCanvas();
             };
             img.onerror = () => {
+                if (this._editImageLoadToken !== imageLoadToken) return;
+                const idInput = document.getElementById("menu-id-input");
+                const modalEl = document.getElementById("menu-modal");
+                if (!idInput || idInput.value !== editMenuId || !modalEl || modalEl.classList.contains("hidden")) return;
                 this.renderCropperCanvas();
             };
             img.src = resolvedImg;
@@ -385,8 +396,8 @@ window.MenuCrud = {
         }
     },
 
-    deleteItem(menuId, nama) {
-        event.stopPropagation(); // Mencegah klik di card
+    deleteItem(menuId, nama, event) {
+        event?.stopPropagation(); // Mencegah klik di card
         if (window.App && App.user && App.user.role === 'kasir') {
             Toast.error("Akses terbatas hanya untuk Administrator");
             return;
@@ -408,8 +419,8 @@ window.MenuCrud = {
         });
     },
 
-    hardDeleteItem(menuId, nama) {
-        event.stopPropagation();
+    hardDeleteItem(menuId, nama, event) {
+        event?.stopPropagation();
         if (window.App && App.user && App.user.role === 'kasir') {
             Toast.error("Akses terbatas hanya untuk Administrator");
             return;
@@ -447,7 +458,7 @@ window.MenuCrud = {
         this.openLightbox(dataUrl, nama, hargaFormatted);
     },
 
-    openLightbox(imgUrl, nama, harga) {
+    openLightbox(imgUrl, nama, harga, event) {
         event?.stopPropagation();
         const modal = document.getElementById("menu-lightbox-modal");
         const img = document.getElementById("menu-lightbox-img");

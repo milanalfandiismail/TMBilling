@@ -386,12 +386,12 @@ const CompactGrid = {
         } else if (isSpeedDrop) {
             const displaySpeed = pc.nic_speed || '100 Mbps';
             const tooltipTitle = `⚠️ Kecepatan LAN Drop: ${displaySpeed} (Normal: 1 Gbps) | Proses: ${pc.active_window || '-'}`;
-            row2Html = `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.5 rounded bg-amber-500 text-black font-black text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs tracking-wider" title="${tooltipTitle}">⚠️ LAN ${displaySpeed}</span></div>`;
+            row2Html = `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.5 rounded bg-amber-500 text-black font-black text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs tracking-wider" title="${Utils.escapeHtml(tooltipTitle)}">⚠️ LAN ${Utils.escapeHtml(displaySpeed)}</span></div>`;
         } else if (isActive && sesi && isAfk) {
             const afkText = pc.active_window ? `🔒 ${pc.active_window}` : '🔒 AFK / Istirahat';
-            row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-amber-400 font-bold truncate mt-0.5" title="${afkText}">${afkText}</div>`;
+            row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-amber-400 font-bold truncate mt-0.5" title="${Utils.escapeHtml(afkText)}">${Utils.escapeHtml(afkText)}</div>`;
         } else {
-            row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-neutral-400 truncate mt-0.5" title="${activeAppName || '-'}">${activeAppName || '-'}</div>`;
+            row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-neutral-400 truncate mt-0.5" title="${Utils.escapeHtml(activeAppName || '-')}">${Utils.escapeHtml(activeAppName || '-')}</div>`;
         }
 
         const canDragMove = isActive && sesi && sesi.tipe !== 'admin' && (typeof Shift === 'undefined' || Shift.canOperate());
@@ -407,8 +407,8 @@ const CompactGrid = {
         return `
             <div class="pc-card-item relative ${cardBorderClass} ${cardBgClass} ${cardOpacityClass} ${selectionClasses} rounded-xl p-2 lg:p-2 xl:p-2.5 2xl:p-3 ${cursorClass} transition-colors hover:border-neutral-500 flex flex-col justify-between text-left min-h-[96px] lg:min-h-[102px] xl:min-h-[108px] 2xl:min-h-[120px] h-auto w-full shadow-lg select-none" 
                  data-pc-id="${pc.id}"
-                 data-pc-kode="${pc.kode}"
-                 data-pc-grup="${pc.grup || ''}"
+                 data-pc-kode="${Utils.escapeHtml(pc.kode)}"
+                 data-pc-grup="${Utils.escapeHtml(pc.grup || '')}"
                  data-pos-x="${pc.pos_x !== undefined && pc.pos_x !== null ? pc.pos_x : -1}"
                  data-pos-y="${pc.pos_y !== undefined && pc.pos_y !== null ? pc.pos_y : -1}"
                  ${borderAttr}
@@ -422,7 +422,7 @@ const CompactGrid = {
                 <div class="flex items-center justify-between gap-1">
                     <div class="flex items-center gap-0.5 min-w-0 flex-1">
                         <span class="selection-check-badge text-indigo-400 font-black text-[10px] lg:text-xs xl:text-xs 2xl:text-sm shrink-0 mr-0.5 ${isSelected ? '' : 'hidden'}">✓</span>
-                        <span class="pc-card-kode ${kodeFontSizeClass} font-black text-neutral-100 whitespace-nowrap overflow-visible flex-1 leading-none" title="${pc.kode}">${pc.kode}</span>
+                        <span class="pc-card-kode ${kodeFontSizeClass} font-black text-neutral-100 whitespace-nowrap overflow-visible flex-1 leading-none" title="${Utils.escapeHtml(pc.kode)}">${Utils.escapeHtml(pc.kode)}</span>
                     </div>
                     <span class="pc-card-dot w-2 h-2 xl:w-2.5 xl:h-2.5 rounded-full ${indicatorColorClass} shrink-0 bg-current"></span>
                 </div>
@@ -433,8 +433,8 @@ const CompactGrid = {
                     ${timerStr}
                 </div>
                 <!-- Row 4: Nama Member / Guest -->
-                <div class="pc-card-user text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-neutral-300 truncate font-bold mt-0.5" title="${memberName}">
-                    ${memberName}
+                <div class="pc-card-user text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-neutral-300 truncate font-bold mt-0.5" title="${Utils.escapeHtml(memberName)}">
+                    ${Utils.escapeHtml(memberName)}
                 </div>
             </div>
         `;
@@ -614,12 +614,12 @@ const CompactGrid = {
             } else if (isSpeedDrop) {
                 const displaySpeed = pc.nic_speed || '100 Mbps';
                 const tooltipTitle = `⚠️ Kecepatan LAN Drop: ${displaySpeed} (Normal: 1 Gbps) | Proses: ${pc.active_window || '-'}`;
-                row2Html = `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.5 rounded bg-amber-500 text-black font-black text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs tracking-wider" title="${tooltipTitle}">⚠️ LAN ${displaySpeed}</span></div>`;
+                row2Html = `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.5 rounded bg-amber-500 text-black font-black text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs tracking-wider" title="${Utils.escapeHtml(tooltipTitle)}">⚠️ LAN ${Utils.escapeHtml(displaySpeed)}</span></div>`;
             } else if (isActive && sesi && isAfk) {
                 const afkText = pc.active_window ? `🔒 ${pc.active_window}` : '🔒 AFK / Istirahat';
-                row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-amber-400 font-bold truncate mt-0.5" title="${afkText}">${afkText}</div>`;
+                row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-amber-400 font-bold truncate mt-0.5" title="${Utils.escapeHtml(afkText)}">${Utils.escapeHtml(afkText)}</div>`;
             } else {
-                row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-neutral-400 truncate mt-0.5" title="${activeAppName || '-'}">${activeAppName || '-'}</div>`;
+                row2Html = `<div class="text-[9px] lg:text-[10px] xl:text-[11px] 2xl:text-xs text-neutral-400 truncate mt-0.5" title="${Utils.escapeHtml(activeAppName || '-')}">${Utils.escapeHtml(activeAppName || '-')}</div>`;
             }
 
             // 1. Timer dirty check

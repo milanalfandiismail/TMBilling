@@ -161,7 +161,7 @@ pub async fn pindah_pc(
             paket_id: sesi.paket_id,
             nama_guest: sesi.nama_guest.as_deref(),
             durasi: sisa,
-            total: sesi.total_bayar,
+            total: 0,
             waktu_mulai: Some(&now),
             waktu_awal: sisa,
             asal: Some(asal),
@@ -229,8 +229,10 @@ pub async fn cleanup_expired(st: &AppState) -> i64 {
         if crate::services::sesi::sisa::hitung_sisa_pada(&basis, ambang_kadaluarsa) > 0 {
             continue;
         }
-        let _ = tutup_locked(st, sesi.id, "system").await;
-        count += 1;
+        match tutup_locked(st, sesi.id, "system").await {
+            Ok(_) => count += 1,
+            Err(e) => tracing::warn!(error = %e, sesi_id = sesi.id, "gagal menutup sesi kadaluarsa"),
+        }
     }
     count
 }
@@ -247,18 +249,24 @@ pub async fn cleanup_inactive_admin_sessions(st: &AppState) -> u64 {
         if st.online.is_online(pc_id) {
             continue;
         }
-        let _ = sqlx::query("UPDATE pc SET is_admin_mode = 0 WHERE id = ?")
+        if let Err(e) = sqlx::query("UPDATE pc SET is_admin_mode = 0 WHERE id = ?")
             .bind(pc_id)
             .execute(&st.pool)
-            .await;
-        let _ = sqlx::query(
+            .await
+        {
+            tracing::warn!(error = %e, pc_id, "gagal mereset mode admin PC");
+        }
+        if let Err(e) = sqlx::query(
             "UPDATE sesi SET status = 'selesai', selesai_pada = ?, is_afk = 0 \
              WHERE pc_id = ? AND tipe = 'admin' AND status = 'aktif'",
         )
         .bind(db_str(now_db()))
         .bind(pc_id)
         .execute(&st.pool)
-        .await;
+        .await
+        {
+            tracing::warn!(error = %e, pc_id, "gagal menutup sesi admin tidak aktif");
+        }
         count += 1;
     }
     if count > 0 {
@@ -280,15 +288,20 @@ pub async fn sync_waktu_member(st: &AppState, sesi: &Sesi) -> i64 {
     let sisa = sesi.sisa_menit(now_db());
     if sesi.tipe == "member" {
         if let Some(member_id) = sesi.member_id {
-            let _ = member_repo::set_waktu_tersimpan(&st.pool, member_id, sisa).await;
+            if let Err(e) = member_repo::set_waktu_tersimpan(&st.pool, member_id, sisa).await {
+                tracing::warn!(error = %e, member_id, "gagal menyimpan waktu member");
+            }
         }
     } else if sesi.tipe == "kasir" {
         if let Some(user_id) = sesi.user_id {
-            let _ = sqlx::query("UPDATE user SET sisa_kuota_menit = ? WHERE id = ?")
+            if let Err(e) = sqlx::query("UPDATE user SET sisa_kuota_menit = ? WHERE id = ?")
                 .bind(sisa)
                 .bind(user_id)
                 .execute(&st.pool)
-                .await;
+                .await
+            {
+                tracing::warn!(error = %e, user_id, "gagal menyimpan sisa kuota kasir");
+            }
         }
     }
     sisa

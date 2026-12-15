@@ -11,11 +11,41 @@ use crate::state::AppState;
 
 pub async fn live_data(st: &AppState) -> Value {
     let dasar = dashboard_service::pc_list(st).await;
-    let pcs = dasar
+    let pcs: Vec<Value> = dasar
         .get("pc_list")
         .and_then(|v| v.as_array())
-        .cloned()
+        .map(|arr| {
+            arr.iter()
+                .map(|p| {
+                    json!({
+                        "id": p.get("id"),
+                        "kode": p.get("kode"),
+                        "nama": p.get("nama"),
+                        "grup": p.get("grup"),
+                        "grup_warna": p.get("grup_warna"),
+                        "zona": p.get("zona"),
+                        "aktif": p.get("aktif"),
+                        "status": p.get("status"),
+                        "is_admin_mode": p.get("is_admin_mode"),
+                        "is_system_mode": p.get("is_system_mode"),
+                        "is_afk": p.get("is_afk"),
+                        "pos_x": p.get("pos_x"),
+                        "pos_y": p.get("pos_y"),
+                    })
+                })
+                .collect()
+        })
         .unwrap_or_default();
+    let mut by_grup = serde_json::Map::new();
+    for p in &pcs {
+        let g = p.get("grup").and_then(|v| v.as_str()).unwrap_or("reguler");
+        by_grup
+            .entry(g.to_string())
+            .or_insert_with(|| Value::Array(Vec::new()))
+            .as_array_mut()
+            .unwrap()
+            .push(p.clone());
+    }
     let total = pcs.len() as i64;
     let aktif = pcs
         .iter()
@@ -34,7 +64,9 @@ pub async fn live_data(st: &AppState) -> Value {
         .unwrap_or(15);
     let slides = settings_service::get_or(st, "tv_slides_enabled", "1,2,3,4").await;
     let judul = settings_service::get_or(st, "warnet_title", "TMBilling").await;
-    let aturan_html = settings_service::get_or(st, "warnet_announcement", "").await;
+    let aturan_html = crate::utils::helpers::sanitize_html(
+        &settings_service::get_or(st, "warnet_announcement", "").await,
+    );
     // Aturan HTML utuh dipakai apa adanya; daftar baris hanya untuk teks polos.
     let aturan: Vec<String> = if aturan_html.contains('<') {
         Vec::new()
@@ -64,7 +96,7 @@ pub async fn live_data(st: &AppState) -> Value {
             "utilisasi": if total > 0 { (aktif * 100) / total } else { 0 },
         },
         "pc_list": pcs,
-        "by_grup": dasar.get("by_grup").cloned().unwrap_or(json!({})),
+        "by_grup": Value::Object(by_grup),
         "grup_meta": dasar.get("grup_meta").cloned().unwrap_or(json!({})),
         "tournament": turnamen,
         "promos": promos.iter().map(|p| p.to_json()).collect::<Vec<_>>(),

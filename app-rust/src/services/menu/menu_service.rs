@@ -440,9 +440,24 @@ pub async fn hard_delete(st: &AppState, id: i64, operator: &str) -> Result<(Stri
         .await
         .map_err(|e| e.to_string())?;
     let _guard = st.write().await;
-    repo::delete_transaksi_by_menu(&st.pool, id)
-        .await
-        .map_err(|e| e.to_string())?;
+    if transaksi_count > 0 {
+        repo::set_active(&st.pool, id, false)
+            .await
+            .map_err(|e| e.to_string())?;
+        logger::audit_json(
+            operator,
+            "ARSIP_MENU",
+            &format!(
+                "Menu '{}' diarsipkan; {transaksi_count} transaksi historis dipertahankan",
+                menu.nama
+            ),
+            None,
+            "",
+            "",
+            json!({"nama": menu.nama, "transaksi_dipertahankan": transaksi_count}),
+        );
+        return Ok((menu.nama, 0));
+    }
     repo::delete(&st.pool, id)
         .await
         .map_err(|e| e.to_string())?;
@@ -452,16 +467,13 @@ pub async fn hard_delete(st: &AppState, id: i64, operator: &str) -> Result<(Stri
     logger::audit_json(
         operator,
         "HAPUS_MENU_PERMANEN",
-        &format!(
-            "Menu '{}' beserta {transaksi_count} transaksi terkait dihapus permanen",
-            menu.nama
-        ),
+        &format!("Menu '{}' dihapus permanen", menu.nama),
         None,
         "",
         "",
-        json!({"nama": menu.nama, "transaksi_dihapus": transaksi_count}),
+        json!({"nama": menu.nama, "transaksi_dihapus": 0}),
     );
-    Ok((menu.nama, transaksi_count))
+    Ok((menu.nama, 0))
 }
 
 /// Metode pembayaran sah = default sistem + konfigurasi `payment_methods`.

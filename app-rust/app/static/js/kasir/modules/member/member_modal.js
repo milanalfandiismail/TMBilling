@@ -28,10 +28,10 @@ const MemberModal = {
                                 <div class="min-w-0 flex-1">
                                     <div class="font-bold text-neutral-200 text-xs lg:text-sm lg:truncate break-words whitespace-normal font-mono">${Utils.escapeHtml(t.nama)}</div>
                                     <div class="text-[9px] lg:text-xs text-neutral-400 mt-0.5 font-semibold">
-                                        QTY: <span class="text-neutral-200">${t.qty || 1}x</span> (${Utils.formatDurasiFriendly(t.durasi_menit)})
+                                        QTY: <span class="text-neutral-200">${Utils.escapeHtml(t.qty || 1)}x</span> (${Utils.formatDurasiFriendly(t.durasi_menit)})
                                     </div>
                                     <div class="text-[9px] lg:text-xs text-neutral-500 font-mono mt-0.5">
-                                        ${t.dibuat_pada}
+                                        ${Utils.escapeHtml(t.dibuat_pada)}
                                     </div>
                                 </div>
                                 <div class="text-right flex items-center gap-2.5 shrink-0">
@@ -63,7 +63,7 @@ const MemberModal = {
                 <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded-xl p-4 md:p-6 max-w-5xl w-[calc(100%-2rem)] mx-auto md:w-full max-h-[85vh] overflow-y-auto scrollbar-thin my-auto">
                     <div class="flex items-center justify-between mb-4 pb-4 border-b border-[#1c1c1c]">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-200 font-bold">${member.username.charAt(0).toUpperCase()}</div>
+                            <div class="w-10 h-10 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-200 font-bold">${Utils.escapeHtml(member.username.charAt(0).toUpperCase())}</div>
                             <div>
                                 <h3 class="text-xs lg:text-base font-bold text-neutral-200 uppercase tracking-wider font-mono">${Utils.escapeHtml(member.username)}</h3>
                                 <p class="text-[9px] lg:text-base text-neutral-500 mt-0.5">Profil & Riwayat Transaksi</p>
@@ -78,7 +78,7 @@ const MemberModal = {
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="bg-[#050505] border border-[#1c1c1c] rounded p-4">
                                     <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">ID</div>
-                                    <div class="font-mono font-bold text-neutral-200">#${member.id}</div>
+                                    <div class="font-mono font-bold text-neutral-200">#${Utils.escapeHtml(member.id)}</div>
                                 </div>
                                 <div class="bg-[#050505] border border-[#1c1c1c] rounded p-4">
                                     <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">Status</div>
@@ -92,7 +92,7 @@ const MemberModal = {
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
                                         <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">Tipe</div>
-                                        <span class="px-2.5 py-0.5 rounded text-[10px] lg:text-base font-semibold uppercase style-grup-badge" style="border: 1px solid ${member.grup_warna || '#737373'}30; color: ${member.grup_warna || '#737373'}; background-color: ${member.grup_warna || '#737373'}15;">${grupNama}</span>
+                                        <span class="px-2.5 py-0.5 rounded text-[10px] lg:text-base font-semibold uppercase style-grup-badge" style="border: 1px solid ${Utils.escapeHtml(member.grup_warna || '#737373')}30; color: ${Utils.escapeHtml(member.grup_warna || '#737373')}; background-color: ${Utils.escapeHtml(member.grup_warna || '#737373')}15;">${Utils.escapeHtml(grupNama)}</span>
                                     </div>
                                     <div>
                                         <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">Nama Lengkap</div>
@@ -102,7 +102,7 @@ const MemberModal = {
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-[#1c1c1c]">
                                     <div>
                                         <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">No. HP</div>
-                                        <div class="font-mono font-bold text-neutral-300 text-xs lg:text-base">${member.no_hp || '-'}</div>
+                                        <div class="font-mono font-bold text-neutral-300 text-xs lg:text-base">${Utils.escapeHtml(member.no_hp || '-')}</div>
                                     </div>
                                     <div>
                                         <div class="text-[9px] lg:text-base text-neutral-500 uppercase mb-1 font-bold">Email</div>
@@ -121,7 +121,7 @@ const MemberModal = {
                                         Berlaku Sampai
                                     </div>
                                     <div class="font-mono font-bold text-neutral-200 text-xs lg:text-base">
-                                        ${member.kadaluarsa_pada_display || '-'}
+                                        ${Utils.escapeHtml(member.kadaluarsa_pada_display || '-')}
                                     </div>
                                 </div>
                                 <div class="bg-[#050505] border border-[#1c1c1c] rounded p-4">
@@ -130,7 +130,7 @@ const MemberModal = {
                                         Dibuat Pada
                                     </div>
                                     <div class="font-mono font-bold text-neutral-200 text-xs lg:text-base">
-                                        ${member.dibuat_pada_display || '-'}
+                                        ${Utils.escapeHtml(member.dibuat_pada_display || '-')}
                                     </div>
                                 </div>
                             </div>

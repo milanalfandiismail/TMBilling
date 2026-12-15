@@ -152,14 +152,14 @@ const PCModal = {
         const formHtml = `
             <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5 sm:p-6 lg:p-7 xl:p-8 max-w-xl lg:max-w-2xl xl:max-w-3xl 2xl:max-w-4xl w-[calc(100%-2rem)] mx-auto md:w-full shadow-2xl">
                 <div class="flex items-center justify-between mb-4 lg:mb-6 pb-3.5 lg:pb-4 border-b border-[#2a2a2a]">
-                    <div><h3 class="text-sm sm:text-base lg:text-lg xl:text-xl font-bold text-neutral-100 tracking-wide">Edit PC</h3><p class="text-[10px] sm:text-xs lg:text-xs xl:text-sm text-neutral-500 font-mono mt-0.5">${pc.kode}</p></div>
+                    <div><h3 class="text-sm sm:text-base lg:text-lg xl:text-xl font-bold text-neutral-100 tracking-wide">Edit PC</h3><p class="text-[10px] sm:text-xs lg:text-xs xl:text-sm text-neutral-500 font-mono mt-0.5">${Utils.escapeHtml(pc.kode)}</p></div>
                     <button  data-on-click="Modal.closeModal" class="w-8 h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg lg:text-xl leading-none">&times;</button>
                 </div>
                 <div class="space-y-3.5 lg:space-y-4 xl:space-y-5">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4 xl:gap-5">
                         <div>
                             <label for="edit-pc-kode" class="text-[9px] sm:text-[10px] lg:text-xs xl:text-sm text-neutral-400 mb-1.5 lg:mb-2 block uppercase font-bold tracking-wider truncate">Kode PC <span class="text-red-400">*</span></label>
-                            <input type="text" id="edit-pc-kode" maxlength="11" value="${pc.kode}" class="w-full px-3 py-2.5 lg:px-4 lg:py-3 xl:px-4.5 xl:py-3.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs lg:text-sm xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 transition-all uppercase font-bold font-mono">
+                            <input type="text" id="edit-pc-kode" maxlength="11" value="${Utils.escapeHtml(pc.kode)}" class="w-full px-3 py-2.5 lg:px-4 lg:py-3 xl:px-4.5 xl:py-3.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs lg:text-sm xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 transition-all uppercase font-bold font-mono">
                             <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Maksimal 11 karakter</p>
                         </div>
                         <div>
@@ -175,12 +175,12 @@ const PCModal = {
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4 xl:gap-5">
                         <div>
                             <label for="edit-pc-ip" class="text-[9px] sm:text-[10px] lg:text-xs xl:text-sm text-neutral-400 mb-1.5 lg:mb-2 block uppercase font-bold tracking-wider truncate">IP Address</label>
-                            <input type="text" id="edit-pc-ip" value="${pc.ip_address || ''}" class="w-full px-3 py-2.5 lg:px-4 lg:py-3 xl:px-4.5 xl:py-3.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs lg:text-sm xl:text-base text-neutral-200 font-mono focus:outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 transition-all">
+                            <input type="text" id="edit-pc-ip" value="${Utils.escapeHtml(pc.ip_address || '')}" class="w-full px-3 py-2.5 lg:px-4 lg:py-3 xl:px-4.5 xl:py-3.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs lg:text-sm xl:text-base text-neutral-200 font-mono focus:outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 transition-all">
                             <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Format IPv4 valid</p>
                         </div>
                         <div>
                             <label for="edit-pc-mac" class="text-[9px] sm:text-[10px] lg:text-xs xl:text-sm text-neutral-400 mb-1.5 lg:mb-2 block uppercase font-bold tracking-wider truncate">MAC Address</label>
-                            <input type="text" id="edit-pc-mac" value="${pc.mac_address || ''}" class="w-full px-3 py-2.5 lg:px-4 lg:py-3 xl:px-4.5 xl:py-3.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs lg:text-sm xl:text-base text-neutral-200 font-mono uppercase focus:outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 transition-all">
+                            <input type="text" id="edit-pc-mac" value="${Utils.escapeHtml(pc.mac_address || '')}" class="w-full px-3 py-2.5 lg:px-4 lg:py-3 xl:px-4.5 xl:py-3.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs lg:text-sm xl:text-base text-neutral-200 font-mono uppercase focus:outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 transition-all">
                             <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Format: AA:BB:CC:DD:EE:FF</p>
                         </div>
                     </div>

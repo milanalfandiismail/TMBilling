@@ -18,6 +18,15 @@ const DashboardSelection = {
     _justFinishedDrag: false,
     _initialized: false,
 
+    _pruneStaleSelection() {
+        if (typeof Dashboard === 'undefined' || !Dashboard.lastData || !Array.isArray(Dashboard.lastData.pc_list)) return;
+        const validIds = new Set(Dashboard.lastData.pc_list.map(p => p.id));
+        this.selectedPcIds.forEach(id => {
+            if (!validIds.has(id)) this.selectedPcIds.delete(id);
+        });
+        if (this.lastSelectedId && !validIds.has(this.lastSelectedId)) this.lastSelectedId = null;
+    },
+
     isDesktopBreakpoint() {
         return typeof window !== 'undefined' && window.innerWidth >= 1024;
     },
@@ -309,6 +318,7 @@ const DashboardSelection = {
     },
 
     getSelectedPcs() {
+        this._pruneStaleSelection();
         const allPcs = Dashboard.lastData?.pc_list || [];
         return allPcs.filter(p => this.selectedPcIds.has(p.id));
     },
@@ -325,6 +335,7 @@ const DashboardSelection = {
     },
 
     updateUI() {
+        this._pruneStaleSelection();
         // 1. Update Card Visuals in DOM
         const cards = document.querySelectorAll('.pc-card-item');
         cards.forEach(card => {
@@ -348,7 +359,7 @@ const DashboardSelection = {
         }
 
         const selectedPcs = this.getSelectedPcs();
-        const pcKodeSummary = selectedPcs.slice(0, 5).map(p => p.kode).join(', ') + (selectedPcs.length > 5 ? ` +${selectedPcs.length - 5}` : '');
+        const pcKodeSummary = Utils.escapeHtml(selectedPcs.slice(0, 5).map(p => p.kode).join(', ') + (selectedPcs.length > 5 ? ` +${selectedPcs.length - 5}` : ''));
 
         // xss-reviewed: nilai internal dari server/admin, bukan isian bebas pengguna
         toolbar.innerHTML = `
@@ -386,9 +397,9 @@ const DashboardSelection = {
         const isAllKosong = (kosongPcs.length === count);
         const isAllAktif = (aktifPcs.length === count);
 
-        const pcSummary = selectedPcs.length <= 3 
+        const pcSummary = Utils.escapeHtml(selectedPcs.length <= 3
             ? selectedPcs.map(p => p.kode).join(', ') 
-            : `${selectedPcs.slice(0, 3).map(p => p.kode).join(', ')} +${selectedPcs.length - 3}`;
+            : `${selectedPcs.slice(0, 3).map(p => p.kode).join(', ')} +${selectedPcs.length - 3}`);
 
         const menu = document.createElement('div');
         menu.id = 'pc-context-menu';
@@ -401,7 +412,7 @@ const DashboardSelection = {
                     <span class="w-2 h-2 rounded-full bg-indigo-400 shrink-0"></span>
                     <span class="truncate">${count} Unit PC Terpilih</span>
                 </div>
-                <div class="text-[10px] lg:text-xs text-neutral-400 font-mono truncate mt-0.5" title="${selectedPcs.map(p => p.kode).join(', ')}">
+                <div class="text-[10px] lg:text-xs text-neutral-400 font-mono truncate mt-0.5" title="${Utils.escapeHtml(selectedPcs.map(p => p.kode).join(', '))}">
                     ${pcSummary}
                 </div>
             </div>
@@ -513,10 +524,10 @@ const DashboardSelection = {
             const ok = result.result?.success || [];
             const errs = result.result?.errors || [];
             if (ok.length > 0) {
-                Toast.success(`🟢 Magic Packet dikirim ke ${ok.length} PC (<strong>${ok.join(', ')}</strong>)`);
+                Toast.success(`🟢 Magic Packet dikirim ke ${ok.length} PC (<strong>${Utils.escapeHtml(ok.join(', '))}</strong>)`);
             }
             if (errs.length > 0) {
-                Toast.error(errs.map(e => e.error).join('<br>'));
+                Toast.error(errs.map(e => Utils.escapeHtml(e.error)).join('<br>'));
             }
         } catch (err) {
             Toast.error(err.message);
@@ -537,7 +548,7 @@ const DashboardSelection = {
                 <div class="bg-[#161616] border border-[#262626] rounded-xl p-3 max-h-36 overflow-y-auto scrollbar-thin">
                     <div class="text-[10px] text-neutral-500 uppercase font-bold tracking-wider mb-1.5">Target PC (${aktifPcs.length} Unit):</div>
                     <div class="flex flex-wrap gap-1.5">
-                        ${aktifPcs.map(p => `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#222] border border-[#333] text-indigo-300">${p.kode}</span>`).join('')}
+                        ${aktifPcs.map(p => `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#222] border border-[#333] text-indigo-300">${Utils.escapeHtml(p.kode)}</span>`).join('')}
                     </div>
                 </div>
                 <p class="text-[11px] lg:text-xs text-neutral-400">Semua sesi transaksi di atas akan dihentikan secara bersamaan.</p>
@@ -572,7 +583,7 @@ const DashboardSelection = {
                 <div class="bg-[#161616] border border-[#262626] rounded-xl p-3 max-h-36 overflow-y-auto scrollbar-thin">
                     <div class="text-[10px] text-neutral-500 uppercase font-bold tracking-wider mb-1.5">Target PC (${onlinePcs.length} Unit):</div>
                     <div class="flex flex-wrap gap-1.5">
-                        ${onlinePcs.map(p => `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#222] border border-[#333] text-indigo-300">${p.kode}</span>`).join('')}
+                        ${onlinePcs.map(p => `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#222] border border-[#333] text-indigo-300">${Utils.escapeHtml(p.kode)}</span>`).join('')}
                     </div>
                 </div>
                 <p class="text-[11px] lg:text-xs text-red-400 font-bold">⚠️ Perhatian: PC akan langsung mati/restart secara paksa. Semua pekerjaan yang belum disimpan di PC client akan hilang.</p>

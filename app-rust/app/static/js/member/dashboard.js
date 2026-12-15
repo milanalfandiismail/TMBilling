@@ -260,7 +260,7 @@ function renderMemberLivePC() {
             ? 'bg-emerald-950/20 border-emerald-800/40'
             : 'bg-[#111] border-[#222]';
         const dotCls = kosong ? 'bg-emerald-500' : 'bg-neutral-600';
-        const statusTxt = kosong ? 'TERSEDIA' : (p.sisa_tampil || 'TERPAKAI');
+        const statusTxt = kosong ? 'TERSEDIA' : (p.sisa_waktu_display || 'TERPAKAI');
         const statusCls = kosong ? 'text-emerald-400' : 'text-neutral-400';
         return `<div class="border rounded p-2.5 sm:p-3 ${borderCls} flex flex-col justify-between gap-2">
             <div class="flex items-center justify-between gap-1.5">

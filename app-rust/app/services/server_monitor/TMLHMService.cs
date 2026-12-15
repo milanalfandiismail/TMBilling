@@ -15,6 +15,7 @@ class Program
     static DateTime lastTime = DateTime.UtcNow;
     static int physicalCores = 0;
     static int logicalThreads = Environment.ProcessorCount;
+    static string JsonStr(string s) => System.Text.Json.JsonSerializer.Serialize(s ?? "");
 
     static void Main(string[] args)
     {
@@ -89,8 +90,8 @@ class Program
                         var gmUse = hw.Sensors.FirstOrDefault(s => s.SensorType == SensorType.SmallData && s.Name.Contains("Memory Used"));
                         if (gmUse != null && gmUse.Value.HasValue) gMemUse = gmUse.Value.Value;
 
-                        string gJson = string.Format("{{\"name\": \"{0}\", \"load\": {1}, \"mem_used_mb\": {2}, \"mem_total_mb\": {3}, \"temp_c\": {4}}}",
-                            hw.Name.Replace("\"", "\\\""),
+                        string gJson = string.Format("{{\"name\": {0}, \"load\": {1}, \"mem_used_mb\": {2}, \"mem_total_mb\": {3}, \"temp_c\": {4}}}",
+                            JsonStr(hw.Name),
                             gLoad.ToString(CultureInfo.InvariantCulture),
                             gMemUse.ToString(CultureInfo.InvariantCulture),
                             gMemTot.ToString(CultureInfo.InvariantCulture),
@@ -116,10 +117,10 @@ class Program
                         long free = drive.TotalFreeSpace;
                         long used = total - free;
                         float pct = total > 0 ? (used * 100f / total) : 0;
-                        string dJson = string.Format("{{\"device\": \"{0}\", \"mountpoint\": \"{1}\", \"fstype\": \"{2}\", \"total\": {3}, \"used\": {4}, \"free\": {5}, \"percent\": {6}}}",
-                            drive.Name.Replace("\\", "\\\\"),
-                            drive.Name.Replace("\\", "\\\\"),
-                            drive.DriveFormat,
+                        string dJson = string.Format("{{\"device\": {0}, \"mountpoint\": {1}, \"fstype\": {2}, \"total\": {3}, \"used\": {4}, \"free\": {5}, \"percent\": {6}}}",
+                            JsonStr(drive.Name),
+                            JsonStr(drive.Name),
+                            JsonStr(drive.DriveFormat),
                             total,
                             used,
                             free,
@@ -165,9 +166,9 @@ class Program
                     
                     bool isUp = nic.OperationalStatus == OperationalStatus.Up;
 
-                    string nJson = string.Format("{{\"name\": \"{0}\", \"ip_address\": \"{1}\", \"is_up\": {2}, \"speed_mbps\": {3}, \"rx_bytes_sec\": {4}, \"tx_bytes_sec\": {5}, \"total_rx_mb\": {6}, \"total_tx_mb\": {7}}}",
-                        nic.Name,
-                        ipAddr,
+                    string nJson = string.Format("{{\"name\": {0}, \"ip_address\": {1}, \"is_up\": {2}, \"speed_mbps\": {3}, \"rx_bytes_sec\": {4}, \"tx_bytes_sec\": {5}, \"total_rx_mb\": {6}, \"total_tx_mb\": {7}}}",
+                        JsonStr(nic.Name),
+                        JsonStr(ipAddr),
                         isUp ? "true" : "false",
                         speedMbps.ToString(CultureInfo.InvariantCulture),
                         rxSpeed.ToString(CultureInfo.InvariantCulture),
@@ -185,7 +186,7 @@ class Program
                 string finalJson = "{" +
                     "\"timestamp\": " + DateTimeOffset.UtcNow.ToUnixTimeSeconds() + "," +
                     "\"cpu\": {" +
-                        "\"name\": \"" + cpuName + "\"," +
+                        "\"name\": " + JsonStr(cpuName) + "," +
                         "\"percent\": " + cpuPercent.ToString(CultureInfo.InvariantCulture) + "," +
                         "\"cores\": " + physicalCores + "," +
                         "\"threads\": " + logicalThreads + "," +
@@ -203,7 +204,9 @@ class Program
                     "\"gpu\": [" + string.Join(",", gpuList) + "]" +
                 "}";
 
-                File.WriteAllText(jsonPath, finalJson);
+                string tmpPath = jsonPath + ".tmp";
+                File.WriteAllText(tmpPath, finalJson);
+                File.Move(tmpPath, jsonPath, true);
             }
             catch (Exception ex)
             {

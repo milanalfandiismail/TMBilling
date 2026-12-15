@@ -497,7 +497,7 @@ pub async fn tambah_waktu(
         tambah_saldo(
             &mut member,
             menit,
-            paket.kadaluarsa_hari.unwrap_or(30) * qty,
+            paket.kadaluarsa_hari.unwrap_or(30),
             now,
         );
         total_menit += menit;
@@ -719,13 +719,9 @@ pub async fn riwayat(st: &AppState, member_id: i64) -> Result<Value, String> {
         .await
         .map_err(|e| e.to_string())?;
 
-    let mut saldo_sisa = member.waktu_tersimpan;
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let mut items = Vec::new();
     for row in rows {
-        if saldo_sisa <= 0 {
-            break;
-        }
         let base = row.paket_durasi_menit.unwrap_or(0).max(1);
         let qty = (row.menit / base).max(1);
         items.push(json!({
@@ -742,7 +738,6 @@ pub async fn riwayat(st: &AppState, member_id: i64) -> Result<Value, String> {
                 .map(|d| crate::utils::time::format_display(d, &tz)),
             "jenis": row.jenis,
         }));
-        saldo_sisa -= row.menit;
     }
     Ok(json!({"paket": items}))
 }

@@ -207,8 +207,18 @@ async fn token_tetap_membuat_sesi_anonim_whitelist() {
         .await
         .unwrap();
     st.settings.invalidate();
-    let (status, _) = get(st, "/api/v1/kasir/dashboard?token=tok-uji", LAN).await;
-    assert_eq!(status, StatusCode::FOUND, "sesi anonim boleh dibuat lewat token");
+    let mut req = Request::builder()
+        .uri("/api/v1/kasir/dashboard")
+        .header("x-whitelist-token", "tok-uji")
+        .body(Body::empty())
+        .unwrap();
+    req.extensions_mut().insert(ConnectInfo(LAN));
+    let res = router(st).oneshot(req).await.unwrap();
+    assert_eq!(
+        res.status(),
+        StatusCode::FOUND,
+        "sesi anonim boleh dibuat lewat token"
+    );
 }
 
 #[tokio::test]

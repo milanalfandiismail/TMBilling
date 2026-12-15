@@ -292,6 +292,9 @@ window.DashboardModalHardware = {
     },
 
     async loadHardwareData(pcId, pcKode, isSilent = false) {
+        const requestToken = Symbol('hardware-load');
+        this._hwLoadToken = requestToken;
+        const isStale = () => this._hwLoadToken !== requestToken || this.currentPcId === null || String(this.currentPcId) !== String(pcId);
         const contentEl = document.getElementById('modal-hw-content');
         const statusEl = document.getElementById('modal-hw-header-status');
         const refreshBtn = document.getElementById('btn-hw-refresh');
@@ -320,11 +323,16 @@ window.DashboardModalHardware = {
             if (!isSilent) {
                 try {
                     await API.request(`/api/v1/kasir/monitor/processes/${pcId}/trigger`, { method: 'POST' });
+                    if (isStale()) return;
                     await new Promise(r => setTimeout(r, 600));
-                } catch (_) {}
+                    if (isStale()) return;
+                } catch (err) {
+                    console.warn('[DashboardDetailModal] Gagal memicu refresh proses:', err);
+                }
             }
 
             const res = await API.monitor.hardware(pcId);
+            if (isStale()) return;
 
             if (res && res.success && res.data) {
                 const hwData = res.data;
@@ -338,7 +346,7 @@ window.DashboardModalHardware = {
                 this._lastHwData = hwData;
                 this._lastHwPcId = pcId;
 
-                const structureKey = hwData ? `${hwData.hardware_mismatch}_${Boolean(hwData.hardware_baseline)}_${Boolean(hwData.hardware_current_specs)}_${hwData.cpu_name}_${hwData.gpu_name}_${hwData.motherboard}` : 'empty';
+                const structureKey = hwData ? `${hwData.hardware_mismatch}_${Boolean(hwData.hardware_baseline)}_${Boolean(hwData.hardware_current_specs)}_${JSON.stringify(hwData.hardware_baseline || null)}_${JSON.stringify(hwData.hardware_current_specs || null)}_${hwData.serial_number || ''}_${hwData.serial || ''}_${hwData.cpu_name}_${hwData.gpu_name}_${hwData.motherboard}` : 'empty';
 
                 if (this._lastHwStructureKey === structureKey && this.updateHardwareTelemetryInPlace(pcId, pcKode, hwData)) {
                     if (statusEl) statusEl.innerHTML = this.getHwStatusBadge(hwData);
@@ -353,6 +361,7 @@ window.DashboardModalHardware = {
                 throw new Error((res && res.error) || 'Gagal mengambil data hardware');
             }
         } catch (err) {
+            if (isStale()) return;
             if (!isSilent) {
                 console.error('[DashboardDetailModal] Load hardware error:', err);
                 if (contentEl) {
@@ -373,7 +382,7 @@ window.DashboardModalHardware = {
                 Toast.error(`Gagal menyegarkan data hardware: ${Utils.escapeHtml(err.message || 'Error')}`);
             }
         } finally {
-            if (!isSilent) {
+            if (!isSilent && !isStale()) {
                 restoreHwBtn();
             }
         }

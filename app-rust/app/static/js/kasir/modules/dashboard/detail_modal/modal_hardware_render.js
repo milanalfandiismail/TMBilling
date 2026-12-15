@@ -142,15 +142,21 @@ Object.assign(window.DashboardModalHardware, {
                         </div>
 
                         <div class="space-y-2 font-mono">
-                            }
+                            <div class="flex items-center justify-between gap-2 border-b border-[#181818] pb-1.5">
+                                <span class="text-[10px] text-neutral-500 uppercase">CPU</span>
+                                <span class="text-xs text-neutral-200 text-right break-words">${escapeHtml(hwData.cpu_name || '-')}</span>
                             </div>
-                            }
+                            <div class="flex items-center justify-between gap-2 border-b border-[#181818] pb-1.5">
+                                <span class="text-[10px] text-neutral-500 uppercase">GPU</span>
+                                <span class="text-xs text-neutral-200 text-right break-words">${escapeHtml(hwData.gpu_name || '-')}</span>
                             </div>
-                            }
+                            <div class="flex items-center justify-between gap-2 border-b border-[#181818] pb-1.5">
+                                <span class="text-[10px] text-neutral-500 uppercase">Motherboard</span>
+                                <span class="text-xs text-neutral-200 text-right break-words">${escapeHtml(hwData.motherboard || hwData.motherboard_name || '-')}</span>
                             </div>
-                            }
-                            </div>
-                            }
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] text-neutral-500 uppercase">Serial</span>
+                                <span class="text-xs text-neutral-200 text-right break-words">${escapeHtml(hwData.serial_number || hwData.serial || '-')}</span>
                             </div>
                         </div>
                     </div>
@@ -369,7 +375,7 @@ Object.assign(window.DashboardModalHardware, {
         const pc = targetPcList.find(p => p.id === this.currentPcId);
         if (!pc) return;
 
-        const isOnline = pc.status !== 'offline';
+        const isOnline = pc.status_koneksi !== 'offline';
         const sesi = pc.sesi_detail;
         const isAfk = pc.is_afk || sesi?.is_afk;
         const isSystemMode = pc.is_system_mode || pc.status === 'system' || (sesi?.tipe === 'admin' && ((sesi?.nama_guest || '').toUpperCase() === 'SYSTEM' || (sesi?.member_nama || '').toUpperCase() === 'SYSTEM'));
@@ -385,7 +391,7 @@ Object.assign(window.DashboardModalHardware, {
         const actionGrid = document.getElementById('modal-action-buttons-grid');
         const viewActionMenu = document.getElementById('view-action-menu');
         if (actionGrid && viewActionMenu && !viewActionMenu.classList.contains('hidden')) {
-            const stateKey = `${pc.status}_${isOnline}_${Boolean(sesi)}_${Boolean(isAfk)}_${Boolean(isSystemMode)}_${Boolean(isAdminMode)}`;
+            const stateKey = `${pc.status_koneksi}_${isOnline}_${Boolean(sesi)}_${sesi?.id || ''}_${sesi?.kode || ''}_${sesi?.mac || ''}_${Boolean(isAfk)}_${Boolean(isSystemMode)}_${Boolean(isAdminMode)}`;
             if (this._lastActionStateKey !== stateKey) {
                 this._lastActionStateKey = stateKey;
                 actionGrid.innerHTML = this.renderActionButtonsHtml(pc, isOnline, sesi, isAfk, isSystemMode, isAdminMode);

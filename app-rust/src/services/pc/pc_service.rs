@@ -42,7 +42,7 @@ async fn grup_id_dari(st: &AppState, raw: Option<&str>) -> Result<Option<i64>, S
         .map(|g| g.id))
 }
 
-pub fn screenshot_time(st: &AppState, kode: &str) -> Option<String> {
+pub async fn screenshot_time(st: &AppState, kode: &str) -> Option<String> {
     let path = st
         .cfg
         .root
@@ -51,7 +51,8 @@ pub fn screenshot_time(st: &AppState, kode: &str) -> Option<String> {
     let meta = std::fs::metadata(&path).ok()?;
     let modified = meta.modified().ok()?;
     let dt: chrono::DateTime<chrono::Utc> = modified.into();
-    let tz = crate::utils::time::tz(&st.cfg.timezone);
+    let tz_name = crate::services::settings::settings_service::active_timezone(st).await;
+    let tz = crate::utils::time::tz(&tz_name);
     Some(
         dt.with_timezone(&tz)
             .format("%d/%m/%Y %H:%M:%S")
@@ -85,8 +86,8 @@ pub async fn get_by_id(st: &AppState, id: i64) -> Result<Option<Pc>, String> {
         .map_err(|e| e.to_string())
 }
 
-pub fn json_pc(st: &AppState, pc: &Pc, sesi: Option<&SesiRingkas>) -> Value {
-    pc.to_json(sesi, screenshot_time(st, &pc.kode))
+pub async fn json_pc(st: &AppState, pc: &Pc, sesi: Option<&SesiRingkas>) -> Value {
+    pc.to_json(sesi, screenshot_time(st, &pc.kode).await)
 }
 
 pub async fn create(st: &AppState, data: &Value, operator: &str) -> Result<Pc, String> {
@@ -361,7 +362,7 @@ pub async fn restore(st: &AppState, id: i64, operator: &str) -> Result<String, S
     Ok(format!("PC {} dipulihkan", pc.kode))
 }
 
-/// Hapus permanen: riwayat sesi dilepas (pc_id NULL), data anak ikut dihapus.
+/// Hapus (soft delete): PC dinonaktifkan agar riwayat sesi, maintenance, uptime, hardware, dan proses dipertahankan.
 pub async fn delete(st: &AppState, id: i64, operator: &str) -> Result<String, String> {
     let pc = pc_repo::get_by_id(&st.pool, id)
         .await

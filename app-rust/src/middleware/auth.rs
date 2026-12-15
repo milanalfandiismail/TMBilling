@@ -108,14 +108,15 @@ pub async fn revoke_user(state: &AppState, uid: i64) {
 
 pub fn session_cookie(cfg: &Config, data: &SessionData) -> String {
     format!(
-        "{COOKIE}={}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_TTL_SECONDS}",
-        encode(cfg, data)
+        "{COOKIE}={}; Path=/; HttpOnly; SameSite=Strict; Max-Age={SESSION_TTL_SECONDS}{}",
+        encode(cfg, data),
+        if cfg.cookie_secure { "; Secure" } else { "" }
     )
 }
 
 /// Menghapus seluruh isi sesi (setara `session.clear()` Flask).
-pub fn clear_session_cookie() -> String {
-    format!("{COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
+pub fn clear_session_cookie(cfg: &Config) -> String {
+    format!("{COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0{}", if cfg.cookie_secure { "; Secure" } else { "" })
 }
 
 /// Cookie `ipwh_t`: bukti token whitelist masih berlaku. TTL pendek (30 menit)
@@ -128,7 +129,7 @@ pub fn ip_wh_cookie(cfg: &Config, version: u32) -> String {
     let payload = format!("{version}:{exp}");
     let sig = mac(cfg, &payload);
     format!(
-        "{IPWH_COOKIE}={payload}.{sig}; Path=/; HttpOnly; SameSite=Lax; Max-Age={IPWH_TTL_SECONDS}"
+        "{IPWH_COOKIE}={payload}.{sig}; Path=/; HttpOnly; SameSite=Strict; Max-Age={IPWH_TTL_SECONDS}{}", if cfg.cookie_secure { "; Secure" } else { "" }
     )
 }
 

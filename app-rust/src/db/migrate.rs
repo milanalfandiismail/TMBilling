@@ -85,10 +85,12 @@ pub async fn ensure_schema(pool: &SqlitePool, db_path: &Path, backup_dir: &Path)
     let mut report = Report::default();
 
     if existing.is_empty() {
-        exec_script(pool, HEAD_SQL)
+        let mut tx = pool.begin().await?;
+        exec_script(&mut tx, HEAD_SQL)
             .await
             .context("membuat skema head awal")?;
-        stamp(pool).await?;
+        stamp(&mut tx).await?;
+        tx.commit().await?;
         report.fresh = true;
         report.created_tables = head.tables.len();
         report.created_indexes = head.indexes.len();
@@ -118,7 +120,9 @@ pub async fn ensure_schema(pool: &SqlitePool, db_path: &Path, backup_dir: &Path)
         .collect();
 
     if missing_tables.is_empty() && missing_columns.is_empty() && missing_indexes.is_empty() {
-        stamp(pool).await?;
+        let mut tx = pool.begin().await?;
+        stamp(&mut tx).await?;
+        tx.commit().await?;
         return Ok(report);
     }
 
@@ -126,8 +130,9 @@ pub async fn ensure_schema(pool: &SqlitePool, db_path: &Path, backup_dir: &Path)
         report.snapshot = Some(snapshot(pool, db_path, backup_dir).await?);
     }
 
+    let mut tx = pool.begin().await?;
     for table in &missing_tables {
-        exec_script(pool, &table.create_sql)
+        exec_script(&mut tx, &table.create_sql)
             .await
             .with_context(|| format!("membuat tabel {}", table.name))?;
         report.created_tables += 1;
@@ -141,18 +146,19 @@ pub async fn ensure_schema(pool: &SqlitePool, db_path: &Path, backup_dir: &Path)
             ddl.push_str(&format!(" DEFAULT {default}"));
         }
         sqlx::query(&ddl)
-            .execute(pool)
+            .execute(&mut *tx)
             .await
             .with_context(|| format!("menambah kolom {table}.{}", col.name))?;
         report.added_columns += 1;
     }
     for index in &missing_indexes {
-        exec_script(pool, &index.sql)
+        exec_script(&mut tx, &index.sql)
             .await
             .with_context(|| format!("membuat index {}", index.name))?;
         report.created_indexes += 1;
     }
-    stamp(pool).await?;
+    stamp(&mut tx).await?;
+    tx.commit().await?;
     Ok(report)
 }
 
@@ -204,31 +210,128 @@ async fn snapshot(pool: &SqlitePool, db_path: &Path, backup_dir: &Path) -> Resul
     Ok(dest)
 }
 
-async fn stamp(pool: &SqlitePool) -> Result<()> {
+async fn stamp(pool: &mut sqlx::SqliteConnection) -> Result<()> {
     sqlx::query(
         "CREATE TABLE IF NOT EXISTS alembic_version (\
          version_num VARCHAR(32) NOT NULL, \
          CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))",
     )
-    .execute(pool)
+    .execute(&mut *pool)
     .await?;
     sqlx::query("DELETE FROM alembic_version")
-        .execute(pool)
+        .execute(&mut *pool)
         .await?;
     sqlx::query("INSERT INTO alembic_version (version_num) VALUES (?)")
         .bind(HEAD_REVISION)
-        .execute(pool)
+        .execute(&mut *pool)
         .await?;
     Ok(())
 }
 
-async fn exec_script(pool: &SqlitePool, script: &str) -> Result<()> {
-    for stmt in script.split(';') {
-        let stmt = stmt.trim();
-        if stmt.is_empty() {
+async fn exec_script(conn: &mut sqlx::SqliteConnection, script: &str) -> Result<()> {
+    let mut stmts = Vec::new();
+    let mut cur = String::new();
+    let mut chars = script.chars().peekable();
+    let mut single = false;
+    let mut double = false;
+    let mut line_comment = false;
+    let mut block_comment = false;
+    let mut trigger = false;
+    let mut begin_depth = 0usize;
+    let mut word = String::new();
+    while let Some(c) = chars.next() {
+        if line_comment {
+            cur.push(c);
+            if c == '\n' {
+                line_comment = false;
+            }
             continue;
         }
-        sqlx::query(stmt).execute(pool).await?;
+        if block_comment {
+            cur.push(c);
+            if c == '*' && chars.peek() == Some(&'/') {
+                cur.push(chars.next().unwrap());
+                block_comment = false;
+            }
+            continue;
+        }
+        if single {
+            cur.push(c);
+            if c == '\'' {
+                if chars.peek() == Some(&'\'') {
+                    cur.push(chars.next().unwrap());
+                } else {
+                    single = false;
+                }
+            }
+            continue;
+        }
+        if double {
+            cur.push(c);
+            if c == '"' {
+                if chars.peek() == Some(&'"') {
+                    cur.push(chars.next().unwrap());
+                } else {
+                    double = false;
+                }
+            }
+            continue;
+        }
+        if c == '-' && chars.peek() == Some(&'-') {
+            cur.push(c);
+            cur.push(chars.next().unwrap());
+            line_comment = true;
+            continue;
+        }
+        if c == '/' && chars.peek() == Some(&'*') {
+            cur.push(c);
+            cur.push(chars.next().unwrap());
+            block_comment = true;
+            continue;
+        }
+        if c == '\'' {
+            single = true;
+            cur.push(c);
+            continue;
+        }
+        if c == '"' {
+            double = true;
+            cur.push(c);
+            continue;
+        }
+        if c.is_ascii_alphabetic() || c == '_' {
+            word.push(c.to_ascii_uppercase());
+            cur.push(c);
+            continue;
+        }
+        if !word.is_empty() {
+            if word == "TRIGGER" && cur.to_ascii_uppercase().contains("CREATE") {
+                trigger = true;
+            } else if trigger && word == "BEGIN" {
+                begin_depth += 1;
+            } else if trigger && word == "END" && begin_depth > 0 {
+                begin_depth -= 1;
+            }
+            word.clear();
+        }
+        if c == ';' && (!trigger || begin_depth == 0) {
+            let stmt = cur.trim();
+            if !stmt.is_empty() {
+                stmts.push(stmt.to_string());
+            }
+            cur.clear();
+            trigger = false;
+            begin_depth = 0;
+            continue;
+        }
+        cur.push(c);
+    }
+    let sisa = cur.trim();
+    if !sisa.is_empty() {
+        stmts.push(sisa.to_string());
+    }
+    for stmt in stmts {
+        sqlx::query(&stmt).execute(&mut *conn).await?;
     }
     Ok(())
 }

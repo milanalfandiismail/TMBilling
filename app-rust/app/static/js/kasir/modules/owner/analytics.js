@@ -28,14 +28,18 @@ const OwnerAnalytics = {
             if (cardsEl) cardsEl.classList.add('hidden');
         }
 
+        const reqSeq = (this._loadSeq = (this._loadSeq || 0) + 1);
+        const reqParams = { start: s.value, end: e.value };
         try {
-            const p = new URLSearchParams({start: s.value, end: e.value});
+            const p = new URLSearchParams(reqParams);
             if (force) p.set('refresh', '1');
             const res = await API.request('/api/v1/kasir/dashboard/analytics?' + p);
+            if (reqSeq !== this._loadSeq) return;
+            if (s.value !== reqParams.start || e.value !== reqParams.end) return;
             if (!res.success) throw new Error(res.error);
             const d = res.data;
 
-            const newFingerprint = JSON.stringify({ start: s.value, end: e.value, data: d });
+            const newFingerprint = JSON.stringify({ ...reqParams, data: d });
             if (isSilent && this._lastFingerprint === newFingerprint) {
                 return; // Data tidak berubah
             }

@@ -35,7 +35,7 @@ pub async fn list(
             let mut grouped: Map<String, Value> = Map::new();
             for pc in &rows {
                 let s = sesi.get(&pc.id);
-                let item = pc_service::json_pc(&state, pc, s);
+                let item = pc_service::json_pc(&state, pc, s).await;
                 if let Value::Array(arr) = grouped
                     .entry(pc.grup())
                     .or_insert_with(|| Value::Array(Vec::new()))
@@ -56,7 +56,7 @@ pub async fn list(
 pub async fn get_one(State(state): St, _kasir: Kasir, Path(id): Path<i64>) -> Response {
     let sesi = pc_repo::sesi_map(&state.pool).await.unwrap_or_default();
     match pc_service::get_by_id(&state, id).await {
-        Ok(Some(pc)) => http::json(200, pc_service::json_pc(&state, &pc, sesi.get(&pc.id))),
+        Ok(Some(pc)) => http::json(200, pc_service::json_pc(&state, &pc, sesi.get(&pc.id)).await),
         Ok(None) => http::err(404, "PC tidak ditemukan"),
         Err(e) => http::err(500, e),
     }
@@ -73,7 +73,7 @@ pub async fn create(State(state): St, kasir: Kasir, body: Bytes) -> Response {
             json!({
                 "success": true,
                 "message": format!("PC {} berhasil ditambahkan", pc.kode),
-                "pc": pc_service::json_pc(&state, &pc, None),
+                "pc": pc_service::json_pc(&state, &pc, None).await,
             }),
         ),
         Err(e) => pesan(e),
@@ -91,7 +91,7 @@ pub async fn update(State(state): St, kasir: Kasir, Path(id): Path<i64>, body: B
             json!({
                 "success": true,
                 "message": format!("Data PC {} berhasil diperbarui", pc.kode),
-                "pc": pc_service::json_pc(&state, &pc, None),
+                "pc": pc_service::json_pc(&state, &pc, None).await,
             }),
         ),
         Err(e) => pesan(e),
@@ -171,7 +171,7 @@ pub async fn position(
     match pc_service::update_position(&state, id, &data).await {
         Ok(pc) => http::json(
             200,
-            json!({"success": true, "pc": pc_service::json_pc(&state, &pc, None)}),
+            json!({"success": true, "pc": pc_service::json_pc(&state, &pc, None).await}),
         ),
         Err(e) => pesan(e),
     }

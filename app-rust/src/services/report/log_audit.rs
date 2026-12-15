@@ -1,7 +1,8 @@
 //! Pembacaan, pembersihan, dan ekspor audit log (file JSON lines).
 
+use std::collections::VecDeque;
 use std::fs;
-use std::io::Write;
+use std::io::{BufRead, BufReader, Write};
 
 use serde_json::{json, Value};
 
@@ -37,12 +38,21 @@ fn kategori_cocok(kategori: &str, cat: &str, action: &str) -> bool {
 
 /// Ambil `limit` baris log terbaru yang cocok filter teks & kategori.
 pub fn logs(st: &AppState, limit: usize, filter: &str, kategori: &str) -> Value {
-    let isi = fs::read_to_string(jalur_log(st)).unwrap_or_default();
-    let baris: Vec<&str> = isi.lines().collect();
-    let mulai = baris.len().saturating_sub(MAKS_BACA.max(limit));
+    let maks = MAKS_BACA.max(limit);
+    let mut ring: VecDeque<String> = VecDeque::with_capacity(maks);
+    if let Ok(file) = fs::File::open(jalur_log(st)) {
+        let reader = BufReader::new(file);
+        for line in reader.lines().map_while(Result::ok) {
+            if ring.len() == maks {
+                ring.pop_front();
+            }
+            ring.push_back(line);
+        }
+    }
+    let filter_kecil = filter.to_lowercase();
     let mut parsed: Vec<Value> = Vec::new();
-    for line in &baris[mulai..] {
-        if !filter.is_empty() && !line.to_lowercase().contains(&filter.to_lowercase()) {
+    for line in ring.iter().rev() {
+        if !filter.is_empty() && !line.to_lowercase().contains(&filter_kecil) {
             continue;
         }
         let data = serde_json::from_str::<Value>(line).ok();
@@ -72,7 +82,7 @@ pub fn logs(st: &AppState, limit: usize, filter: &str, kategori: &str) -> Value 
             "ip_address": ambil("ip_address", "-"),
             "browser_agent": ambil("browser_agent", "-"),
             "detail_json": data.as_ref().and_then(|v| v.get("detail_json")).cloned(),
-            "raw": line,
+            "raw": line.as_str(),
         }));
         if parsed.len() >= limit {
             break;
@@ -84,8 +94,8 @@ pub fn logs(st: &AppState, limit: usize, filter: &str, kategori: &str) -> Value 
 /// Bersihkan log: arsipkan ke gzip lalu kosongkan berkas.
 pub fn clear(st: &AppState, operator: &str, archive: bool) -> Value {
     let jalur = jalur_log(st);
-    let total = fs::read_to_string(&jalur)
-        .map(|s| s.lines().count())
+    let total = fs::File::open(&jalur)
+        .map(|f| BufReader::new(f).lines().map_while(Result::ok).count())
         .unwrap_or(0);
     let arsip = if archive {
         logger::archive(20).ok().flatten()
@@ -117,15 +127,18 @@ pub fn clear(st: &AppState, operator: &str, archive: bool) -> Value {
 
 /// Isi teks seluruh log untuk diekspor, plus cap waktu nama berkas.
 pub async fn export(st: &AppState, filter: &str) -> (String, String) {
-    let isi = fs::read_to_string(jalur_log(st)).unwrap_or_default();
-    let teks = if filter.is_empty() {
-        isi
-    } else {
-        isi.lines()
-            .filter(|l| l.to_lowercase().contains(&filter.to_lowercase()))
-            .collect::<Vec<_>>()
-            .join("\n")
-    };
+    let filter_kecil = filter.to_lowercase();
+    let mut teks = String::new();
+    if let Ok(file) = fs::File::open(jalur_log(st)) {
+        for line in BufReader::new(file).lines().map_while(Result::ok) {
+            if filter.is_empty() || line.to_lowercase().contains(&filter_kecil) {
+                if !teks.is_empty() {
+                    teks.push('\n');
+                }
+                teks.push_str(&line);
+            }
+        }
+    }
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let cap = time::now_local(&tz)
         .format("%Y%m%d_%H%M%S")

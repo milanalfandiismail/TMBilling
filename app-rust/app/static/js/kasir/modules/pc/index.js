@@ -86,6 +86,7 @@ const PC = {
             area.innerHTML = Skeleton.pcManagementGrid(this.getAdaptivePerPage());
         }
 
+        const reqSeq = (this._loadSeq = (this._loadSeq || 0) + 1);
         try {
             const [grupResponse, data] = await Promise.all([
                 API.grup.list(),
@@ -93,6 +94,7 @@ const PC = {
                     q: this.searchQuery || ''
                 })
             ]);
+            if (reqSeq !== this._loadSeq) return;
 
             const pcs = data.pc_list || [];
             const rawGroups = grupResponse.grup || grupResponse.grup_list || [];
@@ -190,8 +192,8 @@ const PC = {
                 return `
                     <button type="button"  data-on-click="PC.selectGroup" data-on-click-args='${JSON.stringify([g.id]).split("'").join("&#39;")}'
                         class="px-2.5 sm:px-3 2xl:px-3.5 py-1 sm:py-1.5 2xl:py-2 rounded text-xs 2xl:text-sm font-bold transition-all flex items-center gap-1.5 2xl:gap-2 shrink-0 bg-[#161616] text-white border shadow-sm"
-                        style="border-color: ${gColor};">
-                        <span class="w-2 h-2 2xl:w-2.5 2xl:h-2.5 rounded-full" style="background-color: ${gColor};"></span>
+                        style="border-color: ${Utils.escapeHtml(gColor)};">
+                        <span class="w-2 h-2 2xl:w-2.5 2xl:h-2.5 rounded-full" style="background-color: ${Utils.escapeHtml(gColor)};"></span>
                         <span class="tracking-wide uppercase">${Utils.escapeHtml(g.nama.toUpperCase())}${g.aktif === false ? ' · ARSIP' : ''}</span>
                         <span class="text-[10px] 2xl:text-xs px-1.5 2xl:px-2 py-0.2 2xl:py-0.5 rounded font-mono bg-[#242424] text-neutral-200 font-bold">${count} UNIT</span>
                     </button>
@@ -200,7 +202,7 @@ const PC = {
                 return `
                     <button type="button"  data-on-click="PC.selectGroup" data-on-click-args='${JSON.stringify([g.id]).split("'").join("&#39;")}'
                         class="px-2.5 sm:px-3 2xl:px-3.5 py-1 sm:py-1.5 2xl:py-2 rounded text-xs 2xl:text-sm font-bold transition-all flex items-center gap-1.5 2xl:gap-2 shrink-0 bg-[#0c0c0c] hover:bg-[#141414] text-neutral-400 hover:text-neutral-200 border border-[#1c1c1c]">
-                        <span class="w-1.5 h-1.5 2xl:w-2 2xl:h-2 rounded-full opacity-60" style="background-color: ${gColor};"></span>
+                        <span class="w-1.5 h-1.5 2xl:w-2 2xl:h-2 rounded-full opacity-60" style="background-color: ${Utils.escapeHtml(gColor)};"></span>
                         <span class="tracking-wide uppercase">${Utils.escapeHtml(g.nama.toUpperCase())}${g.aktif === false ? ' · ARSIP' : ''}</span>
                         <span class="text-[10px] 2xl:text-xs px-1.5 2xl:px-2 py-0.2 2xl:py-0.5 rounded font-mono bg-[#141414] text-neutral-500 font-semibold">${count} UNIT</span>
                     </button>

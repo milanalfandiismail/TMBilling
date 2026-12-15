@@ -58,11 +58,11 @@ Object.defineProperties(TVStaticSignage.prototype, Object.getOwnPropertyDescript
 
                         return `
                             <div class="h-14 bg-neutral-900/50 border border-neutral-800/80 rounded-xl px-3.5 py-2 flex items-center gap-2.5 shadow-sm transition-all hover:border-neutral-700">
-                                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0" style="background-color: ${page.groupColor}15; border: 1px solid ${page.groupColor}35;">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0" style="background-color: ${tvEsc(page.groupColor)}15; border: 1px solid ${tvEsc(page.groupColor)}35;">
                                     ⏱️
                                 </div>
                                 <div class="min-w-0 flex-1 flex flex-col justify-center pt-0.5">
-                                    <h4 class="text-xs sm:text-sm font-black text-neutral-100 leading-snug truncate" title="${p.nama}">${displayName}</h4>
+                                    <h4 class="text-xs sm:text-sm font-black text-neutral-100 leading-snug truncate" title="${tvEsc(p.nama)}">${tvEsc(displayName)}</h4>
                                     <div class="flex items-center justify-between gap-2 mt-1">
                                         <span class="text-[10px] text-neutral-400 leading-none font-semibold uppercase tracking-wider whitespace-nowrap">${durationText}</span>
                                         <span class="text-xs sm:text-sm font-black mono text-emerald-400 leading-none whitespace-nowrap shrink-0">${priceFormatted}</span>

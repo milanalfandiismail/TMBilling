@@ -161,7 +161,7 @@ pub async fn decrement_stok_if_available(
     id: i64,
     jumlah: i64,
 ) -> Result<bool, sqlx::Error> {
-    let res = sqlx::query("UPDATE menu_item SET stok = stok - ? WHERE id = ? AND stok >= ?")
+    let res = sqlx::query("UPDATE menu_item SET stok = CASE WHEN stok < 0 THEN stok ELSE stok - ? END WHERE id = ? AND (stok < 0 OR stok >= ?)")
         .bind(jumlah)
         .bind(id)
         .bind(jumlah)
@@ -176,7 +176,7 @@ pub async fn decrement_stok_if_available_tx(
     id: i64,
     jumlah: i64,
 ) -> Result<bool, sqlx::Error> {
-    let res = sqlx::query("UPDATE menu_item SET stok = stok - ? WHERE id = ? AND stok >= ?")
+    let res = sqlx::query("UPDATE menu_item SET stok = CASE WHEN stok < 0 THEN stok ELSE stok - ? END WHERE id = ? AND (stok < 0 OR stok >= ?)")
         .bind(jumlah)
         .bind(id)
         .bind(jumlah)

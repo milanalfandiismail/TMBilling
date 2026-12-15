@@ -91,11 +91,13 @@ const MikrotikModule = {
                 } else {
                     Toast.show(data.error || 'Gagal mengubah status', 'error');
                     checkbox.checked = !checkbox.checked; // Revert
+                    MikrotikModule.updateUIState();
                 }
             })
             .catch(err => {
                 Toast.show('Terjadi kesalahan', 'error');
                 checkbox.checked = !checkbox.checked; // Revert
+                MikrotikModule.updateUIState();
             });
     },
 

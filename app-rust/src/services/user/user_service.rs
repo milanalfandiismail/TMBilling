@@ -35,7 +35,10 @@ pub async fn list(state: &AppState, aktif_only: bool) -> Result<Vec<Value>> {
 }
 
 pub async fn get(state: &AppState, id: i64) -> Result<Value, String> {
-    match user_repo::get_by_id(&state.pool, id).await.ok().flatten() {
+    let user = user_repo::get_by_id(&state.pool, id)
+        .await
+        .map_err(|e| e.to_string())?;
+    match user {
         Some(u) => Ok(u.to_json()),
         None => Err("User tidak ditemukan".into()),
     }

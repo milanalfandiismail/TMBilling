@@ -82,11 +82,25 @@ async fn harian(st: &Arc<AppState>) -> anyhow::Result<()> {
         / 24.0)
         .ceil() as u64)
         .max(1);
-    let _ = tokio::task::spawn_blocking(move || {
-        prune_old_files(&logs, hapus_hari, None);
-        prune_old_files(&backup, hapus_hari, Some("manual_backup_"));
-    })
-    .await;
+    let hari_ini = crate::utils::time::today_local(&tz).format("%Y-%m-%d").to_string();
+    static PRUNE_TERAKHIR: std::sync::OnceLock<std::sync::Mutex<String>> = std::sync::OnceLock::new();
+    let perlu_prune = {
+        let m = PRUNE_TERAKHIR.get_or_init(|| std::sync::Mutex::new(String::new()));
+        let mut terakhir = m.lock().unwrap_or_else(|e| e.into_inner());
+        if *terakhir == hari_ini {
+            false
+        } else {
+            *terakhir = hari_ini;
+            true
+        }
+    };
+    if perlu_prune {
+        let _ = tokio::task::spawn_blocking(move || {
+            prune_old_files(&logs, hapus_hari, None);
+            prune_old_files(&backup, hapus_hari, None);
+        })
+        .await;
+    }
     Ok(())
 }
 

@@ -179,7 +179,7 @@ const Settings = {
 
 
     refreshLive() {
-        if (typeof App !== 'undefined' && App.currentTab !== 'settings') return;
+        if (typeof App !== 'undefined' && !String(App.currentTab || '').startsWith('settings')) return;
         const isAppModalOpen = document.getElementById('app-modal') && !document.getElementById('app-modal').classList.contains('hidden');
         if (isAppModalOpen) return;
         if (this.currentSubTab === 'branches' && typeof BranchManager !== 'undefined' && typeof BranchManager.refreshLive === 'function') {
@@ -214,6 +214,10 @@ const Settings = {
             if (typeof this.loadDbStats === 'function') {
                 this.loadDbStats();
             }
+            if (typeof this.switchDbCleanupMobileView === 'function') {
+                this.switchDbCleanupMobileView('action');
+            }
+        }
 
         // Penjadwalan Otomatis — reset mobile view & update preview
         if (this.currentSubTab === 'scheduler') {
@@ -222,10 +226,6 @@ const Settings = {
             }
             if (typeof this._updateSchedulerPreview === 'function') {
                 this._updateSchedulerPreview();
-            }
-        }
-            if (typeof this.switchDbCleanupMobileView === 'function') {
-                this.switchDbCleanupMobileView('action');
             }
         }
 

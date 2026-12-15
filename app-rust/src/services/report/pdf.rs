@@ -82,12 +82,12 @@ fn halaman_baru(
     *y = ATAS;
 }
 
-/// Susun PDF dari baris teks. Kosong bila font bawaan tidak tersedia.
-pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
+/// Susun PDF dari baris teks. Mengembalikan error bila font atau penyimpanan gagal.
+pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Result<Vec<u8>, String> {
     let (doc, halaman_awal, layer_awal) = PdfDocument::new(judul, Mm(297.0), Mm(210.0), "Layer 1");
     let font = match doc.add_builtin_font(BuiltinFont::Helvetica) {
         Ok(f) => f,
-        Err(_) => return Vec::new(),
+        Err(e) => return Err(format!("Gagal menambah font PDF: {e}")),
     };
     let tebal = doc.add_builtin_font(BuiltinFont::HelveticaBold).ok();
     let font_judul = tebal.as_ref().unwrap_or(&font);
@@ -159,5 +159,6 @@ pub fn render(judul: &str, subjudul: &str, baris: &[String]) -> Vec<u8> {
         );
     }
 
-    doc.save_to_bytes().unwrap_or_default()
+    doc.save_to_bytes()
+        .map_err(|e| format!("Gagal menyimpan PDF: {e}"))
 }

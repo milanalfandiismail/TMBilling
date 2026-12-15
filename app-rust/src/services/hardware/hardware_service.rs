@@ -545,13 +545,11 @@ pub async fn processes(
     let stamp = mem_ts.max(db_ts);
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let label = if stamp > 0 {
-        Some(time::format_local(
-            chrono::DateTime::from_timestamp_millis(stamp)
-                .map(|d| d.naive_utc())
-                .unwrap_or_else(time::now_db),
-            &tz,
-            "%d/%m/%Y %H:%M",
-        ))
+        chrono::DateTime::from_timestamp_millis(stamp).map(|d| {
+            d.with_timezone(&time::tz(&tz))
+                .format("%d/%m/%Y %H:%M")
+                .to_string()
+        })
     } else {
         None
     };

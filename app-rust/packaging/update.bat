@@ -6,4 +6,4 @@ if "%~1"=="" (
     pause
     exit /b 1
 )
-"%~dp0tmbilling-server.exe" --apply-update "%~1" "%~dp0"
+"%~dp0tmbilling-server.exe" --apply-update "%~1" "%~dp0."

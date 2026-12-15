@@ -158,14 +158,25 @@ pub async fn delete_resolved_blackout(
     start: &str,
     end: &str,
 ) -> sqlx::Result<u64> {
+    let mut tx = pool.begin().await?;
+    sqlx::query(
+        "UPDATE transaksi SET sesi_id = NULL WHERE sesi_id IN ( \
+         SELECT id FROM sesi WHERE is_blackout_suspect = 1 AND is_blackout_resolved = 1 \
+         AND mulai_pada >= ? AND mulai_pada < ?)",
+    )
+    .bind(start)
+    .bind(end)
+    .execute(&mut *tx)
+    .await?;
     let res = sqlx::query(
         "DELETE FROM sesi WHERE is_blackout_suspect = 1 AND is_blackout_resolved = 1 \
          AND mulai_pada >= ? AND mulai_pada < ?",
     )
     .bind(start)
     .bind(end)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
+    tx.commit().await?;
     Ok(res.rows_affected())
 }
 
@@ -199,9 +210,16 @@ pub async fn distinct_tanggal(pool: &SqlitePool, tz_name: &str) -> sqlx::Result<
 }
 
 pub async fn delete_history(pool: &SqlitePool) -> sqlx::Result<u64> {
+    let mut tx = pool.begin().await?;
+    sqlx::query(
+        "UPDATE transaksi SET sesi_id = NULL WHERE sesi_id IN (SELECT id FROM sesi WHERE status != 'aktif')",
+    )
+    .execute(&mut *tx)
+    .await?;
     let res = sqlx::query("DELETE FROM sesi WHERE status != 'aktif'")
-        .execute(pool)
+        .execute(&mut *tx)
         .await?;
+    tx.commit().await?;
     Ok(res.rows_affected())
 }
 
@@ -213,13 +231,23 @@ pub async fn delete_history_by_date(
     let Some((start, end)) = crate::utils::time::day_range_utc_str(tanggal, tz_name) else {
         return Ok(0);
     };
+    let mut tx = pool.begin().await?;
+    sqlx::query(
+        "UPDATE transaksi SET sesi_id = NULL WHERE sesi_id IN ( \
+         SELECT id FROM sesi WHERE status != 'aktif' AND mulai_pada >= ? AND mulai_pada < ?)",
+    )
+    .bind(&start)
+    .bind(&end)
+    .execute(&mut *tx)
+    .await?;
     let res = sqlx::query(
         "DELETE FROM sesi WHERE status != 'aktif' AND mulai_pada >= ? AND mulai_pada < ?",
     )
     .bind(start)
     .bind(end)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
+    tx.commit().await?;
     Ok(res.rows_affected())
 }
 

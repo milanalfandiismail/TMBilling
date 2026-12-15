@@ -303,7 +303,7 @@
         assert_eq!(status(&st)["status"], "idle");
 
         {
-            let mut guard = st.backup_status.lock().unwrap();
+            let mut guard = st.backup_status.lock().unwrap_or_else(|e| e.into_inner());
             guard.running = true;
             guard.status = "running".to_string();
             guard.message = "Backup sedang berjalan...".to_string();
@@ -314,7 +314,7 @@
         assert_eq!(status(&st)["status"], "running");
 
         {
-            let mut guard = st.backup_status.lock().unwrap();
+            let mut guard = st.backup_status.lock().unwrap_or_else(|e| e.into_inner());
             guard.running = false;
             guard.status = "completed".to_string();
             guard.filename = Some("manual_backup_test.zip".to_string());

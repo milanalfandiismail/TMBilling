@@ -203,7 +203,7 @@ const Grup = {
                     <div>
                         <label for="modal-grup-warna" class="block text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1">Warna Grup</label>
                         <div class="flex items-center gap-2 px-2.5 py-1.5 bg-[#050505] border border-[#1c1c1c] rounded">
-                            <input type="color" id="modal-grup-warna" value="${warna || '#3b82f6'}" class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer">
+                            <input type="color" id="modal-grup-warna" value="${Utils.escapeHtml(warna || '#3b82f6')}" class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer">
                             <span class="text-[10px] sm:text-xs text-neutral-400">Warna aksen lencana & map PC</span>
                         </div>
                     </div>
@@ -290,7 +290,7 @@ const Grup = {
             if (el) el.innerHTML = modalOptions;
         });
 
-        const filterOptions = '<option value="">Semua Grup</option>' + list.map(g => `<option value="${g.id}">${g.nama.toUpperCase()}</option>`).join('');
+        const filterOptions = '<option value="">Semua Grup</option>' + list.map(g => `<option value="${Utils.escapeHtml(g.id)}">${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         ['pc-grup-filter-select', 'paket-grup-filter-select', 'member-grup-filter-select'].forEach(id => {
             const el = document.getElementById(id);
             if (el) {
@@ -341,7 +341,7 @@ const Grup = {
         const rowsHtml = pagedList.map(g => {
             const safeNama = Utils.escapeHtml(g.nama);
             const safeKet = Utils.escapeHtml(g.keterangan || '-');
-            const color = g.warna || '#3b82f6';
+            const color = Utils.escapeHtml(g.warna || '#3b82f6');
             const pcCount = g.pc_count != null ? g.pc_count : (g.jumlah_pc != null ? g.jumlah_pc : null);
 
             return `

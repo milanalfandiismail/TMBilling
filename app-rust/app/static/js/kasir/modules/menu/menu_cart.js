@@ -49,6 +49,7 @@ window.MenuCart = {
     },
 
     updateCartQty(menuId, newQty) {
+        if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
         const cartItem = this.cart.find(c => c.menu.id === menuId);
         if (!cartItem) return;
 
@@ -59,6 +60,11 @@ window.MenuCart = {
         }
 
         const isUnlimited = cartItem.menu.stok < 0;
+        if (!isUnlimited && cartItem.menu.stok <= 0) {
+            Toast.error(`Stok '${cartItem.menu.nama}' habis. Silakan lakukan Restock terlebih dahulu.`);
+            this.removeFromCart(menuId);
+            return;
+        }
         if (!isUnlimited && newQty > cartItem.menu.stok) {
             Toast.error(`Stok '${cartItem.menu.nama}' hanya tersedia ${cartItem.menu.stok}`);
             cartItem.jumlah = cartItem.menu.stok;
@@ -247,7 +253,7 @@ window.MenuCart = {
                             <label for="payment-method-select" class="text-[10px] uppercase font-bold text-neutral-400 tracking-wider block mb-1">Metode Bayar</label>
                             <select id="payment-method-select"  data-on-change="Menu.onPaymentMethodChange" 
                                 class="w-full px-2.5 py-1.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs text-neutral-200 font-bold focus:outline-none focus:border-neutral-500">
-                                ${paymentMethods.map(m => `<option value="${m}">${m}</option>`).join('')}
+                                ${paymentMethods.map(m => `<option value="${Utils.escapeHtml(m)}">${Utils.escapeHtml(m)}</option>`).join('')}
                             </select>
                         </div>
                     </div>

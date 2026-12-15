@@ -252,14 +252,14 @@ const API = {
     report: {
         harian: () => API.request('/api/v1/kasir/report/laporan-harian'),
         byTanggal: (tanggal, kasirId = '', page = 1, perPage = 10, metodePembayaran = '', q = '') => {
-            let url = `/api/v1/kasir/report/laporan/billing?tanggal=${tanggal}&page=${page}&per_page=${perPage}`;
+            let url = `/api/v1/kasir/report/laporan/billing?tanggal=${encodeURIComponent(tanggal)}&page=${page}&per_page=${perPage}`;
             if (kasirId) url += `&kasir_id=${kasirId}`;
             if (metodePembayaran) url += `&metode_pembayaran=${metodePembayaran}`;
             if (q) url += `&q=${encodeURIComponent(q)}`;
             return API.request(url);
         },
         kantinByTanggal: (tanggal, kasirId = '', page = 1, perPage = 12, metodePembayaran = '', q = '') => {
-            let url = `/api/v1/kasir/report/laporan/kantin?tanggal=${tanggal}&page=${page}&per_page=${perPage}`;
+            let url = `/api/v1/kasir/report/laporan/kantin?tanggal=${encodeURIComponent(tanggal)}&page=${page}&per_page=${perPage}`;
             if (kasirId) url += `&kasir_id=${kasirId}`;
             if (metodePembayaran) url += `&metode_pembayaran=${metodePembayaran}`;
             if (q) url += `&q=${encodeURIComponent(q)}`;
@@ -281,7 +281,7 @@ const API = {
         }),
         clearTransactions: () => API.request('/api/v1/kasir/report/transaksi/clear', { method: 'POST' }),
         deleteTransaction: (id) => API.request(`/api/v1/kasir/report/transaksi/${id}`, { method: 'DELETE' }),
-        deleteByDate: (tanggal) => API.request(`/api/v1/kasir/report/transaksi/by-date/${tanggal}`, { method: 'DELETE' }),
+        deleteByDate: (tanggal) => API.request(`/api/v1/kasir/report/transaksi/by-date/${encodeURIComponent(tanggal)}`, { method: 'DELETE' }),
         exportLogsUrl: (filter = '') => {
             let url = '/api/v1/kasir/report/log/export';
             if (filter) url += `?filter=${encodeURIComponent(filter)}`;
@@ -292,7 +292,7 @@ const API = {
     // ⚡ BLACKOUT (MANUAL)
     blackout: {
         deteksi: (threshold) => API.request('/api/v1/kasir/blackout/deteksi', { method: 'POST', body: JSON.stringify({ threshold_menit: threshold }) }),
-        list: (date) => API.request(`/api/v1/kasir/blackout/list${date ? '?date=' + date : ''}`),
+        list: (date) => API.request(`/api/v1/kasir/blackout/list${date ? '?date=' + encodeURIComponent(date) : ''}`),
         dates: () => API.request('/api/v1/kasir/blackout/dates'),
         resolveMember: (sesiId) => API.request(`/api/v1/kasir/blackout/resolve/member/${sesiId}`, { method: 'POST' }),
         resolveGuestLanjut: (sesiId, pcBaru) => API.request(`/api/v1/kasir/blackout/resolve/guest/lanjut/${sesiId}`, { method: 'POST', body: JSON.stringify({ pc_baru_id: pcBaru }) }),
@@ -350,8 +350,8 @@ const API = {
 
     // ???? UPTIME TRACKER
     uptime: {
-        daily: (date) => API.request(`/api/v1/kasir/uptime/daily${date ? '?date=' + date : ''}`),
-        range: (start, end) => API.request(`/api/v1/kasir/uptime/range?start=${start}&end=${end}`)
+        daily: (date) => API.request(`/api/v1/kasir/uptime/daily${date ? '?date=' + encodeURIComponent(date) : ''}`),
+        range: (start, end) => API.request(`/api/v1/kasir/uptime/range?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`)
     },
 
     resolveMediaUrl(url) {

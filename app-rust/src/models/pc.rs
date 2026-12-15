@@ -44,6 +44,45 @@ impl Pc {
         self.grup_nama.clone().unwrap_or_else(|| "reguler".into())
     }
 
+    /// Bentuk JSON publik tanpa data sensitif (IP/MAC/sesi/screenshot).
+    pub fn to_json_ringkas(&self, sesi: Option<&SesiRingkas>) -> Value {
+        let mut is_system = false;
+        let mut is_admin = false;
+        if let Some(s) = sesi {
+            if s.tipe.as_deref() == Some("admin") {
+                if s.nama_guest.as_deref().unwrap_or("").trim().to_uppercase() == "SYSTEM" {
+                    is_system = true;
+                } else {
+                    is_admin = true;
+                }
+            }
+        } else if self.is_admin_mode.unwrap_or(false) {
+            is_admin = true;
+        }
+        let status = match (sesi.is_some(), is_system, is_admin) {
+            (true, true, _) => "system",
+            (true, _, true) => "admin",
+            (true, _, _) => "terpakai",
+            (false, _, true) => "admin",
+            (false, _, _) => "kosong",
+        };
+        json!({
+            "id": self.id,
+            "kode": self.kode,
+            "nama": self.nama,
+            "grup": self.grup(),
+            "grup_warna": self.grup_warna.clone().unwrap_or_else(|| "#888888".into()),
+            "zona": self.grup(),
+            "aktif": self.active(),
+            "status": status,
+            "is_admin_mode": is_admin,
+            "is_system_mode": is_system,
+            "is_afk": sesi.and_then(|s| s.is_afk).unwrap_or(false),
+            "pos_x": self.pos_x.unwrap_or(-1),
+            "pos_y": self.pos_y.unwrap_or(-1),
+        })
+    }
+
     /// `screenshot` = waktu modifikasi PNG (None bila berkas tidak ada).
     pub fn to_json(&self, sesi: Option<&SesiRingkas>, screenshot: Option<String>) -> Value {
         let mut is_system = false;

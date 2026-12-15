@@ -19,6 +19,7 @@ pub struct Config {
     pub notes_dir: PathBuf,
     pub timezone: String,
     pub client_api_key: String,
+    pub cookie_secure: bool,
 }
 
 impl Config {
@@ -30,6 +31,14 @@ impl Config {
             .or_else(|| env_get(&env, "APP_TIMEZONE"))
             .unwrap_or_else(|| "Asia/Makassar".to_string());
 
+        let cookie_secure = matches!(
+            env_get(&env, "COOKIE_SECURE")
+                .unwrap_or_default()
+                .to_ascii_lowercase()
+                .as_str(),
+            "1" | "true" | "yes" | "on"
+        );
+        crate::middleware::csrf::set_secure(cookie_secure);
         Ok(Self {
             db_path: root.join("instance").join("warnet.db"),
             upload_dir: root.join("app").join("static").join("uploads"),
@@ -40,6 +49,7 @@ impl Config {
             secret_key,
             timezone,
             client_api_key: env_get(&env, "CLIENT_API_KEY").unwrap_or_default(),
+            cookie_secure,
             root,
         })
     }

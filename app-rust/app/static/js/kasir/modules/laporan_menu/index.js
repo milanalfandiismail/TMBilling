@@ -243,7 +243,7 @@ const LaporanMenu = {
                         ${Utils.escapeHtml(it.nama)}
                     </span>
                     <span class="text-[10px] xl:text-[11px] text-neutral-400 font-mono whitespace-nowrap bg-neutral-900 px-1 py-0.5 rounded border border-[#222]">
-                        x${it.jumlah || 1}
+                        x${Utils.escapeHtml(it.jumlah || 1)}
                     </span>
                 </div>
             `;
@@ -254,12 +254,12 @@ const LaporanMenu = {
             return `
                 <div class="flex flex-col gap-0.5 leading-tight text-left">
                     <div class="flex items-center gap-1 text-xs xl:text-sm">
-                        <span class="font-semibold text-neutral-200 truncate" title="${items[0].nama}">${items[0].nama}</span>
-                        <span class="text-[10px] text-neutral-400 font-mono whitespace-nowrap">x${items[0].jumlah}</span>
+                        <span class="font-semibold text-neutral-200 truncate" title="${Utils.escapeHtml(items[0].nama)}">${Utils.escapeHtml(items[0].nama)}</span>
+                        <span class="text-[10px] text-neutral-400 font-mono whitespace-nowrap">x${Utils.escapeHtml(items[0].jumlah)}</span>
                     </div>
                     <div class="flex items-center gap-1 text-[11px] xl:text-xs text-neutral-400">
-                        <span class="truncate" title="${items[1].nama}">${items[1].nama}</span>
-                        <span class="font-mono whitespace-nowrap">x${items[1].jumlah}</span>
+                        <span class="truncate" title="${Utils.escapeHtml(items[1].nama)}">${Utils.escapeHtml(items[1].nama)}</span>
+                        <span class="font-mono whitespace-nowrap">x${Utils.escapeHtml(items[1].jumlah)}</span>
                     </div>
                 </div>
             `;
@@ -276,7 +276,7 @@ const LaporanMenu = {
                         ${Utils.escapeHtml(first.nama)}
                     </span>
                     <span class="text-[10px] xl:text-[11px] text-neutral-400 font-mono whitespace-nowrap bg-neutral-900 px-1 py-0.5 rounded border border-[#222]">
-                        x${first.jumlah}
+                        x${Utils.escapeHtml(first.jumlah)}
                     </span>
                 </div>
                 <button type="button"  data-on-click="LaporanMenu.showDetailItemsModal" data-on-click-args='${JSON.stringify([safeNota]).split("'").join("&#39;")}'
@@ -336,7 +336,7 @@ const LaporanMenu = {
                     <tr class="hover:bg-[#0c0c0c] transition-colors">
                         <td class="px-3 py-2 text-neutral-500 text-center">${idx + 1}</td>
                         <td class="px-3 py-2 font-semibold text-neutral-200">${Utils.escapeHtml(it.nama)}</td>
-                        <td class="px-3 py-2 text-center font-bold text-neutral-300">${it.jumlah}</td>
+                        <td class="px-3 py-2 text-center font-bold text-neutral-300">${Utils.escapeHtml(it.jumlah)}</td>
                         <td class="px-3 py-2 text-right text-neutral-400">${hargaSatuan}</td>
                         <td class="px-3 py-2 text-right font-bold text-emerald-400">${subtotal}</td>
                     </tr>
@@ -404,7 +404,7 @@ const LaporanMenu = {
         const getPemesananLabel = (pcKode) => {
             if (!pcKode || pcKode === 'Bungkus' || pcKode === 'Take Away') return 'Take Away';
             if (pcKode === 'Tempat' || pcKode === 'Dine In') return 'Makan di Tempat';
-            return `PC: ${pcKode}`;
+            return `PC: ${Utils.escapeHtml(pcKode)}`;
         };
 
         html += `<h4 class="text-[11px] sm:text-xs xl:text-sm 2xl:text-base font-bold text-neutral-400 uppercase tracking-wider mb-1">Detail Penjualan Kantin / F&B</h4>`;
@@ -417,18 +417,18 @@ const LaporanMenu = {
                         <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-2 space-y-1.5">
                             <div class="flex items-center justify-between">
                                 <div class="flex flex-col">
-                                    <span class="font-mono font-bold text-neutral-200 text-xs">${tm.no_nota || '-'}</span>
-                                    <span class="text-[10px] text-neutral-500 font-mono">${tm.waktu || '-'}</span>
+                                    <span class="font-mono font-bold text-neutral-200 text-xs">${Utils.escapeHtml(tm.no_nota || '-')}</span>
+                                    <span class="text-[10px] text-neutral-500 font-mono">${Utils.escapeHtml(tm.waktu || '-')}</span>
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="px-2 py-0.5 rounded text-[9px] font-bold ${tm.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${tm.metode_pembayaran || 'Tunai'}</span>
+                                    <span class="px-2 py-0.5 rounded text-[9px] font-bold ${tm.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${Utils.escapeHtml(tm.metode_pembayaran || 'Tunai')}</span>
                                     <span class="text-[9px] text-neutral-400 px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800">${getPemesananLabel(tm.pc_kode)}</span>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between pt-1.5 border-t border-[#1a1a1a] gap-2">
                                 <div class="flex flex-col flex-1 min-w-0">
                                     ${this._renderMenuItemCell(tm, true)}
-                                    <span class="text-[10px] text-neutral-400 mt-1">Total Qty: <strong class="font-mono text-neutral-200">${tm.jumlah || 0}</strong></span>
+                                    <span class="text-[10px] text-neutral-400 mt-1">Total Qty: <strong class="font-mono text-neutral-200">${Utils.escapeHtml(tm.jumlah || 0)}</strong></span>
                                 </div>
                                 <div class="text-right">
                                     <div class="font-mono font-bold text-neutral-100 text-xs">${Utils.formatRupiah(tm.total_harga || 0)}</div>
@@ -438,7 +438,7 @@ const LaporanMenu = {
                                 </div>
                             </div>
                             <div class="flex items-center justify-between pt-1 border-t border-[#1a1a1a]">
-                                <span class="text-[10px] text-neutral-400 font-medium">Kasir: <span class="text-neutral-300">${tm.kasir_nama || '-'}</span></span>
+                                <span class="text-[10px] text-neutral-400 font-medium">Kasir: <span class="text-neutral-300">${Utils.escapeHtml(tm.kasir_nama || '-')}</span></span>
                                 <button  data-on-click="LaporanMenu.printStruk" data-on-click-args='${JSON.stringify([parseInt(tm.id, 10)]).split("'").join("&#39;")}' class="px-2 py-0.5 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 text-[10px] font-bold rounded transition-colors inline-flex items-center gap-1">
                                     <span>Cetak</span>
                                 </button>
@@ -480,14 +480,14 @@ const LaporanMenu = {
                                     <!-- Compact Cells (5 items for lg & xl) -->
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden">
                                         <div class="flex flex-col text-left">
-                                             <span class="font-mono font-bold text-neutral-200 text-xs xl:text-sm whitespace-nowrap">${tm.no_nota || '-'}</span>
-                                             <span class="text-[9px] xl:text-[10px] text-neutral-500 font-mono mt-0.5 whitespace-nowrap">${tm.waktu || '-'}</span>
+                                             <span class="font-mono font-bold text-neutral-200 text-xs xl:text-sm whitespace-nowrap">${Utils.escapeHtml(tm.no_nota || '-')}</span>
+                                             <span class="text-[9px] xl:text-[10px] text-neutral-500 font-mono mt-0.5 whitespace-nowrap">${Utils.escapeHtml(tm.waktu || '-')}</span>
                                         </div>
                                     </td>
                                     <td class="px-2.5 xl:px-3 py-1.5 hidden lg:table-cell 2xl:hidden align-middle">
                                         <div class="flex flex-col text-left">
                                              ${this._renderMenuItemCell(tm, false)}
-                                             <span class="text-[9px] xl:text-[10px] text-neutral-400 mt-0.5">Total Qty: <strong class="font-mono text-neutral-300">${tm.jumlah || 0}</strong></span>
+                                             <span class="text-[9px] xl:text-[10px] text-neutral-400 mt-0.5">Total Qty: <strong class="font-mono text-neutral-300">${Utils.escapeHtml(tm.jumlah || 0)}</strong></span>
                                         </div>
                                     </td>
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden text-right">
@@ -500,13 +500,13 @@ const LaporanMenu = {
                                     </td>
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden">
                                         <div class="flex flex-col items-start gap-0.5">
-                                             <span class="px-1.5 py-0.5 rounded text-[9px] xl:text-[10px] font-bold ${tm.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${tm.metode_pembayaran || 'Tunai'}</span>
+                                             <span class="px-1.5 py-0.5 rounded text-[9px] xl:text-[10px] font-bold ${tm.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${Utils.escapeHtml(tm.metode_pembayaran || 'Tunai')}</span>
                                              <span class="text-[9px] xl:text-[10px] text-neutral-400 whitespace-nowrap">${getPemesananLabel(tm.pc_kode)}</span>
                                         </div>
                                     </td>
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden text-right">
                                         <div class="flex flex-col items-end gap-1">
-                                             <span class="text-neutral-300 font-medium text-xs xl:text-sm whitespace-nowrap">${tm.kasir_nama || '-'}</span>
+                                             <span class="text-neutral-300 font-medium text-xs xl:text-sm whitespace-nowrap">${Utils.escapeHtml(tm.kasir_nama || '-')}</span>
                                              <button  data-on-click="LaporanMenu.printStruk" data-on-click-args='${JSON.stringify([parseInt(tm.id, 10)]).split("'").join("&#39;")}' class="px-2 py-0.5 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 text-[10px] xl:text-xs font-bold rounded transition-colors inline-flex items-center gap-1">
                                                  <span>Cetak</span>
                                              </button>
@@ -515,7 +515,7 @@ const LaporanMenu = {
 
                                     <!-- Separated Wide Desktop Cells (11 columns for 2xl: ≥1536px) -->
                                     <td class="hidden 2xl:table-cell px-2.5 2xl:px-3 py-1.5 text-neutral-400 font-mono text-xs whitespace-nowrap align-middle">
-                                        ${tm.waktu || '-'}
+                                        ${Utils.escapeHtml(tm.waktu || '-')}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-2.5 2xl:px-3 py-1.5 font-mono font-bold text-neutral-200 text-xs whitespace-nowrap align-middle">
                                         ${tm.no_nota || '-'}
@@ -524,7 +524,7 @@ const LaporanMenu = {
                                         ${this._renderMenuItemCell(tm, false)}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-2 2xl:px-2.5 py-1.5 text-center font-mono font-bold text-neutral-300 text-xs xl:text-xs 2xl:text-sm whitespace-nowrap align-middle">
-                                        ${tm.jumlah || 0}
+                                        ${Utils.escapeHtml(tm.jumlah || 0)}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-2.5 2xl:px-3 py-1.5 text-right font-mono font-bold text-neutral-200 text-xs xl:text-xs 2xl:text-sm whitespace-nowrap align-middle">
                                         ${Utils.formatRupiah(tm.total_harga || 0)}
@@ -536,13 +536,13 @@ const LaporanMenu = {
                                         ${tm.kembalian ? Utils.formatRupiah(tm.kembalian) : '-'}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-2 2xl:px-2.5 py-1.5 whitespace-nowrap align-middle">
-                                        <span class="px-2 py-0.5 rounded text-[9px] xl:text-[10px] font-bold ${tm.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${tm.metode_pembayaran || 'Tunai'}</span>
+                                        <span class="px-2 py-0.5 rounded text-[9px] xl:text-[10px] font-bold ${tm.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${Utils.escapeHtml(tm.metode_pembayaran || 'Tunai')}</span>
                                     </td>
                                     <td class="hidden 2xl:table-cell px-2 2xl:px-2.5 py-1.5 text-neutral-400 text-[11px] xl:text-xs whitespace-nowrap align-middle">
                                         ${getPemesananLabel(tm.pc_kode)}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-2 2xl:px-2.5 py-1.5 text-neutral-300 font-medium text-xs xl:text-xs 2xl:text-sm whitespace-nowrap align-middle">
-                                        ${tm.kasir_nama || '-'}
+                                        ${Utils.escapeHtml(tm.kasir_nama || '-')}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-2 2xl:px-2.5 py-1.5 text-center whitespace-nowrap align-middle">
                                         <button  data-on-click="LaporanMenu.printStruk" data-on-click-args='${JSON.stringify([parseInt(tm.id, 10)]).split("'").join("&#39;")}' class="px-2 py-0.5 xl:px-2.5 xl:py-1 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 hover:text-white text-[10px] xl:text-xs font-bold rounded transition-colors inline-flex items-center gap-1 shadow-sm">

@@ -62,7 +62,7 @@ const MemberTable = {
                                                     ${safeUsername}
                                                 </div>
                                                 <div class="flex items-center gap-1.5 mt-0.5">
-                                                    <span class="sm:hidden px-1.5 py-0.2 rounded text-[9px] font-semibold uppercase shrink-0" style="background-color: ${m.grup_warna}15; color: ${m.grup_warna}; border: 1px solid ${m.grup_warna}30;">
+                                                    <span class="sm:hidden px-1.5 py-0.2 rounded text-[9px] font-semibold uppercase shrink-0" style="background-color: ${Utils.escapeHtml(m.grup_warna || '#737373')}15; color: ${Utils.escapeHtml(m.grup_warna || '#737373')}; border: 1px solid ${Utils.escapeHtml(m.grup_warna || '#737373')}30;">
                                                         ${safeGrupNama}
                                                     </span>
                                                     <span class="hidden sm:inline text-[10px] text-neutral-500 truncate max-w-[120px] xl:max-w-[160px]">${safeNamaLengkap}</span>
@@ -73,8 +73,8 @@ const MemberTable = {
 
                                     <!-- Col 2: Grup (hidden on < sm) -->
                                     <td class="hidden sm:table-cell px-2.5 sm:px-3 py-2 text-center">
-                                        <span class="px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold uppercase inline-block" style="background-color: ${m.grup_warna}15; color: ${m.grup_warna}; border: 1px solid ${m.grup_warna}25;">
-                                            ${grupNama}
+                                        <span class="px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold uppercase inline-block" style="background-color: ${Utils.escapeHtml(m.grup_warna || '#737373')}15; color: ${Utils.escapeHtml(m.grup_warna || '#737373')}; border: 1px solid ${Utils.escapeHtml(m.grup_warna || '#737373')}25;">
+                                            ${safeGrupNama}
                                         </span>
                                     </td>
 
@@ -91,7 +91,7 @@ const MemberTable = {
 
                                     <!-- Col 4: Berlaku Sampai (hidden on < md) -->
                                     <td class="hidden md:table-cell px-2.5 sm:px-3 py-2 text-center font-mono">
-                                        <span class="text-neutral-400 text-xs">${m.kadaluarsa_pada_display || '-'}</span>
+                                        <span class="text-neutral-400 text-xs">${Utils.escapeHtml(m.kadaluarsa_pada_display || '-')}</span>
                                     </td>
 
                                     <!-- Col 5: Status (hidden on < sm) -->

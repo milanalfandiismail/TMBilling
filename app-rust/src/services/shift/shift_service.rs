@@ -37,29 +37,28 @@ fn norm_metode(raw: Option<String>) -> String {
     }
 }
 
-async fn scalar(pool: &SqlitePool, sql: &str, awal: &str, akhir: &str) -> i64 {
-    sqlx::query_scalar::<_, Option<i64>>(sql)
+async fn scalar(pool: &SqlitePool, sql: &str, awal: &str, akhir: &str) -> Result<i64, String> {
+    let nilai = sqlx::query_scalar::<_, Option<i64>>(sql)
         .bind(awal)
         .bind(akhir)
         .fetch_one(pool)
         .await
-        .ok()
-        .flatten()
-        .unwrap_or(0)
+        .map_err(|e| e.to_string())?;
+    Ok(nilai.unwrap_or(0))
 }
 
-async fn grouped(pool: &SqlitePool, sql: &str, awal: &str, akhir: &str) -> Vec<(String, i64)> {
+async fn grouped(pool: &SqlitePool, sql: &str, awal: &str, akhir: &str) -> Result<Vec<(String, i64)>, String> {
     let rows = sqlx::query_as::<_, (Option<String>, Option<i64>)>(sql)
         .bind(awal)
         .bind(akhir)
         .fetch_all(pool)
         .await
-        .unwrap_or_default();
+        .map_err(|e| e.to_string())?;
     let mut map: std::collections::HashMap<String, i64> = std::collections::HashMap::new();
     for (m, total) in rows {
         *map.entry(norm_metode(m)).or_insert(0) += total.unwrap_or(0);
     }
-    map.into_iter().collect()
+    Ok(map.into_iter().collect())
 }
 
 fn metode_terkonfigurasi(raw: Option<String>) -> Vec<String> {
@@ -83,14 +82,14 @@ async fn hitung(st: &AppState, shift: &ShiftRecord, akhir: &str) -> Result<Value
         &awal,
         akhir,
     )
-    .await;
+    .await?;
     let total_kantin = scalar(
         pool,
         "SELECT COALESCE(SUM(total_harga), 0) FROM transaksi_menu WHERE tanggal >= ? AND tanggal <= ?",
         &awal,
         akhir,
     )
-    .await;
+    .await?;
 
     let mut refund_map = std::collections::HashMap::new();
     let mut total_refund = 0i64;
@@ -101,7 +100,7 @@ async fn hitung(st: &AppState, shift: &ShiftRecord, akhir: &str) -> Result<Value
         &awal,
         akhir,
     )
-    .await
+    .await?
     {
         let nilai = total.abs();
         *refund_map.entry(m).or_insert(0) += nilai;
@@ -118,7 +117,7 @@ async fn hitung(st: &AppState, shift: &ShiftRecord, akhir: &str) -> Result<Value
         &awal,
         akhir,
     )
-    .await
+    .await?
     .into_iter()
     .collect();
     let kantin_map: std::collections::HashMap<String, i64> = grouped(
@@ -128,7 +127,7 @@ async fn hitung(st: &AppState, shift: &ShiftRecord, akhir: &str) -> Result<Value
         &awal,
         akhir,
     )
-    .await
+    .await?
     .into_iter()
     .collect();
 
@@ -314,12 +313,12 @@ pub async fn end(
         .ok_or("Tidak ada shift aktif")?;
     let now = db_str(now_db());
     let ringkasan = hitung(st, &shift, &now).await?;
-    let total_seharusnya = ringkasan["total_seharusnya"].as_i64().unwrap_or(0);
+    let total_seharusnya = ringkasan["total_seharusnya"].as_i64().ok_or("Gagal membaca ringkasan shift")?;
     let selisih = uang_fisik - total_seharusnya;
-    let total_billing = ringkasan["total_billing"].as_i64().unwrap_or(0);
-    let total_kantin = ringkasan["total_kantin"].as_i64().unwrap_or(0);
+    let total_billing = ringkasan["total_billing"].as_i64().ok_or("Gagal membaca ringkasan shift")?;
+    let total_kantin = ringkasan["total_kantin"].as_i64().ok_or("Gagal membaca ringkasan shift")?;
     let total_qris = ringkasan["breakdown"]["QRIS"].as_i64().unwrap_or(0);
-    let total_refund = ringkasan["total_refund"].as_i64().unwrap_or(0);
+    let total_refund = ringkasan["total_refund"].as_i64().ok_or("Gagal membaca ringkasan shift")?;
     let rincian = ringkasan["rincian_pembayaran"].clone();
 
     repo::tutup(
@@ -406,11 +405,11 @@ pub async fn force_close(
     }
     let now = db_str(now_db());
     let ringkasan = hitung(st, &shift, &now).await?;
-    let total_seharusnya = ringkasan["total_seharusnya"].as_i64().unwrap_or(0);
-    let total_billing = ringkasan["total_billing"].as_i64().unwrap_or(0);
-    let total_kantin = ringkasan["total_kantin"].as_i64().unwrap_or(0);
+    let total_seharusnya = ringkasan["total_seharusnya"].as_i64().ok_or("Gagal membaca ringkasan shift")?;
+    let total_billing = ringkasan["total_billing"].as_i64().ok_or("Gagal membaca ringkasan shift")?;
+    let total_kantin = ringkasan["total_kantin"].as_i64().ok_or("Gagal membaca ringkasan shift")?;
     let total_qris = ringkasan["breakdown"]["QRIS"].as_i64().unwrap_or(0);
-    let total_refund = ringkasan["total_refund"].as_i64().unwrap_or(0);
+    let total_refund = ringkasan["total_refund"].as_i64().ok_or("Gagal membaca ringkasan shift")?;
     let rincian = ringkasan["rincian_pembayaran"].clone();
 
     let mut catatan = if alasan.is_empty() {

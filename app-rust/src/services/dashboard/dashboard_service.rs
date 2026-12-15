@@ -34,15 +34,25 @@ async fn omzet(st: &AppState) -> (i64, i64) {
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let hari_ini = time::today_local(&tz).format("%Y-%m-%d").to_string();
     // Billing bersih: pemasukan dikurangi refund, sama seperti laporan.
-    let billing = trx_repo::total_pemasukan(&st.pool, Some(&hari_ini), None, None, &tz)
+    let pemasukan = trx_repo::total_pemasukan(&st.pool, Some(&hari_ini), None, None, &tz)
         .await
-        .unwrap_or(0)
-        - trx_repo::total_refund(&st.pool, Some(&hari_ini), None, None, &tz)
-            .await
-            .unwrap_or(0);
+        .unwrap_or_else(|e| {
+            tracing::warn!(error = %e, tanggal = %hari_ini, "gagal membaca total pemasukan dashboard");
+            0
+        });
+    let refund = trx_repo::total_refund(&st.pool, Some(&hari_ini), None, None, &tz)
+        .await
+        .unwrap_or_else(|e| {
+            tracing::warn!(error = %e, tanggal = %hari_ini, "gagal membaca total refund dashboard");
+            0
+        });
+    let billing = pemasukan - refund;
     let kantin = menu_repo::total_pemasukan_by_date(&st.pool, Some(&hari_ini), None, None, &tz)
         .await
-        .unwrap_or(0);
+        .unwrap_or_else(|e| {
+            tracing::warn!(error = %e, tanggal = %hari_ini, "gagal membaca total kantin dashboard");
+            0
+        });
     if let Ok(mut guard) = OMZET.lock() {
         *guard = Some((sekarang, (billing, kantin)));
     }
@@ -117,7 +127,7 @@ pub async fn pc_list(st: &AppState) -> Value {
         };
         let mut item = pc.to_json(
             ringkas.as_ref(),
-            crate::services::pc::pc_service::screenshot_time(st, &pc.kode),
+            crate::services::pc::pc_service::screenshot_time(st, &pc.kode).await,
         );
         if let Value::Object(map) = &mut item {
             map.insert("online".into(), json!(online));

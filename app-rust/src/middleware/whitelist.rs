@@ -1,6 +1,6 @@
 //! Guard IP whitelist untuk `/kasir/` dan `/api/v1/kasir/`.
 //!
-//! Urutan sama seperti versi Python: token bypass `?token=` → pengecualian auth →
+//! Urutan sama seperti versi Python: token bypass header `X-Whitelist-Token` → pengecualian auth →
 //! whitelist mati → admin/sesi token → cek IP → blokir. `CF-Connecting-IP` hanya
 //! dipercaya bila peer TCP adalah loopback.
 
@@ -63,11 +63,13 @@ pub fn client_ip(headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
         .unwrap_or_else(|| "0.0.0.0".into())
 }
 
-fn query_token(query: Option<&str>) -> Option<String> {
-    query?.split('&').find_map(|pair| {
-        let (k, v) = pair.split_once('=')?;
-        (k == "token" && !v.is_empty()).then(|| v.to_string())
-    })
+fn header_token(headers: &HeaderMap) -> Option<String> {
+    headers
+        .get("x-whitelist-token")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .map(str::to_string)
 }
 
 fn same_token(a: &str, b: &str) -> bool {
@@ -120,7 +122,7 @@ pub async fn guard(State(state): State<Arc<AppState>>, mut req: Request, next: N
 
     if ip_whitelist::is_enabled(&state).await {
         let current = ip_whitelist::token(&state).await;
-        if let Some(url_token) = query_token(req.uri().query()) {
+        if let Some(url_token) = header_token(&headers) {
             if same_token(&url_token, &current) {
                 match session_of(&state, &headers) {
                     // Token hanya boleh membuat sesi anonim ber-flag ipwh.
@@ -221,7 +223,7 @@ pub async fn guard(State(state): State<Arc<AppState>>, mut req: Request, next: N
             &ip,
             "",
         );
-        cookies.push(auth::clear_session_cookie());
+        cookies.push(auth::clear_session_cookie(&state.cfg));
     }
     crate::utils::logger::audit(
         "anonymous",
@@ -267,12 +269,12 @@ mod tests {
     }
 
     #[test]
-    fn token_query_dibaca_dan_dibandingkan_konstan() {
-        assert_eq!(
-            query_token(Some("a=1&token=rahasia")),
-            Some("rahasia".into())
-        );
-        assert_eq!(query_token(Some("token=")), None);
+    fn token_header_dibaca_dan_dibandingkan_konstan() {
+        let mut headers = HeaderMap::new();
+        headers.insert("x-whitelist-token", "rahasia".parse().unwrap());
+        assert_eq!(header_token(&headers), Some("rahasia".into()));
+        headers.insert("x-whitelist-token", "".parse().unwrap());
+        assert_eq!(header_token(&headers), None);
         assert!(same_token("rahasia", "rahasia"));
         assert!(!same_token("rahasia", "rahasib"));
         assert!(!same_token("", ""));

@@ -85,6 +85,23 @@ pub fn validate_path(st: &AppState, filename: &str) -> Result<PathBuf, NoteError
             "Akses tidak sah: Path berada di luar direktori catatan!",
         ));
     }
+    let dir_canon = fs::canonicalize(&dir).unwrap_or_else(|_| dir.clone());
+    if target.exists() {
+        let canon = fs::canonicalize(&target).map_err(|e| NoteError::baru(400, e.to_string()))?;
+        if !canon.starts_with(&dir_canon) {
+            return Err(NoteError::baru(
+                400,
+                "Akses tidak sah: Path berada di luar direktori catatan!",
+            ));
+        }
+        return Ok(canon);
+    }
+    if fs::symlink_metadata(&target).is_ok() {
+        return Err(NoteError::baru(
+            400,
+            "Akses tidak sah: Path berada di luar direktori catatan!",
+        ));
+    }
     Ok(target)
 }
 

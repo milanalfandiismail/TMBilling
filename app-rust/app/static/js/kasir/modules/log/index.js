@@ -498,7 +498,7 @@ const Log = {
                     <tr class="hover:bg-[#141414] transition-colors border-b border-[#1c1c1c] text-xs">
                         <!-- Kolom 1: Waktu & Operator (33%) -->
                         <td class="px-2 py-1.5 align-middle overflow-hidden">
-                            <div class="font-mono text-neutral-300 text-[10px] leading-tight">${compactTime}</div>
+                            <div class="font-mono text-neutral-300 text-[10px] leading-tight">${Utils.escapeHtml(compactTime)}</div>
                             <div class="mt-0.5 truncate max-w-[90px]">
                                 <span class="px-1.5 py-0.2 rounded bg-neutral-900 border border-neutral-700 font-mono text-[9px] text-neutral-300 font-semibold inline-block truncate">${Utils.escapeHtml(log.user || 'system')}</span>
                             </div>
@@ -530,8 +530,8 @@ const Log = {
                     </td>
                     <!-- 2. Waktu (Multi-line: Jam & Tanggal) -->
                     <td class="px-2 py-1.5 overflow-hidden">
-                        <div class="font-mono text-neutral-200 text-[11px] lg:text-[10px] xl:text-xs leading-tight whitespace-nowrap">${timePart}</div>
-                        <div class="font-mono text-neutral-500 text-[9.5px] lg:text-[8.5px] xl:text-[10px] leading-tight whitespace-nowrap">${datePart}</div>
+                        <div class="font-mono text-neutral-200 text-[11px] lg:text-[10px] xl:text-xs leading-tight whitespace-nowrap">${Utils.escapeHtml(timePart)}</div>
+                        <div class="font-mono text-neutral-500 text-[9.5px] lg:text-[8.5px] xl:text-[10px] leading-tight whitespace-nowrap">${Utils.escapeHtml(datePart)}</div>
                     </td>
                     <!-- 3. Operator -->
                     <td class="px-2 py-1.5 overflow-hidden text-center">
@@ -559,7 +559,7 @@ const Log = {
                     </td>
                     <!-- 7. IP Address -->
                     <td class="px-2 py-1.5 font-mono text-[10px] lg:text-[9px] xl:text-xs text-neutral-400 overflow-hidden truncate">
-                        ${log.ip_address || '-'}
+                        ${Utils.escapeHtml(log.ip_address || '-')}
                     </td>
                     <!-- 8. Tombol Detail -->
                     <td class="px-1.5 py-1.5 text-center whitespace-nowrap overflow-hidden">

@@ -260,25 +260,25 @@ const Laporan = {
                         <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-2 space-y-1.5">
                             <div class="flex items-center justify-between">
                                 <div class="flex flex-col">
-                                    <span class="font-mono font-bold text-neutral-200 text-xs">${t.no_nota || '-'}</span>
-                                    <span class="text-[10px] text-neutral-500 font-mono">${t.waktu || '-'}</span>
+                                    <span class="font-mono font-bold text-neutral-200 text-xs">${Utils.escapeHtml(t.no_nota || '-')}</span>
+                                    <span class="text-[10px] text-neutral-500 font-mono">${Utils.escapeHtml(t.waktu || '-')}</span>
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="px-2 py-0.5 rounded text-[9px] font-bold ${t.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${t.metode_pembayaran || 'Tunai'}</span>
-                                    <span class="text-[9px] text-neutral-400 px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 font-mono">PC: ${t.pc_kode || '-'}</span>
+                                    <span class="px-2 py-0.5 rounded text-[9px] font-bold ${t.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${Utils.escapeHtml(t.metode_pembayaran || 'Tunai')}</span>
+                                    <span class="text-[9px] text-neutral-400 px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 font-mono">PC: ${Utils.escapeHtml(t.pc_kode || '-')}</span>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between pt-1 border-t border-[#1a1a1a]">
                                 <div class="flex flex-col">
-                                    <span class="font-semibold text-neutral-200 text-xs leading-tight break-words">${t.nama_pelanggan || '-'}</span>
-                                    <span class="text-[10px] text-neutral-400">${t.paket_nama || '-'}</span>
+                                    <span class="font-semibold text-neutral-200 text-xs leading-tight break-words">${Utils.escapeHtml(t.nama_pelanggan || '-')}</span>
+                                    <span class="text-[10px] text-neutral-400">${Utils.escapeHtml(t.paket_nama || '-')}</span>
                                 </div>
                                 <div class="text-right">
                                     <div class="font-mono font-bold text-neutral-100 text-xs">${Utils.formatRupiah(t.jumlah || 0)}</div>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between pt-1 border-t border-[#1a1a1a]">
-                                <span class="text-[10px] text-neutral-400 font-medium">Kasir: <span class="text-neutral-300">${t.kasir_nama || '-'}</span></span>
+                                <span class="text-[10px] text-neutral-400 font-medium">Kasir: <span class="text-neutral-300">${Utils.escapeHtml(t.kasir_nama || '-')}</span></span>
                                 <button  data-on-click="Laporan.printStruk" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}' class="px-2 py-0.5 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 text-[10px] font-bold rounded transition-colors inline-flex items-center gap-1">
                                     <span>Cetak</span>
                                 </button>
@@ -318,28 +318,28 @@ const Laporan = {
                                     <!-- Compact Cells (5 items for lg & xl) -->
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden">
                                         <div class="flex flex-col text-left">
-                                            <span class="font-mono font-bold text-neutral-200 text-xs xl:text-sm whitespace-nowrap">${t.no_nota || '-'}</span>
-                                            <span class="text-[9px] xl:text-[10px] text-neutral-500 font-mono mt-0.5 whitespace-nowrap">${t.waktu || '-'}</span>
+                                            <span class="font-mono font-bold text-neutral-200 text-xs xl:text-sm whitespace-nowrap">${Utils.escapeHtml(t.no_nota || '-')}</span>
+                                            <span class="text-[9px] xl:text-[10px] text-neutral-500 font-mono mt-0.5 whitespace-nowrap">${Utils.escapeHtml(t.waktu || '-')}</span>
                                         </div>
                                     </td>
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden">
                                         <div class="flex flex-col text-left">
-                                            <span class="font-semibold text-neutral-200 text-xs xl:text-sm leading-tight break-words">${t.nama_pelanggan || '-'}</span>
-                                            <span class="text-[9px] xl:text-[10px] text-neutral-400 mt-0.5 leading-tight break-words">${t.paket_nama || '-'}</span>
+                                            <span class="font-semibold text-neutral-200 text-xs xl:text-sm leading-tight break-words">${Utils.escapeHtml(t.nama_pelanggan || '-')}</span>
+                                            <span class="text-[9px] xl:text-[10px] text-neutral-400 mt-0.5 leading-tight break-words">${Utils.escapeHtml(t.paket_nama || '-')}</span>
                                         </div>
                                     </td>
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden text-right">
                                         <div class="flex flex-col text-right">
                                             <span class="font-mono font-bold text-neutral-200 text-xs xl:text-sm whitespace-nowrap">${Utils.formatRupiah(t.jumlah || 0)}</span>
                                             <div class="mt-0.5">
-                                                <span class="px-1.5 py-0.2 rounded text-[9px] xl:text-[10px] font-bold ${t.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'} whitespace-nowrap">${t.metode_pembayaran || 'Tunai'}</span>
+                                                <span class="px-1.5 py-0.2 rounded text-[9px] xl:text-[10px] font-bold ${t.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'} whitespace-nowrap">${Utils.escapeHtml(t.metode_pembayaran || 'Tunai')}</span>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden">
                                         <div class="flex flex-col items-start gap-0.5">
-                                            <span class="font-mono text-neutral-300 text-xs xl:text-sm whitespace-nowrap">PC: ${t.pc_kode || '-'}</span>
-                                            <span class="text-[9px] xl:text-[10px] text-neutral-400 whitespace-nowrap">Kasir: ${t.kasir_nama || '-'}</span>
+                                            <span class="font-mono text-neutral-300 text-xs xl:text-sm whitespace-nowrap">PC: ${Utils.escapeHtml(t.pc_kode || '-')}</span>
+                                            <span class="text-[9px] xl:text-[10px] text-neutral-400 whitespace-nowrap">Kasir: ${Utils.escapeHtml(t.kasir_nama || '-')}</span>
                                         </div>
                                     </td>
                                     <td class="px-2.5 xl:px-3 py-1 hidden lg:table-cell 2xl:hidden text-right">
@@ -350,28 +350,28 @@ const Laporan = {
 
                                     <!-- Separated Wide Desktop Cells (9 columns for 2xl: ≥1536px) -->
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 text-neutral-400 font-mono text-xs xl:text-sm 2xl:text-base whitespace-nowrap">
-                                        ${t.waktu || '-'}
+                                        ${Utils.escapeHtml(t.waktu || '-')}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 font-mono font-bold text-neutral-200 text-xs xl:text-sm 2xl:text-base whitespace-nowrap">
-                                        ${t.no_nota || '-'}
+                                        ${Utils.escapeHtml(t.no_nota || '-')}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 font-semibold text-neutral-200 text-xs xl:text-sm 2xl:text-base leading-tight break-words">
-                                        ${t.nama_pelanggan || '-'}
+                                        ${Utils.escapeHtml(t.nama_pelanggan || '-')}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 text-neutral-400 text-xs xl:text-sm 2xl:text-base leading-tight break-words">
-                                        ${t.paket_nama || '-'}
+                                        ${Utils.escapeHtml(t.paket_nama || '-')}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 text-right font-mono font-bold text-neutral-200 text-xs xl:text-sm 2xl:text-base whitespace-nowrap">
                                         ${Utils.formatRupiah(t.jumlah || 0)}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 text-neutral-400 font-mono text-xs xl:text-sm 2xl:text-base whitespace-nowrap">
-                                        ${t.pc_kode || '-'}
+                                        ${Utils.escapeHtml(t.pc_kode || '-')}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 text-neutral-300 font-medium text-xs xl:text-sm 2xl:text-base whitespace-nowrap">
-                                        ${t.kasir_nama || '-'}
+                                        ${Utils.escapeHtml(t.kasir_nama || '-')}
                                     </td>
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 whitespace-nowrap">
-                                        <span class="px-2.5 py-0.5 rounded text-[9px] xl:text-[10px] 2xl:text-xs font-bold ${t.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${t.metode_pembayaran || 'Tunai'}</span>
+                                        <span class="px-2.5 py-0.5 rounded text-[9px] xl:text-[10px] 2xl:text-xs font-bold ${t.metode_pembayaran === 'Tunai' ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-900'}">${Utils.escapeHtml(t.metode_pembayaran || 'Tunai')}</span>
                                     </td>
                                     <td class="hidden 2xl:table-cell px-3 xl:px-4 2xl:px-5 py-1 xl:py-1.5 text-center whitespace-nowrap">
                                         <button  data-on-click="Laporan.printStruk" data-on-click-args='${JSON.stringify([t.id]).split("'").join("&#39;")}' class="px-2 py-0.5 2xl:px-3 2xl:py-1 bg-neutral-900 border border-[#2a2a2a] hover:bg-neutral-800 text-neutral-300 text-[10px] xl:text-xs 2xl:text-sm font-bold rounded transition-colors inline-flex items-center gap-1">
@@ -437,18 +437,18 @@ const Laporan = {
         const tanggal = document.getElementById('laporan-tanggal-select').value || '';
         const kasirId = document.getElementById('laporan-kasir-select').value;
         const metodePembayaran = document.getElementById('laporan-metode-pembayaran-select')?.value || '';
-        window.location.href = `/api/v1/kasir/report/export/billing?tanggal=${tanggal}&kasir_id=${kasirId}&metode_pembayaran=${metodePembayaran}`;
+        window.location.href = `/api/v1/kasir/report/export/billing?tanggal=${encodeURIComponent(tanggal)}&kasir_id=${encodeURIComponent(kasirId)}&metode_pembayaran=${encodeURIComponent(metodePembayaran)}`;
     },
 
     exportCSV() {
         const tanggal = document.getElementById('laporan-tanggal-select').value || '';
         const kasirId = document.getElementById('laporan-kasir-select').value;
         const metodePembayaran = document.getElementById('laporan-metode-pembayaran-select')?.value || '';
-        window.location.href = `/api/v1/kasir/report/export/billing-csv?tanggal=${tanggal}&kasir_id=${kasirId}&metode_pembayaran=${metodePembayaran}`;
+        window.location.href = `/api/v1/kasir/report/export/billing-csv?tanggal=${encodeURIComponent(tanggal)}&kasir_id=${encodeURIComponent(kasirId)}&metode_pembayaran=${encodeURIComponent(metodePembayaran)}`;
     },
 
     exportPnLPDF() {
         const tanggal = document.getElementById('laporan-tanggal-select').value || '';
-        window.location.href = `/api/v1/kasir/report/export/pnl?tanggal=${tanggal}`;
+        window.location.href = `/api/v1/kasir/report/export/pnl?tanggal=${encodeURIComponent(tanggal)}`;
     }
 };

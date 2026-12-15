@@ -127,6 +127,7 @@ class TVStaticSignage {
     destroy() {
         if (this.clockInterval) { clearInterval(this.clockInterval); this.clockInterval = null; }
         if (this.pollInterval) { clearInterval(this.pollInterval); this.pollInterval = null; }
+        if (this.promoTimer) { clearInterval(this.promoTimer); this.promoTimer = null; }
         if (this.resizeHandler) { window.removeEventListener('resize', this.resizeHandler); this.resizeHandler = null; }
     }
 

@@ -118,7 +118,7 @@ pub async fn logout(
     http::json_with_cookies(
         200,
         json!({"success": true, "message": "Logout berhasil"}),
-        &[auth::clear_session_cookie()],
+        &[auth::clear_session_cookie(&state.cfg)],
     )
 }
 
@@ -139,7 +139,7 @@ pub async fn check(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Re
         None => http::json_with_cookies(
             200,
             json!({"logged_in": false}),
-            &[auth::clear_session_cookie()],
+            &[auth::clear_session_cookie(&state.cfg)],
         ),
     }
 }

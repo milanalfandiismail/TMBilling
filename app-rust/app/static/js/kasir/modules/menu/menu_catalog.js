@@ -408,7 +408,7 @@ window.MenuCatalog = {
         if (!menu) return;
 
         const isUnlimited = menu.stok < 0;
-        const escapedName = (menu.nama || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const escapedName = Utils.escapeHtml(menu.nama || '');
         const resolvedImg = menu.gambar_path && window.API ? API.resolveMediaUrl(menu.gambar_path) : (menu.gambar_path || '');
 
         const modalHtml = `

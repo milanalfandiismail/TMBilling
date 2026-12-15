@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const visibleTags = katList.slice(0, 2);
                     const extraCount = katList.length - 2;
                     visibleTags.forEach(tag => {
-                        genreHtml += `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#1f1f1f]/80  border border-[#2a2a2a] text-neutral-300 inline-block">${tag}</span> `;
+                        genreHtml += `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#1f1f1f]/80  border border-[#2a2a2a] text-neutral-300 inline-block">${esc(tag)}</span> `;
                     });
                     if (extraCount > 0) {
                         genreHtml += `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#222]/80  border border-[#333] text-neutral-400 inline-block">+${extraCount}</span>`;

@@ -83,7 +83,7 @@ const PaketModal = {
         const formHtml = `
             <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-6 max-w-md w-[calc(100%-2rem)] mx-auto md:w-full shadow-2xl">
                 <div class="flex items-center justify-between mb-5 pb-4 border-b border-[#2a2a2a]">
-                    <div><h3 class="text-sm font-bold text-neutral-100 tracking-wide">Edit Paket</h3><p class="text-[10px] lg:text-xs xl:text-sm text-neutral-500 font-mono mt-0.5">${paket.nama.toUpperCase()}</p></div>
+                    <div><h3 class="text-sm font-bold text-neutral-100 tracking-wide">Edit Paket</h3><p class="text-[10px] lg:text-xs xl:text-sm text-neutral-500 font-mono mt-0.5">${Utils.escapeHtml(paket.nama.toUpperCase())}</p></div>
                     <button  data-on-click="Modal.closeModal" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
                 </div>
                 <div class="space-y-4">

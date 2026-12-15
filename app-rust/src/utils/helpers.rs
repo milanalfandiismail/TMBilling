@@ -38,7 +38,7 @@ const ALLOWED_TAGS: [&str; 32] = [
     "img",
 ];
 
-const SAFE_PREFIXES: [&str; 6] = ["http://", "https://", "mailto:", "/", "#", "data:image/"];
+const SAFE_PREFIXES: [&str; 5] = ["http://", "https://", "mailto:", "/", "#"];
 
 /// Allowlist sama dengan `SafeHTMLParser` Python; atribut `on*` dibuang ammonia secara default.
 pub fn sanitize_html(input: &str) -> String {
@@ -59,8 +59,8 @@ pub fn sanitize_html(input: &str) -> String {
                     .collect(),
             ),
         ]))
-        .url_schemes(["http", "https", "mailto", "data"].into_iter().collect())
-        .attribute_filter(|_element, attribute, value| {
+        .url_schemes(["http", "https", "mailto"].into_iter().collect())
+        .attribute_filter(|element, attribute, value| {
             let attr = attribute.to_ascii_lowercase();
             if attr == "href" || attr == "src" {
                 // Buang karakter kontrol/spasi agar "java\tscript:" tidak lolos.
@@ -69,7 +69,7 @@ pub fn sanitize_html(input: &str) -> String {
                     .filter(|c| !c.is_control() && !c.is_whitespace())
                     .collect::<String>()
                     .to_ascii_lowercase();
-                if !SAFE_PREFIXES.iter().any(|p| compact.starts_with(p)) {
+                if (element == "img" && compact.starts_with("data:")) || !SAFE_PREFIXES.iter().any(|p| compact.starts_with(p)) {
                     return None;
                 }
             }
@@ -172,6 +172,7 @@ fn build_direction_url(src_url: &str, warnet_address: &str) -> String {
     "https://www.google.com/maps".to_string()
 }
 
+#[allow(dead_code)]
 fn is_http_url(s: &str) -> bool {
     s.starts_with("https://") || s.starts_with("http://")
 }
@@ -182,7 +183,19 @@ fn is_gmaps_embed(s: &str) -> bool {
 }
 
 fn is_gmaps_host(s: &str) -> bool {
-    is_http_url(s) && (s.contains("google.com/maps") || s.contains("maps.google.com"))
+    let lower = s.to_ascii_lowercase();
+    let Some(rest) = lower
+        .strip_prefix("https://")
+        .or_else(|| lower.strip_prefix("http://"))
+    else {
+        return false;
+    };
+    let (host, path) = match rest.split_once('/') {
+        Some((h, _)) => (h, &rest[h.len()..]),
+        None => (rest, ""),
+    };
+    matches!(host, "google.com" | "www.google.com" | "maps.google.com")
+        && (host == "maps.google.com" || path.starts_with("/maps"))
 }
 
 /// Menganalisis input Google Maps (iframe, embed URL, shortlink, atau URL Maps biasa).

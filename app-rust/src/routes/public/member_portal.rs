@@ -119,16 +119,18 @@ pub async fn login(
         200,
         json!({"success": true, "message": format!("Selamat datang, {}", member.username), "redirect": "/member/dashboard"}),
         &[format!(
-            "tm_member={nilai}; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax"
+            "tm_member={nilai}; Path=/; Max-Age=86400; HttpOnly; SameSite=Strict{}",
+            if st.cfg.cookie_secure { "; Secure" } else { "" }
         )],
     )
 }
 
-pub async fn logout() -> Response {
+pub async fn logout(State(st): State<Arc<AppState>>) -> Response {
+    let secure = if st.cfg.cookie_secure { "; Secure" } else { "" };
     http::json_with_cookies(
         200,
         json!({"success": true, "message": "Logout berhasil", "redirect": "/member/login"}),
-        &["tm_member=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax".to_string()],
+        &[format!("tm_member=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict{secure}")],
     )
 }
 

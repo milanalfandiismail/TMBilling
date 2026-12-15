@@ -266,20 +266,22 @@ pub async fn salin_tabel(pool: &SqlitePool, unpacked: &Path) -> Result<()> {
                 (n, isi)
             })
             .collect();
-            let mut kolom: Vec<String> = shared.iter().map(|c| format!("\"{c}\"")).collect();
-            let mut nilai: Vec<String> = shared.iter().map(|c| format!("\"{c}\"")).collect();
+            let esc = |s: &str| s.replace('"', "\"\"");
+            let mut kolom: Vec<String> = shared.iter().map(|c| format!("\"{}\"", esc(c))).collect();
+            let mut nilai: Vec<String> = shared.iter().map(|c| format!("\"{}\"", esc(c))).collect();
             for (n, isi) in &wajib {
-                kolom.push(format!("\"{n}\""));
+                kolom.push(format!("\"{}\"", esc(n)));
                 nilai.push(isi.clone());
             }
             let list = kolom.join(",");
             let pilih = nilai.join(",");
-            sqlx::raw_sql(&format!("DELETE FROM main.\"{table}\""))
+            let table_esc = table.replace('"', "\"\"");
+            sqlx::raw_sql(&format!("DELETE FROM main.\"{table_esc}\""))
                 .execute(&mut *conn)
                 .await
                 .map_err(|e| anyhow!("hapus tabel {table}: {e}"))?;
             sqlx::raw_sql(&format!(
-                "INSERT INTO main.\"{table}\" ({list}) SELECT {pilih} FROM r.\"{table}\""
+                "INSERT INTO main.\"{table_esc}\" ({list}) SELECT {pilih} FROM r.\"{table_esc}\""
             ))
             .execute(&mut *conn)
             .await
