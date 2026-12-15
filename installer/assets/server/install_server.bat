@@ -38,7 +38,7 @@ netsh advfirewall firewall add rule name="TMBilling Server" dir=in action=allow 
 
 set /p "AUTO_START=Aktifkan auto-start saat login Windows? (Y/N) [Y]: "
 if /I not "%AUTO_START%"=="N" (
-    powershell -NoProfile -Command "$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'TMBilling Server.lnk'; $ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut($lnk); $s.TargetPath = Join-Path $env:APP_DIR 'tmbilling-server.exe'; $s.WorkingDirectory = $env:APP_DIR; $s.Save()" || exit /b 1
+    powershell -NoProfile -Command "$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'TMBilling Server.lnk'; $ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut($lnk); $s.TargetPath = Join-Path $env:APP_DIR 'tmbilling-server.exe'; $s.WorkingDirectory = $env:APP_DIR; $s.IconLocation = Join-Path $env:APP_DIR 'app-icon.ico'; $s.Save()" || exit /b 1
     reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "TMBillingServer" /f >nul 2>&1
 ) else (
     powershell -NoProfile -Command "$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'TMBilling Server.lnk'; if (Test-Path -LiteralPath $lnk) { Remove-Item -LiteralPath $lnk -Force }" >nul 2>&1

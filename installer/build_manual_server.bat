@@ -27,6 +27,7 @@ if exist "%CSC_EXE%" if exist "%MON_SRC%\TMLHMService.cs" (
 if exist "%MON_SRC%\LibreHardwareMonitorLib.dll" copy /Y "%MON_SRC%\LibreHardwareMonitorLib.dll" "%MON_OUT%\LibreHardwareMonitorLib.dll" >nul
 if exist "%MON_SRC%\TMLHMService.sys" copy /Y "%MON_SRC%\TMLHMService.sys" "%MON_OUT%\TMLHMService.sys" >nul
 copy /Y "%INST_DIR%assets\server\install_server.bat" "%OUT_DIR%\install_server.bat" >nul || exit /b 1
+copy /Y "%INST_DIR%assets\server\app-icon.ico" "%OUT_DIR%\app-icon.ico" >nul || exit /b 1
 
 if not exist "%OUT_DIR%\tmbilling-server.exe" (
     echo [ERROR] tmbilling-server.exe tidak tersedia di %OUT_DIR%

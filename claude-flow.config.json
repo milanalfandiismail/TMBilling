@@ -1,9 +1,0 @@
-{
-  "swarm": {
-    "maxAgents": 100,
-    "topology": "hierarchical-mesh"
-  },
-  "daemon": {
-    "maxConcurrent": 100
-  }
-}
