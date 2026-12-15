@@ -169,6 +169,7 @@ const MemberModal = {
         try {
             const grupData = await API.grup.list();
             const groups = grupData.grup || [];
+            groups.sort((a, b) => Number(a.id) - Number(b.id));
             grupOptions = groups.map(g => `<option value="${Utils.escapeHtml(g.nama)}">${Utils.escapeHtml(g.nama.toUpperCase())}</option>`).join('');
         } catch (_) { }
 

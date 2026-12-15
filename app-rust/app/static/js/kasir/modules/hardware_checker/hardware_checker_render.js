@@ -66,7 +66,7 @@ Object.assign(HardwareChecker, {
         return `
             <tr class="hardware-checker-row ${rowClass}">
                 <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]">
-                    <div class="flex items-center gap-1 flex-wrap">
+                    <div class="flex flex-col items-start gap-1">
                         <span class="font-bold text-neutral-100 font-mono text-xs sm:text-sm xl:text-base">${this.escapeHtml(m.pc_kode)}</span>
                         ${hwBadge}
                     </div>

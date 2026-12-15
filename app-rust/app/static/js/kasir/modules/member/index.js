@@ -293,7 +293,7 @@ const Member = {
                     </div>
                 </div>
                 <div class="space-y-1.5 pt-1">
-                    <button  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["Member.tambahWaktu", [m.id]]]).split("'").join("&#39;")}' class="w-full flex items-center justify-between px-3 py-2.5 bg-neutral-100 hover:bg-white text-black font-bold text-xs rounded-lg transition-colors">
+                    <button  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["MemberRefill.tambahWaktu", [m.id]]]).split("'").join("&#39;")}' class="w-full flex items-center justify-between px-3 py-2.5 bg-neutral-100 hover:bg-white text-black font-bold text-xs rounded-lg transition-colors">
                         <span class="flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                             Isi Saldo / Tambah Waktu
