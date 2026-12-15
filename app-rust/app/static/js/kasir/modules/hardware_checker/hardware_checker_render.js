@@ -72,7 +72,7 @@ Object.assign(HardwareChecker, {
                     </div>
                     ${mismatchPill}
                 </td>
-                <td class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 min-w-[150px] sm:min-w-[220px]">
+                <td class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 min-w-[150px] sm:min-w-[220px] lg:min-w-0">
                     <div class="text-[11px] sm:text-xs xl:text-sm text-neutral-200 font-mono font-medium break-words whitespace-normal" title="CPU: ${this.escapeHtml(m.cpu_name || 'N/A')}">${this.escapeHtml(m.cpu_name || 'N/A')}</div>
                     <div class="text-[10px] sm:text-[11px] xl:text-xs text-neutral-400 font-mono break-words whitespace-normal mt-0.5" title="GPU: ${this.escapeHtml(m.gpu_name || 'N/A')}">${this.escapeHtml(m.gpu_name || 'N/A')}</div>
                     <div class="text-[10px] sm:text-[11px] xl:text-xs text-neutral-500 font-mono break-words whitespace-normal mt-0.5" title="Motherboard: ${this.escapeHtml(m.motherboard || 'N/A')}">${this.escapeHtml(m.motherboard || 'N/A')}</div>
@@ -109,12 +109,12 @@ Object.assign(HardwareChecker, {
             <div class="hardware-checker-table overflow-x-auto w-full border border-[#1c1c1c] rounded scrollbar-thin">
                 <table class="w-full text-xs xl:text-sm">
                     <thead>
-                        <tr class="text-[10px] xl:text-xs text-neutral-500 uppercase tracking-wider border-b border-[#1c1c1c] bg-[#0c0c0c]">
+<tr class="text-[10px] xl:text-xs text-neutral-500 uppercase tracking-wider border-b border-[#1c1c1c] bg-[#0c0c0c]">
                             <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]">PC</th>
-                            <th class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[150px] sm:min-w-[220px]">Spesifikasi</th>
+                            <th class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[150px] sm:min-w-[220px] lg:min-w-0">Spesifikasi</th>
                             <th class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-16 sm:w-20 xl:w-28">RAM & LAN</th>
-                            <th class="px-2 xl:px-4 py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[110px] sm:w-[140px] xl:w-[165px]">Waktu</th>
-                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-14 sm:w-24 xl:w-36">Aksi</th>
+                            <th class="px-2 xl:px-4 py-2 xl:py-3 text-center font-bold w-[110px] sm:w-[140px] xl:w-[165px]">Terakhir disinkronkan</th>
+                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[104px] sm:w-[156px] xl:w-[200px]">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#1c1c1c] bg-[#050505]">

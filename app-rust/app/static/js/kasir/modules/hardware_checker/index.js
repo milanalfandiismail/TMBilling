@@ -56,21 +56,21 @@ const HardwareChecker = {
                     <table class="w-full text-xs xl:text-sm">
                         <thead>
                             <tr class="text-[10px] xl:text-xs text-neutral-500 uppercase tracking-wider border-b border-[#1c1c1c] bg-[#0c0c0c]">
-                                <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]">PC</th>
-                                <th class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[150px] sm:min-w-[220px]">Spesifikasi</th>
-                                <th class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-16 sm:w-20 xl:w-28">RAM & LAN</th>
-                                <th class="px-2 xl:px-4 py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[110px] sm:w-[140px] xl:w-[165px]">Waktu</th>
-                                <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-14 sm:w-24 xl:w-36">Aksi</th>
-                            </tr>
+                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]">PC</th>
+                            <th class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[150px] sm:min-w-[220px] lg:min-w-0">Spesifikasi</th>
+                            <th class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-16 sm:w-20 xl:w-28">RAM & LAN</th>
+                            <th class="px-2 xl:px-4 py-2 xl:py-3 text-center font-bold w-[110px] sm:w-[140px] xl:w-[165px]">Terakhir disinkronkan</th>
+                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[104px] sm:w-[156px] xl:w-[200px]">Aksi</th>
+                        </tr>
                         </thead>
                         <tbody class="divide-y divide-[#1c1c1c] bg-[#050505]">
                             ${Array.from({ length: 5 }).map(() => `
                                 <tr class="hw-skeleton-row">
-                                    <td class="px-2 xl:px-4 py-2 xl:py-3.5"><div class="h-4 w-16 bg-[#202020] rounded"></div></td>
-                                    <td class="px-2 xl:px-3 py-2 xl:py-3.5"><div class="h-4 w-32 bg-[#1a1a1a] rounded"></div></td>
-                                    <td class="px-1.5 xl:px-3 py-2 xl:py-3.5 text-center"><div class="h-4 w-12 bg-[#181818] rounded mx-auto"></div></td>
-                                    <td class="px-2 xl:px-4 py-2 xl:py-3.5 text-center"><div class="h-4 w-16 bg-[#161616] rounded mx-auto"></div></td>
-                                    <td class="px-1.5 sm:px-2 xl:px-4 py-2 xl:py-3.5 text-center"><div class="h-6 w-20 bg-[#1f1f1f] rounded mx-auto"></div></td>
+                                    <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]"><div class="h-4 w-16 bg-[#202020] rounded"></div></td>
+                                    <td class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 min-w-[150px] sm:min-w-[220px] lg:min-w-0"><div class="h-4 w-32 bg-[#1a1a1a] rounded"></div></td>
+                                    <td class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 text-center w-16 sm:w-20 xl:w-28"><div class="h-4 w-12 bg-[#181818] rounded mx-auto"></div></td>
+                                    <td class="px-2 xl:px-4 py-2 xl:py-3.5 text-center w-[110px] sm:w-[140px] xl:w-[165px]"><div class="h-4 w-16 bg-[#161616] rounded mx-auto"></div></td>
+                                    <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center w-[104px] sm:w-[156px] xl:w-[200px]"><div class="h-6 w-20 bg-[#1f1f1f] rounded mx-auto"></div></td>
                                 </tr>
                             `).join('')}
                         </tbody>
