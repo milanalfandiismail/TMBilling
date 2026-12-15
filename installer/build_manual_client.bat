@@ -39,14 +39,35 @@ set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not exist "%CSC_EXE%" set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 if exist "%CSC_EXE%" if exist "%MON_DIR%\HardwareHelper.cs" (
     "%CSC_EXE%" /nologo /optimize /target:exe /out:"%OUT_DIR%\HardwareHelper.exe" /reference:"%MON_DIR%\LibreHardwareMonitorLib.dll" /reference:"%MON_DIR%\HidSharp.dll" "%MON_DIR%\HardwareHelper.cs"
-    if %ERRORLEVEL% NEQ 0 exit /b %ERRORLEVEL%
+    if errorlevel 1 exit /b 1
 ) else (
-    if exist "%MON_DIR%\HardwareHelper.exe" copy /Y "%MON_DIR%\HardwareHelper.exe" "%OUT_DIR%\HardwareHelper.exe" >nul
+    if exist "%MON_DIR%\HardwareHelper.exe" copy /Y "%MON_DIR%\HardwareHelper.exe" "%OUT_DIR%\HardwareHelper.exe" >nul || exit /b 1
 )
-if exist "%MON_DIR%\HardwareHelper.sys" copy /Y "%MON_DIR%\HardwareHelper.sys" "%OUT_DIR%\HardwareHelper.sys" >nul
-if exist "%MON_DIR%\LibreHardwareMonitorLib.dll" copy /Y "%MON_DIR%\LibreHardwareMonitorLib.dll" "%OUT_DIR%\LibreHardwareMonitorLib.dll" >nul
-if exist "%MON_DIR%\HidSharp.dll" copy /Y "%MON_DIR%\HidSharp.dll" "%OUT_DIR%\HidSharp.dll" >nul
-xcopy /E /I /Y "%INST_DIR%assets\client\*" "%OUT_DIR%\" >nul
+if exist "%MON_DIR%\HardwareHelper.sys" copy /Y "%MON_DIR%\HardwareHelper.sys" "%OUT_DIR%\HardwareHelper.sys" >nul || exit /b 1
+if exist "%MON_DIR%\LibreHardwareMonitorLib.dll" copy /Y "%MON_DIR%\LibreHardwareMonitorLib.dll" "%OUT_DIR%\LibreHardwareMonitorLib.dll" >nul || exit /b 1
+if exist "%MON_DIR%\HidSharp.dll" copy /Y "%MON_DIR%\HidSharp.dll" "%OUT_DIR%\HidSharp.dll" >nul || exit /b 1
+xcopy /E /I /Y "%INST_DIR%assets\client\*" "%OUT_DIR%\" >nul || exit /b 1
+
+if not exist "%OUT_DIR%\TMBilling.exe" (
+    echo [ERROR] TMBilling.exe tidak tersedia di %OUT_DIR%
+    exit /b 1
+)
+if not exist "%OUT_DIR%\mtm.exe" (
+    echo [ERROR] mtm.exe tidak tersedia di %OUT_DIR%
+    exit /b 1
+)
+if not exist "%OUT_DIR%\HardwareHelper.exe" (
+    echo [ERROR] HardwareHelper.exe tidak tersedia di %OUT_DIR%
+    exit /b 1
+)
+if not exist "%OUT_DIR%\LibreHardwareMonitorLib.dll" (
+    echo [ERROR] LibreHardwareMonitorLib.dll tidak tersedia di %OUT_DIR%
+    exit /b 1
+)
+if not exist "%OUT_DIR%\HidSharp.dll" (
+    echo [ERROR] HidSharp.dll tidak tersedia di %OUT_DIR%
+    exit /b 1
+)
 
 echo [OK] Manual Client siap di: %OUT_DIR%
 exit /b 0

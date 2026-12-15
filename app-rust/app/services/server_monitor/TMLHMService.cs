@@ -15,7 +15,28 @@ class Program
     static DateTime lastTime = DateTime.UtcNow;
     static int physicalCores = 0;
     static int logicalThreads = Environment.ProcessorCount;
-    static string JsonStr(string s) => System.Text.Json.JsonSerializer.Serialize(s ?? "");
+    static string JsonStr(string s)
+    {
+        if (s == null) return "\"\"";
+        var sb = new System.Text.StringBuilder("\"");
+        foreach (char c in s)
+        {
+            switch (c)
+            {
+                case '\\': sb.Append("\\\\"); break;
+                case '"': sb.Append("\\\""); break;
+                case '\n': sb.Append("\\n"); break;
+                case '\r': sb.Append("\\r"); break;
+                case '\t': sb.Append("\\t"); break;
+                default:
+                    if (c < ' ') sb.Append("\\u" + ((int)c).ToString("x4"));
+                    else sb.Append(c);
+                    break;
+            }
+        }
+        sb.Append('"');
+        return sb.ToString();
+    }
 
     static void Main(string[] args)
     {
@@ -206,7 +227,8 @@ class Program
 
                 string tmpPath = jsonPath + ".tmp";
                 File.WriteAllText(tmpPath, finalJson);
-                File.Move(tmpPath, jsonPath, true);
+                if (File.Exists(jsonPath)) File.Delete(jsonPath);
+                File.Move(tmpPath, jsonPath);
             }
             catch (Exception ex)
             {

@@ -6,6 +6,17 @@ Format pencatatan mengikuti panduan [Keep a Changelog](https://keepachangelog.co
 
 ---
 
+
+
+
+
+
+
+
+
+
+
+
 ## [2.0.10] - 2026-11-21
 
 ### Fixed
@@ -80,6 +91,14 @@ Format pencatatan mengikuti panduan [Keep a Changelog](https://keepachangelog.co
 - Hook keyboard dipasang ulang tiap perpindahan mode sehingga kiosk kembali terkunci setelah sesi selesai.
 - Ketukan pada QRIS kiosk membuka tampilan penuh; perpindahan mode memakai hide/set/show agar jendela tidak menyisakan frame lama.
 - Tombol Masuk menampilkan galat spesifik (kredensial salah, waktu habis, server mati) tanpa keluar dari kiosk; modal F11 hanya muncul di kiosk dengan placeholder Admin Username/Password; konfirmasi Restart/Matikan memakai modal.
+- Auto-update server menggabungkan direktori paket secara rekursif sehingga `app/static/uploads` tidak terhapus saat pembaruan.
+- Installer server: autostart memakai shortcut Startup ber-WorkingDir `{app}`, `.env` di-merge tanpa menghapus `SECRET_KEY`, proses server dihentikan sebelum penimpaan biner, dan uninstall tidak lagi menghapus seluruh folder instalasi.
+- Installer client: uninstaller kustom mendapat shortcut Start Menu, proses klien dihentikan sebelum upgrade, dan versi installer mengikuti versi build.
+- Versi 2.0.5 disamakan pada backend, klien, installer, README, dan CHANGELOG.
+
+### Changed
+- Build rilis kini membersihkan output manual, membangun paket server dan client, membuat ZIP client, serta menghasilkan `SHA256SUMS.txt`.
+
 
 ---
 
