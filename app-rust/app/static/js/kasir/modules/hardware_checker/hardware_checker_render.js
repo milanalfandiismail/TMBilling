@@ -65,45 +65,23 @@ Object.assign(HardwareChecker, {
 
         return `
             <tr class="hardware-checker-row ${rowClass}">
-                <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 whitespace-nowrap min-w-[50px] sm:min-w-[70px] xl:min-w-[120px]">
+                <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]">
                     <div class="flex items-center gap-1 flex-wrap">
                         <span class="font-bold text-neutral-100 font-mono text-xs sm:text-sm xl:text-base">${this.escapeHtml(m.pc_kode)}</span>
-                        <div class="2xl:hidden">${hwBadge}</div>
+                        ${hwBadge}
                     </div>
                     ${mismatchPill}
                 </td>
-                <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 whitespace-nowrap w-32">
-                    ${hwStatusBadge}
+                <td class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 min-w-[150px] sm:min-w-[220px]">
+                    <div class="text-[11px] sm:text-xs xl:text-sm text-neutral-200 font-mono font-medium break-words whitespace-normal" title="CPU: ${this.escapeHtml(m.cpu_name || 'N/A')}">${this.escapeHtml(m.cpu_name || 'N/A')}</div>
+                    <div class="text-[10px] sm:text-[11px] xl:text-xs text-neutral-400 font-mono break-words whitespace-normal mt-0.5" title="GPU: ${this.escapeHtml(m.gpu_name || 'N/A')}">${this.escapeHtml(m.gpu_name || 'N/A')}</div>
+                    <div class="text-[10px] sm:text-[11px] xl:text-xs text-neutral-500 font-mono break-words whitespace-normal mt-0.5" title="Motherboard: ${this.escapeHtml(m.motherboard || 'N/A')}">${this.escapeHtml(m.motherboard || 'N/A')}</div>
                 </td>
-                <!-- Spesifikasi Hardware Compact (< 2xl: sm, md, lg, xl) -->
-                <td class="2xl:hidden px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3.5">
-                    <div class="text-[11px] sm:text-xs xl:text-sm text-neutral-200 font-mono font-medium truncate" title="CPU: ${this.escapeHtml(m.cpu_name || 'N/A')}">${this.escapeHtml(m.cpu_name || 'N/A')}</div>
-                    <div class="text-[10px] sm:text-[11px] xl:text-xs text-neutral-400 font-mono truncate mt-0.5" title="GPU: ${this.escapeHtml(m.gpu_name || 'N/A')}">${this.escapeHtml(m.gpu_name || 'N/A')}</div>
-                    <div class="hidden sm:block text-[10px] text-neutral-500 font-mono truncate mt-0.5" title="Motherboard: ${this.escapeHtml(m.motherboard || 'N/A')}">${this.escapeHtml(m.motherboard || 'N/A')}</div>
-                </td>
-                <!-- Wide Separate Columns (≥ 2xl) -->
-                <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 min-w-[140px] max-w-[200px]">
-                    <div class="text-xs xl:text-sm text-neutral-200 font-mono truncate" title="${this.escapeHtml(m.motherboard || 'N/A')}">${this.escapeHtml(m.motherboard || 'N/A')}</div>
-                </td>
-                <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 min-w-[150px] max-w-[200px]">
-                    <div class="text-xs xl:text-sm text-neutral-200 font-mono truncate" title="${this.escapeHtml(m.cpu_name || 'N/A')}">${this.escapeHtml(m.cpu_name || 'N/A')}</div>
-                </td>
-                <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 min-w-[140px] max-w-[200px]">
-                    <div class="text-xs xl:text-sm text-neutral-200 font-mono truncate" title="${this.escapeHtml(m.gpu_name || 'N/A')}">${this.escapeHtml(m.gpu_name || 'N/A')}</div>
-                </td>
-                <!-- RAM & LAN Compact (< 2xl: sm, md, lg, xl) -->
-                <td class="2xl:hidden px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 text-center whitespace-nowrap w-12 sm:w-16 xl:w-24">
+                <td class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 text-center whitespace-nowrap w-16 sm:w-20 xl:w-28">
                     <div class="text-[11px] sm:text-xs xl:text-sm font-bold text-neutral-200 font-mono">${this.escapeHtml(m.total_ram || '--')}</div>
                     <div class="mt-0.5 sm:mt-1 flex items-center justify-center">${nicBadgeHtml}</div>
                 </td>
-                <!-- Separate RAM & LAN (≥ 2xl) -->
-                <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 whitespace-nowrap min-w-[110px] font-mono">
-                    <span class="text-xs xl:text-sm font-bold text-neutral-200">${this.escapeHtml(m.total_ram || '--')}</span>
-                </td>
-                <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 text-center whitespace-nowrap w-28">
-                    ${nicBadgeHtml}
-                </td>
-                <td class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3.5 text-center whitespace-nowrap font-mono text-[10px] xl:text-xs w-[130px] xl:w-[165px]">
+                <td class="px-2 xl:px-4 py-2 xl:py-3.5 text-center whitespace-nowrap font-mono text-[10px] xl:text-xs w-[110px] sm:w-[140px] xl:w-[165px]">
                     <span class="text-neutral-400">${this.escapeHtml(jamSingkat(m))}</span>
                 </td>
                 <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center whitespace-nowrap w-[104px] sm:w-[156px] xl:w-[200px]">
@@ -132,20 +110,10 @@ Object.assign(HardwareChecker, {
                 <table class="w-full text-xs xl:text-sm">
                     <thead>
                         <tr class="text-[10px] xl:text-xs text-neutral-500 uppercase tracking-wider border-b border-[#1c1c1c] bg-[#0c0c0c]">
-                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap min-w-[50px] sm:min-w-[70px] xl:min-w-[120px]">PC</th>
-                            <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap w-32">Status</th>
-                            <!-- Spesifikasi Header (< 2xl: sm, md, lg, xl) -->
-                            <th class="2xl:hidden px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[75px] sm:min-w-[110px]">Spesifikasi</th>
-                            <!-- Wide Headers (≥ 2xl) -->
-                            <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[140px]">Motherboard</th>
-                            <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[150px]">Processor</th>
-                            <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[140px]">Graphics</th>
-                            <!-- RAM & LAN Header (< 2xl) -->
-                            <th class="2xl:hidden px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-12 sm:w-16 xl:w-24">RAM & LAN</th>
-                            <!-- Separate Headers (≥ 2xl) -->
-                            <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[110px]">Total RAM</th>
-                            <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-center font-bold whitespace-nowrap w-28">Network</th>
-                            <th class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[130px] xl:w-[165px]">Waktu</th>
+                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]">PC</th>
+                            <th class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[150px] sm:min-w-[220px]">Spesifikasi</th>
+                            <th class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-16 sm:w-20 xl:w-28">RAM & LAN</th>
+                            <th class="px-2 xl:px-4 py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[110px] sm:w-[140px] xl:w-[165px]">Waktu</th>
                             <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-14 sm:w-24 xl:w-36">Aksi</th>
                         </tr>
                     </thead>
@@ -211,7 +179,7 @@ Object.assign(HardwareChecker, {
         sortedGroupEntries.forEach((g, groupIndex) => {
             rowsHtml += `
                 <tr class="bg-[#080808]/90 border-b border-[#202020]">
-                    <td colspan="12" class="px-3 xl:px-4 ${groupIndex > 0 ? 'pt-8 sm:pt-9' : 'pt-3.5 sm:pt-4'} pb-2.5">
+                    <td colspan="5" class="px-3 xl:px-4 ${groupIndex > 0 ? 'pt-8 sm:pt-9' : 'pt-3.5 sm:pt-4'} pb-2.5">
                         <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#141414] border border-[#262626] shadow-sm">
                             <span class="text-xs sm:text-sm font-black font-mono tracking-wider text-neutral-100 uppercase">${this.escapeHtml(g.name)}</span>
                             <span class="text-neutral-500 text-xs font-mono">&bull;</span>

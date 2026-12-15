@@ -56,20 +56,10 @@ const HardwareChecker = {
                     <table class="w-full text-xs xl:text-sm">
                         <thead>
                             <tr class="text-[10px] xl:text-xs text-neutral-500 uppercase tracking-wider border-b border-[#1c1c1c] bg-[#0c0c0c]">
-                                <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap min-w-[50px] sm:min-w-[75px] xl:min-w-[120px]">PC</th>
-                                <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap w-32">Status</th>
-                                <!-- Spesifikasi Header (< 2xl: sm, md, lg, xl) -->
-                                <th class="2xl:hidden px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[75px] sm:min-w-[130px]">Spesifikasi</th>
-                                <!-- Wide Headers (≥ 2xl) -->
-                                <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[140px]">Motherboard</th>
-                                <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[150px]">Processor</th>
-                                <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[140px]">Graphics</th>
-                                <!-- RAM & LAN Header (< 2xl) -->
-                                <th class="2xl:hidden px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-12 sm:w-16 xl:w-24">RAM & LAN</th>
-                                <!-- Separate Headers (≥ 2xl) -->
-                                <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-left font-bold whitespace-nowrap min-w-[110px]">Total RAM</th>
-                                <th class="hidden 2xl:table-cell px-3 xl:px-4 py-3 text-center font-bold whitespace-nowrap w-28">Network</th>
-                                <th class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3 text-right font-bold whitespace-nowrap min-w-[85px] xl:min-w-[150px]">Terakhir disinkronkan</th>
+                                <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]">PC</th>
+                                <th class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[150px] sm:min-w-[220px]">Spesifikasi</th>
+                                <th class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-16 sm:w-20 xl:w-28">RAM & LAN</th>
+                                <th class="px-2 xl:px-4 py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[110px] sm:w-[140px] xl:w-[165px]">Waktu</th>
                                 <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-14 sm:w-24 xl:w-36">Aksi</th>
                             </tr>
                         </thead>
@@ -77,15 +67,9 @@ const HardwareChecker = {
                             ${Array.from({ length: 5 }).map(() => `
                                 <tr class="hw-skeleton-row">
                                     <td class="px-2 xl:px-4 py-2 xl:py-3.5"><div class="h-4 w-16 bg-[#202020] rounded"></div></td>
-                                    <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5"><div class="h-5 w-24 bg-[#1a1a1a] rounded"></div></td>
-                                    <td class="2xl:hidden px-2 xl:px-3 py-2 xl:py-3.5"><div class="h-4 w-32 bg-[#1a1a1a] rounded"></div></td>
-                                    <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5"><div class="h-4 w-28 bg-[#1a1a1a] rounded"></div></td>
-                                    <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5"><div class="h-4 w-28 bg-[#1a1a1a] rounded"></div></td>
-                                    <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5"><div class="h-4 w-28 bg-[#1a1a1a] rounded"></div></td>
-                                    <td class="2xl:hidden px-1.5 xl:px-3 py-2 xl:py-3.5 text-center"><div class="h-4 w-12 bg-[#181818] rounded mx-auto"></div></td>
-                                    <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5"><div class="h-4 w-16 bg-[#181818] rounded"></div></td>
-                                    <td class="hidden 2xl:table-cell px-3 xl:px-4 py-3.5 text-center"><div class="h-4 w-16 bg-[#181818] rounded mx-auto"></div></td>
-                                    <td class="hidden lg:table-cell px-2 xl:px-4 py-2 xl:py-3.5 text-right"><div class="h-4 w-16 bg-[#161616] rounded ml-auto"></div></td>
+                                    <td class="px-2 xl:px-3 py-2 xl:py-3.5"><div class="h-4 w-32 bg-[#1a1a1a] rounded"></div></td>
+                                    <td class="px-1.5 xl:px-3 py-2 xl:py-3.5 text-center"><div class="h-4 w-12 bg-[#181818] rounded mx-auto"></div></td>
+                                    <td class="px-2 xl:px-4 py-2 xl:py-3.5 text-center"><div class="h-4 w-16 bg-[#161616] rounded mx-auto"></div></td>
                                     <td class="px-1.5 sm:px-2 xl:px-4 py-2 xl:py-3.5 text-center"><div class="h-6 w-20 bg-[#1f1f1f] rounded mx-auto"></div></td>
                                 </tr>
                             `).join('')}

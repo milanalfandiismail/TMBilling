@@ -551,6 +551,7 @@ const Member = {
                         await API.member.tambahWaktu(memberId, { member_id: memberId, selections: selections }, 1, metodePembayaran, clientRequestId);
                         Toast.success('Saldo ditambahkan');
                         Modal.closeModal();
+                        if (typeof MemberRefill !== 'undefined' && typeof MemberRefill.reset === 'function') MemberRefill.reset();
                         if (typeof Member !== 'undefined' && typeof Member.load === 'function' && (typeof App === 'undefined' || App.currentTab === 'member')) {
                             Member.load();
                         }
@@ -635,5 +636,4 @@ const Member = {
 
 Object.assign(Member, MemberTable);
 Object.assign(Member, MemberModal);
-Object.assign(Member, MemberRefill);
 window.Member = Member;

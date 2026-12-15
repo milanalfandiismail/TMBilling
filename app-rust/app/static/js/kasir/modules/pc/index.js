@@ -404,7 +404,7 @@ const PC = {
             const listPc = pcResponse.pc_list || [];
             const pc = listPc.find(p => p.id === id);
             if (!pc) return Toast.error('PC tidak ditemukan');
-            const groups = grupResponse.grup || [];
+            const groups = (grupResponse.grup || []).slice().sort((a, b) => Number(a.id) - Number(b.id));
             this.showEditModal(pc, groups);
         } catch (err) {
             Toast.error('Gagal mengambil data');

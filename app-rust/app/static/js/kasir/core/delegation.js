@@ -86,7 +86,8 @@
         if (el.hasAttribute('data-on-' + ev.type + '-prevent')) ev.preventDefault();
         const argumen = bacaArgs(el, ev.type, ev);
         if (el.hasAttribute('data-on-' + ev.type + '-el')) argumen.push(el);
-        fn.apply(pemilik || el, argumen.concat([ev]));
+        if (nama === 'DOM.chain') fn.apply(el, argumen);
+        else fn.apply(pemilik || el, argumen.concat([ev]));
     }
 
     EVENTS.forEach((jenis) => document.addEventListener(jenis, jalankan, true));
@@ -137,7 +138,7 @@
                 const fn = ambil(nama);
                 const titik = String(nama || '').lastIndexOf('.');
                 const pemilik = titik > 0 ? ambil(nama.slice(0, titik)) : null;
-                if (typeof fn === 'function') fn.apply(pemilik || el, args);
+                if (typeof fn === 'function') fn.apply(pemilik || el, args.concat([el]));
             });
         },
         call(nama) {

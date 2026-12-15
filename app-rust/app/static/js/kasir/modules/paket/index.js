@@ -296,7 +296,7 @@ const Paket = {
             const listPaket = paketResponse.paket || paketResponse.paket_list || [];
             const paket = listPaket.find(p => p.id === id);
             if (!paket) return Toast.error('Paket tidak ditemukan');
-            const groups = grupResponse.grup || [];
+            const groups = (grupResponse.grup || []).slice().sort((a, b) => Number(a.id) - Number(b.id));
             this.showEditModal(paket, groups);
         } catch (err) {
             Toast.error('Gagal memuat data edit');
