@@ -58,7 +58,7 @@ c:\Project GIT\TMBilling
 │   ├── Cargo.toml              # Single Source of Version (2.0.5)
 │   ├── src/                    # 63 file route (251 pendaftaran .route()), 67 file service, repositories, models, db
 │   ├── app/                    # Aset frontend yang di-embed ke biner (Vanilla ES6 + Jinja2)
-│   ├── migrations/             # Skema head 24 tabel + 12 indeks relasional & performa
+│   ├── migrations/             # Skema head 24 tabel + 33 indeks relasional & performa
 │   └── tests/                  # 17 suite contract + 6 suite unit (23 total)
 ├── WarnetAgent/                # Klien Aktif
 │   ├── TMBilling/              # Klien PC GPUI Modern (Rust 2.0.5, Zed GPUI framework)
@@ -66,8 +66,11 @@ c:\Project GIT\TMBilling
 │   ├── MGCTM/ & mtm/           # Watchdog supervisor daemon
 │   └── TMBilling_Monitor/ & TMBilling_Uninstaller/
 ├── archive-1.6.5/              # Server Python 1.6.5 & Klien Tauri 1.6.5 (arsip referensi)
-├── docs/                       # Dokumentasi operasional
+├── docs/                       # Dokumentasi & referensi
 │   ├── RUST_MIGRATION.md       # Arsitektur, upgrade & rollback
+│   ├── design/                 # Spesifikasi desain launcher
+│   ├── performance/            # Baseline performa & pengukuran
+│   ├── references/             # Referensi GPUI, Tailwind, Tauri
 │   └── superpowers/            # Arsip rencana kerja & spesifikasi
 ├── build_and_deploy.bat        # Kompilasi biner klien & aset CSS
 ├── CHANGELOG.md
@@ -175,6 +178,7 @@ c:\Project GIT\TMBilling
    > 17 suite kontrak (`tests/contract/`) + 6 suite unit (`tests/unit/`). Satu suite: `cargo test --test sesi_test -- --nocapture`.
 4. **Merilis Paket Server**:
    Jalankan `installer\build_release.bat` (butuh Inno Setup 6 `ISCC.exe`). Artefak di `installer\output\release\`: `TMBilling_Server_Setup_v<versi>.exe`, `TMBilling_Client_Setup_v<versi>.exe`, `TMBilling_Server_v<versi>.zip`, `TMBilling_Client_v<versi>.zip`, `TMBilling.exe`, dan `SHA256SUMS.txt`.
+   > Ikon Setup dan shortcut memakai `installer/assets/server/app-icon.ico` (server) dan `installer/assets/client/app-icon.ico` (klien); uninstaller server mempertahankan `.env`, `warnet.db*` di folder `instance`, dan folder `backups`.
 5. **Frontend & Klien**:
    ```cmd
    cd app-rust

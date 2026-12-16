@@ -2,7 +2,7 @@
 Dokumen ini mencatat keputusan arsitektur biner `tmbilling-server` dan prosedur upgrade dari rilis lama ke 2.0.x.
 
 ## Keputusan arsitektur
-- Satu biner Windows x86_64 `tmbilling-server.exe` berisi HTTP server, scheduler, tray, dan aset frontend yang di-embed dari `app/static` + `app/templates`.
+- Satu biner Windows x86_64 `tmbilling-server.exe` berisi HTTP server, scheduler, tray, dan aset frontend yang di-embed dari `app-rust/app/static` + `app-rust/app/templates`.
 - Big-bang: seluruh domain dilayani satu proses, tanpa layanan pendamping.
 - Whitelist IP hanya berlaku untuk `/kasir/` dan `/api/v1/kasir/`; endpoint klien dan publik memakai aturan sendiri.
 - Skema database adalah satu head kanonik (`app-rust/migrations/0001_schema_head.sql`) dengan migrasi aditif + snapshot otomatis sebelum menyentuh database lama.
@@ -27,7 +27,7 @@ Dokumen ini mencatat keputusan arsitektur biner `tmbilling-server` dan prosedur 
 - **Retensi uninstaller server:** uninstaller menghapus seluruh isi folder aplikasi (termasuk `app\static`), hanya mempertahankan `.env`, `instance\warnet.db*`, dan folder `backups`. Cadangkan data lain sebelum uninstall.
 
 ## Verifikasi
-- `cargo test -j 2 -- --test-threads=2` — seluruh suite contract dan unit harus passed.
+- `cargo test -j 2 -- --test-threads=2` — 17 suite contract + 6 suite unit (23 total) harus passed.
 - `cargo build --release` — artefak `app-rust/target/release/tmbilling-server.exe`.
 - Cek `version` di `/api/health` sama dengan `app-rust/Cargo.toml`.
 - Smoke manual: login, buka sesi, tambah waktu, tutup sesi, transaksi POS, dan cetak struk.
