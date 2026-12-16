@@ -1,11 +1,8 @@
 use std::rc::Rc;
 
-use crate::api::client::{to_sha256_hash, ApiClient};
-use crate::polling::{self, AppEvent};
-use crate::state::{self, Alert, LoginField, PowerAction, TmApp, Modal};
-use crate::theme::TM;
-use crate::ui::kiosk::header::header;
-use crate::ui::kiosk::{info, login, KioskActions};
+use crate::polling;
+use crate::state::{self, LoginField, PowerAction, TmApp, Modal};
+use crate::ui::kiosk::KioskActions;
 use crate::ui::overlay::card as overlay_card_mod;
 use crate::ui::overlay::{ModalFn, ActFn, OverlayActions, TabFn, ToolFn, ToolId};
 use crate::platform::window::overlay_geometry;

@@ -26,13 +26,6 @@ struct TokenResponse {
 // =========================================================================
 // 1. HEX-XOR OBFUSCATION SYSTEM
 // =========================================================================
-fn obfuscate(input: &str) -> String {
-    let key = b"TMBillingSecretKey2026SecureObfuscation";
-    let hex_chars: Vec<String> = input.as_bytes().iter().enumerate().map(|(i, &b)| {
-        format!("{:02x}", b ^ key[i % key.len()])
-    }).collect();
-    hex_chars.join("")
-}
 
 fn deobfuscate(hex_input: &str) -> String {
     let key = b"TMBillingSecretKey2026SecureObfuscation";
