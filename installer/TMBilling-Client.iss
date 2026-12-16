@@ -15,8 +15,8 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher=TMBilling
 VersionInfoVersion={#MyAppVersion}.0
-SetupIconFile=assets\server\app-icon.ico
-UninstallDisplayIcon={app}\TMBilling.exe
+SetupIconFile=assets\client\app-icon.ico
+UninstallDisplayIcon={app}\app-icon.ico
 DefaultDirName=C:\TMBILLING
 DisableProgramGroupPage=yes
 OutputDir=output\inno\client
@@ -45,12 +45,13 @@ Source: "assets\client\*.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "assets\client\*.reg"; DestDir: "{app}"; Flags: ignoreversion
 Source: "assets\client\TightVNC\*"; DestDir: "{app}\TightVNC"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "assets\client\scan_server.ps1"; Flags: dontcopy
+Source: "assets\client\app-icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\TMBilling Game Launcher"; Filename: "{app}\TMGameLauncher.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\TMBilling Game Launcher"; Filename: "{app}\TMGameLauncher.exe"; WorkingDir: "{app}"
-Name: "{commonstartup}\MGCTM"; Filename: "{app}\MGCTM.exe"; WorkingDir: "{app}"; Tasks: autostart
-Name: "{group}\Uninstall TMBilling Client"; Filename: "{app}\TMBilling_Uninstaller.exe"
+Name: "{group}\TMBilling Game Launcher"; Filename: "{app}\TMGameLauncher.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app-icon.ico"
+Name: "{autodesktop}\TMBilling Game Launcher"; Filename: "{app}\TMGameLauncher.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app-icon.ico"
+Name: "{commonstartup}\MGCTM"; Filename: "{app}\MGCTM.exe"; WorkingDir: "{app}"; Tasks: autostart; IconFilename: "{app}\app-icon.ico"
+Name: "{group}\Uninstall TMBilling Client"; Filename: "{app}\TMBilling_Uninstaller.exe"; IconFilename: "{app}\app-icon.ico"
 
 [Registry]
 ; Startup menggunakan shortcut {commonstartup}\MGCTM (mengikuti install manual)
