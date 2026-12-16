@@ -143,9 +143,9 @@ c:\Project GIT\TMBilling
 │   │   ├── app.rs                      # Router axum: 7 registrasi .route( (total 251 di 4 file)
 │   │   ├── state.rs                    # AppState + write() (gerbang tulis tunggal)
 │   │   ├── config.rs                   # Config, .env, SECRET_KEY write-through
-│   │   ├── routes/                     # 26 domain, 63 file handler HTTP
-│   │   ├── services/                   # 26 domain, 67 file aturan bisnis
-│   │   ├── repositories/               # 18 file query SQL
+│   │   ├── routes/                     # 26 domain, handler HTTP modular (facade + submodul ≤200 baris)
+│   │   ├── services/                   # 26 domain, aturan bisnis modular (facade + submodul ≤200 baris)
+│   │   ├── repositories/               # query SQL modular (facade + submodul ≤200 baris)
 │   │   ├── models/                     # 14 file (13 model + mod.rs) + to_json()
 │   │   ├── middleware/                 # auth.rs, csrf.rs, whitelist.rs, security.rs
 │   │   ├── cache/                      # 7 store in-memory
@@ -178,6 +178,8 @@ c:\Project GIT\TMBilling
 ├── CHANGELOG.md
 └── README.md
 ```
+
+> **Struktur modular (2026-12-16):** Modul >200 baris di backend Rust, frontend JS, klien GPUI, test kontrak, Android TV, dan tooling dipecah menjadi facade + submodul ≤200 baris tanpa mengubah perilaku/API. Contoh entry/build penting: `WarnetAgent/Deploy/install.bat` + `install_steps/{bootstrap,config_prompt,config_update,finish}.bat`; `app-rust/app/services/server_monitor/TMLHMService.cs` + `TMLHMService/*.cs`; `WarnetAgent/TMBilling_Monitor/HardwareHelper.cs` + `HardwareHelper/*.cs`; `WarnetAgent/TMBilling_Monitor/src/config_crypto.rs` + `config_crypto/*.rs`; `WarnetAgent/TMBilling/src/main.rs` + `src/main/{options,demo}.rs`; `WarnetAgent/TMBilling/src/bin/launcher.rs` + `src/bin/launcher/app/*`. Frontend modular tetap dimuat sebagai `<script defer>` di `app-rust/app/templates/kasir/base.html`.
 
 ---
 ## 4. Katalog & Spesifikasi Mendalam Seluruh Fitur (26 Domain Route)
@@ -651,7 +653,7 @@ Klien warnet berlokasi di direktori `WarnetAgent/` dan terdiri dari 5 binary uta
   2. **Graceful Shutdown Authentication**: Mengakomodasi penghentian layanan secara tertib hanya apabila menerima otentikasi token resmi saat proses uninstalasi/maintenance oleh pengelola warnet.
 
 ### 7.4 TMMonitor & HardwareHelper / TMLHMService
-- **Source**: `WarnetAgent/TMBilling_Monitor/src/main.rs`.
+- **Source**: `WarnetAgent/TMBilling_Monitor/src/main.rs` + submodul `src/monitor/*`, `src/telemetry/*`, `src/vnc/*`, `src/config_crypto/*`; `HardwareHelper.cs` + `HardwareHelper/*.cs`; `app-rust/app/services/server_monitor/TMLHMService.cs` + `TMLHMService/*.cs`.
 - **Fungsi**: Agen telemetri hardware, sensor suhu/beban (CPU & GPU), proses aktif, screenshot capture, dan eksekusi task killer jarak jauh.
 - **Mekanisme**:
   1. **Embedded Assets Auto-Extract**: Secara otomatis mengekstrak modul pustaka pendukung dari memory binary Rust untuk kebutuhan pembacaan sensor mendalam.
@@ -665,7 +667,7 @@ Klien warnet berlokasi di direktori `WarnetAgent/` dan terdiri dari 5 binary uta
 
 ### 7.6 Deploy Scripts & Configuration
 Berlokasi di direktori `WarnetAgent/Deploy/`:
-- **`install.bat`**: Skrip instalasi otomatis 1-klik untuk PC klien warnet yang menyalin binary, mendaftarkan startup otomatis, konfigurasi firewall, dan menginisialisasi layanan pengawasan klien.
+- **`install.bat`**: Facade skrip instalasi otomatis 1-klik (memanggil `install_steps/{bootstrap,config_prompt,config_update,finish}.bat`) untuk PC klien warnet yang menyalin binary, mendaftarkan startup otomatis, konfigurasi firewall, dan menginisialisasi layanan pengawasan klien.
 - **`uninstall.bat`**: Skrip peluncur uninstaller resmi (`TMBilling_Uninstaller.exe`) untuk menghapus layanan dan konfigurasi klien secara aman dan bersih.
 - **`allow_firewall.bat`**: Skrip pendaftaran aturan Windows Defender Firewall untuk port 5900 dan executable TMBilling.
 - **`tightvnc_settings.reg`**: Konfigurasi registry untuk layanan remote screen TightVNC Server (LoopbackOnly).
@@ -842,13 +844,13 @@ Repositori menyediakan skrip batch untuk instalasi server dan build aset:
 | :--- | :--- | :--- |
 | **`install.bat`** | `app-rust/packaging/` | Skrip instalasi legacy: menyalin `tmbilling-server.exe` dan menyiapkan direktori runtime; installer server aktif memakai `installer\assets\server\install_server.bat` yang mendaftarkan shortcut autostart di folder Startup. |
 | **`update.bat`** | `app-rust/packaging/` | Meneruskan ZIP ke `tmbilling-server.exe --apply-update` (CLI atau drag-and-drop). |
-| **`build_and_deploy.bat`** | Root (`/`) | Kompilasi seluruh binary klien Rust (`TMBilling`, `TMBilling_Monitor`, `MGCTM`, `TMBilling_Uninstaller`, `mtm`, `TMLHMService`) dan menyalin binary rilis ke `WarnetAgent/Deploy/`. |
+| **`build_and_deploy.bat`** | Root (`/`) | Kompilasi seluruh binary klien Rust (`TMBilling`, `TMBilling_Monitor`, `MGCTM`, `TMBilling_Uninstaller`, `mtm`) + C# multi-file (`HardwareHelper.cs` + `HardwareHelper/*.cs`, `TMLHMService.cs` + `TMLHMService/*.cs`) dan menyalin binary rilis ke `WarnetAgent/Deploy/`. |
 | **`install.bat`** | `WarnetAgent/Deploy/` | Instalasi otomatis klien PC warnet (konfigurasi IP server, registry, firewall, startup). |
 | **`uninstall.bat`** | `WarnetAgent/Deploy/` | Uninstalasi aman klien warnet via `TMBilling_Uninstaller.exe`. |
 | **`allow_firewall.bat`** | `WarnetAgent/Deploy/` | Konfigurasi aturan Windows Defender Firewall port 5900 TightVNC. |
 | **`build_release.bat`** | `installer/` | Build paket manual server/client, kemas ZIP rilis, buat Setup Inno Setup 6 via `ISCC.exe`, dan tulis `SHA256SUMS.txt`. |
-| **`build_manual_server.bat`** | `installer/` | Build `tmbilling-server.exe` release, kompilasi `TMLHMService.cs`, salin `install_server.bat` dan `assets/server/app-icon.ico`. |
-| **`build_manual_client.bat`** | `installer/` | Build klien GPUI/watchdog/monitor/uninstaller, kompilasi `HardwareHelper.cs`, salin aset klien termasuk `assets/client/app-icon.ico`. |
+| **`build_manual_server.bat`** | `installer/` | Build `tmbilling-server.exe` release, kompilasi `TMLHMService.cs` + `TMLHMService/*.cs`, salin `install_server.bat` dan `assets/server/app-icon.ico`. |
+| **`build_manual_client.bat`** | `installer/` | Build klien GPUI/watchdog/monitor/uninstaller, kompilasi `HardwareHelper.cs` + `HardwareHelper/*.cs`, salin aset klien termasuk `assets/client/app-icon.ico`. |
 | **`TMBilling-Server.iss` / `TMBilling-Client.iss`** | `installer/` | Definisi installer Inno Setup 6; ikon Setup/shortcut server memakai `assets/server/app-icon.ico`, klien memakai `assets/client/app-icon.ico`; uninstaller server menyisakan `.env`, `warnet.db*` di folder `instance`, dan `backups`. |
 **Inisialisasi admin CLI:** `tmbilling-server.exe --init-admin <username> <password>` (menyiapkan `.env`, `instance/warnet.db`, dan upsert user admin).
 

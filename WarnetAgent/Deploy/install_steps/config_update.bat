@@ -1,0 +1,3 @@
+echo    Memperbarui Registry dari berkas config.ini...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%BASE_DIR%sync_registry.ps1" -InstallDir "%INSTALL_DIR%"
+goto :eof

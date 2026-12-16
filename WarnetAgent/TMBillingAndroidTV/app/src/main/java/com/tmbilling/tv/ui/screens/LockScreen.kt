@@ -1,32 +1,19 @@
 package com.tmbilling.tv.ui.screens
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.tmbilling.tv.data.model.StationStatusResponse
 import com.tmbilling.tv.data.model.WarnetConfigResponse
 import com.tmbilling.tv.ui.theme.*
@@ -97,111 +84,14 @@ fun LockScreen(
                 .padding(horizontal = 48.dp, vertical = 28.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // ==============================================================
-            // 1. TOP HEADER HUD BAR (TMBilling 3-Zone Clean Architecture)
-            // ==============================================================
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Zone Kiri: TM White Badge + Brand + Station Code
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    // TM White Logo Badge (Dapat diklik remote D-Pad untuk Pengaturan Kiosk)
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White)
-                            .clickable { onOpenSettings() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "TM",
-                            color = Color.Black,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = (-0.5).sp
-                        )
-                    }
-
-                    // TMBilling Text
-                    Text(
-                        text = "TMBilling",
-                        color = TextPrimary,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    )
-
-                    // Station Pill (Misal: PS-01)
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = CardSurface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
-                    ) {
-                        Text(
-                            text = stationName.trim().ifEmpty { "PS-01" },
-                            color = TextSecondary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                        )
-                    }
-                }
-
-                // Zone Kanan: Unified Status Capsule (Online Dot + Status + Date & Time)
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFF121212),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF222222))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isServerConnected) EmeraldAccent.copy(alpha = pulseAlpha)
-                                    else ErrorRed.copy(alpha = pulseAlpha)
-                                )
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (isServerConnected) "ONLINE" else "DISCONNECTED",
-                            color = if (isServerConnected) EmeraldAccent else ErrorRed,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "•",
-                            color = TextMuted,
-                            fontSize = 12.sp
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (currentDate.value.isNotEmpty() && currentTime.value.isNotEmpty()) {
-                                "${currentDate.value} • ${currentTime.value}"
-                            } else {
-                                "Memuat waktu..."
-                            },
-                            color = TextSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-            }
+            LockScreenHeader(
+                stationName = stationName,
+                isServerConnected = isServerConnected,
+                currentDate = currentDate.value,
+                currentTime = currentTime.value,
+                pulseAlpha = pulseAlpha,
+                onOpenSettings = onOpenSettings
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -266,235 +156,3 @@ fun LockScreen(
         }
     }
 }
-
-// ==============================================================
-// HERO CARD: STANDBY / LOCKED (2-Column Layout + Dynamic QRIS)
-// ==============================================================
-@Composable
-fun StandbyHeroCard(
-    stationCode: String,
-    warnetConfig: WarnetConfigResponse?,
-    onOpenSettings: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(28.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Kartu Kiri: Panduan & Pengaturan (Weight 1.35)
-        Surface(
-            modifier = Modifier
-                .weight(1.35f)
-                .fillMaxHeight()
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
-                .shadow(16.dp, RoundedCornerShape(20.dp), spotColor = Color.Black),
-            shape = RoundedCornerShape(20.dp),
-            color = DarkSurface
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 36.dp, vertical = 28.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    // Status Pill
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = Color(0xFF161616),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF262626))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(WarningAmber)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "STANDBY • MENUNGGU AKTIVASI",
-                                color = TextSecondary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Station Name
-                    Text(
-                        text = stationCode.uppercase(),
-                        color = TextPrimary,
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = "Silakan hubungi kasir atau scan QRIS di samping untuk memulai sesi rental di stasiun ini.",
-                        color = TextSecondary,
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    // 3-Step Guide Card
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = CardSurface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            StepGuideItem(number = "1", text = "Hubungi Kasir / Pesan Paket Rental")
-                            StepGuideItem(number = "2", text = "Kasir Mengaktifkan Timer Stasiun")
-                            StepGuideItem(number = "3", text = "Layar Otomatis Beralih ke Game (HDMI)")
-                        }
-                    }
-                }
-            }
-        }
-
-        // Kartu Kanan: Dynamic QRIS Server Box (Weight 0.85)
-        Surface(
-            modifier = Modifier
-                .weight(0.85f)
-                .fillMaxHeight()
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
-                .shadow(16.dp, RoundedCornerShape(20.dp), spotColor = Color.Black),
-            shape = RoundedCornerShape(20.dp),
-            color = DarkSurface
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "PEMBAYARAN QRIS",
-                    color = TextPrimary,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "Scan untuk Pembayaran Cepat",
-                    color = TextSecondary,
-                    fontSize = 12.sp
-                )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // QR Container Frame (Ukuran 170dp presisi agar footer kasir tidak terpotong)
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color.White,
-                    modifier = Modifier.size(170.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (!warnetConfig?.qrisUrl.isNullOrBlank()) {
-                            AsyncImage(
-                                model = warnetConfig?.qrisUrl,
-                                contentDescription = "QRIS Kasir TMBilling",
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(8.dp),
-                                contentScale = ContentScale.Fit
-                            )
-                        } else {
-                            // Fallback jika backend belum set gambar QRIS
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = "QRIS",
-                                    color = Color.Black,
-                                    fontSize = 24.sp,
-                                    fontWeight = FontWeight.Black
-                                )
-                                Text(
-                                    text = "TMBilling",
-                                    color = Color.DarkGray,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Kasir Status Tag
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF141414),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF242424))
-                ) {
-                    Text(
-                        text = "Kasir: Online • Otomatis Terhubung",
-                        color = EmeraldAccent,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun StepGuideItem(number: String, text: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(CircleShape)
-                .background(Color(0xFF222222)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = number,
-                color = TextSecondary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        Text(
-            text = text,
-            color = TextSecondary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium
-        )
-    }
-}
-
-// ==============================================================
-// HERO CARD: ACTIVE SESSION (100% Centered Indonesian Duration)
-// ==============================================================

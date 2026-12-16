@@ -40,7 +40,7 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `app-rust/migrations/0001_schema_head.sql` | Skema head 24 tabel + `0001_schema.json` (metadata parity test). |
 | `app-rust/package.json` | DevDependencies frontend (`tailwindcss` + `@tailwindcss/cli` 4.3) dan skrip `dev:css`/`build:css`. |
 | `app-rust/tailwind.config.js` | Konfigurasi Tailwind untuk dashboard kasir dan client kiosk UI. |
-| `build_and_deploy.bat` | Kompilasi biner klien (Rust/C#) dan build aset CSS. |
+| `build_and_deploy.bat` | Kompilasi biner klien (Rust/C# multi-file: `HardwareHelper/*.cs`, `TMLHMService/*.cs`) dan build aset CSS. |
 | `CHANGELOG.md` | Riwayat perubahan rilis (*Keep a Changelog*). |
 | `README.md` | Ringkasan publik, sorotan fitur, dan quickstart server Rust. |
 | `docs/superpowers/plans/`, `docs/superpowers/specs/` | Rencana/desain agent; di-ignore Git, bukan runtime. |
@@ -109,12 +109,12 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 
 | Direktori / Biner | Tanggung Jawab & Cakupan |
 |---|---|
-| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Modul: `src/{state.rs,app.rs,polling.rs,update.rs,poster_cache.rs}`, katalog game FigCraft di `src/ui/launcher/{card,layout,mod}.rs`, UI Kiosk: `src/ui/kiosk/{login,info,afk}.rs`, Overlay: `src/ui/overlay/{card,modals}.rs`, `src/platform/*` (registry credentials, keyboard hook, window_manager, tray). `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
+| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Struktur modular facade + submodul ≤200 baris: `src/state.rs` + `src/state/*`, `src/app.rs` + `src/app/*`, `src/app_actions.rs` + `src/app_actions/*`, `src/polling.rs` + `src/polling/*`, `src/update.rs` + `src/update/*`, `src/platform/*` (termasuk `window_manager/tray.rs`), `src/ui/launcher/{card,layout}.rs` + submodul, `src/ui/kiosk/{login,info}` + submodul, `src/ui/overlay/{card,modals,panels}` + submodul, entry `src/main.rs` + `src/main/{options,demo}.rs`, biner launcher `src/bin/launcher.rs` + `src/bin/launcher/app/*`. `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
 | `MGCTM/` | Watchdog C++ pengawas `TMBilling.exe`. |
 | `mtm/` | Auxiliary watchdog & resilience guard. |
-| `TMBilling_Monitor/` | Telemetri Rust + `HardwareHelper.exe` (LibreHardwareMonitor): CPU/GPU load & temp, RAM, active window, NIC speed. |
+| `TMBilling_Monitor/` | Telemetri Rust modular (`src/main.rs` + `src/monitor/*`, `src/telemetry/*`, `src/vnc/*`, `src/config_crypto/*`) + `HardwareHelper.exe` (`HardwareHelper.cs` + `HardwareHelper/*.cs`) (LibreHardwareMonitor): CPU/GPU load & temp, RAM, active window, NIC speed. |
 | `TMBilling_Uninstaller/` | Uninstaller registry/service/konfigurasi. |
-| `Deploy/` | Firewall, sync registry, installer/uninstaller, TightVNC port 5900; `install.bat` membuat password admin darurat acak bila dikosongkan. |
+| `Deploy/` | Firewall, sync registry, installer/uninstaller, TightVNC port 5900; `install.bat` (facade + `install_steps/{bootstrap,config_prompt,config_update,finish}.bat`) membuat password admin darurat acak bila dikosongkan. |
 
 ### 4. Frontend Dashboard Kasir (`app-rust/app/static/` & `app-rust/app/templates/`)
 #### A. Modular ES6 JavaScript (`app-rust/app/static/js/kasir/`)

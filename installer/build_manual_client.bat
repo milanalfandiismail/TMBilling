@@ -38,7 +38,7 @@ set "MON_DIR=%WA_DIR%\TMBilling_Monitor"
 set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not exist "%CSC_EXE%" set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 if exist "%CSC_EXE%" if exist "%MON_DIR%\HardwareHelper.cs" (
-    "%CSC_EXE%" /nologo /optimize /target:exe /out:"%OUT_DIR%\HardwareHelper.exe" /reference:"%MON_DIR%\LibreHardwareMonitorLib.dll" /reference:"%MON_DIR%\HidSharp.dll" "%MON_DIR%\HardwareHelper.cs"
+    "%CSC_EXE%" /nologo /optimize /target:exe /out:"%OUT_DIR%\HardwareHelper.exe" /reference:"%MON_DIR%\LibreHardwareMonitorLib.dll" /reference:"%MON_DIR%\HidSharp.dll" "%MON_DIR%\HardwareHelper.cs" "%MON_DIR%\HardwareHelper\Specs.cs" "%MON_DIR%\HardwareHelper\Sensors.cs" "%MON_DIR%\HardwareHelper\Runtime.cs"
     if errorlevel 1 exit /b 1
 ) else (
     if exist "%MON_DIR%\HardwareHelper.exe" copy /Y "%MON_DIR%\HardwareHelper.exe" "%OUT_DIR%\HardwareHelper.exe" >nul || exit /b 1

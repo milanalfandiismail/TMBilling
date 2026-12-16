@@ -19,7 +19,7 @@ echo [2/2] Compile TMLHMService.cs (csc.exe) dan salin server_monitor...
 set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not exist "%CSC_EXE%" set "CSC_EXE=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 if exist "%CSC_EXE%" if exist "%MON_SRC%\TMLHMService.cs" (
-    "%CSC_EXE%" /nologo /optimize /target:exe /out:"%MON_OUT%\TMLHMService.exe" /reference:"%MON_SRC%\LibreHardwareMonitorLib.dll" /reference:System.Management.dll "%MON_SRC%\TMLHMService.cs"
+    "%CSC_EXE%" /nologo /optimize /target:exe /out:"%MON_OUT%\TMLHMService.exe" /reference:"%MON_SRC%\LibreHardwareMonitorLib.dll" /reference:System.Management.dll "%MON_SRC%\TMLHMService.cs" "%MON_SRC%\TMLHMService\Collectors.cs" "%MON_SRC%\TMLHMService\Network.cs" "%MON_SRC%\TMLHMService\Json.cs"
     if errorlevel 1 exit /b 1
 ) else (
     if exist "%MON_SRC%\TMLHMService.exe" copy /Y "%MON_SRC%\TMLHMService.exe" "%MON_OUT%\TMLHMService.exe" >nul || exit /b 1
