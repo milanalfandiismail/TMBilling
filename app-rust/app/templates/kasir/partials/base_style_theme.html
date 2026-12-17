@@ -1,0 +1,150 @@
+        [x-cloak] {
+            display: none !important;
+        }
+
+        /* Sleek Chamber Noir Scrollbars */
+        .scrollbar-thin::-webkit-scrollbar,
+        .scrollbar-mono::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-track,
+        .scrollbar-mono::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-thumb,
+        .scrollbar-mono::-webkit-scrollbar-thumb {
+            background: #525252;
+            border-radius: 2px;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover,
+        .scrollbar-mono::-webkit-scrollbar-thumb:hover {
+            background: #737373;
+        }
+
+        /* Refined Eye-Friendly Monochromatic Input Overrides */
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        input[type="email"],
+        select {
+            background-color: #0a0a0a !important;
+            border-color: #2a2a2a !important;
+            color: #e5e5e5 !important;
+            border-width: 1px !important;
+            border-style: solid !important;
+            border-radius: 6px !important;
+            transition: border-color 0.15s ease-in-out !important;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        select:focus {
+            border-color: #555 !important;
+            outline: none !important;
+        }
+
+        /* Card hover transitions */
+        .hover-card-trigger {
+            transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+        }
+
+        /* Modal base display */
+        .fixed.inset-0>div {
+            transform: none;
+        }
+
+        /* CKEditor 5 Dark Theme Overrides */
+        .ck-editor {
+            width: 100% !important;
+        }
+
+        .ck-editor__main .ck-content {
+            background-color: #050505 !important;
+            color: #e5e5e5 !important;
+            border-color: #1c1c1c !important;
+            min-height: 180px;
+            padding: 1.25rem !important;
+            overflow-y: auto !important;
+            line-height: 1.6 !important;
+        }
+
+        /* Restore list numbering and bullets in CKEditor */
+        .ck-content ol,
+        .prose ol {
+            list-style-type: decimal !important;
+            padding-left: 2rem !important;
+            margin-top: 0.5rem !important;
+            margin-bottom: 1rem !important;
+        }
+
+        .ck-content ul,
+        .prose ul {
+            list-style-type: disc !important;
+            padding-left: 2rem !important;
+            margin-top: 0.5rem !important;
+            margin-bottom: 1rem !important;
+        }
+
+        .ck-content li,
+        .prose li {
+            margin-bottom: 0.25rem !important;
+            display: list-item !important;
+            line-height: 1.5 !important;
+        }
+
+        /* Ensure headings in CKEditor are aligned cleanly to the left */
+        .ck-content h1,
+        .ck-content h2,
+        .ck-content h3,
+        .ck-content h4,
+        .ck-content h5,
+        .ck-content h6,
+        .prose h1,
+        .prose h2,
+        .prose h3,
+        .prose h4,
+        .prose h5,
+        .prose h6 {
+            margin-left: 0 !important;
+            padding-left: 0 !important;
+            text-align: left !important;
+            font-weight: 700 !important;
+            margin-top: 1rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+
+        .ck-content h1,
+        .prose h1 {
+            font-size: 1.5rem !important;
+        }
+
+        .ck-content h2,
+        .prose h2 {
+            font-size: 1.25rem !important;
+        }
+
+        .ck-content h3,
+        .prose h3 {
+            font-size: 1.1rem !important;
+        }
+
+        .ck-content h4,
+        .prose h4 {
+            font-size: 1rem !important;
+        }
+
+        .ck-content blockquote,
+        .prose blockquote {
+            border-left: 3px solid #10b981 !important;
+            padding-left: 1rem !important;
+            margin: 1rem 0 !important;
+            color: #a3a3a3 !important;
+            font-style: italic !important;
+        }
+

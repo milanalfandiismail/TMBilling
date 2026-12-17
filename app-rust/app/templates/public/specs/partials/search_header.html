@@ -1,0 +1,52 @@
+        <!-- Header Section -->
+        <section class="space-y-4 relative">
+            <div class="absolute -inset-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 blur-xl opacity-30 pointer-events-none rounded-full"></div>
+            <div class="space-y-3 sm:space-y-4 max-w-2xl relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neutral-800 bg-[#0c0c0c]/80 text-xs font-mono text-neutral-400">
+                    <span class="w-2 h-2 rounded-full bg-purple-500 "></span> Hardware Specifications
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-neutral-500 tracking-tight leading-tight">
+                    Spesifikasi PC Sultan
+                </h2>
+                <p class="text-neutral-400 text-xs md:text-sm leading-relaxed">
+                    Pilih kartu PC untuk melihat detail lengkap spesifikasi hardware (CPU, GPU, RAM, Motherboard, Storage & Jaringan). Data diambil langsung dan akurat dari unit komputer client.
+                </p>
+            </div>
+
+            <!-- Toolbar: Debounced Search & Zone Filter Pills -->
+            <div id="specs-toolbar" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2 relative z-10">
+                <!-- Search Box -->
+                <div class="relative w-full sm:w-72 md:w-80 shrink-0">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </span>
+                    <input type="text" id="specs-search-input"
+                        placeholder="Cari nomor / kode meja (cth: 01, TM-05)..."
+                        class="w-full pl-9 pr-8 py-2 bg-[#111] border border-neutral-800 rounded-lg text-xs sm:text-sm text-neutral-200 placeholder-neutral-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-colors"
+                        autocomplete="off"
+                        spellcheck="false"
+                        data-on-input="onSearchInput" data-on-input-args="[this.value]">
+                    <button id="specs-search-clear" data-on-click="clearSearch" data-on-click-args='[]'
+                        class="absolute inset-y-0 right-0 pr-2.5 hidden items-center text-neutral-500 hover:text-neutral-300 focus:outline-none"
+                        title="Bersihkan pencarian"
+                        aria-label="Bersihkan pencarian">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Zone Filter Pills -->
+                <div class="inline-flex flex-wrap rounded-lg bg-[#111] p-1 border border-neutral-800 text-xs shrink-0 self-start sm:self-auto gap-1">
+                    <button data-on-click="filterSpecs" data-on-click-args='["all"]' id="filter-btn-all"
+                        class="px-3 py-1.5 rounded-md font-bold transition-all bg-neutral-800 text-neutral-100 filter-btn uppercase tracking-wider">Semua</button>
+                    {% for g in groups %}
+                    {% set g_name = g.nama.lower().strip() %}
+                    <button data-on-click="filterSpecs" data-on-click-args='["{{ g_name }}"]' id="filter-btn-{{ g_name }}"
+                        class="px-3 py-1.5 rounded-md font-bold transition-all text-neutral-400 hover:text-neutral-200 filter-btn uppercase tracking-wider">{{ g.nama }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>

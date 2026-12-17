@@ -1,0 +1,102 @@
+        <!-- Specs Sections (Grouped) -->
+        <section id="specs-container" class="space-y-8 sm:space-y-10">
+            {% for g in groups %}
+            {% set nama_grup = g.nama.lower().strip() %}
+            <div class="group-section space-y-3 sm:space-y-4" data-grup="{{ nama_grup }}">
+                <!-- Group Heading -->
+                <div class="flex items-center gap-3 border-b border-[#1f1f1f] pb-3">
+                    <span class="w-3.5 h-3.5 rounded-md block border shrink-0 spec-group-bullet"
+                        data-warna="{{ g.warna }}"></span>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-neutral-100 uppercase tracking-wider">{{ g.nama }} Zone</h3>
+                    <span
+                        class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-neutral-900 border border-neutral-800 text-neutral-400 uppercase tracking-widest">{{
+                        g.pc_list|length }} PC</span>
+                </div>
+
+                <!-- Group Compact Grid (2 columns on mobile, scaling up smoothly) -->
+                <div class="grid grid-cols-2 gap-2 sm:gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+                    {% for pc in g.sorted_pc_list %}
+                    {% set h = pc.hardware %}
+                    {% set warna_grup = g.warna %}
+                    <div class="bg-[#0c0c0c] border border-neutral-800/80 hover:border-neutral-700 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between relative overflow-hidden pc-spec-card shadow-lg shadow-black/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer select-none text-left focus:outline-none focus:ring-2 focus:ring-purple-500/50 min-h-[148px] sm:min-h-[160px]"
+                        data-warna="{{ warna_grup }}"
+                        data-pc-kode="{{ pc.kode }}"
+                        role="button"
+                        tabindex="0"
+                        data-on-click="openSpecModal" data-on-click-args='["{{ pc.kode }}"]'
+                            >
+                        <div class="absolute -right-8 -top-8 w-20 h-20 rounded-full blur-xl card-glow pointer-events-none"></div>
+
+                        <!-- Header: Kode PC & Status -->
+                        <div class="border-b border-[#1f1f1f] pb-2 sm:pb-2.5 flex items-center justify-between gap-1">
+                            <div class="min-w-0 pr-1">
+                                <h4 class="font-black text-neutral-100 text-xs sm:text-base uppercase tracking-wider truncate">{{ pc.kode }}</h4>
+                            </div>
+                            {% if pc.aktif %}
+                            <span class="px-1.5 sm:px-2 py-0.5 bg-emerald-950/60 border border-emerald-800/30 text-emerald-400 rounded text-[9px] sm:text-[10px] font-mono font-bold flex items-center gap-1 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 "></span> ON
+                            </span>
+                            {% else %}
+                            <span class="px-1.5 sm:px-2 py-0.5 bg-neutral-900 border border-neutral-800 text-neutral-500 rounded text-[9px] sm:text-[10px] font-mono font-bold flex items-center gap-1 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-neutral-600"></span> OFF
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Body: Compact Specs Badges -->
+                        <div class="py-2 sm:py-2.5 space-y-1 sm:space-y-1.5 flex-1">
+                            <!-- CPU Badge -->
+                            <div class="bg-[#141414] border border-neutral-800/60 rounded px-1.5 sm:px-2 py-0.5 sm:py-1 flex items-center gap-1 sm:gap-1.5">
+                                <span class="text-[8px] sm:text-[9px] font-mono font-extrabold uppercase px-1 py-0.5 rounded bg-purple-950/80 text-purple-300 shrink-0">CPU</span>
+                                <span class="text-[10px] sm:text-[11px] font-mono font-bold text-neutral-200 truncate" title="{{ h.cpu_name if h and h.cpu_name else 'Belum Terkumpul' }}">
+                                    {{ h.cpu_name if h and h.cpu_name else 'Belum Terkumpul' }}
+                                </span>
+                            </div>
+                            <!-- GPU Badge -->
+                            <div class="bg-[#141414] border border-neutral-800/60 rounded px-1.5 sm:px-2 py-0.5 sm:py-1 flex items-center gap-1 sm:gap-1.5">
+                                <span class="text-[8px] sm:text-[9px] font-mono font-extrabold uppercase px-1 py-0.5 rounded bg-emerald-950/80 text-emerald-300 shrink-0">GPU</span>
+                                <span class="text-[10px] sm:text-[11px] font-mono font-bold text-neutral-200 truncate" title="{{ h.gpu_name if h and h.gpu_name else 'Belum Terkumpul' }}">
+                                    {{ h.gpu_name if h and h.gpu_name else 'Belum Terkumpul' }}
+                                </span>
+                            </div>
+                            <!-- RAM Badge -->
+                            <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-neutral-400 px-0.5 pt-0.5">
+                                <span>RAM: <strong class="text-neutral-200 font-bold">{{ h.total_ram if h and h.total_ram else '-' }}</strong></span>
+                                <span class="text-[9px] sm:text-[10px] text-neutral-500 uppercase tracking-widest truncate max-w-[60px] sm:max-w-none">{{ g.nama }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Footer: Action hint CTA -->
+                        <div class="border-t border-[#1f1f1f] pt-1.5 sm:pt-2 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-purple-400 hover:text-purple-300">
+                            <span class="flex items-center gap-1">
+                                <span>Lihat Spek</span>
+                                <svg class="w-3 sm:w-3.5 h-3 sm:h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            </span>
+                            <span class="text-[9px] sm:text-[10px] text-neutral-600">Buka</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="col-span-full py-16 text-center text-neutral-500 font-mono text-sm border border-[#1f1f1f] rounded-2xl bg-[#0a0a0a]">
+                Belum ada PC client yang terdaftar di sistem database.
+            </div>
+            {% endfor %}
+
+            <!-- Empty state for search results -->
+            <div id="specs-empty-search" class="hidden py-16 px-4 text-center border border-[#1f1f1f] rounded-2xl bg-[#0a0a0a] space-y-3">
+                <div class="w-12 h-12 mx-auto rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-500">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-base font-bold text-neutral-200">Tidak ada PC yang cocok</h4>
+                <p class="text-xs sm:text-sm text-neutral-500 max-w-sm mx-auto font-mono">
+                    Tidak ditemukan meja PC yang cocok dengan pencarian "<span id="specs-empty-query" class="text-purple-400 font-bold"></span>".
+                </p>
+                <button data-on-click="clearSearch" data-on-click-args='[]' class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold transition-colors">
+                    <span>Reset Pencarian</span>
+                </button>
+            </div>
+        </section>

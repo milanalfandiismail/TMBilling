@@ -1,0 +1,25 @@
+    <!-- Mobile Segmented Tab Switcher (< 768px) -->
+    <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded mb-1">
+        <button type="button" id="migration-pill-status" data-on-click="MigrationModule.switchMobileView" data-on-click-args='["status"]'
+            class="flex-1 py-1.5 px-3 text-[11px] font-bold rounded transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>Status &amp; Update</span>
+        </button>
+        <button type="button" id="migration-pill-history" data-on-click="MigrationModule.switchMobileView" data-on-click-args='["history"]'
+            class="flex-1 py-1.5 px-3 text-[11px] font-bold rounded transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>Riwayat Migrasi</span>
+        </button>
+    </div>
+
+    <!-- 2-Column Responsive Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 lg:gap-3.5 items-start">
+        <!-- Kolom Kiri: Status Sistem & Upload Update -->
+    {% include 'kasir/settings/migration_status_left.html' %}
+    {% include 'kasir/settings/migration_status_history.html' %}
+    </div>
+

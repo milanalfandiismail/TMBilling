@@ -1,0 +1,192 @@
+/* Setup Screen 2-Column Console */
+.setup-console {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+}
+
+.setup-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.quick-btn {
+    background: #171717;
+    border: 1px solid var(--border-subtle);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.quick-btn:hover, .quick-btn.focused {
+    border-color: #737373;
+    background: #222;
+}
+
+.quick-btn.primary {
+    background: var(--accent-blue);
+    border-color: #60a5fa;
+    color: #fff;
+}
+
+.hdmi-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.hdmi-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px 8px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.hdmi-pill.selected {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: var(--accent-blue);
+    color: #fff;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.input-mock {
+    background: #0a0a0a;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: #e5e5e5;
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+/* PIN Pad Overlay Mockup */
+.pin-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+.pin-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-focus);
+    border-radius: 16px;
+    padding: 32px;
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+}
+
+.pin-dots {
+    display: flex;
+    gap: 14px;
+    margin: 20px 0 28px 0;
+}
+
+.pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #262626;
+    border: 1px solid #404040;
+}
+
+.pin-dot.filled {
+    background: #fff;
+    box-shadow: 0 0 10px #fff;
+}
+
+.pin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+}
+
+.pin-key {
+    aspect-ratio: 1.2;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: #fff;
+    cursor: pointer;
+}
+
+.pin-key.active {
+    border-color: #888;
+    background: #252525;
+}
+
+.revision-note {
+    width: 100%;
+    max-width: 1120px;
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: #111;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.revision-note strong {
+    color: #fff;
+}

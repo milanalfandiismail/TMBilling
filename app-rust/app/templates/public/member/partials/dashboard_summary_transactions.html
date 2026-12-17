@@ -1,0 +1,105 @@
+            <!-- Panel Kanan: Riwayat Transaksi -->
+            <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#1c1c1c]">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-bold text-neutral-100 uppercase tracking-wider">Riwayat Transaksi</h3>
+                        <p class="text-[10px] sm:text-xs text-neutral-500">Top-up saldo waktu, tambah waktu, dan refund</p>
+                    </div>
+                    <div class="relative w-full sm:w-48">
+                        <label for="tx-search-input" class="sr-only">Cari transaksi berdasarkan nota atau catatan</label>
+                        <input type="text" id="tx-search-input" placeholder="Cari nota / catatan..."
+                            data-on-input="onHistorySearch" data-on-input-args='["tx", this.value]'
+                            class="w-full pl-7 pr-6 py-1.5 text-xs text-neutral-200 placeholder:text-neutral-600">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </span>
+                        <button type="button" id="tx-search-clear" data-on-click="clearHistorySearch" data-on-click-args='["tx"]'
+                            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-200 text-xs font-bold">&times;</button>
+                    </div>
+                </div>
+
+                <!-- Filter Chips (Wrap bersih, tanpa scroll horizontal) -->
+                <div id="tx-filter-chips" class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-on-click="setTxFilter" data-on-click-args='["beli_tambah_waktu"]' data-on-click-el
+                        class="tx-chip px-2.5 py-1 rounded text-[11px] font-medium bg-[#141414] text-neutral-400 hover:text-neutral-200 hover:bg-[#1a1a1a] border border-[#262626] transition-colors">Beli Paket - Tambah Waktu</button>
+                    <button type="button" data-on-click="setTxFilter" data-on-click-args='["refund"]' data-on-click-el
+                        class="tx-chip px-2.5 py-1 rounded text-[11px] font-medium bg-[#141414] text-neutral-400 hover:text-neutral-200 hover:bg-[#1a1a1a] border border-[#262626] transition-colors">Refund</button>
+                </div>
+
+                <!-- Fit-to-table container: table-fixed tanpa scroll horizontal di sm-2xl, scrollbar defensif di layar sempit -->
+                <div class="border border-[#1c1c1c] rounded overflow-x-auto sm:overflow-x-hidden">
+                    <table class="w-full table-fixed text-xs">
+                        <thead>
+                            <tr class="text-[10px] sm:text-[11px] text-neutral-400 uppercase border-b border-[#1c1c1c] bg-[#080808] tracking-wider select-none">
+                                <th class="hidden sm:table-cell sm:w-[28%] xl:w-[29%] 2xl:w-[28%] px-3 py-2 text-left font-medium leading-tight">Tanggal <span class="text-neutral-500 font-normal">({{ timezone_label or 'WITA' }})</span></th>
+                                <th class="w-[52%] sm:w-[38%] xl:w-[37%] 2xl:w-[38%] px-2.5 sm:px-3 py-2 text-left font-medium">Transaksi</th>
+                                <th class="w-[18%] sm:w-[14%] xl:w-[14%] 2xl:w-[14%] px-2 sm:px-3 py-2 text-center font-medium">Durasi</th>
+                                <th class="w-[30%] sm:w-[20%] xl:w-[20%] 2xl:w-[20%] px-2.5 sm:px-3 py-2 text-right font-medium">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-history-tbody" class="divide-y divide-[#1c1c1c]">
+                            {% if transaksi_history %}
+                            {% for t in transaksi_history %}
+                            {% set tx_mins = t.menit or 0 %}
+                            {% set tx_h = tx_mins // 60 %}
+                            {% set tx_m = tx_mins % 60 %}
+                            <tr class="hover:bg-[#141414] transition-colors">
+                                <td class="hidden sm:table-cell px-3 py-2 text-left text-neutral-400 font-mono text-xs leading-tight" title="{{ format_display(t.dibuat_pada, fmt='%d-%m-%Y %H:%M %Z') }}">
+                                    <span class="inline-block whitespace-nowrap">{{ format_display(t.dibuat_pada, fmt='%d-%m-%Y') }}</span> <span class="inline-block whitespace-nowrap text-neutral-400">{{ format_display(t.dibuat_pada, fmt='%H:%M %Z') }}</span>
+                                </td>
+                                <td class="px-2.5 sm:px-3 py-2.5 text-left min-w-0">
+                                    <p class="font-bold text-neutral-200 text-[11px] sm:text-xs leading-tight break-words">
+                                        {{ t.jenis_display or t.jenis }}
+                                    </p>
+                                    <p class="text-[10px] sm:text-[11px] text-neutral-500 leading-tight break-words mt-0.5" title="{{ t.keterangan or 'Tanpa Catatan' }}">
+                                        {{ t.keterangan or 'Tanpa Catatan' }}{% if t.no_nota %} <span class="font-mono text-[10px] text-neutral-600 whitespace-nowrap">#{{ t.no_nota }}</span>{% endif %}
+                                    </p>
+                                    <p class="sm:hidden text-[10px] text-neutral-500 font-mono mt-0.5 leading-tight">
+                                        <span class="whitespace-nowrap">{{ format_display(t.dibuat_pada, fmt='%d-%m-%Y') }}</span> <span class="whitespace-nowrap text-neutral-400">{{ format_display(t.dibuat_pada, fmt='%H:%M %Z') }}</span>
+                                    </p>
+                                </td>
+                                <td class="px-2 sm:px-3 py-2.5 text-center font-mono text-neutral-400 text-[11px] sm:text-xs whitespace-nowrap">
+                                    {% if tx_h > 0 %}{{ tx_h }}j {{ tx_m }}m{% else %}{{ tx_m }}m{% endif %}
+                                </td>
+                                <td class="px-2.5 sm:px-3 py-2.5 text-right font-mono font-bold text-neutral-200 text-[11px] sm:text-xs whitespace-nowrap">
+                                    {% if t.is_refunded %}
+                                    <span class="text-red-400/80 line-through">{{ format_rupiah(t.jumlah) }}</span>
+                                    <span class="block text-[9px] text-red-400 font-bold uppercase tracking-wider">REFUND</span>
+                                    {% else %}
+                                    {{ format_rupiah(t.jumlah) }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="px-3 py-8 text-center text-neutral-600 text-xs">Belum ada riwayat transaksi.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tx-pagination-bar" class="flex items-center justify-between pt-1 text-xs font-mono">
+                    {% if tx_pagination.pages > 1 %}
+                    <div class="text-neutral-500">Hal <span class="text-neutral-200 font-bold">{{ tx_pagination.page }}</span>/{{ tx_pagination.pages }} <span class="hidden sm:inline text-neutral-600">({{ tx_pagination.total }} transaksi)</span></div>
+                    <div class="flex items-center gap-1.5">
+                        {% if tx_pagination.has_prev %}
+                        <a href="{{ url_for('member_portal.dashboard_page', tx_page=tx_pagination.prev_num, sesi_page=sesi_pagination.page) }}"
+                            data-on-click="loadHistory" data-on-click-args='["tx", {{ tx_pagination.prev_num }}]' data-on-click-prevent
+                            class="px-2.5 py-1 bg-[#121212] border border-[#262626] hover:border-neutral-500 hover:text-neutral-100 rounded text-neutral-300 transition-colors">&larr; Prev</a>
+                        {% else %}
+                        <span class="px-2.5 py-1 bg-[#0a0a0a] border border-[#1c1c1c] text-neutral-600 rounded cursor-not-allowed">&larr; Prev</span>
+                        {% endif %}
+                        {% if tx_pagination.has_next %}
+                        <a href="{{ url_for('member_portal.dashboard_page', tx_page=tx_pagination.next_num, sesi_page=sesi_pagination.page) }}"
+                            data-on-click="loadHistory" data-on-click-args='["tx", {{ tx_pagination.next_num }}]' data-on-click-prevent
+                            class="px-2.5 py-1 bg-[#121212] border border-[#262626] hover:border-neutral-500 hover:text-neutral-100 rounded text-neutral-300 transition-colors">Next &rarr;</a>
+                        {% else %}
+                        <span class="px-2.5 py-1 bg-[#0a0a0a] border border-[#1c1c1c] text-neutral-600 rounded cursor-not-allowed">Next &rarr;</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>

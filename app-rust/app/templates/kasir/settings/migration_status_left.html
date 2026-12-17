@@ -1,0 +1,152 @@
+        <div id="migration-col-status" class="space-y-2.5 sm:space-y-3">
+            <!-- Card 1: Status Sistem & Database -->
+            <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 lg:p-4 space-y-2.5">
+                <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-300">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xs sm:text-sm font-bold text-neutral-200 uppercase tracking-wider">Status Sistem &amp; Skema</h3>
+                    </div>
+                    <span id="migration-status-badge" class="px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-bold font-mono bg-neutral-800 text-neutral-400">Memuat...</span>
+                </div>
+
+                <!-- 6 Stat Chips (3x2 on sm/lg, 2x3 on xs) -->
+                <div id="migration-status-content" class="grid grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-2.5">
+                    <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                        <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Versi Aplikasi</span>
+                        <span id="migration-app-version" class="text-xs sm:text-sm font-mono font-bold text-neutral-200 block mt-0.5">-</span>
+                    </div>
+                    <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                        <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Status Skema</span>
+                        <span id="migration-schema-summary" class="text-xs sm:text-sm font-mono font-bold text-emerald-400 block mt-0.5">Sinkron</span>
+                    </div>
+                    <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                        <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Skema Aktif</span>
+                        <span id="migration-current-revision" class="text-xs sm:text-sm font-mono font-bold text-neutral-300 block mt-0.5">-</span>
+                    </div>
+                    <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                        <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Skema HEAD</span>
+                        <span id="migration-head-revision" class="text-xs sm:text-sm font-mono font-bold text-neutral-300 block mt-0.5">-</span>
+                    </div>
+                    <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                        <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Engine Database</span>
+                        <span id="migration-db-engine" class="text-xs sm:text-sm font-mono font-bold text-neutral-300 block mt-0.5">SQLite 3 WAL</span>
+                    </div>
+                    <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2">
+                        <span class="text-[9px] text-neutral-500 uppercase font-bold tracking-wider block">Status Backup</span>
+                        <span id="migration-backup-status" class="text-xs sm:text-sm font-mono font-bold text-emerald-400 block mt-0.5">Tersedia &amp; Siap</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 1.5: Pembaruan Otomatis via GitHub (1-Klik) -->
+            <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 lg:p-4 space-y-2.5">
+                <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-300">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xs sm:text-sm font-bold text-neutral-200 uppercase tracking-wider">Pembaruan Otomatis (GitHub)</h3>
+                    </div>
+                    <span id="migration-github-badge" class="px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-bold font-mono bg-neutral-800 text-neutral-400">Siap Periksa</span>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-[10px] sm:text-[11px] text-neutral-400 leading-relaxed">
+                        Periksa rilis terbaru langsung dari repositori GitHub resmi. Proses unduh, pencadangan basis data, ekstraksi, dan pembaruan skema ditangani otomatis secara terpisah tanpa mengunci sistem.
+                    </p>
+
+                    <!-- Info Box Update Tersedia (Dynamic) -->
+                    <div id="migration-github-info" class="hidden bg-[#050505] border border-emerald-500/30 rounded p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                                <span>🎉</span> <span id="github-release-tag">-</span> Tersedia!
+                            </span>
+                            <span id="github-release-size" class="text-[10px] text-neutral-400 font-mono">-</span>
+                        </div>
+                        <p id="github-release-name" class="text-[11px] text-neutral-300 font-medium"></p>
+                    </div>
+
+                    <!-- Tombol Cek & Update -->
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" id="btn-check-github" data-on-click="MigrationModule.checkGitHubUpdate" data-on-click-args='[]'
+                            class="flex-1 py-2 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs font-bold rounded transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                            <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <span id="btn-check-github-text">Cek Pembaruan GitHub</span>
+                        </button>
+
+                        <button type="button" id="btn-start-github-update" data-on-click="MigrationModule.openConfirmModal" data-on-click-args='[]'
+                            class="hidden flex-1 py-2 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold rounded transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            <span>Mulai Update 1-Klik</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Upload Update Aplikasi (Manual Offline Fallback) -->
+            <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 lg:p-4 space-y-2.5">
+                <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-300">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xs sm:text-sm font-bold text-neutral-200 uppercase tracking-wider">Upload Update Aplikasi</h3>
+                    </div>
+                    <span class="text-[9px] text-neutral-500 font-mono">Format .zip</span>
+                </div>
+
+                <!-- Dropzone Compact -->
+                <div id="migration-dropzone" data-on-click="DOM.click" data-on-click-args='["migration-file-input"]'
+                    class="border border-dashed border-[#262626] hover:border-neutral-500 rounded p-3 sm:p-4 text-center cursor-pointer transition-colors bg-[#080808]">
+                    <div class="w-8 h-8 rounded-full bg-[#141414] border border-[#222] flex items-center justify-center mx-auto mb-1.5 text-neutral-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-neutral-300 font-semibold">Klik atau seret berkas ZIP pembaruan ke sini</p>
+                    <p class="text-[9px] text-neutral-500 mt-0.5">TMBilling_Server_v*.zip</p>
+                    <input type="file" id="migration-file-input" accept=".zip" class="hidden" data-on-change="MigrationModule.previewFile" data-on-change-args="[this]">
+                </div>
+
+                <!-- File Preview Strip -->
+                <div id="migration-file-preview" class="hidden bg-[#050505] border border-[#1c1c1c] rounded p-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-xs">📦</span>
+                        <span id="migration-file-name" class="text-[11px] text-neutral-200 font-mono break-all leading-tight"></span>
+                    </div>
+                    <button type="button" data-on-click="MigrationModule.clearSelectedFile" class="text-[10px] text-neutral-400 hover:text-red-400 shrink-0 font-medium">Batal</button>
+                </div>
+
+                <!-- Box Panduan Update Cepat -->
+                <div class="bg-[#050505] border border-[#1a1a1a] rounded p-2.5 space-y-1 text-[10px] sm:text-[11px] text-neutral-400">
+                    <div class="flex items-center gap-1.5 text-neutral-300 font-semibold mb-1">
+                        <span class="text-emerald-400">⚡</span>
+                        <span>Panduan Pembaruan Sistem:</span>
+                    </div>
+                    <p class="flex items-center gap-1.5"><span class="text-emerald-500 text-[10px]">✓</span> Snapshot database warnet.db otomatis dicadangkan sebelum ekstraksi</p>
+                    <p class="flex items-center gap-1.5"><span class="text-emerald-500 text-[10px]">✓</span> Integritas arsip ZIP diverifikasi secara otomatis</p>
+                    <p class="flex items-center gap-1.5"><span class="text-emerald-500 text-[10px]">✓</span> Eksekusi migrasi skema alembic &amp; restart server tanpa kehilangan data sesi</p>
+                </div>
+
+                <!-- Upload Action Button -->
+                <button type="button" id="migration-upload-btn" data-on-click="MigrationModule.uploadUpdate" data-on-click-args='[]' disabled
+                    class="w-full py-2 bg-neutral-800 text-neutral-500 text-xs font-bold rounded cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span>Unggah &amp; Update Aplikasi</span>
+                </button>
+            </div>
+        </div>

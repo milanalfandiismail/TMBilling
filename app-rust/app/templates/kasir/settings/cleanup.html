@@ -1,0 +1,29 @@
+        <!-- Subtab: Pembersihan Database (Admin Only) -->
+        <div id="subtab-db_cleanup" class="subtab-content hidden space-y-2 sm:space-y-2.5 lg:space-y-3">
+            <!-- Mobile Segmented Tab Switcher (< 768px) -->
+            <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg">
+                <button type="button" id="db-mobile-pill-action" data-on-click="Settings.switchDbCleanupMobileView" data-on-click-args='["action"]'
+                    class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    <span>Pembersihan</span>
+                </button>
+                <button type="button" id="db-mobile-pill-safety" data-on-click="Settings.switchDbCleanupMobileView" data-on-click-args='["safety"]'
+                    class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <span>Keamanan Data</span>
+                </button>
+            </div>
+
+            <!-- 2-Column Responsive Grid on md+ -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 items-start">
+                
+                {% include 'kasir/settings/cleanup_left.html' %}
+                {% include 'kasir/settings/cleanup_safety.html' %}
+
+            </div>
+        </div>
+

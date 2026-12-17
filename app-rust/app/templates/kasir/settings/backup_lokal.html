@@ -1,0 +1,41 @@
+        <!-- ==================== SUB-TAB: BERKAS BACKUP LOKAL ==================== -->
+        <div id="subtab-local_backup" class="subtab-content hidden space-y-3 xl:space-y-4">
+            <!-- Card: Local Backup List -->
+            <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5 space-y-3 xl:space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 pb-2 border-b border-[#1c1c1c]">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 xl:w-10 xl:h-10 2xl:w-11 2xl:h-11 rounded bg-[#171717] border border-[#262626] flex items-center justify-center shrink-0 text-neutral-300 text-base xl:text-lg 2xl:text-xl">💾</div>
+                        <div class="min-w-0">
+                            <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider truncate sm:whitespace-normal">Berkas Cadangan Lokal</h3>
+                            <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 mt-0.5">Daftar arsip database lokal terkompresi (.tar.gz / .zip) di server</p>
+                        </div>
+                    </div>
+                    <span class="px-2 sm:px-2.5 py-0.5 xl:py-1 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-mono text-neutral-400 bg-[#171717] border border-[#262626] w-fit shrink-0">Tampil 5 per Halaman</span>
+                </div>
+                
+                <!-- Table Container: Direct display on desktop, zero horizontal scrollbar on mobile -->
+                <div class="overflow-x-hidden md:overflow-x-auto border border-[#1c1c1c] rounded-lg bg-[#050505] w-full">
+                    <table class="w-full text-left border-collapse table-auto">
+                        <thead class="sticky top-0 bg-[#0c0c0c] z-10 border-b border-[#1c1c1c]">
+                            <tr class="text-neutral-400 text-[10px] sm:text-xs xl:text-xs 2xl:text-sm uppercase font-bold tracking-wider">
+                                <th class="py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4 w-auto">Nama Berkas</th>
+                                <th class="hidden md:table-cell py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4 w-auto whitespace-nowrap">Tanggal Dibuat</th>
+                                <th class="hidden md:table-cell py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4 w-auto whitespace-nowrap">Ukuran</th>
+                                <th class="py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4 w-auto text-right whitespace-nowrap">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backup-files-table-body" class="text-neutral-300 text-xs xl:text-sm 2xl:text-base font-mono divide-y divide-[#1c1c1c]">
+                            {% for _ in range(5) %}
+                            <tr class="border-b border-[#1c1c1c]">
+                                <td class="py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4"><div class="h-4 bg-[#262626] rounded w-36 sm:w-64"></div><div class="md:hidden h-2.5 bg-[#1e1e1e] rounded w-24 mt-1.5"></div></td>
+                                <td class="hidden md:table-cell py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4"><div class="h-3.5 bg-[#202020] rounded w-28 sm:w-36"></div></td>
+                                <td class="hidden md:table-cell py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4"><div class="h-3.5 bg-[#1e1e1e] rounded w-16 sm:w-20"></div></td>
+                                <td class="py-2 sm:py-2.5 xl:py-3 px-2 sm:px-2.5 xl:px-4 text-right"><div class="h-6 sm:h-7 w-14 sm:w-36 bg-[#202020] rounded ml-auto"></div></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
