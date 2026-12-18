@@ -1,0 +1,131 @@
+<!-- Form Modal: Lapor Masalah Baru -->
+<div id="modal-create-ticket"
+    class="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 hidden">
+    <div
+        class="bg-[#0c0c0c] border border-[#1c1c1c] rounded w-full max-w-md p-5 sm:p-6 shadow-2xl relative text-xs lg:max-xl:text-xs xl:text-base max-h-[90vh] overflow-y-auto scrollbar-thin">
+        <button data-on-click="Maintenance.closeCreateModal" data-on-click-args='[]'
+            class="absolute top-4 right-4 text-neutral-500 hover:text-neutral-300 text-lg">&times;</button>
+        <h3 class="text-xs lg:max-xl:text-lg xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-2 mb-4">
+            <span>📋</span> Lapor Masalah Baru
+        </h3>
+        <form id="form-create-ticket" data-on-submit="Maintenance.submitCreate" data-on-submit-args="[event]" class="space-y-4">
+            <div>
+                <label for="btn-maint-input-pc" class="block text-[10px] lg:max-xl:text-xs xl:text-sm uppercase font-bold text-neutral-400 mb-1.5">Pilih Unit PC *</label>
+                <button id="btn-maint-input-pc" type="button" data-on-click="Maintenance.openSelectPCModal" data-on-click-args='["input"]'
+                    class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 hover:border-neutral-500 transition-colors text-left flex justify-between items-center gap-2 text-xs lg:max-xl:text-xs xl:text-base">
+                    <span id="label-maint-input-pc">-- Pilih Unit PC --</span>
+                    <span class="text-neutral-500 text-[10px]">▼</span>
+                </button>
+                <input type="hidden" id="maint-input-pc-val" value="" required>
+                <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Pilih unit PC yang mengalami kendala</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="maint-input-kategori" class="block text-[10px] lg:max-xl:text-xs xl:text-sm uppercase font-bold text-neutral-400 mb-1.5">Kategori *</label>
+                    <select id="maint-input-kategori" required
+                        class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base">
+                        <option value="HARDWARE">HARDWARE</option>
+                        <option value="SOFTWARE">SOFTWARE</option>
+                        <option value="JARINGAN">JARINGAN</option>
+                        <option value="LAINNYA">LAINNYA</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="maint-input-prioritas" class="block text-[10px] lg:max-xl:text-xs xl:text-sm uppercase font-bold text-neutral-400 mb-1.5">Prioritas *</label>
+                    <select id="maint-input-prioritas" required
+                        class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base">
+                        <option value="RENDAH">RENDAH</option>
+                        <option value="SEDANG" selected>SEDANG</option>
+                        <option value="TINGGI">TINGGI</option>
+                        <option value="KRITIS">KRITIS</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label for="maint-input-judul" class="block text-[10px] lg:max-xl:text-xs xl:text-sm uppercase font-bold text-neutral-400 mb-1.5">Judul Masalah *</label>
+                <input type="text" id="maint-input-judul" required placeholder="Contoh: Klik kiri mouse macet"
+                    class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base">
+                <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">3 - 100 karakter</p>
+            </div>
+            <div>
+                <label for="maint-input-deskripsi" class="block text-[10px] lg:max-xl:text-xs xl:text-sm uppercase font-bold text-neutral-400 mb-1.5">Deskripsi / Detail
+                    Tambahan</label>
+                <textarea id="maint-input-deskripsi" rows="3"
+                    placeholder="Contoh: Kadang bisa diklik, kadang macet total saat dipakai gaming."
+                    class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base scrollbar-thin"></textarea>
+                <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Opsional, maksimal 500 karakter</p>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-on-click="Maintenance.closeCreateModal" data-on-click-args='[]'
+                    class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Batal</button>
+                <button type="submit"
+                    class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Kirim
+                    Laporan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Form Modal: Update Status Tiket -->
+<div id="modal-update-ticket"
+    class="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 hidden">
+    <div
+        class="bg-[#0c0c0c] border border-[#1c1c1c] rounded w-full max-w-md p-5 sm:p-6 shadow-2xl relative text-xs lg:max-xl:text-xs xl:text-base max-h-[90vh] overflow-y-auto scrollbar-thin">
+        <button data-on-click="Maintenance.closeUpdateModal" data-on-click-args='[]'
+            class="absolute top-4 right-4 text-neutral-500 hover:text-neutral-300 text-lg">&times;</button>
+        <h3 class="text-xs lg:max-xl:text-lg xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-2 mb-4">
+            <span>🔧</span> Update Status Perbaikan
+        </h3>
+
+        <!-- Ringkasan Masalah yang Sedang Di-update -->
+        <div id="maint-update-info-box" class="bg-[#050505] border border-[#1c1c1c] rounded p-3.5 space-y-1.5 mb-4">
+            <div class="flex items-center justify-between text-[10px] lg:max-xl:text-[10px] xl:text-xs text-neutral-500 font-mono">
+                <span id="maint-update-info-pc" class="font-bold text-neutral-200">PC-01</span>
+                <span id="maint-update-info-kategori" class="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-400 font-bold uppercase">HARDWARE</span>
+            </div>
+            <div id="maint-update-info-judul" class="text-xs lg:max-xl:text-xs xl:text-base font-bold text-neutral-100 leading-snug break-words">Judul Masalah</div>
+            <div id="maint-update-info-deskripsi" class="text-[10px] lg:max-xl:text-[10px] xl:text-xs text-neutral-400 whitespace-pre-line break-words leading-relaxed">Deskripsi...</div>
+        </div>
+
+        <form id="form-update-ticket" data-on-submit="Maintenance.submitUpdate" data-on-submit-args="[event]" class="space-y-4">
+            <input type="hidden" id="maint-update-id">
+            <div>
+                <label for="maint-update-status" class="block text-[10px] lg:max-xl:text-xs xl:text-sm uppercase font-bold text-neutral-400 mb-1.5">Pilih Status *</label>
+                <select id="maint-update-status" data-on-change="Maintenance.toggleResolutionFields" required
+                    class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base">
+                    <option value="DIPROSES">SEDANG DIPROSES</option>
+                    <option value="SELESAI">SELESAI</option>
+                    <option value="DITOLAK">DITOLAK / BATAL</option>
+                </select>
+            </div>
+
+            <!-- Resolution Fields (Shown only when status is SELESAI or DITOLAK) -->
+            <div id="maint-resolution-wrapper" class="space-y-4 hidden">
+                <div>
+                    <label id="maint-label-resolusi" for="maint-update-resolusi"
+                        class="block text-[10px] lg:max-xl:text-xs xl:text-sm uppercase font-bold text-neutral-400 mb-1.5">Catatan Resolusi /
+                        Tindakan *</label>
+                    <textarea id="maint-update-resolusi" rows="3" placeholder="Tuliskan tindakan perbaikan..."
+                        class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base scrollbar-thin"></textarea>
+                    <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Maksimal 500 karakter</p>
+                </div>
+                <div id="maint-biaya-wrapper">
+                    <label for="maint-update-biaya" class="block text-[10px] lg:max-xl:text-xs xl:text-sm uppercase font-bold text-neutral-400 mb-1.5">Biaya Perbaikan
+                        (Rp)</label>
+                    <input type="number" id="maint-update-biaya" min="0" placeholder="0"
+                        class="w-full px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-neutral-200 focus:outline-none focus:border-neutral-500 text-xs lg:max-xl:text-xs xl:text-base">
+                    <p class="text-[9px] lg:max-xl:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 mt-1 font-normal font-sans">Rp 0 - Rp 100.000.000</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-on-click="Maintenance.closeUpdateModal" data-on-click-args='[]'
+                    class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Batal</button>
+                <button type="submit"
+                    class="px-3 lg:max-xl:px-3.5 xl:px-4 py-2 lg:max-xl:py-2.5 xl:py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs lg:max-xl:text-xs xl:text-base font-bold rounded transition-colors">Simpan
+                    Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+

@@ -1,0 +1,77 @@
+        <!-- Hardware Specs Detail Modal -->
+        <div id="spec-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 md:p-6" role="dialog" aria-modal="true" aria-labelledby="modal-pc-kode">
+            <!-- Solid backdrop per AGENTS.md performance standards -->
+            <div id="spec-modal-backdrop" class="fixed inset-0 bg-black/90 transition-opacity duration-200" data-on-click="closeSpecModal" data-on-click-args='[]'></div>
+
+            <!-- Modal Dialog Box -->
+            <div class="relative w-full max-w-2xl bg-[#0c0c0c] border border-neutral-800 rounded-2xl shadow-2xl shadow-black overflow-hidden z-10 flex flex-col max-h-[90dvh] my-auto">
+                <!-- Modal Header -->
+                <div class="px-5 py-4 border-b border-neutral-800 flex items-center justify-between bg-[#111111]/80 shrink-0">
+                    <div class="flex items-center gap-3">
+                        <span id="modal-grup-badge" class="px-2.5 py-1 text-[11px] font-black rounded uppercase tracking-wider border"></span>
+                        <div>
+                            <h3 id="modal-pc-kode" class="text-lg md:text-xl font-black text-neutral-100 uppercase tracking-wide"></h3>
+                        </div>
+                    </div>
+                    <button id="spec-modal-close" data-on-click="closeSpecModal" data-on-click-args='[]' class="w-8 h-8 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500/50" aria-label="Tutup Modal">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Modal Content (Scrollable if screen is small) -->
+                <div class="p-5 sm:p-6 overflow-y-auto space-y-4 divide-y divide-neutral-800/60 font-sans text-xs sm:text-sm">
+                    <!-- Status Operasional -->
+                    <div class="pb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-neutral-500 text-xs font-mono">Status Operasional:</span>
+                            <span id="modal-online-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold flex items-center gap-1.5 border"></span>
+                        </div>
+                    </div>
+
+                    <!-- Hardware Sections: Trio Utama (CPU, GPU, RAM) -->
+                    <!-- Processor (CPU) -->
+                    <div class="pt-3 space-y-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-400 font-mono flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                            Processor (CPU)
+                        </span>
+                        <div class="bg-[#141414] border border-neutral-800/80 rounded-lg p-3">
+                            <p id="modal-cpu-name" class="font-bold text-neutral-100 text-sm sm:text-base font-mono"></p>
+                            <p id="modal-cpu-cores" class="text-xs text-neutral-400 font-mono mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <!-- Graphics (GPU) -->
+                    <div class="pt-3 space-y-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 font-mono flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+                            Kartu Grafis (GPU)
+                        </span>
+                        <div class="bg-[#141414] border border-neutral-800/80 rounded-lg p-3">
+                            <p id="modal-gpu-name" class="font-bold text-neutral-100 text-sm sm:text-base font-mono"></p>
+                        </div>
+                    </div>
+
+                    <!-- RAM Memory -->
+                    <div class="pt-3 space-y-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-400 font-mono flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                            Memory (RAM)
+                        </span>
+                        <div class="bg-[#141414] border border-neutral-800/80 rounded-lg p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-neutral-400 font-mono">Total Kapasitas:</span>
+                                <span id="modal-ram-total" class="font-bold text-neutral-100 font-mono text-sm"></span>
+                            </div>
+                            <div id="modal-ram-sticks-container" class="space-y-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="px-5 py-3 border-t border-neutral-800 flex items-center justify-between bg-[#111111]/80 shrink-0">
+                    <span class="text-[11px] text-neutral-500 font-mono">TMBilling Verified Hardware</span>
+                    <button data-on-click="closeSpecModal" data-on-click-args='[]' class="px-4 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold transition-colors">Tutup</button>
+                </div>
+            </div>
+        </div>

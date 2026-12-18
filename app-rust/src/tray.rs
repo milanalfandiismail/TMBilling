@@ -49,7 +49,7 @@ mod win {
             for px in bgra.chunks_exact_mut(4) {
                 px.swap(0, 2);
             }
-            let and_mask = vec![0u8; ((w as usize + 31) / 32 * 4) * h as usize];
+            let and_mask = vec![0u8; ((w as usize).div_ceil(32) * 4) * h as usize];
             let hicon = CreateIcon(
                 ptr::null_mut(),
                 w as i32,

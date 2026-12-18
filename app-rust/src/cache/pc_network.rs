@@ -37,37 +37,30 @@ impl PcNetworkCache {
     }
 
     pub fn by_ip(&self, ip: &str) -> Option<PcMeta> {
-        self.inner.lock().unwrap().by_ip.get(ip).cloned()
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).by_ip.get(ip).cloned()
     }
 
     pub fn by_mac(&self, mac: &str) -> Option<PcMeta> {
         self.inner
-            .lock()
-            .unwrap()
+            .lock().unwrap_or_else(|e| e.into_inner())
             .by_mac
             .get(&norm_mac(mac))
             .cloned()
     }
 
     pub fn loaded(&self) -> bool {
-        self.inner.lock().unwrap().loaded
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).loaded
     }
 
     pub fn invalidate(&self) {
-        let mut g = self.inner.lock().unwrap();
+        let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         *g = Snapshot::default();
     }
 
     /// Bangun snapshot baru lalu tukar sekaligus; error tidak mengosongkan snapshot lama.
     pub async fn reload(&self, pool: &SqlitePool) -> Result<()> {
-        let rows: Vec<(
-            i64,
-            String,
-            Option<String>,
-            Option<String>,
-            Option<i64>,
-            Option<i64>,
-        )> = sqlx::query_as(
+        type PcNetRow = (i64, String, Option<String>, Option<String>, Option<i64>, Option<i64>);
+        let rows: Vec<PcNetRow> = sqlx::query_as(
             "SELECT id, kode, ip_address, mac_address, is_admin_mode, grup_id FROM pc",
         )
         .fetch_all(pool)
@@ -93,7 +86,7 @@ impl PcNetworkCache {
                 snap.by_mac.insert(norm_mac(&mac), meta);
             }
         }
-        *self.inner.lock().unwrap() = snap;
+        *self.inner.lock().unwrap_or_else(|e| e.into_inner()) = snap;
         Ok(())
     }
 

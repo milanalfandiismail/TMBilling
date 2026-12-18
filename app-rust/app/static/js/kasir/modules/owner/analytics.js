@@ -1,3 +1,4 @@
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Owner Analytics Dashboard — 7 Card Text KPI
 
 const OwnerAnalytics = {
@@ -8,7 +9,7 @@ const OwnerAnalytics = {
         return this.load(true);
     },
 
-    async load(isSilent = false) {
+    async load(isSilent = false, force = false) {
         const s = document.getElementById('filter-start');
         const e = document.getElementById('filter-end');
         if (!s.value || !e.value) {
@@ -27,13 +28,18 @@ const OwnerAnalytics = {
             if (cardsEl) cardsEl.classList.add('hidden');
         }
 
+        const reqSeq = (this._loadSeq = (this._loadSeq || 0) + 1);
+        const reqParams = { start: s.value, end: e.value };
         try {
-            const p = new URLSearchParams({start: s.value, end: e.value});
+            const p = new URLSearchParams(reqParams);
+            if (force) p.set('refresh', '1');
             const res = await API.request('/api/v1/kasir/dashboard/analytics?' + p);
+            if (reqSeq !== this._loadSeq) return;
+            if (s.value !== reqParams.start || e.value !== reqParams.end) return;
             if (!res.success) throw new Error(res.error);
             const d = res.data;
 
-            const newFingerprint = JSON.stringify({ start: s.value, end: e.value, data: d });
+            const newFingerprint = JSON.stringify({ ...reqParams, data: d });
             if (isSilent && this._lastFingerprint === newFingerprint) {
                 return; // Data tidak berubah
             }
@@ -57,7 +63,7 @@ const OwnerAnalytics = {
             const tp = d.top_paket;
             document.getElementById('kpi-paket').innerHTML = tp.labels.map((l,i) =>
                 `<div class="flex justify-between py-1.5 ${i>0?'border-t border-[#2a2a2a]':''}">
-                    <span><span class="text-neutral-600">${i+1}.</span> <span class="text-neutral-300">${l}</span></span>
+                    <span><span class="text-neutral-600">${i+1}.</span> <span class="text-neutral-300">${esc(l)}</span></span>
                     <span class="text-white font-semibold">${tp.data[i]}x</span>
                 </div>`
             ).join('') || '<div class="text-neutral-500 py-2">Belum ada data</div>';
@@ -66,7 +72,7 @@ const OwnerAnalytics = {
             const pk = d.pendapatan_per_kasir;
             document.getElementById('kpi-kasir').innerHTML = pk.labels.map((l,i) =>
                 `<div class="flex justify-between py-1.5 ${i>0?'border-t border-[#2a2a2a]':''}">
-                    <span class="text-neutral-400">${l}</span>
+                    <span class="text-neutral-400">${esc(l)}</span>
                     <span class="text-white font-semibold">Rp${pk.data[i].toLocaleString('id-ID')}</span>
                 </div>`
             ).join('') || '<div class="text-neutral-500 py-2">Belum ada data</div>';
@@ -97,7 +103,7 @@ const OwnerAnalytics = {
             const sorted = hm.data.map((v,i) => ({label: hm.labels[i], val: v})).sort((a,b) => b.val - a.val);
             document.getElementById('kpi-heatmap').innerHTML = sorted.slice(0,3).map((item, i) =>
                 `<div class="flex justify-between py-1.5 ${i>0?'border-t border-[#2a2a2a]':''}">
-                    <span class="text-neutral-400">${i+1}. ${item.label}</span>
+                    <span class="text-neutral-400">${i+1}. ${esc(item.label)}</span>
                     <span class="text-yellow-400 font-semibold">${item.val}%</span>
                 </div>`
             ).join('');
@@ -117,7 +123,7 @@ const OwnerAnalytics = {
             document.getElementById('analytics-cards').classList.remove('hidden');
         } catch (err) {
             document.getElementById('analytics-loading').innerHTML =
-                `<div class="text-red-400 text-sm">Gagal: ${err.message}</div>`;
+                `<div class="text-red-400 text-sm">Gagal: ${esc(err.message)}</div>`;
         }
     }
 };
@@ -130,7 +136,7 @@ function gridTable(headers, rows) {
             <div class="flex-1 px-3 py-2 text-right text-neutral-500 text-xs lg:text-base">${headers[1]}</div>
         </div>
         ${rows.map((r, i) => `<div class="flex ${i < rows.length-1 ? 'border-b border-[#2a2a2a]' : ''}">
-            <div class="flex-1 px-3 py-2 text-neutral-400 text-xs lg:text-base border-r border-[#2a2a2a]">${r[0]}</div>
+            <div class="flex-1 px-3 py-2 text-neutral-400 text-xs lg:text-base border-r border-[#2a2a2a]">${esc(r[0])}</div>
             <div class="flex-1 px-3 py-2 text-right text-white text-xs lg:text-base">${r[1]}</div>
         </div>`).join('')}
     </div>`;

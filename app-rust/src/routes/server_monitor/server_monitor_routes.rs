@@ -15,6 +15,30 @@ fn lhm_path(st: &AppState) -> std::path::PathBuf {
     st.cfg.root.join("app").join("tmp").join("lhm_metrics.json")
 }
 
+/// Nama adaptor/perangkat virtual yang tidak relevan untuk statistik server fisik.
+const PERANGKAT_VIRTUAL: [&str; 8] = [
+    "vEthernet", "VirtualBox", "VMware", "Hyper-V", "HyperV", "Virtual Adapter", "Wintun", "TAP-Windows",
+];
+
+fn nama_virtual(nama: &str) -> bool {
+    PERANGKAT_VIRTUAL.iter().any(|k| nama.to_lowercase().contains(&k.to_lowercase()))
+}
+
+/// Buang entri NIC/GPU milik mesin virtual agar statistik hanya menampilkan perangkat fisik.
+fn saring_virtual(mut data: Value) -> Value {
+    for kunci in ["nic", "gpu"] {
+        if let Some(arr) = data.get_mut(kunci).and_then(|v| v.as_array_mut()) {
+            arr.retain(|e| {
+                !e.get("name")
+                    .and_then(|n| n.as_str())
+                    .map(nama_virtual)
+                    .unwrap_or(false)
+            });
+        }
+    }
+    data
+}
+
 fn offline() -> Value {
     json!({
         "error": "LHM Service Offline",
@@ -30,19 +54,23 @@ pub async fn metrics(State(state): St, kasir: Kasir) -> Response {
     let _ = kasir;
     let path = lhm_path(&state);
     // JSON LHM lebih tua dari 5 detik dianggap offline.
-    let data = tokio::fs::metadata(&path)
+    let segar = tokio::fs::metadata(&path)
         .await
         .ok()
         .and_then(|m| m.modified().ok())
         .and_then(|t| t.elapsed().ok())
-        .filter(|umur| umur.as_secs() <= 5)
-        .and_then(|_| {
-            let p = path.clone();
-            tokio::task::block_in_place(|| std::fs::read_to_string(p).ok())
-        })
-        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
-        .unwrap_or_else(offline);
-    http::json(200, json!({"success": true, "data": data}))
+        .map(|umur| umur.as_secs() <= 5)
+        .unwrap_or(false);
+    let data = if segar {
+        tokio::fs::read_to_string(&path)
+            .await
+            .ok()
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+    } else {
+        None
+    }
+    .unwrap_or_else(offline);
+    http::json(200, json!({"success": true, "data": saring_virtual(data)}))
 }
 
 pub async fn lhm_start(State(state): St, kasir: Kasir) -> Response {
@@ -91,7 +119,9 @@ pub async fn lhm_stop(State(state): St, kasir: Kasir) -> Response {
 }
 
 pub async fn lhm_status(State(_state): St, kasir: Kasir) -> Response {
-    let _ = kasir;
+    if let Err(res) = auth::admin_only(&kasir) {
+        return res;
+    }
     let out = tokio::process::Command::new("tasklist")
         .args(["/FI", "IMAGENAME eq TMLHMService.exe"])
         .output()

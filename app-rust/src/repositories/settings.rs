@@ -8,8 +8,10 @@ pub async fn get(pool: &SqlitePool, key: &str, default: &str) -> String {
         .bind(key)
         .fetch_optional(pool)
         .await
-        .ok()
-        .flatten();
+        .unwrap_or_else(|e| {
+            tracing::warn!(error = %e, key, "gagal membaca setting");
+            None
+        });
     row.map(|r| r.0).unwrap_or_else(|| default.to_string())
 }
 
@@ -19,8 +21,10 @@ pub async fn find(pool: &SqlitePool, key: &str) -> Option<String> {
         .bind(key)
         .fetch_optional(pool)
         .await
-        .ok()
-        .flatten();
+        .unwrap_or_else(|e| {
+            tracing::warn!(error = %e, key, "gagal membaca setting");
+            None
+        });
     row.map(|r| r.0)
 }
 
@@ -28,7 +32,10 @@ pub async fn get_all(pool: &SqlitePool) -> std::collections::HashMap<String, Str
     let rows: Vec<(String, String)> = sqlx::query_as("SELECT key, value FROM settings")
         .fetch_all(pool)
         .await
-        .unwrap_or_default();
+        .unwrap_or_else(|e| {
+            tracing::warn!(error = %e, "gagal membaca seluruh setting");
+            Vec::new()
+        });
     rows.into_iter().collect()
 }
 

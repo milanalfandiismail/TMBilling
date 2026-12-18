@@ -38,27 +38,28 @@ pub async fn find_by_username(pool: &SqlitePool, username: &str) -> sqlx::Result
         .await
 }
 
-pub async fn insert(
-    pool: &SqlitePool,
-    username: &str,
-    hash: &str,
-    nama: &str,
-    email: Option<&str>,
-    no_hp: Option<&str>,
-    grup_id: i64,
-    dibuat_pada: &str,
-) -> sqlx::Result<i64> {
+pub struct NewMember<'a> {
+    pub username: &'a str,
+    pub hash: &'a str,
+    pub nama: &'a str,
+    pub email: Option<&'a str>,
+    pub no_hp: Option<&'a str>,
+    pub grup_id: i64,
+    pub dibuat_pada: &'a str,
+}
+
+pub async fn insert(pool: &SqlitePool, m: NewMember<'_>) -> sqlx::Result<i64> {
     sqlx::query(
         "INSERT INTO member (username, password_hash, nama_lengkap, email, no_hp, grup_id, aktif, \
          dibuat_pada, waktu_tersimpan) VALUES (?, ?, ?, ?, ?, ?, 1, ?, 0)",
     )
-    .bind(username)
-    .bind(hash)
-    .bind(nama)
-    .bind(email)
-    .bind(no_hp)
-    .bind(grup_id)
-    .bind(dibuat_pada)
+    .bind(m.username)
+    .bind(m.hash)
+    .bind(m.nama)
+    .bind(m.email)
+    .bind(m.no_hp)
+    .bind(m.grup_id)
+    .bind(m.dibuat_pada)
     .execute(pool)
     .await
     .map(|r| r.last_insert_rowid())

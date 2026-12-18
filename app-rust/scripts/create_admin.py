@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Buat atau reset akun admin TMBilling tanpa build binary (Python stdlib)."""
 
+import getpass
 import hashlib
 import os
 import secrets
@@ -43,7 +44,7 @@ def main() -> int:
     if not username:
         print("Error: username tidak boleh kosong", file=sys.stderr)
         return 1
-    password = input("password: ").strip()
+    password = getpass.getpass("password: ")
     if not password:
         print("Error: password tidak boleh kosong", file=sys.stderr)
         return 1

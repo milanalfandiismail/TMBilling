@@ -1,3 +1,9 @@
+Akses: file, terminal, git, jaringan lewat MCP `fast`; tool native dilarang; `fast` tidak ada: berhenti, lapor. Lingkup: kerjakan persis diminta; tanpa refactor, opsi, file tambahan; tanpa perintah eksekusi: rencana saja. Bukti: cari bukti dulu; tanpa bukti katakan tidak ada, jangan menebak; bug: lapor, sertakan bukti. Eksekusi: file sementara %TEMP%; verifikasi satu panggilan dengan perubahan; proses panjang jalan sampai port siap/timeout, tetap hidup, bisa dibunuh beserta anak proses. Lingkungan: drive penuh/read-only: build %TEMP%\<proyek>_target; error 1455: -j 1.
+
+Jawaban: sederhana 10 kata, rumit maksimal 20. Hasil dulu, alasan, langkah berikutnya. Tanpa sapaan, tanpa ulang pertanyaan. Kode, perintah, path, angka, error apa adanya. Pertahankan kata tidak, jangan, hanya. Peringatan keamanan, aksi tak bisa dibatalkan: kalimat penuh.
+
+Rencana: satu baris per tugas: aksi, path, perintah. Tanpa alasan, verifikasi. Urut dependensi. Akhiri satu kalimat minta persetujuan.
+
 # TMBilling: A Map for Agents & Dynamic Context Guide
 
 Sistem Manajemen Billing Warnet & Game Center Modern (Enterprise-Grade).
@@ -9,13 +15,13 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 
 ---
 
-## 🦀 Backend Rust 2.0.4 (rilis aktif)
+## 🦀 Backend Rust 2.0.5 (rilis aktif)
 
-- **Rilis aktif**: `app-rust/`, biner tunggal `tmbilling-server.exe`. Versi dari `app-rust/Cargo.toml` (saat ini `2.0.4`) adalah satu-satunya sumber versi backend.
+- **Rilis aktif**: `app-rust/`, biner tunggal `tmbilling-server.exe`. Versi dari `app-rust/Cargo.toml` (saat ini `2.0.5`) adalah satu-satunya sumber versi backend.
 - **Entry**: `app-rust/src/main.rs` — mode `--init`, `--apply-update <zip> <dir>`, dan mode normal (baca `.env`, kunci `instance/server.lock`, buka DB + `ensure_schema`, seed, scheduler + tray, bind `0.0.0.0:7015`).
-- **Layer**: `routes/` (HTTP tipis) → `services/` (aturan bisnis) → `repositories/` (SQL) → `models/`. Middleware: `auth`, `csrf`, `whitelist`.
+- **Layer**: `routes/` (HTTP tipis) → `services/` (aturan bisnis) → `repositories/` (SQL) → `models/`. Middleware: `auth`, `csrf`, `whitelist`, `security`.
 - **State**: `app-rust/src/state.rs` memegang pool sqlx, seluruh cache in-memory, antrean perintah, dan `write()`. Semua jalur tulis WAJIB lewat `state.write()` (satu lock global) karena SQLite.
-- **Keamanan**: cookie `tm_session` (HMAC-SHA256, 24 jam, user dimuat ulang tiap request), CSRF double-submit `csrf_token`/`X-CSRFToken`, IP whitelist hanya untuk `/kasir/` + `/api/v1/kasir/`, `admin_only`, dan `shift_required` untuk endpoint uang/sesi.
+- **Keamanan**: cookie `tm_session` (HMAC-SHA256, 24 jam, user dimuat ulang tiap request), CSRF double-submit `csrf_token`/`X-CSRFToken`, IP whitelist hanya untuk `/kasir/` + `/api/v1/kasir/`, `admin_only`, dan `shift_required` untuk endpoint uang/sesi. Guard CSRF juga dipasang pada rute portal member `/member/*`.
 - **Uang & sesi**: `sisa_menit` guest = durasi beli − terpakai; member/admin = saldo/waktu tersimpan − terpakai. UNIQUE `uq_aktif_sesi_pc`/`uq_aktif_sesi_member` dipetakan ke `"PC sedang dipakai"`. Transaksi `tutup_sesi` ber-`no_nota` NULL tidak tampil di laporan billing.
 - **Database**: SQLite WAL `instance/warnet.db`, 24 tabel dari `app-rust/migrations/0001_schema_head.sql`. Migrasi aditif + snapshot, stempel `HEAD_REVISION = "a2b3c4d5e6f7"`, tanpa drop. Waktu DB UTC; tampilan memakai zona setting (default `Asia/Makassar`).
 - **Dokumen**: `../docs/RUST_MIGRATION.md` (arsitektur & upgrade), `README.md` (operasional), `DOCUMENTATION.md` (teknis lengkap).
@@ -32,17 +38,17 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `app-rust/packaging/install.bat` | Salin `tmbilling-server.exe` ke folder induk + daftarkan autostart `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. |
 | `app-rust/packaging/update.bat` | Terapkan ZIP pembaruan lewat `tmbilling-server.exe --apply-update`. |
 | `app-rust/migrations/0001_schema_head.sql` | Skema head 24 tabel + `0001_schema.json` (metadata parity test). |
-| `package.json` | DevDependencies frontend (TailwindCSS 4.3, Playwright, FontAwesome 7) dan skrip build aset. |
-| `tailwind.config.js` | Konfigurasi Tailwind untuk dashboard kasir dan client kiosk UI. |
-| `build_and_deploy.bat` | Kompilasi biner klien (Rust/C#) dan build aset CSS. |
+| `app-rust/package.json` | DevDependencies frontend (`tailwindcss` + `@tailwindcss/cli` 4.3) dan skrip `dev:css`/`build:css`. |
+| `app-rust/tailwind.config.js` | Konfigurasi Tailwind untuk dashboard kasir dan client kiosk UI. |
+| `build_and_deploy.bat` | Kompilasi biner klien (Rust/C# multi-file: `HardwareHelper/*.cs`, `TMLHMService/*.cs`) dan build aset CSS. |
 | `CHANGELOG.md` | Riwayat perubahan rilis (*Keep a Changelog*). |
 | `README.md` | Ringkasan publik, sorotan fitur, dan quickstart server Rust. |
 | `docs/superpowers/plans/`, `docs/superpowers/specs/` | Rencana/desain agent; di-ignore Git, bukan runtime. |
 | `AGENTS.md` | Peta modul untuk AI agent (dokumen ini). |
-| `DOCUMENTATION.md` | Dokumentasi teknis lengkap (arsitektur, 254 route, 24 tabel, frontend, klien, operasional). |
+| `DOCUMENTATION.md` | Dokumentasi teknis lengkap (arsitektur, 251 route, 24 tabel, 33 indeks, frontend, klien, operasional). |
 | `README.md` | Build, menjalankan server, rilis, troubleshooting. |
 | `LICENSE` | MIT License. |
-| `app/static/`, `app/templates/` | Aset frontend bersama yang di-embed ke biner Rust saat build. |
+| `app-rust/app/static/`, `app-rust/app/templates/` | Aset frontend crate `app-rust` yang di-embed ke biner Rust saat build. |
 
 ### 2. Backend Rust (`app-rust/`)
 
@@ -53,17 +59,17 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 - `app-rust/src/db/mod.rs`: buka pool SQLite (WAL, foreign key, busy timeout). `app-rust/src/db/migrate.rs`: `ensure_schema` aditif + snapshot + stempel revisi. `app-rust/src/db/write_lock.rs`: gerbang tulis (`WRITE_LOCK_SLOW` bila antre lama).
 
 #### B. Router (`app-rust/src/app.rs`)
-- 254 registrasi `.route(`; sumber kebenaran endpoint.
+- 251 registrasi `.route(` (7 `app.rs`, 173 `app_routes.rs`, 70 `app_routes_public.rs`, 1 `services/vnc/vnc_service.rs`); sumber kebenaran endpoint.
 - Urutan guard: publik/client agent (tanpa guard) → `csrf` → `whitelist` → `admin_only`/`shift_required` pada domain sensitif.
 - `/static/{*path}` disajikan dari aset ter-embed dengan `Cache-Control: immutable`; `assets::cache_version()` (hash isi) dipakai sebagai `?v=`.
-- `/api/health` publik; halaman `/kasir/`, `/kasir/documentation`, `/kasir/login` dirender minijinja.
+- `/api/health` publik; halaman `/kasir/` dan `/kasir/login` dirender minijinja.
 
-#### C. Route Domain (`app-rust/src/routes/` — 27 domain, 64 file)
+#### C. Route Domain (`app-rust/src/routes/` — 26 domain, 63 file)
 | Domain | Tanggung Jawab |
 |---|---|
 | `auth/` | Login/logout kasir & admin, login member publik, cek sesi. |
 | `client/` | Handshake agent, heartbeat, polling sesi/perintah (role `launcher` tidak me-reset `is_admin_mode`), emergency & admin login, katalog game publik `GET /api/v1/public/game` & `/api/v1/public/game/all`, unduh paket update klien `GET /api/v1/public/client/update.exe` (dari `<root>/client-update/TMBilling.exe`). |
-| `pages.rs` | Halaman kasir, login, dokumentasi, penerbitan ulang cookie CSRF. |
+| `pages.rs` | Halaman kasir, login, penerbitan ulang cookie CSRF. |
 | `dashboard/` | Statistik dashboard, ringkasan PC, omzet hari ini. |
 | `pc/`, `grup/`, `paket/` | CRUD meja, grup tarif, paket billing + arsip/restore. |
 | `member/` | Member, top-up saldo, refund, riwayat, reset password. |
@@ -74,25 +80,26 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `monitor/`, `hardware/` | Telemetri, proses, screenshot privat, remote action, baseline hardware. |
 | `vnc/` | Start/stop/status proxy + relay WebSocket RFB. |
 | `settings/` | Pengaturan, API key, whitelist, backup/restore, impor database Python 1.6.5, migrasi & update, client-update (TMBilling.exe), QRIS. |
-| `backup/`, `blackout/`, `notes/`, `maintenance/`, `game/`, `tournament/`, `tutorial/`, `user/`, `arsip/`, `public/`, `server_monitor/`, `mikrotik/` | Domain operasional lain; nama folder = fitur. |
+| `backup/`, `blackout/`, `notes/`, `maintenance/`, `game/`, `tournament/`, `user/`, `arsip/`, `public/`, `server_monitor/`, `mikrotik/` | Domain operasional lain; nama folder = fitur. |
 
-#### D. Service (`app-rust/src/services/` — 27 domain, 62 file)
+#### D. Service (`app-rust/src/services/` — 26 domain, 67 file)
 Aturan bisnis inti:
 - `sesi/sesi_service.rs`: `buka_guest`, `buka_member`, `buka_admin`, `tambah_waktu(_batch)`, `tutup`, `tutup_locked`, `pindah_pc`, `cleanup_expired`, `refund_paket_guest`, `sync_waktu_member`. Semua tulis di dalam `state.write()`.
 - `member/`: top-up batch atomik, refund klaim atomik, sinkron hotspot MikroTik saat create/update/delete (`sync_member`).
 - `mikrotik/`: login menolak `!trap`, fallback CHAP `=ret=`, `sync_members` menghitung berhasil/gagal.
 - `report/`: `billing()` hanya memuat transaksi bernomor nota (`no_nota IS NOT NULL`), kolom pelanggan/paket/PC dari join.
 - `backup/`: snapshot SQLite + `inspect_schema` menolak DB non-TMBilling; restore menjalankan migrasi.
-- `shift/`, `blackout/`, `menu/`, `owner/`, `public/`, `vnc/`, `dashboard/`, `health/` (di `public/`), `settings/`, `notes/`, `maintenance/`, `hardware/`, `game/`, `grup/`, `paket/`, `pc/`, `user/`, `tournament/`, `tutorial/`, `arsip/`, `client/`, `monitor/`, `server_monitor/`, `transaksi.rs`: lihat nama file untuk cakupan.
+- `shift/`, `blackout/`, `menu/`, `owner/`, `public/`, `vnc/`, `dashboard/`, `settings/`, `notes/`, `maintenance/`, `hardware/`, `game/`, `grup/`, `paket/`, `pc/`, `user/`, `tournament/`, `arsip/`, `client/`, `monitor/`, `server_monitor/`, `transaksi.rs`: lihat nama file untuk cakupan. (Handler health ada di `app-rust/src/routes/public/health.rs`.)
 
 #### E. Repository & Model
 - `app-rust/src/repositories/` — 18 file, satu per agregat (`transaksi.rs` memuat join member/sesi/pc untuk laporan, `sesi.rs` query sesi aktif, dst).
-- `app-rust/src/models/` — 15 file + `to_json()`; 24 tabel: `user`, `shift_record`, `grup`, `pc`, `paket`, `member`, `sesi`, `transaksi`, `transaksi_menu`, `menu_item`, `game`, `game_kategori`, `hardware_monitor`, `pc_process`, `pc_uptime_log`, `maintenance_ticket`, `tournament*`, `system_tutorial`, `settings`, `mikrotik_config`, `alembic_version` (kompatibilitas), dll.
+- `app-rust/src/models/` — 14 file (13 model + `mod.rs`) + `to_json()`; 24 tabel: `user`, `shift_record`, `grup`, `pc`, `paket`, `member`, `sesi`, `transaksi`, `transaksi_menu`, `menu_item`, `game`, `game_kategori`, `hardware_monitor`, `pc_process`, `pc_uptime_log`, `maintenance_ticket`, `tournament*`, `system_tutorials` (tabel warisan skema; tidak ada CMS aktif), `settings`, `mikrotik_config`, `alembic_version` (kompatibilitas), dll.
 
 #### F. Middleware, Cache, Utils
 - `middleware/auth.rs`: ekstraktor `Kasir`, `admin_only`, `shift_required`, TTL sesi.
 - `middleware/csrf.rs`: double-submit, `ensure_cookie`, `cookie_header` (Max-Age 86400).
 - `middleware/whitelist.rs`: subnet check + bypass token, hanya path kasir.
+- `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode selalu `enforce` tanpa saklar, dan laporan selalu ke `/api/v1/csp-report` (konstanta di modul, tidak bisa diubah lewat `.env`).
 - `cache/` (7 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `command` (antrean FIFO), `mismatch` (API key salah).
 - `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, `shortcut:`), `instance` (lock), `constants`, `helpers`.
 - `scheduler.rs` (tick 60 detik), `tray.rs`, `update.rs` (tukar berkas ZIP), `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
@@ -102,29 +109,30 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 
 | Direktori / Biner | Tanggung Jawab & Cakupan |
 |---|---|
-| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Modul: `src/{state.rs,app.rs,polling.rs,update.rs,poster_cache.rs}`, katalog game FigCraft di `src/ui/launcher/{card,layout,mod}.rs`, UI Kiosk: `src/ui/kiosk/{login,info,afk}.rs`, Overlay: `src/ui/overlay/{card,modals}.rs`, `src/platform/*` (registry credentials, keyboard hook, window_manager, tray). `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
+| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Struktur modular facade + submodul ≤200 baris: `src/state.rs` + `src/state/*`, `src/app.rs` + `src/app/*`, `src/app_actions.rs` + `src/app_actions/*`, `src/polling.rs` + `src/polling/*`, `src/update.rs` + `src/update/*`, `src/platform/*` (termasuk `window_manager/tray.rs`), `src/ui/launcher/{card,layout}.rs` + submodul, `src/ui/kiosk/{login,info}` + submodul, `src/ui/overlay/{card,modals,panels}` + submodul, entry `src/main.rs` + `src/main/{options,demo}.rs`, biner launcher `src/bin/launcher.rs` + `src/bin/launcher/app/*`. `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
 | `MGCTM/` | Watchdog C++ pengawas `TMBilling.exe`. |
 | `mtm/` | Auxiliary watchdog & resilience guard. |
-| `TMBilling_Monitor/` | Telemetri Rust + `HardwareHelper.exe` (LibreHardwareMonitor): CPU/GPU load & temp, RAM, active window, NIC speed. |
+| `TMBilling_Monitor/` | Telemetri Rust modular (`src/main.rs` + `src/monitor/*`, `src/telemetry/*`, `src/vnc/*`, `src/config_crypto/*`) + `HardwareHelper.exe` (`HardwareHelper.cs` + `HardwareHelper/*.cs`) (LibreHardwareMonitor): CPU/GPU load & temp, RAM, active window, NIC speed. |
 | `TMBilling_Uninstaller/` | Uninstaller registry/service/konfigurasi. |
-| `Deploy/` | Firewall, sync registry, installer/uninstaller, TightVNC port 5900; `install.bat` membuat password admin darurat acak bila dikosongkan. |
+| `Deploy/` | Firewall, sync registry, installer/uninstaller, TightVNC port 5900; `install.bat` (facade + `install_steps/{bootstrap,config_prompt,config_update,finish}.bat`) membuat password admin darurat acak bila dikosongkan. |
 
-### 4. Frontend Dashboard Kasir (`app/static/` & `app/templates/`)
-#### A. Modular ES6 JavaScript (`app/static/js/kasir/`)
-- `app.js`: Entry point, event delegation, routing 31 tab.
+### 4. Frontend Dashboard Kasir (`app-rust/app/static/` & `app-rust/app/templates/`)
+#### A. Modular ES6 JavaScript (`app-rust/app/static/js/kasir/`)
+- `app.js`: Entry point, event delegation, routing 29 tab view.
 - `core/api.js`: Klien REST terpusat, CSRF otomatis, reload sekali bila CSRF ditolak.
 - `core/modal.js`: Modal; `Modal.confirm` mendukung `requireCheck` untuk hapus permanen.
 - `core/arsip_list.js`: Skema kolom + renderer tabel/kartu bersama, filter grup, footer total, `onChanged(cb)`.
 - `core/skeleton.js`, `core/toast.js`, `core/utils.js`: skeleton statis, toast, formatter Rupiah/waktu/escape.
+- `core/delegation.js`: pengganti handler inline. Template wajib memakai `data-on-<event>="Modul.fungsi"` + `data-on-<event>-args='[...]'`; flag `-stop/-prevent/-self/-el/-key` mengatur `preventDefault`, `this`, dan filter tombol. Args JSON, atau ekspresi terbatas `event`/`this`/`this.value`/`this.checked`. Dilarang `onclick=` inline (diblokir CSP).
 - `components/modal-buka.js`, `modal-tambah.js`, `modal-confirm-tambah.js`: alur buka sesi, tambah waktu, konfirmasi bayar.
 - `modules/dashboard/`: Kartu, tampilan compact, modal detail, process monitor, selection, denah, sidebar.
-- `modules/`: 29 modul fitur (`blackout`, `catatan`, `game`, `grup`, `hardware_checker`, `laporan*`, `log`, `maintenance`, `member`, `menu`, `mikrotik`, `monitor`, `owner`, `paket`, `pc`, `arsip/`, `remote`, `screenshot`, `server_monitor`, `settings`, `shift`, `struk`, `tournament`, `tutorials`, `uptime`, `user`).
+- `modules/`: 28 modul fitur (74 file JS): `arsip`, `blackout`, `catatan`, `dashboard`, `game`, `grup`, `hardware_checker`, `laporan`, `laporan_maintenance`, `laporan_menu`, `log`, `maintenance`, `member`, `menu`, `mikrotik`, `monitor`, `owner`, `paket`, `pc`, `remote`, `screenshot`, `server_monitor`, `settings`, `shift`, `struk`, `tournament`, `uptime`, `user`.
 
-#### B. Template Jinja2 HTML (`app/templates/`)
-- `templates/kasir/base.html`: shell + meta CSRF; `index.html`: kontainer 31 tab; `login.html`; `documentation.html`.
+#### B. Template Jinja2 HTML (`app-rust/app/templates/`)
+- `templates/kasir/base.html`: shell + meta CSRF; `index.html`: kontainer 29 file tab (+ `server_monitor/server_statistic.html`); `login.html`.
 - `templates/kasir/components/`: navbar, sidebar (admin/kasir), modal induk.
 - `templates/kasir/tabs/`: 29 tampilan tab.
-- `templates/public/`: 8 portal (landing, TV, live PC, member, game, paket, specs).
+- `templates/public/`: 13 file HTML (4 komponen + 9 halaman: landing, live PC, member login/dashboard, game, paket, specs, TV).
 
 ### 5. Subsystem Navigator: Where Things Live
 
@@ -136,15 +144,14 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 | POS Kantin | `modules/menu.js`, `modules/struk.js` | `app-rust/src/routes/menu/`, `app-rust/src/services/menu/` | `MenuItem`, `TransaksiMenu` |
 | Hardware Baseline | `modules/hardware_checker.js` | `app-rust/src/routes/hardware/`, `app-rust/src/services/hardware/` | `HardwareMonitor` |
 | Shift Kasir | `modules/shift.js` | `app-rust/src/routes/shift/`, `app-rust/src/services/shift/` | `ShiftRecord`, `Transaksi` |
-| Health & Resource | `modules/settings/settings_scheduler.js` | `app-rust/src/routes/public/health.rs`, `app-rust/src/services/health.rs` | `Settings` |
+| Health & Resource | `modules/settings/settings_scheduler.js` | `app-rust/src/routes/public/health.rs` | `Settings` |
 | Denah Meja | `modules/dashboard/map_view.js` | `app-rust/src/routes/pc/`, `app-rust/src/services/pc/` | `PC`, `Grup` |
-| CMS Tutorial | `modules/tutorials.js` | `app-rust/src/routes/tutorial/`, `app-rust/src/services/tutorial/` | `SystemTutorial` |
 | MikroTik QoS | `modules/mikrotik/index.js` | `app-rust/src/routes/mikrotik/`, `app-rust/src/services/mikrotik/` | `MikroTikConfig`, `Member` |
 | Turnamen | `modules/tournament.js` | `app-rust/src/routes/tournament/`, `app-rust/src/services/tournament/` | `Tournament`, `TournamentMatch` |
 | Backup & Restore | `modules/settings/settings_general.js` | `app-rust/src/routes/backup/`, `app-rust/src/services/backup/` | `Settings` |
 | Auto-Update | `modules/settings/migration.js` | `app-rust/src/routes/settings/migration_routes.rs`, `app-rust/src/update.rs` | — |
 | Client Update | `modules/settings/settings_client_update.js` | `app-rust/src/routes/settings/client_update_routes.rs`, `client-update/TMBilling.exe` | `Settings` |
-| Client Security | `modules/dashboard/dashboard_compact.js` | `app-rust/src/routes/auth/`, `app-rust/src/middleware/{auth,csrf,whitelist}.rs` | `PC`, `cache/mismatch` |
+| Client Security | `modules/dashboard/dashboard_compact.js` | `app-rust/src/routes/auth/`, `app-rust/src/middleware/{auth,csrf,whitelist,security}.rs` | `PC`, `cache/mismatch` |
 | Nota Generator | `modules/struk.js` | `app-rust/src/services/transaksi.rs`, `app-rust/src/services/menu/` | `Transaksi` |
 | Katalog Game | `modules/game/` | `app-rust/src/routes/game/`, `app-rust/src/services/game/` | `Game`, `GameKategori` |
 | Maintenance | `modules/maintenance/`, `laporan_maintenance/` | `app-rust/src/routes/maintenance/`, `app-rust/src/services/maintenance/` | `MaintenanceTicket` |
@@ -177,15 +184,15 @@ cargo test --test sesi_test -- --nocapture
 :: Artefak rilis: exe + app-rust/packaging/install.bat + update.bat
 :: Frontend
 npm run build:css
-node --check app/static/js/kasir/modules/dashboard/dashboard_compact.js
+node --check app-rust/app/static/js/kasir/modules/dashboard/dashboard_compact.js
 ```
 
 > **Aturan eksekusi lokal:** manfaatkan seluruh core CPU bila alatnya mendukung (`cargo -j 16`, `npm run test:unit`, `robocopy /MT:16`, `7z -mmt=16`, `--jobs 0`). Paralelkan hanya pekerjaan independen; tulis DB, migrasi, backup/restore, dan `git add/commit` tetap serial.
 
 ### 7. Peta Suite Test
-- `app-rust/tests/contract/` (12): `auth`, `client_agent`, `device`, `http`, `master_data`, `member_shift_notes`, `mikrotik`, `ops`, `public_cms`, `report`, `sesi`, `settings`.
+- `app-rust/tests/contract/` (17): `auth`, `billing_edge`, `client_agent`, `db_migration`, `db_purge`, `device`, `http`, `master_data`, `member_shift_notes`, `mikrotik`, `money_flow`, `ops`, `public_cms`, `report`, `sesi`, `settings`, `stress_1000_pc`.
 - `app-rust/tests/unit/` (6): `cache`, `config`, `idempotency`, `logger`, `scheduler`, `schema_parity`.
-- `tests/e2e/` (Playwright): 15 suite Chromium + `tests/e2e/client/` kontrak agent; sandbox terisolasi dan tidak menyentuh DB produksi. Klien GPUI `WarnetAgent/TMBilling/tools/e2e/` (unittest + fixture): 41 tes: `FlashTest`/`flash_probe.py` (frame putih transien), `cpu_probe.py` (CPU klien di mesin target), `InputTest` (Tab/Shift+Tab, caret di depan placeholder), `SessionEndTest` (modal + input kiosk dibuang saat sesi berakhir), `HoldTest` (kartu hilang + layar hitam 500 ms sebelum modal fullscreen), `FitTest` (ukuran window = kartu/1920x1080), `ShapeTest`/`transition_probe.py` (kiosk<->overlay: tidak ada frame isi salah, hitam, atau putih; jendela disembunyikan selama reshape), dua tes `settled paint` (tidak ada baris putih tersisa setelah transisi).
+- Suite E2E browser Playwright 15 suite hanya berupa arsip 1.6.5 di `archive-1.6.5/tests/e2e/` (proyek aktif tidak memiliki `tests/e2e/`). Klien GPUI `WarnetAgent/TMBilling/tools/e2e/` (unittest + fixture): 41 tes: `FlashTest`/`flash_probe.py` (frame putih transien), `cpu_probe.py` (CPU klien di mesin target), `InputTest` (Tab/Shift+Tab, caret di depan placeholder), `SessionEndTest` (modal + input kiosk dibuang saat sesi berakhir), `HoldTest` (kartu hilang + layar hitam 500 ms sebelum modal fullscreen), `FitTest` (ukuran window = kartu/1920x1080), `ShapeTest`/`transition_probe.py` (kiosk<->overlay: tidak ada frame isi salah, hitam, atau putih; jendela disembunyikan selama reshape), dua tes `settled paint` (tidak ada baris putih tersisa setelah transisi).
 
 ---
 
@@ -215,11 +222,11 @@ node --check app/static/js/kasir/modules/dashboard/dashboard_compact.js
 - **Setelah mengedit**: validasi sintaks dan jalankan test terkait.
 
 ### 4. Konteks Khusus TMBilling
-- **Backend**: Rust 2.0.4 (axum 0.8, sqlx 0.8 SQLite WAL, tokio, minijinja, rust-embed).
+- **Backend**: Rust 2.0.5 (axum 0.8, sqlx 0.8 SQLite WAL, tokio, minijinja, rust-embed).
 - **Frontend**: Vanilla ES6 modular, tanpa bundler runtime.
 - **Client**: GPUI Rust (Desktop PC) + Android TV (Rental PS) + Rust Win32 Watchdog (MGCTM/mtm).
 - **Database**: SQLite (`app-rust/instance/warnet.db` produksi; DB terpisah per test).
-- **Single Source of Version**: `app-rust/Cargo.toml` (`version` = 2.0.4).
+- **Single Source of Version**: `app-rust/Cargo.toml` (`version` = 2.0.5).
 - **Cache Transient**: data yang sering di-polling WAJIB lewat store di `app-rust/src/cache/`.
 - **Tulis DB**: selalu `state.write()`; jangan query langsung dari handler.
 

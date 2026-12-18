@@ -145,3 +145,51 @@ async fn flush_uptime_memakai_timezone_db() {
 
     assert_eq!(row, Some((30, 0)));
 }
+
+#[tokio::test]
+async fn flush_uptime_tidak_menulis_ganda_dan_delta_bertahan_saat_gagal() {
+    let (_dir, st) = state("uptime_gagal").await;
+    let grup_id: i64 =
+        sqlx::query_scalar("INSERT INTO grup (nama) VALUES ('reguler') RETURNING id")
+            .fetch_one(&st.pool)
+            .await
+            .unwrap();
+    let pc_id: i64 = sqlx::query_scalar(
+        "INSERT INTO pc (kode, nama, aktif, grup_id) VALUES ('PC-FG', 'PC Gagal', 1, ?) RETURNING id",
+    )
+    .bind(grup_id)
+    .fetch_one(&st.pool)
+    .await
+    .unwrap();
+
+    st.uptime.heartbeat(pc_id, true, 1000);
+    st.uptime.heartbeat(pc_id, true, 1030);
+    tmbilling_server::scheduler::flush_uptime(&st).await.unwrap();
+    tmbilling_server::scheduler::flush_uptime(&st).await.unwrap();
+
+    let total: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(SUM(total_online_seconds), 0) FROM pc_uptime_log WHERE pc_id = ?",
+    )
+    .bind(pc_id)
+    .fetch_one(&st.pool)
+    .await
+    .unwrap();
+    assert_eq!(total, 30, "flush kedua tidak boleh menulis ulang delta yang sama");
+
+    st.uptime.heartbeat(pc_id, true, 1060);
+    sqlx::query("DROP TABLE pc_uptime_log")
+        .execute(&st.pool)
+        .await
+        .unwrap();
+    assert!(
+        tmbilling_server::scheduler::flush_uptime(&st).await.is_err(),
+        "flush harus gagal saat tabel hilang"
+    );
+    let sisa = st.uptime.snapshot();
+    let online = sisa
+        .iter()
+        .find(|(id, _)| *id == pc_id)
+        .map(|(_, acc)| acc.online)
+        .unwrap_or(0);
+    assert_eq!(online, 30, "delta harus tetap di akumulator setelah flush gagal");
+}

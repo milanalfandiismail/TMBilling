@@ -1,0 +1,121 @@
+/* =========================================================================
+   Hardware Checker Table Responsive (5 Kolom)
+   ========================================================================= */
+#hardware-checker-container {
+    max-width: 100%;
+    min-width: 0;
+}
+#hardware-checker-container table {
+    width: 100%;
+    min-width: 680px;
+    table-layout: auto;
+}
+#hardware-checker-container th,
+#hardware-checker-container td {
+    vertical-align: top;
+}
+#hardware-checker-container td {
+    overflow-wrap: anywhere;
+}
+#hardware-checker-container td:last-child {
+    overflow-wrap: normal;
+    white-space: nowrap;
+}
+@media (min-width: 640px) {
+    #hardware-checker-container table {
+        min-width: 720px;
+    }
+}
+@media (min-width: 768px) {
+    #hardware-checker-container table {
+        min-width: 700px;
+    }
+}
+@media (min-width: 1024px) {
+    #hardware-checker-container table {
+        table-layout: fixed;
+        min-width: 0;
+    }
+    #hardware-checker-container th:nth-child(1) { width: 14%; }
+    #hardware-checker-container th:nth-child(2) { width: 32%; }
+    #hardware-checker-container th:nth-child(3) { width: 12%; }
+    #hardware-checker-container th:nth-child(4) { width: 18%; }
+    #hardware-checker-container th:nth-child(5) { width: 24%; }
+}
+@media (min-width: 1280px) {
+    #hardware-checker-container th:nth-child(1) { width: 14%; }
+    #hardware-checker-container th:nth-child(2) { width: 36%; }
+    #hardware-checker-container th:nth-child(3) { width: 12%; }
+    #hardware-checker-container th:nth-child(4) { width: 17%; }
+    #hardware-checker-container th:nth-child(5) { width: 21%; }
+}
+@media (min-width: 1536px) {
+    #hardware-checker-container table {
+        table-layout: fixed;
+        min-width: 0;
+    }
+    #hardware-checker-container th,
+    #hardware-checker-container td {
+        min-width: 0;
+        vertical-align: middle;
+        overflow-wrap: normal;
+    }
+    #hardware-checker-container th:nth-child(1) { width: 10%; }
+    #hardware-checker-container th:nth-child(2) { width: 33%; }
+    #hardware-checker-container th:nth-child(3) { width: 26%; }
+    #hardware-checker-container th:nth-child(4) { width: 15%; }
+    #hardware-checker-container th:nth-child(5) { width: 16%; }
+    #hardware-checker-container th:nth-child(2),
+    #hardware-checker-container td:nth-child(2) {
+        text-align: center;
+    }
+    #hardware-checker-container th:nth-child(5),
+    #hardware-checker-container td:nth-child(5) {
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+}
+
+/* =========================================================================
+   Settings Kiosk CKEditor Internal Scroll Height Constraint (Responsive)
+   ========================================================================= */
+#kiosk-view-announcement .ck-editor__editable_inline {
+    min-height: 200px !important;
+    max-height: 280px !important;
+    overflow-y: auto !important;
+}
+
+@media (min-width: 768px) {
+    #kiosk-view-announcement .ck-editor__editable_inline {
+        min-height: 260px !important;
+        max-height: 360px !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    #kiosk-view-announcement .ck-editor__editable_inline {
+        min-height: 320px !important;
+        max-height: 420px !important;
+    }
+}
+
+@media (min-width: 1280px) {
+    #kiosk-view-announcement .ck-editor__editable_inline {
+        min-height: 460px !important;
+        max-height: 560px !important;
+    }
+}
+
+@media (min-width: 1536px) {
+    #kiosk-view-announcement .ck-editor__editable_inline {
+        min-height: 540px !important;
+        max-height: 660px !important;
+    }
+}
+
+@media (min-height: 950px) and (min-width: 1280px) {
+    #kiosk-view-announcement .ck-editor__editable_inline {
+        min-height: 560px !important;
+        max-height: 680px !important;
+    }
+}

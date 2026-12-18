@@ -108,10 +108,10 @@ pub fn check(ip: &str, username: &str) -> bool {
 pub fn fail(ip: &str, username: &str) {
     let now = Instant::now();
     let mut map = store().lock().unwrap_or_else(|e| e.into_inner());
+    // Prune per entri berdasarkan timestamp masing-masing, bukan `last()`.
     map.retain(|_, list| {
-        list.last()
-            .map(|t| now.duration_since(*t) < WINDOW)
-            .unwrap_or(false)
+        list.retain(|t| now.duration_since(*t) < WINDOW);
+        !list.is_empty()
     });
     map.entry(pair_key(ip, username)).or_default().push(now);
     map.entry(ip_key(ip)).or_default().push(now);
@@ -119,10 +119,13 @@ pub fn fail(ip: &str, username: &str) {
 }
 
 pub fn ok(ip: &str, username: &str) {
+    let now = Instant::now();
     let mut map = store().lock().unwrap_or_else(|e| e.into_inner());
+    // Hanya pasangan (IP, user) yang sukses yang direset. Kuota per-IP dibiarkan
+    // sampai jendela 300 detik habis supaya login sukses satu user tidak
+    // membuka blokir user lain dari IP yang sama.
     map.remove(&pair_key(ip, username));
-    map.remove(&ip_key(ip));
-    save_persisted(&map, Instant::now());
+    save_persisted(&map, now);
 }
 
 #[cfg(test)]
@@ -140,11 +143,19 @@ mod tests {
         fail(ip, "admin");
         assert!(check(ip, "admin"));
         assert!(!check(ip, "kasir"), "batas per-IP baru tercapai di 20");
+
+        // Login sukses hanya mereset pasangan (IP, user), bukan kuota IP.
+        ok(ip, "admin");
+        assert!(!check(ip, "admin"), "pasangan yang sukses direset");
+
         for _ in 0..MAX_FAILURES_PER_IP {
             fail(ip, "lain");
         }
         assert!(check(ip, "kasir"), "IP diblokir setelah 20 kegagalan");
-        ok(ip, "admin");
-        assert!(!check(ip, "kasir"));
+        ok(ip, "kasir");
+        assert!(
+            check(ip, "kasir"),
+            "login sukses satu user tidak boleh mereset kuota IP"
+        );
     }
 }

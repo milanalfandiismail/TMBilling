@@ -1,16 +1,22 @@
-; TMBilling 2.0.4 Client Installer (Inno Setup 6)
-#ifnexist "output\manual\client\TMBilling.exe"
+; TMBilling 2.0.5 Client Installer (Inno Setup 6)
+#if !FileExists(AddBackslash(SourcePath) + "output\manual\client\TMBilling.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\client\mtm.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\client\HardwareHelper.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\client\LibreHardwareMonitorLib.dll") || !FileExists(AddBackslash(SourcePath) + "output\manual\client\HidSharp.dll")
   #if Exec(GetEnv('ComSpec'), '/c ""' + RemoveBackslash(SourcePath) + '\build_manual_client.bat""', SourcePath, 1) != 0
     #error "Gagal menjalankan build_manual_client.bat"
   #endif
 #endif
 #define MyAppName "TMBilling Client"
-#define MyAppVersion "2.0.4"
+#ifndef MyAppVersion
+  #define MyAppVersion "2.0.5"
+#endif
 
 [Setup]
 AppId={{8D6E4E2E-1B8A-4D5A-9B01-7D4C52B00002}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+AppPublisher=TMBilling
+VersionInfoVersion={#MyAppVersion}.0
+SetupIconFile=assets\client\app-icon.ico
+UninstallDisplayIcon={app}\app-icon.ico
 DefaultDirName=C:\TMBILLING
 DisableProgramGroupPage=yes
 OutputDir=output\inno\client
@@ -18,6 +24,8 @@ OutputBaseFilename=TMBilling_Client_Setup_v{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 PrivilegesRequired=admin
+CloseApplications=yes
+RestartApplications=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 Uninstallable=no
@@ -37,11 +45,13 @@ Source: "assets\client\*.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "assets\client\*.reg"; DestDir: "{app}"; Flags: ignoreversion
 Source: "assets\client\TightVNC\*"; DestDir: "{app}\TightVNC"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "assets\client\scan_server.ps1"; Flags: dontcopy
+Source: "assets\client\app-icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\TMBilling Game Launcher"; Filename: "{app}\TMGameLauncher.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\TMBilling Game Launcher"; Filename: "{app}\TMGameLauncher.exe"; WorkingDir: "{app}"
-Name: "{commonstartup}\MGCTM"; Filename: "{app}\MGCTM.exe"; WorkingDir: "{app}"; Tasks: autostart
+Name: "{group}\TMBilling Game Launcher"; Filename: "{app}\TMGameLauncher.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app-icon.ico"
+Name: "{autodesktop}\TMBilling Game Launcher"; Filename: "{app}\TMGameLauncher.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app-icon.ico"
+Name: "{commonstartup}\MGCTM"; Filename: "{app}\MGCTM.exe"; WorkingDir: "{app}"; Tasks: autostart; IconFilename: "{app}\app-icon.ico"
+Name: "{group}\Uninstall TMBilling Client"; Filename: "{app}\TMBilling_Uninstaller.exe"; IconFilename: "{app}\app-icon.ico"
 
 [Registry]
 ; Startup menggunakan shortcut {commonstartup}\MGCTM (mengikuti install manual)
@@ -89,6 +99,19 @@ begin
     ScanBtn.Caption := 'Scan IP';
     ScanBtn.Enabled := True;
   end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ResultCode: Integer;
+begin
+  Result := '';
+  Exec('taskkill.exe', '/F /IM MGCTM.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /IM TMBilling.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /IM TMGameLauncher.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /IM TMMonitor.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /IM mtm.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /IM HardwareHelper.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
 procedure InitializeWizard;

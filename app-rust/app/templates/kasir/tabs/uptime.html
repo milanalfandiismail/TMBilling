@@ -16,23 +16,23 @@
             
             <!-- Quick Preset Pills Toolbar -->
             <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 shrink-0">
-                <button type="button" id="uptime-preset-today" onclick="UptimeTracker.setPreset('today')"
+                <button type="button" id="uptime-preset-today" data-on-click="UptimeTracker.setPreset" data-on-click-args='["today"]'
                     class="uptime-preset-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap bg-neutral-100 text-black shadow-sm">
                     Hari Ini
                 </button>
-                <button type="button" id="uptime-preset-yesterday" onclick="UptimeTracker.setPreset('yesterday')"
+                <button type="button" id="uptime-preset-yesterday" data-on-click="UptimeTracker.setPreset" data-on-click-args='["yesterday"]'
                     class="uptime-preset-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap bg-[#161616] hover:bg-[#222] text-neutral-300 hover:text-white border border-[#262626]">
                     Kemarin
                 </button>
-                <button type="button" id="uptime-preset-7days" onclick="UptimeTracker.setPreset('7days')"
+                <button type="button" id="uptime-preset-7days" data-on-click="UptimeTracker.setPreset" data-on-click-args='["7days"]'
                     class="uptime-preset-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap bg-[#161616] hover:bg-[#222] text-neutral-300 hover:text-white border border-[#262626]">
                     7 Hari
                 </button>
-                <button type="button" id="uptime-preset-30days" onclick="UptimeTracker.setPreset('30days')"
+                <button type="button" id="uptime-preset-30days" data-on-click="UptimeTracker.setPreset" data-on-click-args='["30days"]'
                     class="uptime-preset-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap bg-[#161616] hover:bg-[#222] text-neutral-300 hover:text-white border border-[#262626]">
                     30 Hari
                 </button>
-                <button type="button" id="uptime-preset-custom" onclick="UptimeTracker.setPreset('custom')"
+                <button type="button" id="uptime-preset-custom" data-on-click="UptimeTracker.setPreset" data-on-click-args='["custom"]'
                     class="uptime-preset-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap bg-[#161616] hover:bg-[#222] text-neutral-300 hover:text-white border border-[#262626] flex items-center gap-1">
                     <span>📅</span> <span>Kustom</span>
                 </button>
@@ -49,7 +49,7 @@
                 <label for="uptime-custom-end" class="text-[10px] sm:text-xs text-neutral-400 font-bold">Akhir:</label>
                 <input type="date" id="uptime-custom-end" class="px-2 sm:px-2.5 py-1 bg-[#050505] border border-[#262626] rounded text-[10px] sm:text-xs text-neutral-200 focus:outline-none focus:border-neutral-500 font-bold">
             </div>
-            <button type="button" onclick="UptimeTracker.applyCustom()" class="px-2.5 py-1 bg-neutral-200 hover:bg-white text-black text-[10px] sm:text-xs font-bold rounded transition-colors shadow-sm">
+            <button type="button" data-on-click="UptimeTracker.applyCustom" data-on-click-args='[]' class="px-2.5 py-1 bg-neutral-200 hover:bg-white text-black text-[10px] sm:text-xs font-bold rounded transition-colors shadow-sm">
                 Terapkan
             </button>
         </div>

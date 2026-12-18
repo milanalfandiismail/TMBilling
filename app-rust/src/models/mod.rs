@@ -10,5 +10,4 @@ pub mod sesi;
 pub mod shift;
 pub mod tournament;
 pub mod transaksi;
-pub mod tutorial;
 pub mod user;

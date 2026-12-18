@@ -1,0 +1,22 @@
+        <!-- ==================== SUB-TAB: GENERAL (UMUM & KEAMANAN) ==================== -->
+        <div id="subtab-general" class="subtab-content">
+            <!-- Mobile Segmented Tab Switcher (< 768px) -->
+            <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg mb-2.5">
+                <button type="button" id="general-mobile-pill-operasional" data-on-click="Settings.switchGeneralMobileView" data-on-click-args='["operasional"]'
+                    class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
+                    <i class="fa-solid fa-sliders text-[11px]"></i>
+                    <span>Operasional</span>
+                </button>
+                <button type="button" id="general-mobile-pill-keamanan" data-on-click="Settings.switchGeneralMobileView" data-on-click-args='["keamanan"]'
+                    class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
+                    <i class="fa-solid fa-shield-halved text-[11px]"></i>
+                    <span>Keamanan</span>
+                </button>
+            </div>
+
+            <!-- Responsive 2-Column Grid -->
+                {% include 'kasir/settings/general_left.html' %}
+                {% include 'kasir/settings/general_right.html' %}
+            </div>
+        </div>
+

@@ -16,7 +16,7 @@ impl CommandQueue {
         if pc_id <= 0 || cmd.is_empty() {
             return;
         }
-        let mut map = self.inner.lock().unwrap();
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let q = map.entry(pc_id).or_default();
         if DEDUPLICATED.contains(&cmd) && q.iter().any(|c| c == cmd) {
             return;
@@ -33,12 +33,12 @@ impl CommandQueue {
     }
 
     pub fn pop(&self, pc_id: i64) -> Option<String> {
-        let mut map = self.inner.lock().unwrap();
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         map.get_mut(&pc_id).and_then(|q| q.pop_front())
     }
 
     pub fn clear(&self, pc_id: i64) {
-        self.inner.lock().unwrap().remove(&pc_id);
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).remove(&pc_id);
     }
 }
 

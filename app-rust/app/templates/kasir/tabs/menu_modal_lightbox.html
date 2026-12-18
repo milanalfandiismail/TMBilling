@@ -1,0 +1,22 @@
+    <!-- ===== MODAL: LIGHTBOX PREVIEW MENU ===== -->
+    <div id="menu-lightbox-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/95 hidden" data-on-click="Menu.closeLightbox" data-on-click-args='[]'>
+        <div class="relative max-w-4xl w-full bg-[#0c0c0c] border border-[#1c1c1c] rounded overflow-hidden shadow-2xl flex flex-col max-h-[90vh]" data-on-click-stop >
+            <!-- Header -->
+            <div class="p-4 border-b border-[#1c1c1c] flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold rounded uppercase tracking-wider">Foto Produk</span>
+                    <h3 id="menu-lightbox-title" class="text-xs lg:max-xl:text-base xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider truncate max-w-md">Preview Makanan / Minuman</h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="menu-lightbox-price" class="text-sm lg:text-base font-mono font-bold text-emerald-400"></span>
+                    <button data-on-click="Menu.closeLightbox" data-on-click-args='[]' class="w-8 h-8 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-400 hover:text-white transition-colors flex items-center justify-center" title="Tutup (Esc)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <!-- Image Body -->
+            <div class="p-4 sm:p-6 flex items-center justify-center bg-[#050505] overflow-hidden">
+                <img id="menu-lightbox-img" src="" alt="Menu Full Preview" class="max-h-[70vh] w-auto max-w-full rounded object-contain border border-[#1c1c1c] shadow-lg">
+            </div>
+        </div>
+    </div>

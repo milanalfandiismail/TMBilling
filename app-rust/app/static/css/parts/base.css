@@ -1,0 +1,58 @@
+@layer base {
+    html {
+        color-scheme: dark;
+    }
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #333 transparent;
+    }
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: #0a0a0a;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #4a4a4a;
+    }
+    ::-webkit-scrollbar-corner {
+        background: #0a0a0a;
+    }
+
+    /* Tailwind v4 defaults: border currentColor, no button cursor, placeholder 50% currentColor. */
+    *,
+    ::before,
+    ::after,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, #e5e7eb);
+    }
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+    ::placeholder {
+        color: var(--color-gray-400, #9ca3af);
+        opacity: 1;
+    }
+
+    body {
+        font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Hide number input spinners globally across all browsers */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none !important;
+        margin: 0 !important;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield !important;
+        appearance: textfield !important;
+    }
+}

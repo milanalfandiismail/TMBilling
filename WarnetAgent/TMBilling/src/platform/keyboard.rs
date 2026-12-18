@@ -49,7 +49,7 @@ pub fn init() {
             Ok(h) => h,
             Err(_) => std::process::exit(1),
         };
-        *HHOOK_HANDLE.lock().unwrap() = Some(hook.0 as isize);
+        *HHOOK_HANDLE.lock().unwrap_or_else(|e| e.into_inner()) = Some(hook.0 as isize);
 
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
@@ -61,7 +61,7 @@ pub fn init() {
 
 pub fn cleanup() {
     unsafe {
-        if let Some(hook) = *HHOOK_HANDLE.lock().unwrap() {
+        if let Some(hook) = *HHOOK_HANDLE.lock().unwrap_or_else(|e| e.into_inner()) {
             let _ = UnhookWindowsHookEx(HHOOK(hook as *mut core::ffi::c_void));
         }
     }

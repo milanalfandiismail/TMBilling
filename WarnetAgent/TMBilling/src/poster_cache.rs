@@ -14,7 +14,7 @@ pub fn get_poster(url: &str) -> Option<Arc<Image>> {
 
 /// Simpan hasil decode poster ke cache RAM.
 pub fn remember_poster(url: &str, format: ImageFormat, bytes: &[u8]) -> Arc<Image> {
-    let mut lock = POSTER_CACHE.lock().unwrap();
+    let mut lock = POSTER_CACHE.lock().unwrap_or_else(|e| e.into_inner());
     let map = lock.get_or_insert_with(HashMap::new);
     if let Some(existing) = map.get(url) {
         return existing.clone();

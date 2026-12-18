@@ -6,6 +6,8 @@ use crate::cache::online::OnlineStatusStore;
 use crate::cache::pc_network::PcNetworkCache;
 use crate::cache::settings::SettingsCache;
 use crate::cache::telemetry::{HardwareMetricsStore, ProcessMemoryStore, TelemetryHistoryStore};
+use crate::cache::analytics::AnalyticsCache;
+use crate::cache::facets::StockFacetsCache;
 use crate::cache::uptime::UptimeStore;
 use crate::config::{paths, Config};
 use crate::db::write_lock::WriteLock;
@@ -26,9 +28,12 @@ pub struct AppState {
     pub uptime: UptimeStore,
     pub metrics: HardwareMetricsStore,
     pub processes: ProcessMemoryStore,
+    pub analytics_cache: AnalyticsCache,
     pub history: TelemetryHistoryStore,
+    pub stock_facets: StockFacetsCache,
     pub vnc: VncRegistry,
     pub backup_status: std::sync::Mutex<crate::services::backup::backup_service::ManualStatus>,
+    pub backup_auto: std::sync::Mutex<crate::services::backup::backup_service::AutoStatus>,
     pub cloudflared: std::sync::Mutex<Option<std::process::Child>>,
     pub revoked_before: std::sync::Mutex<std::collections::HashMap<i64, i64>>,
     write: WriteLock,
@@ -61,17 +66,30 @@ impl AppState {
             mismatch: MismatchStore::default(),
             uptime: UptimeStore::default(),
             metrics: HardwareMetricsStore::default(),
+            analytics_cache: AnalyticsCache::new(),
             processes: ProcessMemoryStore::default(),
             history: TelemetryHistoryStore::default(),
+            stock_facets: StockFacetsCache::new(),
             vnc: VncRegistry::default(),
             backup_status: std::sync::Mutex::new(Default::default()),
+            backup_auto: std::sync::Mutex::new(Default::default()),
             cloudflared: std::sync::Mutex::new(None),
             revoked_before: std::sync::Mutex::new(std::collections::HashMap::new()),
             write: WriteLock::new(),
         };
+        let rows: Vec<(i64, i64)> = sqlx::query_as(
+            "SELECT id, sesi_revoked_sebelum FROM user WHERE sesi_revoked_sebelum IS NOT NULL",
+        )
+        .fetch_all(&state.pool)
+        .await
+        .unwrap_or_default();
+        if let Ok(mut m) = state.revoked_before.lock() {
+            for (id, cutoff) in rows {
+                m.insert(id, cutoff);
+            }
+        }
         crate::services::settings::ip_whitelist::seed_defaults(&state).await?;
         crate::services::auth::bootstrap::ensure_initial_admin(&state).await?;
-        let _ = crate::services::tutorial::tutorial_service::seed(&state).await;
         Ok(state)
     }
 

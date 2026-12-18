@@ -1,0 +1,108 @@
+<!-- Modal: Tambah/Edit Game & Aplikasi -->
+<div id="game-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden p-3 sm:p-4">
+    <div class="fixed inset-0 bg-black/90" data-on-click="GameManagement.closeModal" data-on-click-args='[]'></div>
+
+    <div class="bg-[#111] border border-[#2a2a2a] rounded-xl w-full max-w-lg relative z-10 shadow-2xl flex flex-col max-h-[90dvh]">
+        <div class="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#2a2a2a] shrink-0">
+            <div>
+                <h3 id="game-modal-title" class="text-sm font-bold text-neutral-100 tracking-wide">Tambah Item Baru</h3>
+                <p class="text-[10px] sm:text-xs text-neutral-500 mt-0.5">Katalog game dan aplikasi untuk launcher client</p>
+            </div>
+            <button type="button" data-on-click="GameManagement.closeModal" data-on-click-args='[]' class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-neutral-400 hover:text-neutral-100 hover:bg-[#222] transition-colors flex items-center justify-center text-lg leading-none" title="Tutup">&times;</button>
+        </div>
+
+        <form id="game-form" data-on-submit="GameManagement.handleSubmit" data-on-submit-args="[event]" class="px-4 sm:px-6 py-4 space-y-4 overflow-y-auto">
+            <input type="hidden" id="form-game-id">
+            <input type="file" id="form-game-icon" accept="image/*" class="hidden" data-on-change="GameManagement.handleImageSelected" data-on-change-args="[this]">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="form-game-tipe" class="block text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1">Jenis <span class="text-red-400">*</span></label>
+                    <select id="form-game-tipe" required class="w-full px-3 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs sm:text-sm text-neutral-200 focus:outline-none focus:border-neutral-500 transition-colors">
+                        <option value="game">Game</option>
+                        <option value="aplikasi">Aplikasi</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="form-game-nama" class="block text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1">Nama Item <span class="text-red-400">*</span></label>
+                    <input type="text" id="form-game-nama" required maxlength="100" placeholder="Contoh: Valorant" class="w-full px-3 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs sm:text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 transition-colors">
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider">Kategori / Genre</span>
+                    <span id="selected-count-badge" class="text-[10px] text-neutral-500 font-mono">0 terpilih</span>
+                </div>
+                <div class="p-2 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg flex flex-wrap gap-1 items-center min-h-[38px] max-h-[96px] overflow-y-auto">
+                    <div id="selected-category-tags" class="flex flex-wrap gap-1 items-center">
+                        <span class="text-[11px] text-neutral-600 italic px-1" id="category-placeholder-text">Klik pil di bawah atau ketik tag...</span>
+                    </div>
+                    <div class="flex-1 min-w-[100px] flex items-center">
+                        <input type="text" id="custom-tag-input" placeholder="+ Tag baru (Enter)" class="w-full px-1.5 py-0.5 bg-transparent border-none text-[11px] text-neutral-200 placeholder:text-neutral-600 focus:outline-none" data-on-keydown="GameManagement.handleCustomTagKeydown" data-on-keydown-args="[event]">
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-1 items-center pt-1.5" id="category-quick-pills"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="form-game-path" class="block text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1">Launcher Path</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="form-game-path" readonly data-on-click="GameManagement.browseLauncherPath" data-on-click-args='[]' placeholder="Klik browse untuk pilih file..." class="flex-1 min-w-0 px-3 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs sm:text-sm text-neutral-200 font-mono placeholder:text-neutral-500 cursor-pointer focus:outline-none focus:border-neutral-400 transition-colors">
+                        <button type="button" id="btn-browse-game-path" data-on-click="GameManagement.browseLauncherPath" data-on-click-args='[]' title="Pilih file dari komputer" class="shrink-0 px-3 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-black rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label for="form-game-argumen" class="block text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1">Arguments</label>
+                    <input type="text" id="form-game-argumen" placeholder="-novid -fullscreen" class="w-full px-3 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg text-xs sm:text-sm text-neutral-200 font-mono placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 transition-colors">
+                </div>
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="form-game-aktif" checked class="w-4 h-4 rounded border-[#2a2a2a] bg-[#0a0a0a] text-neutral-100 focus:ring-0 focus:ring-offset-0 cursor-pointer">
+                <span class="text-xs text-neutral-300">Tampilkan di portal publik</span>
+            </label>
+
+            <div class="border border-[#2a2a2a] rounded-lg p-3 bg-[#0a0a0a] space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider">Poster Cover (3:4)</span>
+                    <span class="text-[10px] text-neutral-500 font-mono">Maks. 5MB</span>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-3">
+                    <div class="relative w-[120px] h-[160px] bg-[#0c0c0c] border border-dashed border-[#2a2a2a] rounded-lg overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing shrink-0" id="cropper-viewport-container">
+                        <canvas id="cropper-canvas" width="300" height="400" class="w-full h-full object-cover"></canvas>
+                        <div id="cropper-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-2 text-center pointer-events-none bg-[#0a0a0a]">
+                            <svg class="w-6 h-6 text-neutral-600 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span class="text-[10px] text-neutral-500">Belum ada gambar</span>
+                        </div>
+                        <div id="cropper-guide" class="hidden absolute inset-0 pointer-events-none border border-emerald-500/50"></div>
+                    </div>
+                    <div class="flex-1 w-full space-y-2">
+                        <p class="text-[10px] text-neutral-500">Geser gambar untuk mengatur posisi cover.</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-on-click="DOM.click" data-on-click-args='["form-game-icon"]' class="px-2.5 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold rounded transition-colors">Pilih Gambar</button>
+                            <button type="button" id="btn-preview-game-modal" data-on-click="GameManagement.previewFromModal" data-on-click-args='[]' class="hidden px-2.5 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#2a2a2a] text-neutral-200 text-xs font-bold rounded transition-colors">Preview</button>
+                            <button type="button" id="btn-reset-image" data-on-click="GameManagement.clearImageState" data-on-click-args='[]' class="hidden px-2.5 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#2a2a2a] text-red-400 text-xs font-bold rounded transition-colors">Hapus</button>
+                        </div>
+                        <div class="space-y-1" id="zoom-control-container">
+                            <div class="flex justify-between items-center text-[10px] text-neutral-400 font-bold uppercase tracking-wider">
+                                <span>Zoom</span>
+                                <span id="zoom-level-text" class="font-mono text-neutral-300">1.0x</span>
+                            </div>
+                            <input type="range" id="cropper-zoom-slider" min="1" max="3" step="0.05" value="1" class="w-full accent-neutral-200 bg-[#1c1c1c] h-1 rounded cursor-pointer" data-on-input="GameManagement.handleZoomChange" data-on-input-args="[this.value]">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end pt-4 border-t border-[#2a2a2a]">
+                <button type="button" data-on-click="GameManagement.closeModal" data-on-click-args='[]' class="px-4 py-2.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#222] text-neutral-400 text-xs sm:text-sm font-bold rounded-lg transition-colors">Batal</button>
+                <button type="submit" id="btn-save-game" class="px-5 py-2.5 bg-neutral-100 hover:bg-white text-black text-xs sm:text-sm font-bold rounded-lg transition-colors">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+

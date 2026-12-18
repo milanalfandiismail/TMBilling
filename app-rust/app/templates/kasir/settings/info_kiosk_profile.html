@@ -1,0 +1,95 @@
+            <!-- VIEW 1: PROFIL & STRUK WARNET -->
+            <div id="kiosk-view-profile" class="space-y-2.5">
+                <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5">
+                    <div class="flex items-center justify-between mb-2 pb-2 border-b border-[#1c1c1c]">
+                        <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-store text-emerald-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
+                            <span>Profil &amp; Identitas Struk Warnet</span>
+                        </h3>
+                        <span class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">Tampil di Kiosk &amp; Struk Belanja</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 xl:gap-3.5">
+                        <!-- Nama Warnet / Judul Kiosk -->
+                        <div class="bg-[#080808] border border-[#191919] rounded p-2.5 sm:p-3 xl:p-3.5 2xl:p-4 space-y-1.5 xl:space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="warnet-title-input" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block">
+                                    Nama Warnet / Judul Kiosk
+                                </label>
+                                <span class="text-[8px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">Max 100 char</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" id="warnet-title-input"
+                                    class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-sans"
+                                    placeholder="Contoh: TMBilling Warnet">
+                                <button type="button" data-on-click="Settings.saveWarnetTitle" data-on-click-args='[]'
+                                    class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
+                                    <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                    <span>Simpan</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- No. Telepon Warnet -->
+                        <div class="bg-[#080808] border border-[#191919] rounded p-2.5 sm:p-3 xl:p-3.5 2xl:p-4 space-y-1.5 xl:space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="warnet-phone-input" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block">
+                                    No. Telepon Warnet
+                                </label>
+                                <span class="text-[8px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">Struk Belanja</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" id="warnet-phone-input"
+                                    class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono"
+                                    placeholder="Contoh: 0812-3456-7890">
+                                <button type="button" data-on-click="Settings.saveWarnetPhone" data-on-click-args='[]'
+                                    class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
+                                    <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                    <span>Simpan</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Alamat Warnet -->
+                        <div class="bg-[#080808] border border-[#191919] rounded p-2.5 sm:p-3 xl:p-3.5 2xl:p-4 space-y-1.5 xl:space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="warnet-address-input" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block">
+                                    Alamat Warnet (Struk &amp; Publik)
+                                </label>
+                                <span class="text-[8px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">Max 255 char</span>
+                            </div>
+                            <div class="flex items-start gap-1.5">
+                                <textarea id="warnet-address-input" rows="5"
+                                    class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 resize-none font-sans leading-relaxed"
+                                    placeholder="Contoh: Jl. Merdeka No. 123..."></textarea>
+                                <button type="button" data-on-click="Settings.saveWarnetAddress" data-on-click-args='[]'
+                                    class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm mt-0.5">
+                                    <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                    <span>Simpan</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pesan Kaki Struk -->
+                        <div class="bg-[#080808] border border-[#191919] rounded p-2.5 sm:p-3 xl:p-3.5 2xl:p-4 space-y-1.5 xl:space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="warnet-footer-input" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block">
+                                    Pesan Kaki Struk (Footer Struk)
+                                </label>
+                                <span class="text-[8px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">Max 255 char</span>
+                            </div>
+                            <div class="flex items-start gap-1.5">
+                                <textarea id="warnet-footer-input" rows="5"
+                                    class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 resize-none font-sans leading-relaxed"
+                                    placeholder="Contoh: Terima kasih atas kunjungan Anda..."></textarea>
+                                <button type="button" data-on-click="Settings.saveWarnetFooter" data-on-click-args='[]'
+                                    class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm mt-0.5">
+                                    <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                    <span>Simpan</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+

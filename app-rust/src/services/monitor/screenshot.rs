@@ -33,10 +33,19 @@ pub fn filename(kode: &str) -> String {
 
 /// Simpan byte gambar menjadi PNG ternormalisasi. Gagal = data bukan gambar.
 pub fn simpan(st: &AppState, kode: &str, bytes: &[u8]) -> Result<(), String> {
-    let img = image::load_from_memory(bytes).map_err(|_| "Data gambar tidak valid".to_string())?;
-    if img.width() as u64 * img.height() as u64 > 40_000_000 {
+    if bytes.len() > 10 * 1024 * 1024 {
         return Err("Data gambar tidak valid".into());
     }
+    let reader = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .map_err(|_| "Data gambar tidak valid".to_string())?;
+    let (w, h) = reader
+        .into_dimensions()
+        .map_err(|_| "Data gambar tidak valid".to_string())?;
+    if w == 0 || h == 0 || w as u64 * h as u64 > 40_000_000 {
+        return Err("Data gambar tidak valid".into());
+    }
+    let img = image::load_from_memory(bytes).map_err(|_| "Data gambar tidak valid".to_string())?;
     let kecil = img.thumbnail(1280, 1280).to_rgb8();
     let dir = folder(st);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -64,9 +73,7 @@ pub async fn status(st: &Arc<AppState>, pc_id: i64, kode: &str) -> Option<Status
     let _ = pc_id;
     let tz = time::tz(&st.cfg.timezone);
     let local = dt.and_local_timezone(tz).single().unwrap_or_else(|| {
-        dt.and_local_timezone(chrono::Utc)
-            .unwrap()
-            .with_timezone(&tz)
+        chrono::DateTime::<chrono::Utc>::from_naive_utc_and_offset(dt, chrono::Utc).with_timezone(&tz)
     });
     let today = time::today_local(&st.cfg.timezone);
     let display = if local.date_naive() == today {

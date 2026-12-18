@@ -1,0 +1,66 @@
+                <!-- Card 1: Backup Database Otomatis -->
+                <div id="sched-col-backup" class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5 flex flex-col justify-between space-y-2 sm:space-y-2.5">
+                    <div class="space-y-1.5 sm:space-y-2">
+                        <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-1.5 sm:pb-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-6 h-6 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-300 shrink-0">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="text-xs lg:text-sm xl:text-base font-bold text-neutral-200 uppercase tracking-wider">Backup Otomatis</h4>
+                                    <span class="text-[10px] sm:text-xs text-neutral-500 block">Database warnet.db</span>
+                                </div>
+                            </div>
+                            <span class="px-1.5 py-0.2 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">Aktif</span>
+                        </div>
+
+                        <!-- Combined Input Group -->
+                        <div class="space-y-1">
+                            <label class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 uppercase font-bold tracking-wider block">Interval Waktu</label>
+                            <div class="inline-flex items-center gap-1 bg-[#050505] border border-[#1c1c1c] rounded p-0.5 sm:p-1 focus-within:border-neutral-500 w-fit">
+                                <input type="number" id="scheduler-backup-value"
+                                    class="w-14 sm:w-16 2xl:w-20 bg-transparent px-0.5 py-0.5 text-xs font-mono font-bold text-neutral-100 text-center focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                    value="1" step="1" min="1">
+                                <select id="scheduler-backup-unit"
+                                    class="bg-[#141414] border border-[#262626] rounded px-1.5 py-0.5 text-[10px] sm:text-xs text-neutral-300 focus:outline-none focus:border-neutral-500 font-medium">
+                                    <option value="jam">Jam</option>
+                                    <option value="hari" selected>Hari</option>
+                                    <option value="minggu">Minggu</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Preset Pills (Grid Simetris) -->
+                        <div class="space-y-1">
+                            <span class="text-[10px] sm:text-xs text-neutral-500 font-semibold uppercase tracking-wider block">Preset Cepat:</span>
+                            <div id="scheduler-backup-pills" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-4 gap-1.5 sm:gap-2">
+                                <button type="button" data-on-click="Settings.setBackupPreset" data-on-click-args='[6, "jam"]' data-val="6" data-unit="jam"
+                                    class="sched-backup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
+                                    6 Jam
+                                </button>
+                                <button type="button" data-on-click="Settings.setBackupPreset" data-on-click-args='[12, "jam"]' data-val="12" data-unit="jam"
+                                    class="sched-backup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
+                                    12 Jam
+                                </button>
+                                <button type="button" data-on-click="Settings.setBackupPreset" data-on-click-args='[1, "hari"]' data-val="1" data-unit="hari"
+                                    class="sched-backup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-neutral-200 text-black border-neutral-200 font-bold text-center transition-all">
+                                    1 Hari
+                                </button>
+                                <button type="button" data-on-click="Settings.setBackupPreset" data-on-click-args='[7, "hari"]' data-val="7" data-unit="hari"
+                                    class="sched-backup-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
+                                    7 Hari
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview -->
+                    <div class="pt-1.5 border-t border-[#171717]">
+                        <p id="scheduler-backup-preview" class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 leading-tight">
+                            Backup otomatis setiap <strong class="text-neutral-200">1 Hari</strong>.
+                        </p>
+                    </div>
+                </div>
+

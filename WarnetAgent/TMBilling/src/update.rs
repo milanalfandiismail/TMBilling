@@ -1,12 +1,21 @@
-﻿//! Update klien manual dari server: unduh, verifikasi, tukar exe, keluar.
+#![allow(unused_imports)]
+//! Update klien manual dari server: unduh, verifikasi, tukar exe, keluar.
 
-use std::path::{Path, PathBuf};
+mod apply;
+mod paths;
+
+#[cfg(test)]
+mod tests;
+
+use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
 
 use crate::api::client::ApiClient;
 use crate::platform::security;
+
+pub use apply::{apply, rollback_from_old};
+pub use paths::{apply_args, swap_paths};
 
 static SEDANG_JALAN: AtomicBool = AtomicBool::new(false);
 
@@ -30,21 +39,14 @@ pub(crate) fn catat(pesan: &str) {
     if let Some(induk) = path.parent() {
         let _ = std::fs::create_dir_all(induk);
     }
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+    {
         use std::io::Write;
         let _ = writeln!(f, "{pesan}");
     }
-}
-
-/// `TMBilling.old.exe` = cadangan exe sebelumnya, `TMBilling.new.exe` = paket terunduh,
-/// `TMBilling.update.exe` = salinan exe yang menjalankan swap setelah klien keluar.
-pub fn swap_paths(dir: &Path) -> [PathBuf; 4] {
-    [
-        dir.join("TMBilling.exe"),
-        dir.join("TMBilling.old.exe"),
-        dir.join("TMBilling.new.exe"),
-        dir.join("TMBilling.update.exe"),
-    ]
 }
 
 /// Unduh paket, siapkan swap, lalu keluar agar helper menukar exe dan watchdog menghidupkannya.
@@ -111,119 +113,4 @@ pub async fn install(client: &ApiClient) -> Result<(), String> {
 
     catat("[update] paket siap, keluar untuk restart oleh watchdog");
     std::process::exit(0);
-}
-
-/// Argumen helper swap: `--apply-update <paket-baru> <exe-tujuan>`.
-pub fn apply_args() -> Option<(PathBuf, PathBuf)> {
-    let mut args = std::env::args().skip(1);
-    if args.next().as_deref() != Some("--apply-update") {
-        return None;
-    }
-    let new = args.next()?;
-    let exe = args.next()?;
-    Some((new.into(), exe.into()))
-}
-
-/// Menukar exe setelah proses utama keluar. Dijalankan sebelum pemeriksaan keamanan di `main`
-/// karena helper bukan bernama `TMBilling.exe`.
-/// shortcut: kalau watchdog menghidupkan ulang exe sebelum swap, rename gagal terus dan
-/// update batal; kasir cukup menekan Update Klien sekali lagi.
-pub fn apply(new: &Path, exe: &Path) -> Result<(), String> {
-    apply_dengan(new, exe, 120, 250)
-}
-
-/// Kembalikan `TMBilling.old.exe` ke `TMBilling.exe` beserta hash-nya jika binary baru bermasalah.
-pub fn rollback_from_old(dir: &Path) -> Result<(), String> {
-    let [exe, old, _, _] = swap_paths(dir);
-    if !old.exists() {
-        return Err("cadangan TMBilling.old.exe tidak ditemukan".into());
-    }
-    std::fs::copy(&old, &exe).map_err(|e| format!("rollback copy: {e}"))?;
-    let h = security::hash_file(&exe)?;
-    security::set_hashes(&h, Some(&h))?;
-    catat("[update] rollback otomatis ke TMBilling.old.exe berhasil");
-    Ok(())
-}
-
-// [Thread-Safety Note] apply_dengan berjalan di thread/proses worker terisolasi saat binary swap
-fn apply_dengan(new: &Path, exe: &Path, percobaan: u32, jeda_ms: u64) -> Result<(), String> {
-    let mut terakhir = String::new();
-    for _ in 0..percobaan {
-        match std::fs::rename(new, exe) {
-            Ok(()) => {
-                let valid = std::fs::metadata(exe).map(|m| m.len() > 0).unwrap_or(false)
-                    && security::hash_file(exe).is_ok();
-                if !valid {
-                    if let Some(dir) = exe.parent() {
-                        let _ = rollback_from_old(dir);
-                    }
-                    return Err("exe hasil swap rusak, rollback dijalankan".into());
-                }
-                catat("[update] exe baru terpasang");
-                return Ok(());
-            }
-            Err(e) => {
-                // Exe lama masih termap beberapa milidetik setelah induk keluar.
-                terakhir = e.to_string();
-                std::thread::sleep(Duration::from_millis(jeda_ms));
-            }
-        }
-    }
-    // Swap batal: kembalikan hash ke isi exe yang benar-benar ada di disk.
-    if let Ok(h) = security::hash_file(exe) {
-        let _ = security::set_hashes(&h, Some(&h));
-    }
-    let _ = std::fs::remove_file(new);
-    Err(format!("pasang exe: {terakhir}"))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::os::windows::fs::OpenOptionsExt;
-
-    fn tmp(nama: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("tm_upd_{}_{}", std::process::id(), nama))
-    }
-
-    #[test]
-    fn swap_paths_menempatkan_berkas_di_folder_yang_sama() {
-        let dir = std::path::Path::new("C:\\TMBILLING");
-        let [exe, old, new, helper] = swap_paths(dir);
-        assert_eq!(exe, dir.join("TMBilling.exe"));
-        assert_eq!(old, dir.join("TMBilling.old.exe"));
-        assert_eq!(new, dir.join("TMBilling.new.exe"));
-        assert_eq!(helper, dir.join("TMBilling.update.exe"));
-    }
-
-    #[test]
-    fn apply_menimpa_exe_lama() {
-        let new = tmp("baru.exe");
-        let exe = tmp("lama.exe");
-        std::fs::write(&new, b"baru").unwrap();
-        std::fs::write(&exe, b"lama").unwrap();
-        apply_dengan(&new, &exe, 3, 1).unwrap();
-        assert_eq!(std::fs::read(&exe).unwrap(), b"baru");
-        assert!(!new.exists());
-        let _ = std::fs::remove_file(&exe);
-    }
-
-    #[test]
-    fn apply_menyerah_saat_tujuan_terkunci_dan_menyisakan_exe_lama() {
-        let new = tmp("baru2.exe");
-        let exe = tmp("lama2.exe");
-        std::fs::write(&new, b"baru").unwrap();
-        std::fs::write(&exe, b"lama").unwrap();
-        // Tanpa FILE_SHARE_DELETE: meniru exe yang sedang berjalan.
-        let kunci = std::fs::OpenOptions::new()
-            .read(true)
-            .share_mode(0x00000001)
-            .open(&exe)
-            .unwrap();
-        assert!(apply_dengan(&new, &exe, 2, 1).is_err());
-        drop(kunci);
-        assert_eq!(std::fs::read(&exe).unwrap(), b"lama");
-        let _ = std::fs::remove_file(&exe);
-        let _ = std::fs::remove_file(&new);
-    }
 }

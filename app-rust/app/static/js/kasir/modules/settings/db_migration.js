@@ -17,6 +17,9 @@ const DbMigration = {
         ev.preventDefault();
         this._setFile(ev.dataTransfer.files[0] || null);
     },
+    cegah(ev) {
+        ev.preventDefault();
+    },
     clearFile(ev) {
         ev.stopPropagation();
         this.init();
@@ -71,6 +74,9 @@ const DbMigration = {
             const ganda = (p.duplikat_sesi_pc || 0) > 0 || (p.duplikat_sesi_member || 0) > 0;
             if (ganda) {
                 warn.textContent = 'Database sumber memiliki lebih dari satu sesi aktif pada PC/member yang sama. Migrasi akan ditolak sampai data itu dibereskan.';
+                warn.classList.remove('hidden');
+            } else if (!p.wal_disertakan) {
+                warn.textContent = 'Berkas .db-wal tidak disertakan. Pastikan server Python sudah dihentikan sebelum menyalin database.';
                 warn.classList.remove('hidden');
             } else {
                 warn.classList.add('hidden');

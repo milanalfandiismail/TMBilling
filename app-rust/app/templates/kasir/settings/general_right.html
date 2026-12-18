@@ -1,0 +1,85 @@
+                <!-- Kolom Kanan: Kredensial & Keamanan -->
+                <div id="general-col-keamanan" class="space-y-2.5 md:block hidden">
+                    <!-- Card 4: Uninstall Token Client -->
+                    <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved text-neutral-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
+                                <span>Uninstall Token Client</span>
+                            </h3>
+                            <span class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">Max 64 char</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="min-w-0 flex-1">
+                                <label for="uninstall-token-input" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block">
+                                    Token Keamanan Uninstall Client
+                                </label>
+                                <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 mt-0.5 break-words">
+                                    Matikan proteksi client saat maintenance tanpa BSOD
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input type="text" id="uninstall-token-input"
+                                    class="w-40 sm:w-48 2xl:w-60 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono"
+                                    placeholder="TM_UNINSTALL_SAFE">
+                                <button type="button" id="btn-save-uninstall-token" data-on-click="Settings.saveUninstallToken" data-on-click-args='[]'
+                                    class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
+                                    <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                    <span>Simpan</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: API Key System -->
+                    <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-key text-amber-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
+                                <span>Client API Key System</span>
+                            </h3>
+                            <span class="px-1.5 sm:px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                                Kunci Global
+                            </span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                                <label for="client-apikey-input" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block">
+                                    Otentikasi Klien ke Server (4 - 128 Karakter)
+                                </label>
+                                <span class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-sans">Tersimpan di .env</span>
+                            </div>
+                            <!-- Input with Eye Toggle, Copy, and Save -->
+                            <div class="flex items-center gap-1.5">
+                                <div class="relative flex-1">
+                                    <input type="password" id="client-apikey-input"
+                                        class="w-full pl-2.5 pr-8 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono tracking-wider"
+                                        placeholder="TM2026QWERTY-api-key">
+                                    <button type="button" id="btn-toggle-apikey-eye" data-on-click="Settings.toggleApiKeyVisibility" data-on-click-args='[]'
+                                        title="Tampilkan / Sembunyikan API Key"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 p-0.5 transition-colors">
+                                        <i class="fa-solid fa-eye text-xs xl:text-sm 2xl:text-base"></i>
+                                    </button>
+                                </div>
+                                <button type="button" id="btn-copy-apikey" data-on-click="Settings.copyClientApiKey" data-on-click-args='[]'
+                                    title="Salin API Key ke Clipboard"
+                                    class="p-2 sm:px-2.5 sm:py-1.5 xl:py-2 xl:px-3 2xl:py-2.5 2xl:px-4 bg-[#141414] hover:bg-[#202020] border border-[#252525] hover:border-neutral-500 text-neutral-300 text-xs xl:text-sm 2xl:text-base font-medium rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95">
+                                    <i class="fa-solid fa-copy text-xs xl:text-sm 2xl:text-base"></i>
+                                    <span class="hidden sm:inline">Salin</span>
+                                </button>
+                                <button type="button" id="btn-save-apikey" data-on-click="Settings.saveClientApiKey" data-on-click-args='[]'
+                                    class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
+                                    <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                    <span>Simpan</span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Micro-Notice 1-baris -->
+                        <div class="mt-2.5 xl:mt-3 2xl:mt-3.5 px-2.5 py-1.5 xl:px-3.5 xl:py-2 2xl:px-4 2xl:py-2.5 bg-amber-500/10 border border-amber-500/25 rounded flex items-center gap-2 xl:gap-2.5 2xl:gap-3">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400 text-xs lg:text-sm xl:text-base 2xl:text-lg shrink-0"></i>
+                            <p class="text-[10px] sm:text-xs xl:text-sm 2xl:text-base text-amber-200/90 leading-tight">
+                                <strong class="text-amber-300 font-semibold">Rahasia:</strong> Jangan berikan kunci ini kepada pihak yang tidak dikenal atau tidak dipercaya.
+                            </p>
+                        </div>
+                    </div>
+                </div>

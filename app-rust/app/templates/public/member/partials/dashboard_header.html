@@ -1,0 +1,39 @@
+        <!-- 1. Header Akun & Navigasi Tab Terpadu (Gaya Kasir) -->
+        <section class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded bg-[#141414] border border-[#262626] flex items-center justify-center shrink-0">
+                    <span class="font-mono font-extrabold text-sm sm:text-base text-neutral-100 uppercase">{{ member.username[0:2] if member.username else 'MB' }}</span>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-extrabold text-neutral-100 break-words leading-tight">{{ member.nama_lengkap or member.username }}</h2>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase tracking-wider bg-[#141414] text-neutral-300 border border-[#262626]">
+                            {{ member.grup.nama if member.grup else 'reguler' }}
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider {{ 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/40' if member.aktif else 'bg-red-950/60 text-red-400 border border-red-800/40' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ 'bg-emerald-400' if member.aktif else 'bg-red-400' }}"></span>
+                            {{ 'Aktif' if member.aktif else 'Nonaktif' }}
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-neutral-500 font-mono mt-1 break-words">
+                        @{{ member.username }} &middot; Berlaku s/d {{ format_display(member.kadaluarsa_pada, fmt="%d-%m-%Y %H:%M %Z") if member.kadaluarsa_pada else 'Selamanya' }}
+                    </p>
+                </div>
+            </div>
+
+            <nav aria-label="Navigasi Portal Member" class="flex items-center gap-1 bg-[#050505] border border-[#1c1c1c] rounded p-1 w-full lg:w-auto shrink-0 overflow-x-auto sm:overflow-visible">
+                <button type="button" id="tab-btn-dashboard" data-on-click="switchTab" data-on-click-args='["dashboard"]'
+                    class="flex-1 sm:flex-none px-3 py-1.5 rounded text-xs font-bold bg-neutral-100 text-black transition-colors text-center whitespace-nowrap">
+                    Ringkasan
+                </button>
+                <button type="button" id="tab-btn-livepc" data-on-click="switchTab" data-on-click-args='["livepc"]'
+                    class="flex-1 sm:flex-none px-3 py-1.5 rounded text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:bg-[#171717] transition-colors text-center whitespace-nowrap">
+                    Ketersediaan PC
+                </button>
+                <button type="button" id="tab-btn-profile" data-on-click="switchTab" data-on-click-args='["profile"]'
+                    class="flex-1 sm:flex-none px-3 py-1.5 rounded text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:bg-[#171717] transition-colors text-center whitespace-nowrap">
+                    Profil &amp; Akun
+                </button>
+            </nav>
+        </section>
+

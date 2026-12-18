@@ -1,0 +1,61 @@
+        <!-- ==================== SUB-TAB: CLOUDFLARE TUNNEL ==================== -->
+        <div id="subtab-cloudflare_tunnel" class="subtab-content hidden space-y-3 sm:space-y-4 xl:space-y-5">
+            <!-- Card: Cloudflare Tunnel Configuration -->
+            <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5 space-y-3 sm:space-y-4 xl:space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-[#1c1c1c]">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 xl:w-10 xl:h-10 2xl:w-11 2xl:h-11 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-300 text-base xl:text-lg 2xl:text-xl shrink-0">🌐</div>
+                        <div class="min-w-0">
+                            <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider truncate sm:whitespace-normal">
+                                Cloudflare Tunnel Auto-Manager
+                            </h3>
+                            <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 mt-0.5">Kelola konektivitas publik aman tanpa port forwarding</p>
+                        </div>
+                    </div>
+                    <div id="cf-tunnel-status-badge" class="px-2.5 sm:px-3 xl:px-3.5 2xl:px-4 py-1 xl:py-1.5 2xl:py-2 rounded text-[10px] sm:text-xs xl:text-sm 2xl:text-base font-semibold bg-neutral-800 text-neutral-400 border border-neutral-700 w-fit shrink-0">
+                        Memuat Status...
+                    </div>
+                </div>
+
+                <!-- Section 1: Tunnel Token -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 py-3 sm:py-4 border-b border-[#1c1c1c]">
+                    <div class="max-w-xl space-y-1 min-w-0">
+                        <label for="cf-tunnel-token-input" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold uppercase tracking-wider block">
+                            Cloudflare Tunnel Token
+                        </label>
+                        <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400">
+                            Token dinamis dari Cloudflare Zero Trust (<code class="bg-[#171717] px-1.5 py-0.5 rounded text-neutral-300 text-[10px] xl:text-xs font-mono">Networks -&gt; Tunnels -&gt; Add a Tunnel</code>). 
+                            <a href="https://one.dash.cloudflare.com/" target="_blank" rel="noopener noreferrer" class="text-neutral-400 hover:text-white underline font-semibold inline-flex items-center gap-1 ml-1">
+                                Buka Dashboard Cloudflare ↗
+                            </a>
+                        </p>
+                        <p class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-500 font-normal">Format token Cloudflare Zero Trust (maksimal 255 karakter)</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
+                        <input type="password" id="cf-tunnel-token-input" placeholder="Masukkan token eyJh..."
+                            class="w-full sm:w-72 xl:w-80 2xl:w-96 min-w-0 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 font-mono">
+                        <button data-on-click="Settings.saveCloudflareToken" data-on-click-args='[]'
+                            class="w-full sm:w-auto px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors shrink-0 active:scale-95 shadow-sm text-center">
+                            Simpan Token
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section 2: Daemon Autostart Toggle -->
+                <div class="flex items-center justify-between gap-3 sm:gap-4 pt-1 sm:pt-2">
+                    <div class="space-y-0.5 min-w-0">
+                        <label for="cf-tunnel-toggle" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold uppercase tracking-wider block">
+                            Status Daemon Cloudflare Tunnel
+                        </label>
+                        <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400">
+                            Aktifkan untuk menjalankan biner <code class="bg-[#171717] px-1.5 py-0.5 rounded text-neutral-300 text-[10px] xl:text-xs font-mono">cloudflared</code> di latar belakang server secara otomatis
+                        </p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0" for="cf-tunnel-toggle">
+                        <input type="checkbox" id="cf-tunnel-toggle" class="sr-only peer" data-on-change="Settings.toggleCloudflareTunnel" data-on-change-args="[this.checked]">
+                        <div class="w-10 h-5 sm:w-11 sm:h-6 bg-neutral-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 sm:after:h-5 sm:after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                </div>
+            </div>
+        </div>
+

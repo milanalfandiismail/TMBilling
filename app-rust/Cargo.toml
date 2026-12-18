@@ -1,6 +1,6 @@
 [package]
 name = "tmbilling-server"
-version = "2.0.4"
+version = "2.0.5"
 edition = "2021"
 
 [lib]
@@ -53,7 +53,11 @@ path = "tests/contract/sesi_test.rs"
 
 [[test]]
 name = "master_data_test"
+
 path = "tests/contract/master_data_test.rs"
+[[test]]
+name = "money_flow_test"
+path = "tests/contract/money_flow_test.rs"
 
 [dependencies]
 printpdf = "0.7"
@@ -89,6 +93,10 @@ windows-sys = { version = "0.59", features = [
     "Win32_Graphics_Gdi",
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_Com",
+    "Win32_System_Threading",
     "Win32_System_LibraryLoader",
 ] }
 
@@ -136,9 +144,17 @@ path = "tests/contract/mikrotik_test.rs"
 name = "db_migration_test"
 path = "tests/contract/db_migration_test.rs"
 
+[[test]]
+name = "billing_edge_test"
+path = "tests/contract/billing_edge_test.rs"
+
+[[test]]
+name = "db_purge_test"
+path = "tests/contract/db_purge_test.rs"
+
 [profile.release]
 opt-level = 3
 lto = true
 codegen-units = 1
-panic = "abort"
+panic = "unwind"
 strip = true

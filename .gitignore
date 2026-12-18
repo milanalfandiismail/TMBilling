@@ -31,7 +31,9 @@ dist/
 
 # AI Agent internal directory (not source code)
 .commandcode/
+.plans/
 .superpowers/
+.fast/
 
 # Design document (internal documentation, not source code)
 DESIGN.md
@@ -114,8 +116,12 @@ x86/
 [Aa][Rr][Mm]64/
 bld/
 [Bb]in/
+!WarnetAgent/TMBilling/src/bin/
+!WarnetAgent/TMBilling/src/bin/launcher/
+!WarnetAgent/TMBilling/src/bin/launcher/**
 [Oo]bj/
 [Ll]og/
+!app-rust/app/static/js/kasir/modules/log/
 [Ll]ogs/
 
 # Visual Studio 2015/2017 cache/options directory
@@ -660,3 +666,9 @@ local.properties
 # Installer build outputs
 installer/output/
 installer/tools/
+
+# Aturan agen lokal, sengaja tidak di-commit
+/AGENTS.md
+
+# Artefak build klien
+app-rust/client-update/

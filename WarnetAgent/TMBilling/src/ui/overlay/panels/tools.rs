@@ -1,0 +1,131 @@
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use crate::state::TmApp;
+use crate::theme::TM;
+use crate::ui::kiosk::login::qr_image;
+use crate::ui::overlay::{OverlayActions, ToolId};
+
+use super::icons::icon;
+
+/// Tinggi panel dari export FigCraft: tools 380x196, qris 380x248.
+pub const TOOLS_H: f32 = 196.0;
+pub const QRIS_H: f32 = 248.0;
+
+fn tile_size(scale: f32) -> (f32, f32) {
+    (111.0 * scale, 68.0 * scale)
+}
+
+fn tool_tile(
+    id: ToolId,
+    label: &'static str,
+    scale: f32,
+    active: bool,
+    actions: &OverlayActions,
+) -> impl IntoElement {
+    let (w, h) = tile_size(scale);
+    let on_click = actions.tool.clone();
+    let border = if active { TM.accent } else { TM.border };
+    div()
+        .id(("tool", id as usize))
+        .flex()
+        .flex_col()
+        .items_center()
+        .justify_center()
+        .gap(px(4.0 * scale))
+        .w(px(w))
+        .h(px(h))
+        .rounded(px(6.0 * scale))
+        .border_1()
+        .border_color(border)
+        .cursor_pointer()
+        .on_click(move |_, window, cx| on_click(id, window, cx))
+        .child(icon(id, scale, if active { TM.accent } else { TM.muted }))
+        .child(
+            div()
+                .text_size(px(11.0 * scale))
+                .text_color(TM.dim)
+                .child(label),
+        )
+}
+
+pub fn tools(app: &TmApp, scale: f32, actions: &OverlayActions) -> impl IntoElement {
+    div()
+        .flex()
+        .flex_col()
+        .child(
+            div()
+                .text_size(px(11.0 * scale))
+                .text_color(TM.text)
+                .font_weight(FontWeight::BOLD)
+                .child("Alat cepat"),
+        )
+        .child(
+            div()
+                .mt(px(12.0 * scale))
+                .flex()
+                .flex_col()
+                .gap(px(9.0 * scale))
+                .child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .gap(px(9.0 * scale))
+                        .child(tool_tile(ToolId::Lock, "Lock", scale, app.is_afk, actions))
+                        .child(tool_tile(ToolId::Volume, "Volume", scale, false, actions))
+                        .child(tool_tile(ToolId::Mouse, "Mouse", scale, false, actions)),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .gap(px(9.0 * scale))
+                        .child(tool_tile(
+                            ToolId::Keyboard,
+                            "Keyboard",
+                            scale,
+                            false,
+                            actions,
+                        ))
+                        .child(tool_tile(ToolId::Menu, "Menu", scale, false, actions))
+                        .child(tool_tile(ToolId::Paket, "Paket", scale, false, actions)),
+                ),
+        )
+}
+
+pub fn qris(app: &TmApp, scale: f32, actions: &OverlayActions) -> impl IntoElement {
+    let size = 160.0 * scale;
+    div()
+        .flex()
+        .flex_col()
+        .items_center()
+        .child(
+            div()
+                .w_full()
+                .text_size(px(11.0 * scale))
+                .text_color(TM.text)
+                .font_weight(FontWeight::BOLD)
+                .child("Bayar di kasir"),
+        )
+        .child({
+            let open = actions.open.clone();
+            div()
+                .id("qris-tap")
+                .mt(px(16.0 * scale))
+                .p(px(8.0 * scale))
+                .rounded(px(4.0 * scale))
+                .bg(rgb(0xFFFFFF))
+                .cursor_pointer()
+                .on_click(move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
+                    open(crate::state::Modal::QrisFull, _w, cx)
+                })
+                .child(qr_image(app, size))
+        })
+        .child(
+            div()
+                .mt(px(14.0 * scale))
+                .text_size(px(11.0 * scale))
+                .text_color(TM.dim)
+                .child("Tunjukkan bukti pembayaran"),
+        )
+}

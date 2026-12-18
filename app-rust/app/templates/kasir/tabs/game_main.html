@@ -1,0 +1,118 @@
+<!-- ===== TAB: KELOLA APLIKASI & GAME ===== -->
+<div id="tab-game_management" class="tab-content hidden space-y-2 sm:space-y-2.5 w-full">
+    <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-2.5 sm:p-3 xl:p-3.5 2xl:p-5 space-y-2.5 2xl:space-y-4 w-full max-w-full overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 2xl:pb-3 border-b border-[#1c1c1c]">
+            <div>
+                <h3 class="text-xs sm:text-sm 2xl:text-base font-bold text-neutral-100 uppercase tracking-wider">Kelola Aplikasi &amp; Game</h3>
+                <p class="text-[10px] sm:text-xs 2xl:text-sm text-neutral-500">Katalog software dan game client untuk launcher serta portal publik</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 remote-hide-action">
+                <div class="flex items-center gap-1">
+                    <button type="button" id="game-view-aktif" data-on-click="GameManagement.toggleView" data-on-click-args='[false]' class="px-2.5 py-1 rounded text-[11px] 2xl:text-xs font-bold bg-neutral-100 text-black">Aktif</button>
+                    <button type="button" id="game-view-arsip" data-on-click="GameManagement.toggleView" data-on-click-args='[true]' class="px-2.5 py-1 rounded text-[11px] 2xl:text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:bg-[#171717]">Diarsipkan</button>
+                </div>
+                <button data-on-click="KategoriManagement.openModal" data-on-click-args='[]'
+                    class="px-2.5 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-200 text-xs 2xl:text-sm font-semibold rounded transition-colors flex items-center gap-1 shadow-sm">
+                    <span>Kategori</span>
+                </button>
+                <button data-on-click="GameManagement.openAddModal" data-on-click-args='[]'
+                    class="px-2.5 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-neutral-100 hover:bg-neutral-200 text-black text-xs 2xl:text-sm font-bold rounded transition-colors flex items-center gap-1 shadow-sm">
+                    <svg class="w-3.5 h-3.5 2xl:w-4 2xl:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>Tambah Baru</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 flex-1">
+            <div class="relative w-full sm:flex-1 sm:min-w-[160px] sm:max-w-xs">
+                <span class="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </span>
+                <input type="text" id="game-search" data-on-input="GameManagement.handleSearch" data-on-input-args="[this.value]"
+                    placeholder="Cari nama atau genre..."
+                    class="w-full pl-7 2xl:pl-8 pr-6 py-1.5 2xl:py-2 bg-[#050505] border border-[#262626] rounded text-[11px] sm:text-xs 2xl:text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-500 transition-colors">
+                <button id="btn-clear-game-search" data-on-click="DOM.reset" data-on-click-args='["game-search","GameManagement.handleSearch",[""]]'
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 text-[10px] font-bold">\u2715</button>
+            </div>
+
+            <label for="game-type-filter" class="sr-only">Filter Jenis</label>
+            <select id="game-type-filter"
+                class="w-full sm:w-[132px] 2xl:w-[150px] shrink-0 px-2 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-[#050505] border border-[#262626] rounded text-[11px] sm:text-xs 2xl:text-sm text-neutral-200 focus:outline-none focus:border-neutral-500"
+                data-on-change="GameManagement.filterType" data-on-change-args="[this.value]">
+                <option value="all">Semua Jenis</option>
+                <option value="game">Game</option>
+                <option value="aplikasi">Aplikasi</option>
+            </select>
+
+            <label for="game-category-filter" class="sr-only">Filter Kategori</label>
+            <select id="game-category-filter"
+                class="w-full sm:w-[150px] 2xl:w-[170px] shrink-0 px-2 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-[#050505] border border-[#262626] rounded text-[11px] sm:text-xs 2xl:text-sm text-neutral-200 focus:outline-none focus:border-neutral-500 truncate"
+                data-on-change="GameManagement.filterCategory" data-on-change-args="[this.value]">
+                <option value="all">Semua Kategori</option>
+            </select>
+
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="game-btn-search" data-on-click="GameManagement.fetchGames" data-on-click-args='[]'
+                    class="px-2.5 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-neutral-100 hover:bg-neutral-200 text-black text-xs 2xl:text-sm font-bold rounded transition-colors shadow-sm">
+                    Cari
+                </button>
+                <button id="game-btn-reset" data-on-click="GameManagement.resetFilters" data-on-click-args='[]'
+                    class="px-2.5 sm:px-3 2xl:px-4 py-1.5 2xl:py-2 bg-[#1a1a1a] hover:bg-[#222] border border-[#262626] text-neutral-400 text-xs 2xl:text-sm font-semibold rounded transition-colors">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-table-wrap" class="space-y-2 2xl:space-y-3 w-full max-w-full">
+        <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded overflow-hidden w-full max-w-full">
+            <div class="w-full overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs 2xl:text-sm">
+                    <thead>
+                        <tr class="md:hidden border-b border-[#1c1c1c] text-[10px] sm:text-xs 2xl:text-sm text-neutral-500 uppercase tracking-wider bg-[#0c0c0c]">
+                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-3 w-[50%]">Item &amp; Tipe</th>
+                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-3 w-[30%]">Kategori</th>
+                            <th class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-3 w-[20%] text-center">Aksi</th>
+                        </tr>
+                        <tr class="hidden md:table-row border-b border-[#1c1c1c] text-[10px] sm:text-xs 2xl:text-sm text-neutral-500 uppercase tracking-wider bg-[#0c0c0c]">
+                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-3 w-[36%] lg:w-[34%] xl:w-[36%]">Item, Cover &amp; Path</th>
+                            <th class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-3 w-20 lg:w-24 text-center">Jenis</th>
+                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-3 w-[26%] lg:w-[28%]">Kategori / Genre</th>
+                            <th class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-3 w-16 lg:w-20 text-center">Publik</th>
+                            <th class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-3 w-24 lg:w-28 text-center remote-hide-action">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="game-table-body" class="divide-y divide-[#1a1a1a]"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="game-empty-state" class="hidden flex flex-col items-center justify-center py-10 sm:py-14 2xl:py-20 text-neutral-500 bg-[#050505] border border-dashed border-[#1c1c1c] rounded">
+            <svg class="w-8 h-8 2xl:w-10 2xl:h-10 mb-2 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+            <p class="text-xs 2xl:text-sm font-bold uppercase tracking-wider text-neutral-400">Tidak Ada Data Ditemukan</p>
+            <p class="text-[10px] 2xl:text-xs text-neutral-600 mt-0.5">Tambahkan game baru atau ubah kata kunci pencarian</p>
+        </div>
+
+        <div id="game-pagination" class="flex items-center justify-between py-1.5 2xl:py-2.5 px-2.5 2xl:px-4 mt-2 2xl:mt-3 bg-[#050505] border border-[#1c1c1c] rounded text-xs 2xl:text-sm font-mono">
+            <div id="game-page-info" class="text-neutral-400">Menampilkan 0 item</div>
+            <div class="flex items-center gap-1.5">
+                <button id="btn-game-prev" data-on-click="GameManagement.prevPage" data-on-click-args='[]'
+                    class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-colors">
+                    Sebelumnya
+                </button>
+                <span id="game-page-current" class="px-2 2xl:px-3 py-0.5 font-mono font-bold text-neutral-200">1 / 1</span>
+                <button id="btn-game-next" data-on-click="GameManagement.nextPage" data-on-click-args='[]'
+                    class="px-2 2xl:px-3 py-0.5 2xl:py-1 rounded bg-[#171717] hover:bg-[#222] border border-[#262626] text-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-colors">
+                    Selanjutnya
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-arsip-list" class="hidden border border-[#1c1c1c] rounded bg-[#050505]"></div>
+</div>
+

@@ -36,8 +36,8 @@ impl UptimeStore {
     pub fn heartbeat(&self, pc_id: i64, billing: bool, now: i64) {
         let prev = {
             let mut ticks = self.last_tick.lock().unwrap_or_else(|e| e.into_inner());
-            let prev = ticks.insert(pc_id, now);
-            prev
+            
+            ticks.insert(pc_id, now)
         };
         let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let acc = map.entry(pc_id).or_default();
@@ -83,5 +83,18 @@ impl UptimeStore {
             .iter()
             .map(|(k, v)| (*k, *v))
             .collect()
+    }
+
+    /// Kurangi akumulator sebesar delta yang sudah sukses ditulis ke DB.
+    pub fn deduct(&self, flushed: &[(i64, i64, i64)]) {
+        if flushed.is_empty() {
+            return;
+        }
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        for (pc_id, online, billing) in flushed {
+            let Some(acc) = map.get_mut(pc_id) else { continue };
+            acc.online = (acc.online - online).max(0);
+            acc.billing = (acc.billing - billing).max(0);
+        }
     }
 }

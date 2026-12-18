@@ -1,11 +1,23 @@
 const Utils = {
+    _toAngka(v) {
+        if (typeof v === 'string') {
+            let s = v.trim().replace(/[^\d.,-]/g, '');
+            if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+            else s = s.replace(/\./g, '');
+            const n = Number(s);
+            return Number.isFinite(n) ? n : 0;
+        }
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+    },
+
     formatRupiah(angka) {
-        if (angka === undefined || angka === null) angka = 0;
+        angka = Utils._toAngka(angka);
         const formatted = Math.round(angka).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         return `Rp${formatted}`;
     },
     formatRawRupiah(angka) {
-        if (angka === undefined || angka === null) angka = 0;
+        angka = Utils._toAngka(angka);
         return Math.round(angka).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     },
     formatInputRupiah(input) {
@@ -117,3 +129,5 @@ const Utils = {
         return String(Date.now()) + '-' + Math.random().toString(16).slice(2);
     }
 };
+
+window.Utils = Utils;

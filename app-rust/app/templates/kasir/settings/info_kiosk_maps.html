@@ -1,0 +1,60 @@
+            <!-- VIEW 2: LOKASI & PETA GOOGLE MAPS -->
+            <div id="kiosk-view-maps" class="space-y-2.5 hidden">
+                <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5">
+                    <div class="flex items-center justify-between mb-2 pb-2 border-b border-[#1c1c1c]">
+                        <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-map-location-dot text-blue-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
+                            <span>Lokasi &amp; Peta Google Maps</span>
+                        </h3>
+                        <span class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">Tampil di Halaman Publik Warnet</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                        <!-- Kolom Kiri: Input GMaps Embed Code & Actions -->
+                        <div class="space-y-2">
+                            <div>
+                                <label for="warnet-gmaps-input" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block">
+                                    Kode Embed Peta (&lt;iframe&gt;) atau URL Google Maps
+                                </label>
+                                <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 mt-0.5">
+                                    Salin dari Google Maps: <em>Bagikan ➔ Sematkan peta</em> atau tempelkan link URL.
+                                </p>
+                            </div>
+                            <textarea id="warnet-gmaps-input" rows="10"
+                                class="w-full h-64 sm:h-72 lg:h-[280px] px-2.5 py-2 xl:py-2.5 2xl:py-3 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono resize-none leading-relaxed"
+                                placeholder='Contoh: <iframe src="https://www.google.com/maps/embed?pb=..." ...></iframe>'
+                                data-on-input="Settings.updateGmapsPreview"></textarea>
+
+                            <div class="flex items-center justify-between gap-2 pt-1">
+                                <button type="button" data-on-click="Settings.toggleGmapsPreview" data-on-click-args='[]'
+                                    class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#171717] hover:bg-[#222] border border-[#262626] rounded text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold transition-colors flex items-center gap-1.5 active:scale-95 shadow-sm">
+                                    <i class="fa-solid fa-map text-[11px]"></i>
+                                    <span>Toggle Preview Peta</span>
+                                </button>
+                                <button type="button" data-on-click="Settings.saveWarnetGmaps" data-on-click-args='[]'
+                                    class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
+                                    <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                    <span>Simpan Lokasi</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Kanan: Preview Container -->
+                        <div class="space-y-1">
+                            <div id="settings-gmaps-preview-box" class="w-full bg-[#050505] border border-[#1c1c1c] rounded overflow-hidden">
+                                <div class="px-2.5 py-1 xl:px-3 xl:py-1.5 2xl:px-3.5 2xl:py-2 bg-[#0c0c0c] border-b border-[#1c1c1c] flex items-center justify-between">
+                                    <span class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-mono uppercase text-neutral-400 font-bold flex items-center gap-1">
+                                        <i class="fa-solid fa-location-dot text-emerald-400 text-[10px] xl:text-xs 2xl:text-sm"></i>
+                                        <span>Preview Peta Live</span>
+                                    </span>
+                                    <span id="settings-gmaps-status-badge" class="text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-mono text-emerald-400">Embed Aktif</span>
+                                </div>
+                                <div id="settings-gmaps-iframe-wrapper" class="w-full h-64 sm:h-72 lg:h-[280px] flex items-center justify-center p-1.5">
+                                    <!-- Dinamis dimasukkan iframe / preview -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+

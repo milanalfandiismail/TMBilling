@@ -43,7 +43,7 @@ echo [2/5] Memulai kompilasi TMMonitor (Rust - TMBilling_Monitor)...
 cd /d "%CURRENT_DIR%WarnetAgent\TMBilling_Monitor"
 
 echo Mengompilasi HardwareHelper.cs ke HardwareHelper.exe...
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:exe /out:HardwareHelper.exe /reference:LibreHardwareMonitorLib.dll /reference:System.Management.dll HardwareHelper.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:exe /out:HardwareHelper.exe /reference:LibreHardwareMonitorLib.dll /reference:System.Management.dll HardwareHelper.cs HardwareHelper\Specs.cs HardwareHelper\Sensors.cs HardwareHelper\Runtime.cs
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Gagal melakukan build HardwareHelper C#!
     pause
@@ -69,7 +69,7 @@ echo.
 echo [2.5/5] Memulai kompilasi TMLHMService (C# Microservice untuk TMBilling Server)...
 cd /d "%CURRENT_DIR%app-rust\app\services\server_monitor"
 copy /Y "%CURRENT_DIR%WarnetAgent\TMBilling_Monitor\LibreHardwareMonitorLib.dll" ".\LibreHardwareMonitorLib.dll"
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:TMLHMService.exe /reference:LibreHardwareMonitorLib.dll /reference:System.Management.dll TMLHMService.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:TMLHMService.exe /reference:LibreHardwareMonitorLib.dll /reference:System.Management.dll TMLHMService.cs TMLHMService\Collectors.cs TMLHMService\Network.cs TMLHMService\Json.cs
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Gagal melakukan build TMLHMService C#!
     pause

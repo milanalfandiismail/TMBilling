@@ -1,9 +1,9 @@
-# app-rust — Backend Rust TMBilling 2.0.4
+# app-rust — Backend Rust TMBilling 2.0.5
 Biner tunggal `tmbilling-server.exe`: backend produksi TMBilling sejak 2.0.0.
-Versi aktif dibaca dari `app-rust/Cargo.toml` (saat ini `2.0.4`) dan menjadi satu-satunya sumber versi backend.
+Versi aktif dibaca dari `app-rust/Cargo.toml` (saat ini `2.0.5`) dan menjadi satu-satunya sumber versi backend.
 ## Status
-- Backend aktif TMBilling 2.0.4: biner tunggal `tmbilling-server.exe` menangani HTTP, sesi, billing, VNC relay, dan scheduler dalam satu proses.
-- Frontend di-embed saat build dari `app/static/` dan `app/templates/` (path bersama, bukan aplikasi terpisah).
+- Backend aktif TMBilling 2.0.5: biner tunggal `tmbilling-server.exe` menangani HTTP, sesi, billing, VNC relay, dan scheduler dalam satu proses.
+- Frontend di-embed saat build dari `app-rust/app/static/` dan `app-rust/app/templates/` (aset crate `app-rust`, bukan aplikasi terpisah).
 - Tidak ada runtime atau server lain yang perlu dijalankan.
 ## Prasyarat
 - Windows x86_64.
@@ -18,7 +18,7 @@ Hasil: `app-rust\target\release\tmbilling-server.exe`.
 ```bat
 cargo test -j 2 -- --test-threads=2
 ```
-Suite: 14 target kontrak di `tests/contract/` dan 6 target unit di `tests/unit/` (20 total).
+Suite: 17 target kontrak di `tests/contract/` dan 6 target unit di `tests/unit/` (23 total).
 ## Menjalankan Server
 ```bat
 tmbilling-server.exe
@@ -32,20 +32,20 @@ tmbilling-server.exe
 | Path | Isi |
 |---|---|
 | `src/main.rs` | Entry point, mode CLI, bootstrap, bind port, scheduler + tray. |
-| `src/app.rs` | Router axum: 254 registrasi `.route(`, guard CSRF/whitelist, aset statis. |
+| `src/app.rs` | Router axum: 7 registrasi `.route(`; total 251 di `app.rs`, `app_routes.rs`, `app_routes_public.rs`, dan `services/vnc/vnc_service.rs`; guard CSRF/whitelist, aset statis. |
 | `src/state.rs` | `AppState`: pool sqlx, cache in-memory, antrean perintah, `write()` (gerbang tulis tunggal). |
-| `src/routes/` | 27 domain, 64 file: handler HTTP tipis. |
-| `src/services/` | 27 domain, 63 file: seluruh aturan bisnis. |
+| `src/routes/` | 26 domain, 63 file: handler HTTP tipis. |
+| `src/services/` | 26 domain, 67 file: seluruh aturan bisnis. |
 | `src/repositories/` | 18 file: query SQL. |
-| `src/models/` | 15 file model + `to_json()`. |
-| `src/middleware/` | `auth` (sesi + guard), `csrf`, `whitelist` (IP). |
+| `src/models/` | 14 file (13 model + `mod.rs`) + `to_json()`. |
+| `src/middleware/` | `auth` (sesi + guard), `csrf`, `whitelist` (IP), `security` (CSP + nonce). |
 | `src/cache/` | 7 store in-memory: online, pc_network, settings, telemetry, uptime, command, mismatch. |
 | `src/db/` | `open`, `migrate::ensure_schema`, `write_lock`. |
 | `src/utils/` | `time`, `logger`, `http`, `validators`, `idempotency`, `instance`, `constants`, `helpers`. |
 | `src/scheduler.rs` | Tick 60 detik: flush uptime, deteksi blackout, cleanup sesi, reap VNC, backup harian, prune uptime 366 hari. |
 | `src/templates.rs`, `src/assets.rs` | Minijinja + rust-embed; `cache_version()` menghitung hash aset untuk `?v=`. |
 | `src/tray.rs`, `src/update.rs` | Tray Windows dan penukaran berkas pembaruan. |
-| `migrations/0001_schema_head.sql` | Skema head 24 tabel + 12 indeks relasional & performa baru + `0001_schema.json` untuk parity test. |
+| `migrations/0001_schema_head.sql` | Skema head 24 tabel + 33 indeks relasional & performa + `0001_schema.json` untuk parity test. |
 | `packaging/` | `install.bat` (salin biner + autostart `HKCU\...\Run`) dan `update.bat`. |
 ## Keamanan & Sesi
 - Cookie sesi `tm_session` = base64url(JSON) + HMAC-SHA256 dengan `SECRET_KEY`, TTL 24 jam; user dimuat ulang tiap request sehingga akun nonaktif/role berubah langsung ditolak.
@@ -62,9 +62,9 @@ tmbilling-server.exe
 ```bat
 cargo build --release
 ```
-Artefak rilis: `tmbilling-server.exe`, `app-rust/packaging/install.bat`, `app-rust/packaging/update.bat`, dan `SHA256SUMS.txt`.
+Artefak rilis utama dibuat oleh `installer/build_release.bat` ke `installer/output/release/`: `TMBilling_Server_Setup_v<versi>.exe`, `TMBilling_Client_Setup_v<versi>.exe`, `TMBilling_Server_v<versi>.zip`, `TMBilling_Client_v<versi>.zip`, `TMBilling.exe`, dan `SHA256SUMS.txt`.
 - Instalasi dari checkout: jalankan `installer/build_manual_server.bat` (atau compile `installer/TMBilling-Server.iss` via Inno Setup 6), atau salin `target\release\tmbilling-server.exe` ke `app-rust/packaging/` lalu jalankan `install.bat`.
-- Instalasi dari ZIP rilis: ekstrak paket, jalankan `install.bat` di root hasil ekstrak.
+- Instalasi dari ZIP rilis: ekstrak paket server lalu jalankan `install_server.bat` di root hasil ekstrak (paket klien memakai `install_client.bat`).
 - Inisialisasi admin non-interaktif: `tmbilling-server.exe --init-admin <username> <password>` (otomatis membuat `.env` & `instance/warnet.db` bila belum ada).
 - Pembaruan: `update.bat "TMBilling_Server_vX.zip"` → `tmbilling-server.exe --apply-update`. Berkas `.env`, `instance/`, dan `backups/` tidak ditimpa.
 - Update klien (WarnetAgent): taruh `TMBilling.exe` baru di `<folder server>/client-update/`, lalu klik kanan PC di dashboard → **Update Klien**.

@@ -1,0 +1,98 @@
+        <!-- 5. TAB PANEL: PROFIL & AKUN -->
+        <section id="tab-panel-profile" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+
+            <!-- Form Profil (2 kolom pada desktop) -->
+            <div class="lg:col-span-2 bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-5 space-y-4">
+                <div class="border-b border-[#1c1c1c] pb-2.5">
+                    <h3 class="text-xs sm:text-sm font-bold text-neutral-100 uppercase tracking-wider">Pengaturan Profil</h3>
+                    <p class="text-[10px] sm:text-xs text-neutral-500">Perbarui data kontak atau kata sandi akun member Anda</p>
+                </div>
+
+                <form id="profile-form" data-on-submit="updateProfile" data-on-submit-args="[event]" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="space-y-1.5">
+                            <label class="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Username</label>
+                            <input type="text" value="{{ member.username }}" disabled
+                                class="w-full px-3 py-2 text-xs sm:text-sm font-mono text-neutral-500 opacity-60 cursor-not-allowed">
+                            <p class="text-[10px] text-neutral-600">Username permanen dan tidak dapat diubah.</p>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="prof_nama" class="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Nama Lengkap</label>
+                            <input type="text" id="prof_nama" value="{{ member.nama_lengkap or '' }}" placeholder="Nama Lengkap"
+                                class="w-full px-3 py-2 text-xs sm:text-sm">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="prof_email" class="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Email</label>
+                            <input type="email" id="prof_email" value="{{ member.email or '' }}" placeholder="email@contoh.com"
+                                class="w-full px-3 py-2 text-xs sm:text-sm">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="prof_hp" class="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Nomor HP / WhatsApp</label>
+                            <input type="tel" id="prof_hp" value="{{ member.no_hp or '' }}" placeholder="08xxxxxxxxxx"
+                                class="w-full px-3 py-2 text-xs sm:text-sm font-mono">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-[#1c1c1c] space-y-1.5">
+                        <label for="prof_password_lama" class="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Password Saat Ini <span class="text-neutral-600 font-normal normal-case">(Wajib jika ganti password)</span></label>
+                        <input type="password" id="prof_password_lama" placeholder="Masukkan password saat ini" minlength="4" maxlength="16"
+                            class="w-full px-3 py-2 text-xs sm:text-sm">
+                    </div>
+
+                    <div class="pt-3 border-t border-[#1c1c1c] space-y-1.5">
+                        <label for="prof_password" class="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Password Baru <span class="text-neutral-600 font-normal normal-case">(Opsional)</span></label>
+                        <input type="password" id="prof_password" placeholder="Kosongkan jika tidak ingin mengubah password (4-16 karakter)"
+                            class="w-full px-3 py-2 text-xs sm:text-sm">
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit"
+                            class="w-full sm:w-auto px-5 py-2.5 bg-neutral-100 hover:bg-white text-black font-bold rounded text-xs uppercase tracking-wider transition-colors">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Ringkasan Akun (1 kolom pada desktop) -->
+            <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-5 space-y-4">
+                <div class="border-b border-[#1c1c1c] pb-2.5">
+                    <h4 class="text-xs sm:text-sm font-bold text-neutral-100 uppercase tracking-wider">Informasi Akun</h4>
+                    <p class="text-[10px] sm:text-xs text-neutral-500">Detail keanggotaan aktif Anda</p>
+                </div>
+
+                <ul class="text-xs space-y-2.5 divide-y divide-[#181818]">
+                    <li class="flex items-center justify-between pt-0.5">
+                        <span class="text-neutral-500">Grup PC</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-[#141414] text-neutral-200 border border-[#262626]">
+                            {{ member.grup.nama if member.grup else 'reguler' }}
+                        </span>
+                    </li>
+                    <li class="flex items-center justify-between pt-2.5">
+                        <span class="text-neutral-500">Status Akun</span>
+                        <span class="font-mono font-bold {{ 'text-emerald-400' if member.aktif else 'text-red-400' }}">
+                            {{ 'AKTIF' if member.aktif else 'NONAKTIF' }}
+                        </span>
+                    </li>
+                    <li class="flex items-center justify-between pt-2.5">
+                        <span class="text-neutral-500">Tanggal Bergabung</span>
+                        <span class="font-mono text-neutral-200">
+                            {{ format_display(member.dibuat_pada, fmt="%d-%m-%Y") if member.dibuat_pada else '-' }}
+                        </span>
+                    </li>
+                    <li class="flex items-center justify-between pt-2.5">
+                        <span class="text-neutral-500">Masa Berlaku</span>
+                        <span class="font-mono text-neutral-200">
+                            {{ format_display(member.kadaluarsa_pada, fmt="%d-%m-%Y") if member.kadaluarsa_pada else 'Selamanya' }}
+                        </span>
+                    </li>
+                </ul>
+
+                <div class="p-3 bg-[#080808] border border-[#1c1c1c] rounded text-[11px] text-neutral-500 leading-relaxed">
+                    Hubungi operator kasir apabila Anda memerlukan perpanjangan masa berlaku atau perubahan grup PC.
+                </div>
+            </div>
+        </section>

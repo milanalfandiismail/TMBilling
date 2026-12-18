@@ -15,27 +15,30 @@
                     <label for="blackout-search-input" class="sr-only">Cari Sesi Blackout</label>
                     <input type="text" id="blackout-search-input" placeholder="Cari PC / User..."
                         class="w-full pl-7 pr-6 py-1 bg-[#050505] border border-[#1c1c1c] rounded text-[11px] sm:text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none focus:border-neutral-500 font-medium"
-                        oninput="Blackout.debouncedSearch()"
-                        onkeypress="if(event.key === 'Enter') Blackout.doSearch()">
+                        data-on-input="Blackout.debouncedSearch"
+                        data-on-keyup="Blackout.doSearch" data-on-keyup-key="Enter">
                     <span class="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </span>
-                    <button id="blackout-search-clear" onclick="Blackout.clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300">✕</button>
+                    <button id="blackout-search-clear" data-on-click="Blackout.clearSearch" data-on-click-args='[]' class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300">✕</button>
                 </div>
 
                 <!-- Ambang Batas Selector -->
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <label for="blackout-threshold" class="sr-only">Ambang Batas Deteksi</label>
-                    <select id="blackout-threshold"
-                        class="px-1.5 sm:px-2 py-1 bg-[#050505] border border-[#1c1c1c] rounded text-[10px] sm:text-xs text-neutral-300 focus:outline-none focus:border-neutral-500 font-medium">
-                        <option value="2">2m</option>
-                        <option value="5">5m</option>
-                        <option value="15">15m</option>
-                        <option value="60" selected>60m</option>
-                    </select>
+                    <div class="flex flex-col gap-0.5 shrink-0">
+                        <label for="blackout-threshold" class="sr-only">Ambang Batas Deteksi</label>
+                        <select id="blackout-threshold"
+                            class="px-1.5 sm:px-2 py-1 bg-[#050505] border border-[#1c1c1c] rounded text-[10px] sm:text-xs text-neutral-300 focus:outline-none focus:border-neutral-500 font-medium"
+                            title="PC dianggap mati lampu bila tidak aktif lebih lama dari batas ini (bawaan 60 menit)">
+                            <option value="2">2m</option>
+                            <option value="5">5m</option>
+                            <option value="15">15m</option>
+                            <option value="60" selected>60m</option>
+                        </select>
+                    </div>
 
                     <!-- Tutup paksa semua sesi (kasir ber-shift / admin) -->
-                    <button id="blackout-force-all-btn" onclick="Blackout.forceAllAndDetect()"
+                    <button id="blackout-force-all-btn" data-on-click="Blackout.forceAllAndDetect" data-on-click-args='[]'
                         class="px-2 sm:px-3 py-1 bg-red-700 hover:bg-red-600 text-white text-[10px] sm:text-xs font-bold rounded transition-colors flex items-center gap-1 sm:gap-1.5 shadow-sm shrink-0 whitespace-nowrap"
                         title="Tutup semua sesi aktif saat mati lampu">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -43,7 +46,7 @@
                     </button>
 
                     <!-- Tombol Deteksi Blackout -->
-                    <button onclick="Blackout.deteksi()"
+                    <button data-on-click="Blackout.deteksi" data-on-click-args='[]'
                         class="px-2 sm:px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white text-[10px] sm:text-xs font-bold rounded transition-colors flex items-center gap-1 sm:gap-1.5 shadow-sm shrink-0 whitespace-nowrap">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                         <span>Deteksi</span>
@@ -52,23 +55,31 @@
             </div>
         </div>
 
+
+        <!-- Hint singkat di bawah dropdown ambang (bahasa end user) -->
+        <p class="mt-1.5 px-0.5 text-[10px] sm:text-[11px] text-neutral-500 leading-snug space-y-0.5">
+            <span class="block">PC dianggap mati lampu bila diam lebih lama dari batas yang dipilih di dropdown: 2, 5, 15, atau 60 menit (bawaan 60 menit).</span>
+            <span class="block"><span class="text-neutral-400">Member:</span> sisa waktu kembali ke saldo.</span>
+            <span class="block"><span class="text-neutral-400">Guest:</span> lanjut di PC yang sama atau pindahkan.</span>
+        </p>
+
         <!-- 2. Filter Toolbar (2 Baris Rapi & Bebas Berdesakan untuk Semua Breakpoint) -->
         <div class="space-y-1.5 sm:space-y-2">
             <!-- Baris 1: Status Sesi Segmented Tabs & Tombol Bersihkan -->
             <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 w-full">
                 <div id="blackout-status-tabs" class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="Blackout.setStatusFilter('all')" data-status="all"
+                    <button type="button" data-on-click="Blackout.setStatusFilter" data-on-click-args='["all"]' data-status="all"
                         class="blackout-status-pill px-2 py-0.5 sm:px-2.5 sm:py-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 bg-[#161616] text-white border border-neutral-400 shadow-sm">
                         <span>Semua</span>
                         <span class="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full bg-neutral-800 text-neutral-200 font-mono">0</span>
                     </button>
-                    <button type="button" onclick="Blackout.setStatusFilter('pending')" data-status="pending"
+                    <button type="button" data-on-click="Blackout.setStatusFilter" data-on-click-args='["pending"]' data-status="pending"
                         class="blackout-status-pill px-2 py-0.5 sm:px-2.5 sm:py-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 bg-[#0a0a0a] text-neutral-400 border border-[#1f1f1f] hover:border-[#333] hover:text-neutral-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
                         <span>Menunggu</span>
                         <span class="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full bg-[#161616] text-neutral-500 font-mono">0</span>
                     </button>
-                    <button type="button" onclick="Blackout.setStatusFilter('resolved')" data-status="resolved"
+                    <button type="button" data-on-click="Blackout.setStatusFilter" data-on-click-args='["resolved"]' data-status="resolved"
                         class="blackout-status-pill px-2 py-0.5 sm:px-2.5 sm:py-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 bg-[#0a0a0a] text-neutral-400 border border-[#1f1f1f] hover:border-[#333] hover:text-neutral-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span>Selesai</span>
@@ -77,7 +88,7 @@
                 </div>
 
                 <!-- Tombol Bersihkan Selesai -->
-                <button id="blackout-btn-clear-resolved" onclick="Blackout.clearResolved()"
+                <button id="blackout-btn-clear-resolved" data-on-click="Blackout.clearResolved" data-on-click-args='[]'
                     class="hidden text-[10px] sm:text-[11px] text-red-400 hover:text-red-300 font-bold uppercase tracking-wider transition-colors px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-red-950/20 hover:bg-red-500/10 border border-red-800/30 hover:border-red-500/30 whitespace-nowrap">
                     Bersihkan Selesai
                 </button>
@@ -88,7 +99,7 @@
                 <!-- Dropdown Tipe Sesi -->
                 <div class="w-full">
                     <label for="blackout-type-select" class="sr-only">Tipe Sesi</label>
-                    <select id="blackout-type-select" onchange="Blackout.setTypeFilter(this.value)"
+                    <select id="blackout-type-select" data-on-change="Blackout.setTypeFilter" data-on-change-args="[this.value]"
                         class="w-full px-2.5 py-1 bg-[#050505] border border-[#1c1c1c] rounded text-[11px] sm:text-xs text-neutral-200 focus:outline-none focus:border-neutral-500 font-medium">
                         <option value="all">Semua Tipe</option>
                         <option value="member">Member</option>
@@ -99,7 +110,7 @@
                 <!-- Dropdown Grup PC -->
                 <div class="w-full">
                     <label for="blackout-group-select" class="sr-only">Grup PC</label>
-                    <select id="blackout-group-select" onchange="Blackout.selectGroup(this.value)"
+                    <select id="blackout-group-select" data-on-change="Blackout.selectGroup" data-on-change-args="[this.value]"
                         class="w-full px-2.5 py-1 bg-[#050505] border border-[#1c1c1c] rounded text-[11px] sm:text-xs text-neutral-200 focus:outline-none focus:border-neutral-500 font-medium">
                         <option value="all">Semua Grup</option>
                     </select>

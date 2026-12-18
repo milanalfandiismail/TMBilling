@@ -9,7 +9,7 @@ const Toast = {
         }
     },
     
-    show(msg, type = 'success') {
+    show(msg, type = 'success', duration = 3000) {
         this.init();
         
         const toast = document.createElement('div');
@@ -47,14 +47,14 @@ const Toast = {
         setTimeout(() => {
             toast.classList.add('translate-x-full', 'opacity-0');
             setTimeout(() => toast.remove(), 300);
-        }, 3000);
+        }, duration);
     },
     
-    success(msg) { this.show(msg, 'success'); },
-    error(msg) { this.show(msg, 'error'); },
-    warning(msg) { this.show(msg, 'warning'); },
-    warn(msg) { this.show(msg, 'warning'); },
-    info(msg) { this.show(msg, 'info'); },
+    success(msg, duration) { this.show(msg, 'success', duration); },
+    error(msg, duration) { this.show(msg, 'error', duration); },
+    warning(msg, duration) { this.show(msg, 'warning', duration); },
+    warn(msg, duration) { this.show(msg, 'warning', duration); },
+    info(msg, duration) { this.show(msg, 'info', duration); },
 
     progress(id, title, percent, detail = '') {
         this.init();

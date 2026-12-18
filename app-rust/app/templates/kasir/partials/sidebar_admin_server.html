@@ -1,0 +1,141 @@
+<!-- ===== GRUP: PENGATURAN SERVER ===== -->
+<div class="sidebar-remote-hidden" id="sidebar-settings-group">
+    <div class="pt-3 pb-1 px-2.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Pengaturan Server</span>
+    </div>
+    <div class="space-y-0.5">
+        <!-- Umum & Keamanan -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_general"]' data-tab="settings_general" title="Umum & Keamanan"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                </path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Umum &amp; Keamanan</span>
+        </button>
+
+        <!-- Metode Pembayaran -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_payment"]' data-tab="settings_payment" title="Metode Pembayaran"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Metode Pembayaran</span>
+        </button>
+
+        <!-- Info Warnet & Kiosk -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_kiosk"]' data-tab="settings_kiosk" title="Info Warnet & Kiosk"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Info Warnet &amp; Kiosk</span>
+        </button>
+
+
+
+        <!-- Whitelist IP -->
+        <button data-on-click="App.switchTab" data-on-click-args='["whitelist_ip"]' data-tab="whitelist_ip" title="Whitelist IP"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Whitelist IP</span>
+        </button>
+
+        <!-- Cloudflare Tunnel -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_cloudflare_tunnel"]' data-tab="settings_cloudflare_tunnel" title="Cloudflare Tunnel"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Cloudflare Tunnel</span>
+        </button>
+
+        <!-- Cloud Backup -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_cloud_backup"]' data-tab="settings_cloud_backup" title="Cloud Backup"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Cloud Backup</span>
+        </button>
+
+        <!-- Berkas Backup Lokal -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_local_backup"]' data-tab="settings_local_backup" title="Berkas Backup Lokal"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Berkas Backup Lokal</span>
+        </button>
+
+        <!-- Pembersihan Database -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_db_cleanup"]' data-tab="settings_db_cleanup" title="Pembersihan Database"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Pembersihan Database</span>
+        </button>
+
+        <!-- Penjadwalan Otomatis -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_scheduler"]' data-tab="settings_scheduler" title="Penjadwalan Otomatis"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Penjadwalan Otomatis</span>
+        </button>
+
+        <!-- Migrasi & Update -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_migration"]' data-tab="settings_migration" title="Migrasi & Update"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Migrasi &amp; Update</span>
+        </button>
+        <!-- Migrasi Database -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_db_migration"]' data-tab="settings_db_migration" title="Migrasi Database"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M4 7v10c0 2 1.5 3 4 3h8c2.5 0 4-1 4-3V7c0-2-1.5-3-4-3H8C5.5 4 4 5 4 7zm4 1h8M8 12h8m-8 4h5">
+                </path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Migrasi Database</span>
+        </button>
+
+        <!-- Paket Update Klien -->
+        <button data-on-click="App.switchTab" data-on-click-args='["settings_client_update"]' data-tab="settings_client_update" title="Paket Update Klien"
+            class="tab-btn w-full flex items-start gap-2 px-2.5 py-1.5 rounded text-xs font-semibold text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] transition-all text-left">
+            <svg class="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+            </svg>
+            <span class="flex-1 text-left leading-tight break-words">Paket Update Klien</span>
+        </button>
+    </div>
+</div>

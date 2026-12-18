@@ -1,0 +1,80 @@
+            <!-- VIEW 3: ATURAN & PENGUMUMAN KIOSK -->
+            <div id="kiosk-view-announcement" class="space-y-2.5 hidden">
+                <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5">
+                    <div class="flex items-center justify-between mb-2 pb-2 border-b border-[#1c1c1c]">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-bullhorn text-amber-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
+                                <span>Aturan &amp; Pengumuman Kiosk</span>
+                            </h3>
+                            <span class="px-1.5 sm:px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                                Kiosk &amp; TV
+                            </span>
+                        </div>
+                        <button type="button" data-on-click="Settings.saveWarnetAnnouncement" data-on-click-args='[]'
+                            class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
+                            <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                            <span>Simpan Aturan Kiosk</span>
+                        </button>
+                    </div>
+
+                    <div class="w-full">
+                        <div id="warnet-announcement-editor" class="text-xs"></div>
+                        <input type="hidden" id="warnet-announcement-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 4: TAMPILAN TV SIGNAGE -->
+            <div id="kiosk-view-tv" class="space-y-2.5 hidden">
+                <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5 space-y-3 xl:space-y-4">
+                    <div class="flex items-center justify-between pb-2 border-b border-[#1c1c1c]">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-tv text-purple-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
+                                <span>Konfigurasi TV Signage &amp; Digital Signage</span>
+                            </h3>
+                            <span class="px-1.5 sm:px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                                Smart TV Lobi
+                            </span>
+                        </div>
+                        <button type="button" data-on-click="Settings.saveTVSignageSettings" data-on-click-args='[]'
+                            class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
+                            <i class="fa-solid fa-floppy-disk text-[11px] xl:text-xs 2xl:text-sm"></i>
+                            <span>Simpan Pengaturan TV</span>
+                        </button>
+                    </div>
+
+                    <!-- Running Text Footer -->
+                    <div class="bg-[#080808] border border-[#191919] rounded p-3 xl:p-3.5 2xl:p-4 space-y-1.5 xl:space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="tv-running-text" class="text-xs lg:text-xs xl:text-sm 2xl:text-base text-neutral-300 font-semibold block">
+                                Running Text Footer
+                            </label>
+                            <span class="text-[8px] sm:text-[10px] xl:text-xs 2xl:text-sm text-neutral-400 font-mono">Max 255 char</span>
+                        </div>
+                        <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400">Teks berjalan di footer lobi Smart TV. Buat minimalis dan informatif.</p>
+                        <textarea id="tv-running-text" rows="4"
+                            class="w-full px-2.5 py-2 xl:py-2.5 2xl:py-3 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-sans resize-none leading-relaxed"
+                            placeholder="Contoh: Selamat datang di warnet kami! Dapatkan promo paket malam murah mulai pukul 22.00 WIB..."></textarea>
+                    </div>
+
+                    <!-- Link Akses LAN Smart TV -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#080808] border border-[#191919] rounded p-3 xl:p-3.5 2xl:p-4">
+                        <div class="space-y-0.5">
+                            <p class="text-xs xl:text-sm 2xl:text-base font-bold text-neutral-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-link text-neutral-400 text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                <span>Link Akses Smart TV (Jaringan LAN)</span>
+                            </p>
+                            <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400">Buka link ini pada browser Smart TV / monitor lobi yang terhubung ke router warnet yang sama.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto min-w-0">
+                            <code class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-emerald-400 font-mono tracking-wide break-all text-center sm:text-left min-w-0" id="tv-lan-url-preview">http://IP_SERVER:7015/tv</code>
+                            <a href="/tv" target="_blank" class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-[#171717] hover:bg-[#222] border border-[#262626] rounded text-xs xl:text-sm 2xl:text-base font-bold text-neutral-200 transition-colors inline-flex items-center justify-center gap-1.5 active:scale-95 shadow-sm shrink-0">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                <span>Buka TV</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>

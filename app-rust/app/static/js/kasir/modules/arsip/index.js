@@ -66,7 +66,7 @@ const Arsip = {
         el.classList.remove('hidden');
 
         const button = (id, arg, label, color, on) => `
-            <button type="button" id="${id}" ${arg === null ? '' : `data-grup="${arg}"`} onclick="Arsip.switchGrup(${arg})"
+            <button type="button" id="${id}" ${arg === null ? '' : `data-grup="${arg}"`}  data-on-click="Arsip.switchGrup" data-on-click-args='${JSON.stringify([arg]).split("'").join("&#39;")}'
                 class="px-2.5 sm:px-3 py-1.5 rounded text-xs font-bold tracking-wide uppercase whitespace-nowrap transition-colors border flex items-center gap-1.5 ${on
                     ? 'bg-[#161616] text-white border-neutral-400 shadow-sm'
                     : 'bg-[#0a0a0a] text-neutral-400 border-[#1f1f1f] hover:border-[#333] hover:text-neutral-200'}">
@@ -93,7 +93,7 @@ const Arsip = {
             // Jumlah ikut filter grup, sama seperti daftar yang tampil di panel.
             const count = (data[k.key] || []).filter(i => ArsipList.match(i)).length;
             const on = k.key === this.active;
-            return `<button type="button" id="arsip-pill-${k.key}" onclick="Arsip.switchKategori('${k.key}')"
+            return `<button type="button" id="arsip-pill-${k.key}"  data-on-click="Arsip.switchKategori" data-on-click-args='${JSON.stringify([k.key]).split("'").join("&#39;")}'
                 class="px-2.5 sm:px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wide whitespace-nowrap border flex items-center gap-1.5 shrink-0 ${on ? 'bg-[#161616] text-white border-neutral-400 shadow-sm' : 'bg-[#0a0a0a] text-neutral-400 border-[#1f1f1f] hover:border-[#333] hover:text-neutral-200'}">
                 ${k.label} <span id="arsip-count-${k.key}" class="px-1.5 py-0.5 rounded text-[10px] 2xl:text-xs font-mono ${on ? 'bg-black/15 text-black' : 'bg-[#1a1a1a] text-neutral-500'}">${count}</span>
             </button>`;

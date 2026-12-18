@@ -1,0 +1,75 @@
+                <!-- Card 3: Screenshot Client Otomatis -->
+                <div id="sched-col-screenshot" class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5 flex flex-col justify-between space-y-2 sm:space-y-2.5 hidden md:flex">
+                    <div class="space-y-1.5 sm:space-y-2">
+                        <div class="flex items-center justify-between border-b border-[#1c1c1c] pb-1.5 sm:pb-2 gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-6 h-6 rounded bg-[#171717] border border-[#262626] flex items-center justify-center text-neutral-300 shrink-0">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="text-xs lg:text-sm xl:text-base font-bold text-neutral-200 uppercase tracking-wider">Screenshot Client</h4>
+                                    <span class="text-[10px] sm:text-xs text-neutral-500 block">Capture layar PC aktif</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="scheduler-screenshot-status" class="px-1.5 py-0.2 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-mono font-semibold bg-neutral-900 text-neutral-500 border border-neutral-800">Nonaktif</span>
+                                <label class="relative inline-flex items-center cursor-pointer select-none">
+                                    <input type="checkbox" id="scheduler-screenshot-enabled" class="sr-only peer">
+                                    <div class="w-7 h-3.5 sm:w-8 sm:h-4 bg-[#222] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] sm:after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Config Wrapper with Toggle-opacity -->
+                        <div id="scheduler-screenshot-config" class="space-y-1.5 sm:space-y-2 opacity-50 transition-opacity">
+                            <!-- Combined Input Group -->
+                            <div class="space-y-1">
+                                <label class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 uppercase font-bold tracking-wider block">Interval Pengambilan</label>
+                                <div class="inline-flex items-center gap-1 bg-[#050505] border border-[#1c1c1c] rounded p-0.5 sm:p-1 focus-within:border-neutral-500 w-fit">
+                                    <input type="number" id="scheduler-screenshot-value" disabled
+                                        class="w-14 sm:w-16 2xl:w-20 bg-transparent px-0.5 py-0.5 text-xs font-mono font-bold text-neutral-100 text-center focus:outline-none disabled:text-neutral-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                        value="60" step="1" min="1">
+                                    <select id="scheduler-screenshot-unit" disabled
+                                        class="bg-[#141414] border border-[#262626] rounded px-1.5 py-0.5 text-[10px] sm:text-xs text-neutral-300 focus:outline-none focus:border-neutral-500 font-medium disabled:text-neutral-500">
+                                        <option value="detik" selected>Detik</option>
+                                        <option value="menit">Menit</option>
+                                        <option value="jam">Jam</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Preset Pills (Grid Simetris) -->
+                            <div class="space-y-1">
+                                <span class="text-[10px] sm:text-xs text-neutral-500 font-semibold uppercase tracking-wider block">Preset Cepat:</span>
+                                <div id="scheduler-screenshot-pills" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-4 gap-1.5 sm:gap-2">
+                                    <button type="button" data-on-click="Settings.setScreenshotPreset" data-on-click-args='[15, "detik"]' data-val="15" data-unit="detik"
+                                        class="sched-screenshot-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
+                                        15 Detik
+                                    </button>
+                                    <button type="button" data-on-click="Settings.setScreenshotPreset" data-on-click-args='[30, "detik"]' data-val="30" data-unit="detik"
+                                        class="sched-screenshot-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
+                                        30 Detik
+                                    </button>
+                                    <button type="button" data-on-click="Settings.setScreenshotPreset" data-on-click-args='[60, "detik"]' data-val="60" data-unit="detik"
+                                        class="sched-screenshot-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-neutral-200 text-black border-neutral-200 font-bold text-center transition-all">
+                                        60 Detik
+                                    </button>
+                                    <button type="button" data-on-click="Settings.setScreenshotPreset" data-on-click-args='[5, "menit"]' data-val="5" data-unit="menit"
+                                        class="sched-screenshot-pill px-1.5 py-1 rounded text-[10px] sm:text-xs xl:text-xs 2xl:text-sm font-semibold border bg-[#141414] text-neutral-400 border-[#222] hover:bg-[#1a1a1a] text-center transition-all">
+                                        5 Menit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview -->
+                    <div class="pt-1.5 border-t border-[#171717]">
+                        <p id="scheduler-screenshot-preview" class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 leading-tight">
+                            Screenshot otomatis setiap <strong class="text-neutral-200">60 Detik</strong> (Nonaktif).
+                        </p>
+                    </div>
+                </div>

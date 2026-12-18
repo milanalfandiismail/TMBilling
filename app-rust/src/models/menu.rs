@@ -61,7 +61,9 @@ impl TransaksiMenu {
             "id": self.id,
             "no_nota": self.no_nota,
             "menu_id": self.menu_id,
-            "menu_nama": self.menu_nama.clone().unwrap_or_else(|| "Menu Terhapus".into()),
+            "menu_nama": crate::utils::helpers::persen_dekode(
+                &self.menu_nama.clone().unwrap_or_else(|| "Menu Terhapus".into()),
+            ),
             "menu_harga": self.menu_harga.unwrap_or(0),
             "jumlah": self.jumlah,
             "total_harga": self.total_harga,

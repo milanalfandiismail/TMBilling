@@ -80,6 +80,8 @@ pub async fn end(State(state): St, kasir: Kasir, body: Bytes) -> Response {
     match shift_service::end(&state, kasir.user.id, uang, catatan, &kasir.user.username).await {
         Ok(result) => http::json(200, json!({"success": true, "result": result})),
         Err(e) if e == "Tidak ada shift aktif" => gagal(400, e),
+        Err(e) if e == "Gagal membaca ringkasan shift"
+            || e.starts_with("error returned from database") => gagal(500, e),
         Err(e) => gagal(400, e),
     }
 }
@@ -105,6 +107,8 @@ pub async fn force_close(State(state): St, kasir: Kasir, body: Bytes) -> Respons
             200,
             json!({"success": true, "result": result, "message": "Shift berhasil ditutup paksa"}),
         ),
+        Err(e) if e == "Gagal membaca ringkasan shift"
+            || e.starts_with("error returned from database") => gagal(500, e),
         Err(e) => gagal(400, e),
     }
 }

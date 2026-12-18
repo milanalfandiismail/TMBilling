@@ -8,7 +8,7 @@
             </div>
             <div class="flex items-center gap-2 self-start sm:self-center w-full sm:w-auto">
                 <label for="monitor-group-filter" class="sr-only">Filter / Urutkan Grup</label>
-                <select id="monitor-group-filter" onchange="Monitor.onGroupFilterChange(this.value)"
+                <select id="monitor-group-filter" data-on-change="Monitor.onGroupFilterChange" data-on-change-args="[this.value]"
                     class="w-full sm:w-auto px-3 py-2 bg-[#050505] border border-[#1c1c1c] rounded text-xs lg:max-xl:text-xs xl:text-sm text-neutral-200 focus:outline-none focus:border-neutral-500 font-mono">
                     <option value="all">Semua Grup</option>
                 </select>

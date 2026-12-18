@@ -1,0 +1,147 @@
+        <!-- ==================== SUB-TAB: METODE PEMBAYARAN & QRIS ==================== -->
+        <div id="subtab-payment" class="subtab-content hidden">
+            <!-- Mobile Segmented Tab Switcher (< 768px) -->
+            <div class="flex md:hidden p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg mb-2.5">
+                <button type="button" id="payment-mobile-pill-methods" data-on-click="Settings.switchPaymentMobileView" data-on-click-args='["methods"]'
+                    class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
+                    <i class="fa-solid fa-credit-card text-[11px]"></i>
+                    <span>Metode Pembayaran</span>
+                </button>
+                <button type="button" id="payment-mobile-pill-qris" data-on-click="Settings.switchPaymentMobileView" data-on-click-args='["qris"]'
+                    class="flex-1 py-1.5 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
+                    <i class="fa-solid fa-qrcode text-[11px]"></i>
+                    <span>Gambar QRIS</span>
+                </button>
+            </div>
+
+            <!-- Responsive 2-Column Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 xl:gap-3.5">
+                <!-- Kolom Kiri: Kelola Metode Pembayaran -->
+                <div id="payment-col-methods" class="space-y-2.5 md:block">
+                    <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-credit-card text-emerald-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
+                                <span>Metode Pembayaran</span>
+                            </h3>
+                            <span id="payment-methods-count" class="px-1.5 sm:px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                3 Aktif
+                            </span>
+                        </div>
+
+                        <!-- Baris Tambah Cepat (Quick Preset Chips) -->
+                        <div class="mb-2.5 space-y-1">
+                            <span class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 uppercase font-bold tracking-wider block">
+                                Tambah Cepat Preset:
+                            </span>
+                            <div id="payment-quick-presets" class="flex flex-wrap gap-1.5">
+                                <!-- Diisi via JS: [+ DANA] [+ GoPay] [+ OVO] dll -->
+                            </div>
+                        </div>
+
+                        <!-- Hint Metode Pembayaran Digital / Non-Tunai -->
+                        <div class="p-2.5 xl:p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] xl:text-xs leading-relaxed flex items-start gap-2.5 mb-2.5">
+                            <i class="fa-solid fa-circle-info text-amber-400 text-xs xl:text-sm mt-0.5 shrink-0"></i>
+                            <div>
+                                <span class="font-bold text-amber-200">Panduan Metode Pembayaran:</span>
+                                <p class="text-neutral-300 mt-0.5">
+                                    Pastikan metode yang ditambahkan adalah pembayaran <span class="text-amber-300 font-semibold">Digital / Non-Tunai</span> (contoh: QRIS, Transfer Bank, DANA, GoPay, OVO, EDC/Debit).
+                                </p>
+                                <p class="text-neutral-400 mt-1">
+                                    Uang fisik/cash sudah otomatis dikelola sistem sebagai <span class="text-emerald-400 font-bold">'Tunai'</span> untuk rekonsiliasi laci kasir & shift. Hindari menambahkan metode yang mengandung kata <em>'Tunai'</em> atau <em>'Cash'</em>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Input Custom Method dengan Tombol Inline + Tambah -->
+                        <div class="flex items-center gap-1.5 mb-2.5">
+                            <input type="text" id="new-payment-method-input"
+                                class="flex-1 px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#050505] border border-[#1c1c1c] rounded text-xs xl:text-sm 2xl:text-base text-neutral-200 focus:outline-none focus:border-neutral-500 font-sans"
+                                placeholder="Ketik metode digital/bank baru (misal: BCA, DANA, Mandiri)..."
+                                data-on-keydown="Settings.addPaymentMethod" data-on-keydown-key="Enter" data-on-keydown-prevent>
+                            <button type="button" data-on-click="Settings.addPaymentMethod" data-on-click-args='[]'
+                                class="px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-neutral-100 hover:bg-neutral-200 text-black text-xs xl:text-sm 2xl:text-base font-bold rounded transition-colors flex items-center gap-1 shrink-0 active:scale-95 shadow-sm">
+                                <i class="fa-solid fa-plus text-[11px]"></i>
+                                <span>Tambah</span>
+                            </button>
+                        </div>
+
+                        <!-- Daftar Metode Pembayaran Aktif (Grid Chips) -->
+                        <div class="space-y-1">
+                            <span class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 uppercase font-bold tracking-wider block">
+                                Metode Pembayaran Aktif:
+                            </span>
+                            <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2 xl:p-2.5 2xl:p-3 overflow-y-auto max-h-[160px] xl:max-h-[200px] 2xl:max-h-[240px] scrollbar-thin">
+                                <div id="payment-methods-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                    <!-- Diisi via JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400 font-sans mt-2 xl:mt-2.5 2xl:mt-3">
+                            Metode aktif otomatis tersimpan dan tersedia pada modul Transaksi Kasir, POS, Refill Member, dan Kiosk.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Pengaturan & Upload Gambar QRIS -->
+                <div id="payment-col-qris" class="space-y-2.5 md:block hidden">
+                    <div class="bg-[#0c0c0c] border border-[#1c1c1c] rounded p-3 sm:p-3.5 xl:p-4 2xl:p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs lg:text-sm xl:text-base 2xl:text-lg font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-qrcode text-amber-400 text-xs lg:text-sm xl:text-base 2xl:text-lg"></i>
+                                <span>Gambar QRIS Pembayaran</span>
+                            </h3>
+                            <span class="px-1.5 sm:px-2 xl:px-2.5 2xl:px-3 py-0.5 xl:py-1 2xl:py-1.5 rounded text-[9px] sm:text-[10px] xl:text-xs 2xl:text-sm font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                Auto-Upload
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center gap-3 xl:gap-4">
+                            <!-- Preview Box -->
+                            <div id="qris-preview-container"
+                                class="w-24 h-24 xl:w-28 xl:h-28 2xl:w-32 2xl:h-32 bg-[#050505] border border-[#1c1c1c] hover:border-neutral-500 rounded flex items-center justify-center overflow-hidden cursor-pointer shrink-0 transition-colors group relative"
+                                data-on-click="Settings.viewQRIS" data-on-click-args='[]' title="Klik untuk memperbesar QRIS">
+                                <img id="settings-qris-preview" src="/static/uploads/qris/default_qris.png"
+                                    class="max-w-full max-h-full object-contain" alt="QRIS Preview">
+                                <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs xl:text-sm 2xl:text-base font-bold gap-1">
+                                    <i class="fa-solid fa-magnifying-glass-plus text-xs xl:text-sm 2xl:text-base"></i>
+                                    <span>Zoom</span>
+                                </div>
+                            </div>
+
+                            <!-- Controls & Tips -->
+                            <div class="flex-1 space-y-2 text-left w-full sm:w-auto">
+                                <div class="space-y-0.5">
+                                    <p class="text-xs xl:text-sm 2xl:text-base text-neutral-300 font-medium">Format: JPG, PNG, WEBP (Max 5MB)</p>
+                                    <p class="text-[10px] sm:text-xs xl:text-xs 2xl:text-sm text-neutral-400">Gunakan foto vertikal/portrait agar proporsional dan jelas.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label for="qris-file-input"
+                                        class="cursor-pointer px-3 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-4 bg-[#171717] hover:bg-[#222] border border-[#262626] rounded text-xs xl:text-sm 2xl:text-base font-bold text-neutral-200 transition-colors inline-flex items-center gap-1.5 shadow-sm active:scale-95">
+                                        <i class="fa-solid fa-cloud-arrow-up text-xs xl:text-sm 2xl:text-base"></i>
+                                        <span>Pilih File QRIS</span>
+                                        <input type="file" id="qris-file-input" accept="image/*" class="hidden"
+                                            data-on-change="Settings.previewQRIS" data-on-change-args="[this]">
+                                    </label>
+                                    <button type="button" data-on-click="Settings.viewQRIS" data-on-click-args='[]'
+                                        class="px-2.5 py-1.5 xl:py-2 2xl:py-2.5 2xl:px-3.5 bg-[#121212] hover:bg-[#1c1c1c] border border-[#222] rounded text-xs xl:text-sm 2xl:text-base text-neutral-300 font-medium transition-colors flex items-center gap-1 active:scale-95 shadow-sm">
+                                        <i class="fa-solid fa-eye text-[11px] xl:text-xs 2xl:text-sm"></i>
+                                        <span>Lihat</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Micro-Notice Kiosk Hint -->
+                        <div class="mt-3 xl:mt-3.5 2xl:mt-4 px-2.5 py-1.5 xl:px-3.5 xl:py-2 2xl:px-4 2xl:py-2.5 bg-blue-500/10 border border-blue-500/25 rounded flex items-center gap-2 xl:gap-2.5 2xl:gap-3">
+                            <i class="fa-solid fa-circle-info text-blue-400 text-xs lg:text-sm xl:text-base 2xl:text-lg shrink-0"></i>
+                            <p class="text-[10px] sm:text-xs xl:text-sm 2xl:text-base text-blue-200/90 leading-tight">
+                                Gambar QRIS ini otomatis ditampilkan di layar Kiosk.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+

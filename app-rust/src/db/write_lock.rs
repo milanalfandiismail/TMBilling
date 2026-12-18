@@ -18,7 +18,13 @@ impl WriteLock {
 
     pub async fn acquire(&self) -> MutexGuard<'_, ()> {
         let mulai = Instant::now();
-        let guard = self.inner.lock().await;
+        let guard = match tokio::time::timeout(std::time::Duration::from_secs(30), self.inner.lock()).await {
+            Ok(g) => g,
+            Err(_) => {
+                logger::audit("SYSTEM", "WRITE_LOCK_TIMEOUT", "Menunggu lock melebihi 30 detik", None, "-", "SYSTEM");
+                panic!("write lock timeout");
+            }
+        };
         let tunggu = mulai.elapsed().as_secs_f64();
         if tunggu >= WRITE_LOCK_SLOW_SECONDS {
             logger::audit(

@@ -132,7 +132,7 @@ const StrukPreview = {
 
         const rincianHtml = (data.rincian || []).map(r =>
             `<div style="margin-bottom:6px;">
-                <div style="font-weight:bold;">${r.keterangan}</div>
+                <div style="font-weight:bold;">${Utils.escapeHtml(r.keterangan)}</div>
                 <div style="font-size:10px;margin:2px 0;">${data.tipe === 'kantin' ? 'Jumlah: ' + r.durasi : r.durasi + ' menit'}</div>
                 <div style="font-weight:bold;">${Utils.formatRupiah(r.harga)}</div>
             </div>`
@@ -184,10 +184,12 @@ const StrukPreview = {
         doc.close();
 
         iframe.contentWindow.focus();
+        const bersihkan = () => { try { document.body.removeChild(iframe); } catch (e) {} };
+        iframe.contentWindow.onafterprint = bersihkan;
         setTimeout(() => {
-            iframe.contentWindow.print();
-            document.body.removeChild(iframe);
-        }, 500);
+            try { iframe.contentWindow.print(); } catch (e) { bersihkan(); return; }
+            setTimeout(bersihkan, 60000);
+        }, 300);
     }
 };
 

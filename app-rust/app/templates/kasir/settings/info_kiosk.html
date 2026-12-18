@@ -1,0 +1,31 @@
+                        <!-- ==================== SUB-TAB: INFO WARNET & KIOSK ==================== -->
+        <div id="subtab-kiosk" class="subtab-content hidden">
+            <!-- 4 Horizontal Pills Navigation -->
+            <div class="flex items-center gap-1.5 p-1 bg-[#080808] border border-[#1f1f1f] rounded-lg mb-2.5 overflow-x-auto scrollbar-none">
+                <button type="button" id="kiosk-pill-profile" data-on-click="Settings.switchKioskPill" data-on-click-args='["profile"]'
+                    class="flex-1 min-w-[120px] py-1.5 xl:py-2 2xl:py-2.5 px-3 2xl:px-4 text-xs xl:text-sm 2xl:text-base font-bold rounded-md transition-all flex items-center justify-center gap-1.5 bg-neutral-200 text-black shadow-sm">
+                    <i class="fa-solid fa-store text-[11px] xl:text-xs 2xl:text-sm"></i>
+                    <span>Profil &amp; Struk</span>
+                </button>
+                <button type="button" id="kiosk-pill-maps" data-on-click="Settings.switchKioskPill" data-on-click-args='["maps"]'
+                    class="flex-1 min-w-[120px] py-1.5 xl:py-2 2xl:py-2.5 px-3 2xl:px-4 text-xs xl:text-sm 2xl:text-base font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
+                    <i class="fa-solid fa-map-location-dot text-[11px] xl:text-xs 2xl:text-sm"></i>
+                    <span>Lokasi &amp; Peta</span>
+                </button>
+                <button type="button" id="kiosk-pill-announcement" data-on-click="Settings.switchKioskPill" data-on-click-args='["announcement"]'
+                    class="flex-1 min-w-[140px] py-1.5 xl:py-2 2xl:py-2.5 px-3 2xl:px-4 text-xs xl:text-sm 2xl:text-base font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
+                    <i class="fa-solid fa-bullhorn text-[11px] xl:text-xs 2xl:text-sm"></i>
+                    <span>Aturan &amp; Pengumuman</span>
+                </button>
+                <button type="button" id="kiosk-pill-tv" data-on-click="Settings.switchKioskPill" data-on-click-args='["tv"]'
+                    class="flex-1 min-w-[120px] py-1.5 xl:py-2 2xl:py-2.5 px-3 2xl:px-4 text-xs xl:text-sm 2xl:text-base font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-200">
+                    <i class="fa-solid fa-tv text-[11px] xl:text-xs 2xl:text-sm"></i>
+                    <span>Tampilan TV</span>
+                </button>
+            </div>
+
+            {% include 'kasir/settings/info_kiosk_profile.html' %}
+            {% include 'kasir/settings/info_kiosk_maps.html' %}
+            {% include 'kasir/settings/info_kiosk_rules_tv.html' %}
+        </div>
+
