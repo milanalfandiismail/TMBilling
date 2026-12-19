@@ -10,6 +10,9 @@ impl TmApp {
         self.restore_kiosk_pending = false;
         wm::kiosk_restore::restore_kiosk_now();
         self.applied_mode = None;
+        self.saved_rect = None;
+        self.modal_hold = false;
+        self.hold_resized = true;
         cx.notify();
         for delay in [250u64, 600, 1200] {
             cx.spawn(async move |this, cx| {

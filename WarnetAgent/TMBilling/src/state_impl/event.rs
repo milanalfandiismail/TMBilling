@@ -23,14 +23,16 @@ impl TmApp {
                 self.games = games;
                 changed
             }
-            AppEvent::Qris(image) => {
-                let changed = match (&self.qris_image, &image) {
-                    (Some(old), Some(new)) => !std::sync::Arc::ptr_eq(old, new),
+            AppEvent::Qris(gambar) => {
+                let changed = match (&self.qris_image, &gambar) {
+                    (Some(old), Some(new)) => {
+                        !std::sync::Arc::ptr_eq(&old.image, &new.image)
+                    }
                     (None, None) => false,
                     _ => true,
                 };
                 if changed {
-                    self.qris_image = image;
+                    self.qris_image = gambar;
                 }
                 changed
             }

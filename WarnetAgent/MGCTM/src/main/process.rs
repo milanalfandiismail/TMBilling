@@ -89,3 +89,9 @@ pub(super) fn spawn_process(name: &str) {
         .creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS | CREATE_BREAKAWAY_FROM_JOB)
         .spawn();
 }
+
+pub(super) fn update_sedang_berjalan() -> bool {
+    let mut path = std::env::current_exe().unwrap_or_default();
+    path.set_file_name("TMBilling.new.exe");
+    path.exists()
+}

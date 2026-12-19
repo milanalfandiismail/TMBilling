@@ -42,6 +42,7 @@ impl TmApp {
         self.login.error = None;
         self.login.busy = false;
         self.caret_on = true;
+        self.saved_rect = None;
         self.modal_hold = false;
         self.hold_resized = true;
     }

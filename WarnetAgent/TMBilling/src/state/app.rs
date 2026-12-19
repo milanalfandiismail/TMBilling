@@ -1,6 +1,7 @@
 use super::login::LoginState;
 use super::types::{AlertFlags, Modal, Session, View};
 use crate::api::models::WarnetConfig;
+use crate::qris_cache::QrisGambar;
 
 /// State murni tanpa gpui supaya transisinya bisa dites tanpa window.
 #[derive(Default)]
@@ -59,7 +60,7 @@ pub struct TmApp {
     pub launcher_tab: usize,
     pub member_json: Option<serde_json::Value>,
     /// QRIS asli dari server; tile mock hanya dipakai bila None.
-    pub qris_image: Option<std::sync::Arc<gpui_kit::Image>>,
+    pub qris_image: Option<std::sync::Arc<QrisGambar>>,
     /// Layar hitam dulu selama transisi modal fullscreen: kartu overlay hilang
     /// sebelum isi modal dilukis.
     pub modal_hold: bool,

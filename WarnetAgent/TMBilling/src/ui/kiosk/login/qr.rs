@@ -1,6 +1,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::qris_cache::ukuran_contain;
 use crate::state::TmApp;
 use crate::ui::kiosk::KioskActions;
 
@@ -67,19 +68,36 @@ pub(super) fn qr_tap(app: &TmApp, size: f32, actions: &KioskActions) -> AnyEleme
         .into_any_element()
 }
 
+/// QRIS contain di dalam kotak `size x size`; ukuran gambar mengikuti rasio
+/// aslinya supaya poster potret tidak terpotong.
 pub(crate) fn qr_image(app: &TmApp, size: f32) -> impl IntoElement {
     match &app.qris_image {
-        Some(image) => div()
+        Some(gambar) => {
+            let (w, h) = ukuran_contain(gambar.lebar, gambar.tinggi, size);
+            div()
+                .w(px(size))
+                .h(px(size))
+                .flex_shrink_0()
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(
+                    img(gambar.image.clone())
+                        .w(px(w))
+                        .h(px(h))
+                        .flex_shrink_0()
+                        .object_fit(ObjectFit::Contain),
+                )
+                .into_any_element()
+        }
+        None => div()
             .w(px(size))
             .h(px(size))
             .flex_shrink_0()
-            .child(
-                img(image.clone())
-                    .w(px(size))
-                    .h(px(size))
-                    .object_fit(ObjectFit::Contain),
-            )
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(qr_tile(size))
             .into_any_element(),
-        None => qr_tile(size).into_any_element(),
     }
 }

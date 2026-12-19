@@ -16,7 +16,7 @@ pub fn extra_height(tab: usize, geom: OverlayGeometry, member: bool) -> f32 {
         + sesi * scale
         + match tab {
             1 => (panels::TOOLS_H - 30.0) * scale,
-            2 => (panels::QRIS_H - 30.0) * scale,
+            2 => (panels::QRIS_H - 30.0 - 14.0) * scale + 14.0,
             _ => 0.0,
         }
 }
