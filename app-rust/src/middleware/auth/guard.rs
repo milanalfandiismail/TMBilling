@@ -40,12 +40,14 @@ impl FromRequestParts<Arc<AppState>> for Kasir {
         let user = if let Some(cached) = parts.extensions.get::<User>().cloned() {
             cached
         } else {
-            user_repo::get_by_id(&state.pool, session.uid)
-                .await
-                .ok()
-                .flatten()
-                .filter(|u| u.active())
-                .ok_or_else(|| http::err(401, "Sesi tidak valid, silakan login kembali"))?
+            match user_repo::get_by_id(&state.pool, session.uid).await {
+                Ok(Some(u)) if u.active() => u,
+                Ok(_) => return Err(http::err(401, "Sesi tidak valid, silakan login kembali")),
+                Err(e) => {
+                    crate::utils::logger::rec("auth", "GUARD_SESSION_DB_ERROR", &e.to_string());
+                    return Err(http::err(500, "Gagal memeriksa sesi. Coba lagi."));
+                }
+            }
         };
         let mut session = session;
         session.role = user.role().to_string();
