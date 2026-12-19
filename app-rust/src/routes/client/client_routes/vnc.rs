@@ -5,6 +5,7 @@ use axum::response::Response;
 use serde_json::json;
 use std::net::SocketAddr;
 
+use crate::services::vnc::vnc_service;
 use crate::utils::{http, logger};
 
 use super::auth::{gerbang, peer_ip};
@@ -59,7 +60,7 @@ pub async fn vnc_ready(
         Ok(v) => v,
         Err(e) => return salah(400, e),
     };
-    let Some((_, kode)) = pc_id_dari(&state, &ip, &mac_of(&data)).await else {
+    let Some((pc_id, kode)) = pc_id_dari(&state, &ip, &mac_of(&data)).await else {
         logger::rec(
             "system",
             "VNC_READY_REJECTED",
@@ -68,12 +69,13 @@ pub async fn vnc_ready(
         return salah(404, "PC tidak dikenal");
     };
     let ready = data.get("ready").and_then(|v| v.as_bool()).unwrap_or(true);
-    if ready {
+    let hasil = if ready {
         logger::rec(
             "system",
             "VNC_CLIENT_READY",
             &format!("Client PC {kode} melaporkan VNC server aktif di port 5900"),
         );
+        Ok(())
     } else {
         let err = data.get("error").and_then(|v| v.as_str()).unwrap_or("-");
         logger::rec(
@@ -81,7 +83,9 @@ pub async fn vnc_ready(
             "VNC_CLIENT_FAILED",
             &format!("Client PC {kode} gagal mengaktifkan VNC: {err}"),
         );
-    }
+        Err(err.to_string())
+    };
+    state.vnc.set_ready(pc_id, hasil);
     http::json(
         200,
         json!({"success": true, "message": "Status VNC ready diperbarui"}),
@@ -103,9 +107,10 @@ pub async fn vnc_stopped(
         Ok(v) => v,
         Err(e) => return salah(400, e),
     };
-    let Some((_, kode)) = pc_id_dari(&state, &ip, &mac_of(&data)).await else {
+    let Some((pc_id, kode)) = pc_id_dari(&state, &ip, &mac_of(&data)).await else {
         return salah(404, "PC tidak dikenal");
     };
+    vnc_service::stop_proxy(&state, pc_id);
     logger::rec(
         "system",
         "VNC_CLIENT_STOPPED",

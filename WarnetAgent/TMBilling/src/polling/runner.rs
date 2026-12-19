@@ -90,6 +90,7 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
                     );
                     interval = next_interval(true, status.polling_interval);
                     if let Some(cmd) = status.command.clone() {
+                        crate::update::catat(&format!("[poll] command diterima: {cmd}"));
                         if cmd == "screenshot" {
                             let shot_client = client.clone();
                             let shot_ip = ip.clone();

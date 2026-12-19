@@ -45,7 +45,13 @@
                 return;
             }
     
-            const token = (startRes && startRes.token) || 'server';
+            if (!startRes || !startRes.token) {
+                badge.textContent = 'Gagal Start Service';
+                badge.className = 'px-2 py-1 md:px-3 md:py-1.5 rounded text-[10px] md:text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30';
+                Toast.error('Token proxy VNC tidak tersedia.');
+                return;
+            }
+            const token = startRes.token;
             const url = this.resolveWebSocketUrl(token, listenPort);
     
             const vncPassword = (pwdInput && pwdInput.value) ? pwdInput.value : serverVncPassword;

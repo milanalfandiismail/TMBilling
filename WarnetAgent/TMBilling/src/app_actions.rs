@@ -17,6 +17,8 @@ mod modal_actions;
 mod overlay_actions_impl;
 #[path = "app_actions/window_layout.rs"]
 mod window_layout;
+#[path = "app_actions/kiosk_restore.rs"]
+mod kiosk_restore;
 
 pub(super) use afk_actions_impl::afk_actions;
 pub(super) use kiosk_actions_impl::kiosk_actions;
@@ -150,14 +152,24 @@ impl TmApp {
             if hide_first {
                 // Jendela baru ditampilkan setelah gpui melukis viewport baru;
                 // kalau tidak, frame kartu lama sempat terlihat di pojok kiri.
-                Self::reveal_after_layout(window, raw, (w as f32, height as f32), 4);
-                cx.spawn(async move |_this, cx| {
+                let revealed =
+                    Self::reveal_after_layout(window, raw, (w as f32, height as f32), 4);
+                if revealed {
+                    self.viewport_wait = 0;
+                    self.vp_guard = false;
+                }
+                cx.spawn(async move |this, cx| {
                     cx.background_executor()
                         .timer(std::time::Duration::from_millis(200))
                         .await;
                     if wm::reveal_hidden() {
                         wm::flush();
                     }
+                    let _ = this.update(cx, |app, cx| {
+                        app.viewport_wait = 0;
+                        app.vp_guard = false;
+                        cx.notify();
+                    });
                 })
                 .detach();
             }

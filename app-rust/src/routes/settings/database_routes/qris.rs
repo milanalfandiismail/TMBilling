@@ -72,7 +72,7 @@ pub async fn upload_qris(
     }
 
     let url = format!("/static/uploads/qris/{fname}");
-    if let Err(e) = settings::set(&st, "qris_path", &url).await {
+    if let Err(e) = settings::set(&st, "qris_image_url", &url).await {
         return http::json(500, json!({"error": e.to_string()}));
     }
     http::json(

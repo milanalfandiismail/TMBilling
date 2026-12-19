@@ -23,22 +23,23 @@ impl TmApp {
         raw: isize,
         target: (f32, f32),
         tries: u8,
-    ) {
+    ) -> bool {
         let vp = window.viewport_size();
         let fits = (vp.width.as_f32() - target.0).abs() <= 2.0
             && (vp.height.as_f32() - target.1).abs() <= 2.0;
         if wm::is_minimized() {
-            return;
+            return false;
         }
         if fits || tries == 0 {
             let h = wm::handle(raw);
             wm::reveal(h);
             wm::focus(h);
             wm::flush();
-            return;
+            return true;
         }
         window.on_next_frame(move |window, _| {
             Self::reveal_after_layout(window, raw, target, tries - 1);
         });
+        false
     }
 }

@@ -11,7 +11,7 @@ if not exist "%MON_OUT%" mkdir "%MON_OUT%"
 
 echo [1/2] Build tmbilling-server (Release)...
 cd /d "%ROOT_DIR%\app-rust"
-cargo build --release
+cargo build --release -j 8
 if errorlevel 1 exit /b 1
 copy /Y "%ROOT_DIR%\app-rust\target\release\tmbilling-server.exe" "%OUT_DIR%\tmbilling-server.exe" >nul || exit /b 1
 

@@ -67,6 +67,9 @@ impl TmApp {
                     self.afk_input.clear();
                     self.afk_error = None;
                 }
+                if had_session {
+                    self.restore_kiosk_pending = true;
+                }
                 self.shutdown_secs = arm_shutdown(self.shutdown_secs, status.shutdown_timer, false);
             }
             _ => {
@@ -102,6 +105,7 @@ impl TmApp {
                     sync_remaining(self.remaining_secs, server_secs)
                 };
                 self.shutdown_secs = None;
+                self.restore_kiosk_pending = false;
             }
         }
         ADMIN_MODE.store(admin_resp, std::sync::atomic::Ordering::Relaxed);

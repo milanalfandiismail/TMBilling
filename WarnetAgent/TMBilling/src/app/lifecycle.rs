@@ -42,6 +42,8 @@ impl TmApp {
                 if crate::state::should_autolock(app.remaining_secs, app.session.is_some()) {
                     // sama seperti Tauri: waktu habis = logout, bukan AFK
                     app.end_session();
+                    app.restore_kiosk_pending = true;
+                    app.restore_kiosk_if_pending(cx);
                     if let Some(client) = app.client.clone() {
                         let (ip, mac) = crate::polling::local_net().unwrap_or_default();
                         cx.spawn(async move |_, _| {

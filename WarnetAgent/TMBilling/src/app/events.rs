@@ -15,6 +15,7 @@ impl TmApp {
                     self.is_afk = false;
                     self.afk_pending = false;
                     self.modal = None;
+                    self.restore_kiosk_pending = true;
                 }
                 crate::state::RemoteAction::AfkLock => {
                     self.is_afk = true;
@@ -41,6 +42,7 @@ impl TmApp {
             }
         }
         let changed = self.reduce(event);
+        self.restore_kiosk_if_pending(cx);
         self.play_alert();
         if changed {
             cx.notify();
@@ -70,6 +72,8 @@ impl TmApp {
             let _ = polling::http(async move { client.logout(&ip, &mac).await }).await;
             let _ = this.update(cx, |app, cx| {
                 app.end_session();
+                app.restore_kiosk_pending = true;
+                app.restore_kiosk_if_pending(cx);
                 cx.notify();
             });
         })

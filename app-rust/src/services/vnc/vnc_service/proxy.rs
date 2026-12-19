@@ -1,4 +1,4 @@
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use axum::routing::get;
 use axum::Router;
@@ -79,6 +79,20 @@ pub fn stop_proxy(st: &Arc<crate::state::AppState>, pc_id: i64) {
     st.vnc.reset(pc_id);
 }
 
+static SERVER_TOKEN: OnceLock<String> = OnceLock::new();
+
+/// Token acak server lokal (127.0.0.1:5900) yang dipakai route /vnc/start.
+pub fn start_server_proxy(st: &Arc<crate::state::AppState>) -> Proxy {
+    let token = SERVER_TOKEN.get_or_init(token_baru).clone();
+    st.vnc.daftar_token(&token, "127.0.0.1", VNC_PORT);
+    ensure_listener(st.clone());
+    Proxy {
+        port: LISTEN_PORT,
+        token,
+        client_ip: "127.0.0.1".to_string(),
+    }
+}
+
 /// Reaper: matikan proxy milik PC yang tidak online.
 pub fn reap(st: &Arc<crate::state::AppState>) {
     for pc_id in st.vnc.ids() {
@@ -88,23 +102,40 @@ pub fn reap(st: &Arc<crate::state::AppState>) {
     }
 }
 
-static LISTENER: OnceLock<()> = OnceLock::new();
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ListenerState {
+    Idle,
+    Starting,
+    Active,
+}
+
+static LISTENER: Mutex<ListenerState> = Mutex::new(ListenerState::Idle);
 
 /// Listener WebSocket tunggal; token di query string memilih target TCP.
 pub fn ensure_listener(st: Arc<crate::state::AppState>) {
-    LISTENER.get_or_init(move || {
-        tokio::spawn(async move {
-            let app = Router::new()
-                .route("/", get(ws_handler))
-                .with_state(st.clone());
-            let addr = std::net::SocketAddr::from(([127, 0, 0, 1], LISTEN_PORT));
-            match tokio::net::TcpListener::bind(addr).await {
-                Ok(lis) => {
-                    tracing::info!("proxy VNC mendengarkan 127.0.0.1:{}", LISTEN_PORT);
-                    let _ = axum::serve(lis, app).await;
+    {
+        let mut state = LISTENER.lock().unwrap_or_else(|e| e.into_inner());
+        if *state != ListenerState::Idle {
+            return;
+        }
+        *state = ListenerState::Starting;
+    }
+    tokio::spawn(async move {
+        let app = Router::new()
+            .route("/", get(ws_handler))
+            .route("/ws/vnc", get(ws_handler))
+            .with_state(st);
+        let addr = std::net::SocketAddr::from(([0, 0, 0, 0], LISTEN_PORT));
+        match tokio::net::TcpListener::bind(addr).await {
+            Ok(lis) => {
+                *LISTENER.lock().unwrap_or_else(|e| e.into_inner()) = ListenerState::Active;
+                tracing::info!("proxy VNC mendengarkan 0.0.0.0:{}", LISTEN_PORT);
+                if let Err(e) = axum::serve(lis, app).await {
+                    tracing::warn!("proxy VNC berhenti: {e}");
                 }
-                Err(e) => tracing::warn!("proxy VNC gagal bind :{}: {e}", LISTEN_PORT),
             }
-        });
+            Err(e) => tracing::warn!("proxy VNC gagal bind :{}: {e}", LISTEN_PORT),
+        }
+        *LISTENER.lock().unwrap_or_else(|e| e.into_inner()) = ListenerState::Idle;
     });
 }

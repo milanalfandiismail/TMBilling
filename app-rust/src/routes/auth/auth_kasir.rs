@@ -127,7 +127,7 @@ pub async fn check(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Re
         .and_then(|raw| auth::decode(&state.cfg, &raw))
         .map(|s| s.uid);
     match auth_kasir_service::check_session(&state.pool, uid).await {
-        Some(user) => http::json(
+        Ok(Some(user)) => http::json(
             200,
             json!({
                 "logged_in": true,
@@ -136,11 +136,15 @@ pub async fn check(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Re
                 "nama_lengkap": user.nama_lengkap,
             }),
         ),
-        None => http::json_with_cookies(
+        Ok(None) => http::json_with_cookies(
             200,
             json!({"logged_in": false}),
             &[auth::clear_session_cookie(&state.cfg)],
         ),
+        Err(e) => {
+            crate::utils::logger::rec("auth", "CHECK_SESSION_DB_ERROR", &e.to_string());
+            http::err(500, "Gagal memeriksa sesi. Coba lagi.")
+        }
     }
 }
 

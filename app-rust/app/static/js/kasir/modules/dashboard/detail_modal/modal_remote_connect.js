@@ -37,7 +37,7 @@
                 ? VNCClient.resolveWebSocketUrl(token, port)
                 : (window.location.protocol === 'https:'
                     ? `wss://${window.location.host}/ws/vnc?token=${encodeURIComponent(token)}`
-                    : `ws://${window.location.hostname}:${port}/?token=${encodeURIComponent(token)}`);
+                    : `ws://${window.location.hostname}:${port}/ws/vnc?token=${encodeURIComponent(token)}`);
 
             const screen = document.getElementById('modal-vnc-screen');
             const container = document.getElementById('modal-vnc-container');

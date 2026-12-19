@@ -25,6 +25,8 @@ pub struct TmApp {
     pub overlay_tab: usize,
     /// Sesi AFK dari server; layar penuh terkunci sampai kredensial benar.
     pub is_afk: bool,
+    /// Minta jendela kiosk dipulihkan dari tray dan ditaruh paling atas.
+    pub restore_kiosk_pending: bool,
     /// Lock lokal baru dikirim, status server yang basi belum boleh membukanya.
     pub afk_pending: bool,
     pub afk_input: String,

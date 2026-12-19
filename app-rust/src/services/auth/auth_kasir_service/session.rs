@@ -15,11 +15,13 @@ pub async fn logout(username: &str, ip: &str, agent: &str) {
     );
 }
 
-pub async fn check_session(pool: &SqlitePool, user_id: Option<i64>) -> Option<User> {
-    let id = user_id?;
-    match user_repo::get_by_id(pool, id).await.ok().flatten() {
-        Some(u) if u.active() => Some(u),
-        _ => None,
+pub async fn check_session(pool: &SqlitePool, user_id: Option<i64>) -> anyhow::Result<Option<User>> {
+    let Some(id) = user_id else {
+        return Ok(None);
+    };
+    match user_repo::get_by_id(pool, id).await? {
+        Some(u) if u.active() => Ok(Some(u)),
+        _ => Ok(None),
     }
 }
 

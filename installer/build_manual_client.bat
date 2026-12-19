@@ -9,28 +9,28 @@ if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 
 echo [1/6] Build TMBilling dan TMGameLauncher (Rust GPUI)...
 cd /d "%WA_DIR%\TMBilling"
-cargo build --release || exit /b 1
+cargo build --release -j 8 || exit /b 1
 copy /Y "%WA_DIR%\TMBilling\target\release\TMBilling.exe" "%OUT_DIR%\TMBilling.exe" >nul || exit /b 1
 copy /Y "%WA_DIR%\TMBilling\target\release\TMGameLauncher.exe" "%OUT_DIR%\TMGameLauncher.exe" >nul || exit /b 1
 
 echo [2/6] Build TMMonitor (Rust)...
 cd /d "%WA_DIR%\TMBilling_Monitor"
-cargo build --release || exit /b 1
+cargo build --release -j 8 || exit /b 1
 copy /Y "%WA_DIR%\TMBilling_Monitor\target\release\TMMonitor.exe" "%OUT_DIR%\TMMonitor.exe" >nul || exit /b 1
 
 echo [3/6] Build MGCTM (Rust)...
 cd /d "%WA_DIR%\MGCTM"
-cargo build --release || exit /b 1
+cargo build --release -j 8 || exit /b 1
 copy /Y "%WA_DIR%\MGCTM\target\release\MGCTM.exe" "%OUT_DIR%\MGCTM.exe" >nul || exit /b 1
 
 echo [4/6] Build TMBilling_Uninstaller (Rust)...
 cd /d "%WA_DIR%\TMBilling_Uninstaller"
-cargo build --release || exit /b 1
+cargo build --release -j 8 || exit /b 1
 copy /Y "%WA_DIR%\TMBilling_Uninstaller\target\release\TMBilling_Uninstaller.exe" "%OUT_DIR%\TMBilling_Uninstaller.exe" >nul || exit /b 1
 
 echo [5/6] Build mtm (Rust)...
 cd /d "%WA_DIR%\mtm"
-cargo build --release || exit /b 1
+cargo build --release -j 8 || exit /b 1
 copy /Y "%WA_DIR%\mtm\target\release\mtm.exe" "%OUT_DIR%\mtm.exe" >nul || exit /b 1
 
 echo [6/6] Compile HardwareHelper.cs (csc.exe) dan salin helper + TightVNC...
