@@ -56,6 +56,7 @@ pub async fn install(client: &ApiClient) -> Result<(), String> {
         return Err("update lain sedang berjalan".into());
     }
     let _penjaga = Penjaga;
+    catat("[update] install dimulai");
     let exe = std::env::current_exe().map_err(|e| format!("exe path: {e}"))?;
     let dir = exe.parent().ok_or("exe tanpa folder")?.to_path_buf();
     let [exe_now, old, new, helper] = swap_paths(&dir);
@@ -67,9 +68,11 @@ pub async fn install(client: &ApiClient) -> Result<(), String> {
     let remote = security::hash_bytes(&bytes);
     // 200 dengan body JSON/HTML (halaman error) juga lewat `is_success`; tanpa cek ini exe diganti sampah.
     if !bytes.starts_with(b"MZ") {
+        catat(&format!("[update] paket bukan exe: {} byte", bytes.len()));
         return Err("paket update bukan exe".into());
     }
     let current = security::hash_file(&exe_now)?;
+    catat(&format!("[update] remote={remote} lokal={current}"));
     if security::hashes_match(&current, &remote) {
         catat("[update] paket identik dengan exe berjalan, dilewati");
         return Ok(());
