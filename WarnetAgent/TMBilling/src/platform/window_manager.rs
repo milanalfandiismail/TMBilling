@@ -12,6 +12,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_BORDER, WS_CAPTION, WS_THICKFRAME,
 };
 
+pub mod kiosk_restore;
 mod tray;
 
 pub use tray::{
@@ -146,6 +147,7 @@ pub fn focus(h: HWND) {
 /// Pindahkan dan ubah ukuran dalam satu SetWindowPos supaya tidak ada frame
 /// di mana jendela sudah pindah tapi masih kecil (resize gpui berjalan async).
 pub fn place(h: HWND, left: i32, top: i32, width: i32, height: i32) {
+    kiosk_restore::remember(h);
     unsafe {
         let _ = SetWindowPos(
             h,

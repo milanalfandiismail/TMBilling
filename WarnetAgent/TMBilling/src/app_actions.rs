@@ -17,6 +17,8 @@ mod modal_actions;
 mod overlay_actions_impl;
 #[path = "app_actions/window_layout.rs"]
 mod window_layout;
+#[path = "app_actions/kiosk_restore.rs"]
+mod kiosk_restore;
 
 pub(super) use afk_actions_impl::afk_actions;
 pub(super) use kiosk_actions_impl::kiosk_actions;
