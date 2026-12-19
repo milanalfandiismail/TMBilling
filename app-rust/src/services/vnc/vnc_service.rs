@@ -10,6 +10,7 @@ mod registry;
 mod ws;
 
 pub use proxy::{
-    ensure_listener, is_port_open, is_port_open_async, reap, start_proxy, stop_proxy, token_baru,
+    ensure_listener, is_port_open, is_port_open_async, reap, start_proxy, start_server_proxy,
+    stop_proxy, token_baru,
 };
 pub use registry::{Proxy, VncRegistry, LISTEN_PORT, VNC_PORT};

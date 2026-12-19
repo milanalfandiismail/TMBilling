@@ -128,3 +128,41 @@ async fn status_member_membawa_data_profil() {
     assert!(m["kadaluarsa_pada_display"].is_string(), "member={m}");
     assert!(m["dibuat_pada_display"].is_string(), "member={m}");
 }
+
+#[tokio::test]
+async fn vnc_ready_mencatat_hasil_dan_stopped_menghapus() {
+    let (_dir, st) = state("vnc_registry").await;
+    let pc_id = seed_pc(&st).await;
+    let siap = kirim(
+        st.clone(),
+        "POST",
+        "/api/v1/public/client/vnc_ready",
+        Some(KUNCI),
+        Some(json!({"ip_address": "127.0.0.1", "ready": true})),
+    )
+    .await;
+    assert_eq!(siap.status, StatusCode::OK, "{}", siap.body);
+    assert_eq!(st.vnc.poll(pc_id), Some(Ok(())));
+
+    let gagal = kirim(
+        st.clone(),
+        "POST",
+        "/api/v1/public/client/vnc_ready",
+        Some(KUNCI),
+        Some(json!({"ip_address": "127.0.0.1", "ready": false, "error": "TightVNC mati"})),
+    )
+    .await;
+    assert_eq!(gagal.status, StatusCode::OK, "{}", gagal.body);
+    assert_eq!(st.vnc.poll(pc_id), Some(Err("TightVNC mati".to_string())));
+
+    let stop = kirim(
+        st.clone(),
+        "POST",
+        "/api/v1/public/client/vnc_stopped",
+        Some(KUNCI),
+        Some(json!({"ip_address": "127.0.0.1"})),
+    )
+    .await;
+    assert_eq!(stop.status, StatusCode::OK, "{}", stop.body);
+    assert_eq!(st.vnc.poll(pc_id), None);
+}

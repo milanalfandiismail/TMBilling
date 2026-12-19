@@ -34,7 +34,7 @@ pub async fn start(State(state): St, kasir: Kasir) -> Response {
     }
     let aktif = vnc_service::is_port_open_async("127.0.0.1", vnc_service::VNC_PORT).await;
     let password = settings_service::get_or_create_vnc_password(&state).await;
-    vnc_service::ensure_listener(state.clone());
+    let proxy = vnc_service::start_server_proxy(&state);
     logger::rec(
         &kasir.user.username,
         "VNC_START",
@@ -59,8 +59,8 @@ pub async fn start(State(state): St, kasir: Kasir) -> Response {
         json!({
             "success": true,
             "message": "Proxy VNC siap",
-            "listen_port": vnc_service::LISTEN_PORT,
-            "token": "server",
+            "listen_port": proxy.port,
+            "token": proxy.token,
             "vnc_password": password,
         }),
     )
