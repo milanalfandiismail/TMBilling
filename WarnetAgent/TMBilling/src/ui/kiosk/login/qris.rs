@@ -9,53 +9,46 @@ use crate::ui::kiosk::KioskActions;
 pub(super) fn qris_block(app: &TmApp, compact: bool, actions: &KioskActions) -> impl IntoElement {
     let caption = 10.0;
     let on_click = actions.qris.clone();
-    let mut block = if compact {
-        div().flex().flex_shrink_0().flex_row().items_start()
-    } else {
-        div()
-            .flex()
-            .flex_col()
-            .flex_shrink_0()
-            .items_center()
-            .px(px(33.0))
-            .pt(px(30.0))
-            .rounded(px(TM.radius_xl))
-            .border_1()
-            .border_color(TM.border)
-    };
     if compact {
         let tile = div()
             .flex_shrink_0()
+            .flex()
+            .items_center()
+            .justify_center()
             .w(px(96.0))
             .h(px(96.0))
-            .p(px(6.0))
             .rounded(px(2.0))
             .bg(rgb(0xFFFFFF))
-            .child(qr_tap(app, 84.0, actions));
-        block = block
-            .w(px(404.0))
-            .h(px(200.0))
-            .p(px(20.0))
-            .bg(TM.surface)
-            .rounded(px(TM.radius_xl))
-            .border_1()
-            .border_color(TM.border)
+            .child(qr_tap(app, 96.0, actions));
+        let block = div()
+            .flex()
+            .flex_shrink_0()
+            .flex_row()
+            .items_start()
             .child(
-                div().flex().flex_col().flex_shrink_0().child(tile).child(
-                    div()
-                        .mt(px(10.0))
-                        .w(px(96.0))
-                        .text_size(px(caption))
-                        .text_color(TM.dim)
-                        .line_height(px(13.0))
-                        .child("Ketuk QR untuk memperbesar"),
-                ),
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_shrink_0()
+                    .w(px(96.0))
+                    .child(tile)
+                    .child(
+                        div()
+                            .mt(px(10.0))
+                            .w(px(96.0))
+                            .text_size(px(caption))
+                            .text_color(TM.dim)
+                            .line_height(px(13.0))
+                            .child("Ketuk QR untuk memperbesar"),
+                    ),
             )
             .child(
                 div()
                     .ml(px(16.0))
                     .flex()
                     .flex_col()
+                    .flex_grow(1.0)
+                    .min_w(px(0.0))
                     .child(
                         div()
                             .text_size(px(17.0))
@@ -80,9 +73,14 @@ pub(super) fn qris_block(app: &TmApp, compact: bool, actions: &KioskActions) -> 
             );
         return div().child(block.mt(px(19.0)));
     }
-    block = block
+    let block = div()
+        .flex()
+        .flex_col()
+        .flex_shrink_0()
+        .items_center()
         .w(px(449.0))
-        .h(px(423.0))
+        .px(px(33.0))
+        .pt(px(30.0))
         .child(
             div().w_full().child(
                 div()
@@ -99,7 +97,17 @@ pub(super) fn qris_block(app: &TmApp, compact: bool, actions: &KioskActions) -> 
                     .child("Scan QRIS"),
             ),
         )
-        .child(div().mt(px(5.0)).child(qr_tap(app, 200.0, actions)))
+        .child(
+            div()
+                .mt(px(5.0))
+                .w(px(200.0))
+                .h(px(200.0))
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(0xFFFFFF))
+                .child(qr_tap(app, 200.0, actions)),
+        )
         .child(
             div()
                 .mt(px(6.0))

@@ -7,12 +7,14 @@ async fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     let root = std::env::current_dir()?;
 
-    // Mode penerap pembaruan: tidak membuka listener, hanya menukar berkas.
+    // Mode penerap pembaruan: tidak membuka listener, hanya menukar berkas lalu restart.
     if let Some(pos) = args.iter().position(|a| a == "--apply-update") {
         let zip = args.get(pos + 1).map(std::path::PathBuf::from);
         let tujuan = args.get(pos + 2).map(std::path::PathBuf::from);
         match (zip, tujuan) {
-            (Some(zip), Some(tujuan)) => tmbilling_server::update::apply(&zip, &tujuan)?,
+            (Some(zip), Some(tujuan)) => {
+                tmbilling_server::update::apply_dan_restart(&zip, &tujuan)?
+            }
             _ => anyhow::bail!("pemakaian: --apply-update <zip> <direktori-server>"),
         }
         return Ok(());

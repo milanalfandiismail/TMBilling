@@ -15,7 +15,7 @@ mod security;
 mod token;
 
 use config::load_config;
-use process::{check_single_instance, is_process_running_native, spawn_process};
+use process::{check_single_instance, is_process_running_native, spawn_process, update_sedang_berjalan};
 #[cfg(not(debug_assertions))]
 use security::{lock_executable_file, verify_file_integrity, verify_process_name, FILE_LOCK};
 use token::{check_stop_token, sync_uninstall_token};
@@ -94,7 +94,8 @@ fn main() {
         sync_uninstall_token();
 
         // RAHASIA PROTEKSI 1: Jaga Kiosk GUI agar selalu aktif
-        if !is_process_running_native(KIOSK_EXE) {
+        // Jangan hidupkan ulang saat helper update menunggu swap exe.
+        if !is_process_running_native(KIOSK_EXE) && !update_sedang_berjalan() {
             spawn_process(KIOSK_EXE);
         }
 

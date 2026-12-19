@@ -8,9 +8,9 @@ use crate::ui::overlay::{OverlayActions, ToolId};
 
 use super::icons::icon;
 
-/// Tinggi panel dari export FigCraft: tools 380x196, qris 380x248.
+/// Tinggi panel dari export FigCraft: tools 380x196, qris 380x232.
 pub const TOOLS_H: f32 = 196.0;
-pub const QRIS_H: f32 = 248.0;
+pub const QRIS_H: f32 = 232.0;
 
 fn tile_size(scale: f32) -> (f32, f32) {
     (111.0 * scale, 68.0 * scale)
@@ -112,9 +112,6 @@ pub fn qris(app: &TmApp, scale: f32, actions: &OverlayActions) -> impl IntoEleme
             div()
                 .id("qris-tap")
                 .mt(px(16.0 * scale))
-                .p(px(8.0 * scale))
-                .rounded(px(4.0 * scale))
-                .bg(rgb(0xFFFFFF))
                 .cursor_pointer()
                 .on_click(move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
                     open(crate::state::Modal::QrisFull, _w, cx)
@@ -123,7 +120,7 @@ pub fn qris(app: &TmApp, scale: f32, actions: &OverlayActions) -> impl IntoEleme
         })
         .child(
             div()
-                .mt(px(14.0 * scale))
+                .mt(px(14.0))
                 .text_size(px(11.0 * scale))
                 .text_color(TM.dim)
                 .child("Tunjukkan bukti pembayaran"),

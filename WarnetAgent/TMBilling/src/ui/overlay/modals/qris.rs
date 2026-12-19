@@ -31,7 +31,7 @@ pub(super) fn qris_full(app: &TmApp, actions: &OverlayActions) -> AnyElement {
                 .justify_center()
                 .w(px(420.0))
                 .h(px(420.0))
-                .child(qr_tile_block(app, 400.0)),
+                .child(qr_tile_block(app, 420.0)),
         )
         .child(
             div()
@@ -50,6 +50,5 @@ fn qr_tile_block(app: &TmApp, size: f32) -> impl IntoElement {
         .justify_center()
         .w(px(size))
         .h(px(size))
-        .bg(c(0xFFFFFF))
-        .child(qr_image(app, size - 24.0))
+        .child(qr_image(app, size))
 }

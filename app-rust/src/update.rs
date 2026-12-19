@@ -14,4 +14,4 @@ mod tukar;
 #[path = "update/tests.rs"]
 mod tests;
 
-pub use self::apply::{apply, coords, spawn_apply};
+pub use self::apply::{apply, apply_dan_restart, coords, spawn_apply};

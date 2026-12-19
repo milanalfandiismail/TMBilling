@@ -10,11 +10,12 @@ window.DashboardModalPower = {
         const actionWarn = action === 'update'
             ? 'Klien mengunduh paket dari server billing, lalu menutup dan menjalankan ulang dirinya sendiri. Pastikan tidak ada pekerjaan penting yang belum tersimpan.'
             : 'Perhatian: PC akan langsung mati/restart secara paksa. Semua pekerjaan yang belum disimpan di PC client akan hilang.';
-        const pcName = pcKode || `PC #${pcId}`;
+        const rawName = (typeof pcKode === 'string' ? pcKode.trim() : '');
+        const pcName = rawName ? (/^PC\b/i.test(rawName) ? rawName : `PC ${rawName}`) : `PC #${pcId}`;
 
         Modal.confirm(`
             <div class="text-center">
-                <p class="text-xs lg:text-base text-neutral-400 font-bold uppercase tracking-wider">${actionLabel} PC ${pcName}?</p>
+                <p class="text-xs lg:text-base text-neutral-400 font-bold uppercase tracking-wider">${actionLabel} ${pcName}?</p>
                 <p class="text-[10px] lg:text-base text-${action === 'update' ? 'amber' : 'red'}-400 font-bold mt-1">⚠️ ${actionWarn}</p>
             </div>
         `, async () => {

@@ -11,8 +11,8 @@ android {
         applicationId = "com.tmbilling.tv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 20006
-        versionName = "2.0.6"
+        versionCode = 20007
+        versionName = "2.0.7"
 
         vectorDrawables {
             useSupportLibrary = true

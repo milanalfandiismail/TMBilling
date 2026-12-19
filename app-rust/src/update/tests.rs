@@ -1,6 +1,6 @@
 use super::apply;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn buat_zip(path: &Path, files: &[(&str, &[u8])]) {
     let file = std::fs::File::create(path).unwrap();
@@ -13,16 +13,21 @@ fn buat_zip(path: &Path, files: &[(&str, &[u8])]) {
     zip.finish().unwrap();
 }
 
-#[test]
-fn apply_mempertahankan_uploads_dan_env() {
-    let root = std::env::temp_dir().join(format!(
-        "tmb_update_test_{}_{}",
+fn root_unik(tag: &str) -> PathBuf {
+    std::env::temp_dir().join(format!(
+        "tmb_update_{}_{}_{}",
+        tag,
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_nanos()
-    ));
+    ))
+}
+
+#[test]
+fn apply_mempertahankan_uploads_dan_env() {
+    let root = root_unik("keep");
     let upload = root.join("app").join("static").join("uploads").join("qris");
     std::fs::create_dir_all(&upload).unwrap();
     std::fs::create_dir_all(root.join("instance")).unwrap();
@@ -48,7 +53,7 @@ fn apply_mempertahankan_uploads_dan_env() {
         ],
     );
 
-    apply(&zip_path, &root).unwrap();
+    apply::apply(&zip_path, &root).unwrap();
 
     assert_eq!(
         std::fs::read(root.join("tmbilling-server.exe")).unwrap(),
@@ -75,5 +80,50 @@ fn apply_mempertahankan_uploads_dan_env() {
     );
     assert!(!root.join("instance").join("staging_update").exists());
 
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn apply_sukses_menjalankan_restart_sekali() {
+    let root = root_unik("restart_ok");
+    std::fs::create_dir_all(root.join("instance")).unwrap();
+    let zip_path = root.join("instance").join("temp_update.zip");
+    buat_zip(&zip_path, &[("tmbilling-server.exe", b"exe-baru")]);
+    let mut jumlah = 0;
+    apply::apply_lalu_restart(&zip_path, &root, |r| {
+        jumlah += 1;
+        assert_eq!(r, root.as_path());
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(jumlah, 1);
+    assert_eq!(
+        std::fs::read(root.join("tmbilling-server.exe")).unwrap(),
+        b"exe-baru"
+    );
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn apply_gagal_sebagian_tetap_menjalankan_restart() {
+    let root = root_unik("restart_gagal");
+    std::fs::create_dir_all(root.join("instance")).unwrap();
+    std::fs::write(root.join("konflik"), b"berkas").unwrap();
+    let zip_path = root.join("instance").join("temp_update.zip");
+    buat_zip(
+        &zip_path,
+        &[
+            ("tmbilling-server.exe", b"exe-baru"),
+            ("konflik/anak.txt", b"isi"),
+        ],
+    );
+    let mut jumlah = 0;
+    let hasil = apply::apply_lalu_restart(&zip_path, &root, |_| {
+        jumlah += 1;
+        Ok(())
+    });
+    assert!(hasil.is_err());
+    assert_eq!(jumlah, 1);
+    assert!(!root.join("instance").join("staging_update").exists());
     std::fs::remove_dir_all(&root).unwrap();
 }

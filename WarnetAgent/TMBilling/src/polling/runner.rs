@@ -4,7 +4,8 @@ use tokio::sync::mpsc::UnboundedSender;
 
 use crate::api::client::ApiClient;
 use crate::api::models::{IdentifyResponse, StatusResponse, WarnetConfig};
-use gpui_kit::{Image, ImageFormat};
+use crate::qris_cache::QrisGambar;
+use gpui_kit::ImageFormat;
 
 /// Server hanya menerima 1/5/10 detik; nilai lain jatuh ke default (sama dengan polling.rs lama).
 pub(super) const DEFAULT_INTERVAL: u64 = 5;
@@ -17,7 +18,7 @@ pub enum AppEvent {
     Config(WarnetConfig),
     #[allow(dead_code)]
     Command(String),
-    Qris(Option<std::sync::Arc<Image>>),
+    Qris(Option<std::sync::Arc<QrisGambar>>),
     #[allow(dead_code)]
     Games(Vec<crate::api::models::GameItem>),
 }
@@ -129,16 +130,26 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
                 Ok(cfg) => {
                     config_healthy = true;
                     if let Some(src) = cfg.qris_url.clone() {
-                        if let Some(bytes) = client.qris_bytes(&src).await {
-                            let format = if src.to_lowercase().ends_with(".jpg")
-                                || src.to_lowercase().ends_with(".jpeg")
-                            {
-                                ImageFormat::Jpeg
-                            } else {
-                                ImageFormat::Png
-                            };
-                            let image = crate::qris_cache::decoded(&src, format, &bytes);
-                            let _ = tx.send(AppEvent::Qris(Some(image)));
+                        let belum_pernah = crate::qris_cache::last_for(&src).is_none();
+                        match client.qris_bytes(&src).await {
+                            Some(bytes) => {
+                                crate::qris_cache::remember(&src, &bytes);
+                                let format = if src.to_lowercase().ends_with(".jpg")
+                                    || src.to_lowercase().ends_with(".jpeg")
+                                {
+                                    ImageFormat::Jpeg
+                                } else {
+                                    ImageFormat::Png
+                                };
+                                let gambar = crate::qris_cache::decoded(&src, format, &bytes);
+                                let _ = tx.send(AppEvent::Qris(Some(gambar)));
+                            }
+                            // Unduhan gagal untuk QRIS yang belum pernah tampil:
+                            // jangan pakai QRIS lama, kembali ke preview kosong.
+                            None if belum_pernah => {
+                                let _ = tx.send(AppEvent::Qris(None));
+                            }
+                            None => {}
                         }
                     }
                     let _ = tx.send(AppEvent::Config(cfg));
