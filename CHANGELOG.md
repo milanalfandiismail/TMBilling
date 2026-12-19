@@ -76,6 +76,11 @@ Format pencatatan mengikuti panduan [Keep a Changelog](https://keepachangelog.co
   mentah untuk mendiagnosis respons server.
 - Transisi jendela: hide/show hanya saat pindah kiosk/overlay; perubahan tinggi kartu dan modal
   penuh memakai SetWindowPos tanpa hide, menghilangkan kedip.
+- Sesi habis atau logout saat game/launcher masih terbuka kini mengembalikan kiosk ke atas jendela lain maupun dari system tray tanpa menutup game, lalu shutdown tetap mengikuti timer.
+- Overlay langsung tampil penuh setelah keluar dari kiosk tanpa menunggu klik desktop, dan area transparan tetap menerima input.
+- Upload/edit QRIS memakai path file yang konsisten sehingga gambar tersedia di server dan klien.
+- Kegagalan query database sementara tidak lagi menghapus sesi kasir; pengguna tetap dapat melanjutkan sesi.
+- Proxy VNC, token acak, dan CSP WebSocket diperbaiki; diagnostik pembaruan klien ditambahkan.
 
 ---
 
