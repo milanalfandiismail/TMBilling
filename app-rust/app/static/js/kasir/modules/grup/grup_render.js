@@ -46,26 +46,26 @@
 
             return `
                 <tr class="hover:bg-[#121212] transition-colors">
-                    <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center font-mono text-neutral-500 text-xs 2xl:text-sm">
+                    <td class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center font-mono text-neutral-500 text-xs 2xl:text-sm">
                         #${g.id}
                     </td>
-                    <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm" style="background-color: ${color};"></span>
-                            <span class="px-2 py-0.5 rounded text-[11px] sm:text-xs 2xl:text-sm font-bold tracking-wide uppercase inline-block font-mono" style="background-color: ${color}18; color: ${color}; border: 1px solid ${color}33;">
+                    <td class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left">
+                        <div class="flex items-start sm:items-center gap-1.5 sm:gap-2 min-w-0">
+                            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 mt-0.5 sm:mt-0 rounded-full shrink-0 shadow-sm" style="background-color: ${color};"></span>
+                            <span class="px-2 py-0.5 rounded px-1.5 sm:px-2 text-[10px] sm:text-xs 2xl:text-sm font-bold tracking-wide uppercase inline-block max-w-full break-words font-mono" style="background-color: ${color}18; color: ${color}; border: 1px solid ${color}33;">
                                 ${safeNama}
                             </span>
                         </div>
                     </td>
-                    <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left">
-                        <div class="flex items-center gap-2">
-                            <span class="text-neutral-300 text-xs 2xl:text-sm truncate max-w-[150px] sm:max-w-xs xl:max-w-md">${safeKet}</span>
+                    <td class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 min-w-0">
+                            <span class="text-neutral-300 text-[11px] sm:text-xs 2xl:text-sm truncate block min-w-0 max-w-full sm:max-w-xs xl:max-w-md">${safeKet}</span>
                             ${pcCount != null ? `<span class="hidden sm:inline-flex px-1.5 py-0.2 rounded bg-[#171717] border border-[#222] text-[10px] 2xl:text-xs font-mono text-neutral-400 shrink-0">${pcCount} PC</span>` : ''}
                         </div>
                     </td>
-                    <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right remote-hide-action">
+                    <td class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right remote-hide-action">
                         ${isKasir ? '' : `
-                        <div class="flex items-center justify-end gap-1 sm:gap-1.5 remote-hide-action">
+                        <div class="flex flex-col sm:flex-row items-center justify-end gap-1 sm:gap-1.5 remote-hide-action">
                             <button  data-on-click="Grup.showEditModal" data-on-click-args='${JSON.stringify([g.id, g.nama, g.keterangan || '', color]).split("'").join("&#39;")}' 
                                 class="w-6 h-6 sm:w-7 sm:h-7 2xl:w-8 2xl:h-8 rounded bg-[#171717] border border-[#262626] text-blue-400 hover:bg-blue-600 hover:text-white transition-colors flex items-center justify-center shrink-0" 
                                 title="Edit Grup">
@@ -89,10 +89,10 @@
 
         let paginationHtml = '';
         if (totalPages > 1) {
-            const btnCls = 'px-3.5 py-1.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-200 text-xs font-bold rounded transition-colors';
+            const btnCls = 'px-2.5 sm:px-3.5 py-1.5 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-200 text-xs font-bold rounded transition-colors';
             const pageArgs = (n) => JSON.stringify([n]).split("'").join("&#39;");
             paginationHtml = `
-                <div class="flex items-center justify-between min-h-[34px] mt-4 pt-3 border-t border-[#1c1c1c]">
+                <div class="flex flex-wrap items-center justify-between gap-2 min-h-[34px] mt-4 pt-3 border-t border-[#1c1c1c]">
                     <span class="text-[11px] sm:text-xs text-neutral-500 font-mono">Halaman ${safePage} dari ${totalPages}</span>
                     <div class="flex gap-2">
                         <button type="button" data-on-click="Grup.changePage" data-on-click-args='${pageArgs(safePage - 1)}' class="${btnCls} ${safePage <= 1 ? 'opacity-30 cursor-not-allowed' : ''}" ${safePage <= 1 ? 'disabled' : ''}>
@@ -111,14 +111,14 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-[10px] sm:text-xs text-neutral-500 font-mono">${total} Grup (${perPage} per Halaman)</span>
             </div>
-            <div class="overflow-x-auto w-full border border-[#1c1c1c] rounded">
-                <table class="w-full text-xs 2xl:text-sm">
+            <div class="w-full overflow-hidden border border-[#1c1c1c] rounded">
+                <table class="w-full table-fixed text-xs 2xl:text-sm">
                     <thead>
                         <tr class="text-[10px] sm:text-xs 2xl:text-sm text-neutral-500 uppercase tracking-wider border-b border-[#1c1c1c] bg-[#0c0c0c]">
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center w-12 font-bold">ID</th>
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left font-bold">Nama Grup / Zona</th>
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left font-bold">Keterangan & PC</th>
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right font-bold w-24 sm:w-28 remote-hide-action">Aksi</th>
+                            <th class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center w-10 sm:w-12 font-bold">ID</th>
+                            <th class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left font-bold w-[40%] sm:w-auto">Nama Grup / Zona</th>
+                            <th class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left font-bold">Keterangan & PC</th>
+                            <th class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right font-bold w-12 sm:w-28 remote-hide-action">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#1a1a1a]">

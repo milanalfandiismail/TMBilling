@@ -125,3 +125,36 @@
         max-height: 680px !important;
     }
 }
+
+/* =========================================================================
+   Grup PC dan Manajemen Staff Mobile Fit-to-Table (< 1024px)
+   ========================================================================= */
+@media (max-width: 1023px) {
+    #grup-table table,
+    #user-table table {
+        table-layout: fixed;
+        width: 100%;
+    }
+    #grup-table th,
+    #grup-table td,
+    #user-table th,
+    #user-table td {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    #grup-table td:last-child,
+    #user-table td:last-child {
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+}
+@media (min-width: 1024px) {
+    #grup-table > div,
+    #user-table > div {
+        overflow-x: auto;
+    }
+    #grup-table table,
+    #user-table table {
+        table-layout: auto;
+    }
+}
