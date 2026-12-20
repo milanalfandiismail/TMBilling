@@ -23,7 +23,11 @@ impl CommandQueue {
         }
         q.push_back(cmd.to_string());
         while q.len() > MAX_COMMAND_QUEUE_PER_PC {
-            q.pop_front();
+            if let Some(pos) = q.iter().position(|c| c == "screenshot") {
+                q.remove(pos);
+            } else {
+                q.pop_front();
+            }
         }
     }
 

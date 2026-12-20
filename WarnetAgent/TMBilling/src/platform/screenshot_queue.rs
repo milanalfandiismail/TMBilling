@@ -1,11 +1,13 @@
 use std::future::Future;
 
-use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
+use tokio::sync::mpsc::{self, Receiver, Sender};
 
 use crate::api::client::ApiClient;
 use crate::platform::screenshot;
 
-pub(crate) async fn drain_serial<T, F, Fut>(rx: &mut UnboundedReceiver<T>, mut handle: F)
+const MAX_PENDING_SCREENSHOTS: usize = 10;
+
+pub(crate) async fn drain_serial<T, F, Fut>(rx: &mut Receiver<T>, mut handle: F)
 where
     T: Send + 'static,
     F: FnMut(T) -> Fut + Send,
@@ -17,12 +19,12 @@ where
 }
 
 pub struct ScreenshotQueue {
-    tx: UnboundedSender<(ApiClient, String)>,
+    tx: Sender<(ApiClient, String)>,
 }
 
 impl ScreenshotQueue {
     pub fn spawn() -> Self {
-        let (tx, mut rx) = mpsc::unbounded_channel::<(ApiClient, String)>();
+        let (tx, mut rx) = mpsc::channel::<(ApiClient, String)>(MAX_PENDING_SCREENSHOTS);
         tokio::spawn(async move {
             drain_serial(&mut rx, |(client, ip)| async move {
                 if let Err(e) = screenshot::take_and_upload(&client, &ip).await {
@@ -34,8 +36,8 @@ impl ScreenshotQueue {
         Self { tx }
     }
 
-    pub fn enqueue(&self, client: ApiClient, ip: String) {
-        if self.tx.send((client, ip)).is_err() {
+    pub async fn enqueue(&self, client: ApiClient, ip: String) {
+        if self.tx.send((client, ip)).await.is_err() {
             eprintln!("[screenshot] antrean worker tidak tersedia");
         }
     }
