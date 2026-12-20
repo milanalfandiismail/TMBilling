@@ -1,6 +1,12 @@
 (function () {
     const ns = window.__TM_ModalCore = window.__TM_ModalCore || {};
     ns.renderActionButtonsHtml = function (pc, isOnline, sesi, isAfk, isSystemMode, isAdminMode) {
+        const pending = this._screenshotPending && String(this._screenshotPending.pcId) === String(pc.id)
+            ? this._screenshotPending : null;
+        const shotDisabled = !isOnline || !!pending;
+        const shotLabel = pending
+            ? (pending.phase === 'meminta' ? 'MEMINTA...' : 'MENUNGGU...')
+            : 'Ambil Gambar';
         return `
             <button  data-on-click="DashboardProcessMonitor.showProcesses" data-on-click-args='${JSON.stringify([pc.id]).split("'").join("&#39;")}'
                 class="remote-hide-action flex flex-col items-center gap-2 p-4 bg-[#0f0f0f] border border-[#232323] hover:border-neutral-500 rounded-lg transition-colors ${!isOnline ? 'opacity-40 cursor-not-allowed' : ''}"
@@ -68,15 +74,16 @@
             </button>
 
             <button id="btn-screenshot-${pc.id}"  data-on-click="DashboardDetailModal.takeScreenshot" data-on-click-args='${JSON.stringify([pc.id]).split("'").join("&#39;")}'
-                class="remote-hide-action flex flex-col items-center gap-2 p-4 bg-[#0f0f0f] border border-[#232323] hover:border-neutral-500 rounded-lg transition-colors ${!isOnline ? 'opacity-40 cursor-not-allowed' : ''}"
-                ${!isOnline ? 'disabled' : ''}>
+                data-screenshot-online="${isOnline ? '1' : '0'}"
+                class="remote-hide-action flex flex-col items-center gap-2 p-4 bg-[#0f0f0f] border border-[#232323] hover:border-neutral-500 rounded-lg transition-colors ${shotDisabled ? 'opacity-40 cursor-not-allowed' : ''}"
+                ${shotDisabled ? 'disabled' : ''}>
                 <div class="w-9 h-9 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] flex items-center justify-center">
                     <svg class="w-[18px] h-[18px] text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
                 </div>
-                <span id="text-screenshot-${pc.id}" class="text-[10px] lg:text-base font-bold text-neutral-400 uppercase tracking-wider text-center leading-tight">Ambil Gambar</span>
+                <span id="text-screenshot-${pc.id}" class="text-[10px] lg:text-base font-bold text-neutral-400 uppercase tracking-wider text-center leading-tight">${shotLabel}</span>
             </button>
 
             ${isOnline && !isSystemMode ? `
