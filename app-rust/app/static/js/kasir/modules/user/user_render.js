@@ -121,8 +121,13 @@
             `;
         }
 
+        const mobileHtml = typeof this.renderMobileCards === 'function'
+            ? this.renderMobileCards(pagedList)
+            : '';
+
         // xss-reviewed: HTML dihasilkan builder internal yang meng-escape nilai dinamis
         area.innerHTML = `
+            <div class="hidden lg:block">
             <div class="w-full overflow-hidden border border-[#1c1c1c] rounded">
                 <table class="w-full table-fixed text-xs 2xl:text-sm">
                     <thead>
@@ -138,6 +143,10 @@
                         ${rowsHtml}
                     </tbody>
                 </table>
+                </div>
+            </div>
+            <div class="lg:hidden">
+                ${mobileHtml}
             </div>
             ${paginationHtml}
         `;
