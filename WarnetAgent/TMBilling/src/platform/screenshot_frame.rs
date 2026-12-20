@@ -46,6 +46,14 @@ pub fn frame_to_rgba(
     Ok(rgba)
 }
 
+/// Menolak frame yang seluruh piksel RGB-nya hitam (mis. hasil DXGI di VMware).
+pub fn ensure_visible_rgba(rgba: &[u8]) -> Result<(), String> {
+    if rgba.chunks_exact(4).all(|px| px[0] == 0 && px[1] == 0 && px[2] == 0) {
+        return Err("Frame DXGI hitam; fallback GDI".to_string());
+    }
+    Ok(())
+}
+
 pub fn encode_png_rgba(width: u32, height: u32, rgba: Vec<u8>) -> Result<Vec<u8>, String> {
     if width == 0 || height == 0 {
         return Err("Dimensi gambar harus lebih dari nol".to_string());

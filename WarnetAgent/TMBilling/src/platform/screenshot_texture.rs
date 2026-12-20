@@ -66,6 +66,7 @@ pub(crate) fn frame_texture_to_png(
     let bytes = unsafe { std::slice::from_raw_parts(mapped.pData as *const u8, size) };
     let rgba = screenshot_frame::frame_to_rgba(bytes, desc.Width as usize, height, row_pitch)?;
     let (rgba, width, height) = rotate_rgba(rgba, desc.Width as usize, height, rotation)?;
+    screenshot_frame::ensure_visible_rgba(&rgba)?;
     screenshot_frame::encode_png_rgba(width as u32, height as u32, rgba)
 }
 
