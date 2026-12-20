@@ -158,3 +158,42 @@
         table-layout: auto;
     }
 }
+
+/* =========================================================================
+   Kelola Game Pagination Footer Mobile
+   ========================================================================= */
+@media (max-width: 639px) {
+    #game-pagination {
+        gap: 0.25rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        font-size: 10px;
+    }
+    #game-pagination > div:last-child {
+        gap: 0.25rem;
+    }
+    #game-pagination button {
+        padding: 0.25rem 0.375rem;
+        font-size: 10px;
+    }
+    #game-page-current {
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+        font-size: 10px;
+    }
+}
+@media (max-width: 380px) {
+    #game-pagination {
+        flex-wrap: wrap;
+        row-gap: 0.375rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+    #game-page-info {
+        flex: 1 1 100%;
+    }
+    #game-pagination > div:last-child {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
