@@ -94,7 +94,9 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
                     if let Some(cmd) = status.command.clone() {
                         crate::update::catat(&format!("[poll] command diterima: {cmd}"));
                         if cmd == "screenshot" {
-                            screenshot_queue.enqueue(client.clone(), ip.clone()).await;
+                            if !screenshot_queue.enqueue(client.clone(), ip.clone()) {
+                                println!("[screenshot] antrean penuh; permintaan dilewati");
+                            }
                         }
                         if cmd == "update" {
                             let upd_client = client.clone();

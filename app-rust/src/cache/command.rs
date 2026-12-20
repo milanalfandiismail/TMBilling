@@ -38,7 +38,11 @@ impl CommandQueue {
 
     pub fn pop(&self, pc_id: i64) -> Option<String> {
         let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        map.get_mut(&pc_id).and_then(|q| q.pop_front())
+        let q = map.get_mut(&pc_id)?;
+        if let Some(pos) = q.iter().position(|c| c != "screenshot") {
+            return q.remove(pos);
+        }
+        q.pop_front()
     }
 
     pub fn clear(&self, pc_id: i64) {

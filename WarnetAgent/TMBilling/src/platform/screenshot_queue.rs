@@ -36,9 +36,14 @@ impl ScreenshotQueue {
         Self { tx }
     }
 
-    pub async fn enqueue(&self, client: ApiClient, ip: String) {
-        if self.tx.send((client, ip)).await.is_err() {
-            eprintln!("[screenshot] antrean worker tidak tersedia");
+    pub fn enqueue(&self, client: ApiClient, ip: String) -> bool {
+        match self.tx.try_send((client, ip)) {
+            Ok(()) => true,
+            Err(mpsc::error::TrySendError::Full(_)) => false,
+            Err(mpsc::error::TrySendError::Closed(_)) => {
+                eprintln!("[screenshot] antrean worker tidak tersedia");
+                false
+            }
         }
     }
 }
