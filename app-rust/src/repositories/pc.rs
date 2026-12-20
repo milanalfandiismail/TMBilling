@@ -153,6 +153,7 @@ pub async fn sesi_map(
             member_waktu_tersimpan,
         };
         let sisa = crate::services::sesi::sisa::sisa_menit(&basis, now);
+        let sisa_detik = crate::services::sesi::sisa::sisa_detik(&basis, now);
         map.entry(pc_id).or_insert(SesiRingkas {
             id,
             tipe,
@@ -163,6 +164,7 @@ pub async fn sesi_map(
             mulai_pada,
             durasi_beli_menit,
             sisa_menit: Some(sisa),
+            sisa_detik: Some(sisa_detik),
         });
     }
     Ok(map)

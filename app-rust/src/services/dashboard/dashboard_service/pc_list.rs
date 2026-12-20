@@ -90,6 +90,7 @@ pub async fn pc_list(st: &AppState) -> Value {
                         "durasi_beli_menit": s.durasi_beli_menit,
                         "sisa_menit": s.sisa_menit,
                         "sisa_waktu": s.sisa_menit,
+                        "sisa_detik": s.sisa_detik,
                     }),
                     None => Value::Null,
                 },
