@@ -3,7 +3,9 @@ use crate::api::client::ApiClient;
 fn capture_gdi() -> Result<Vec<u8>, String> {
     let screens = screenshots::Screen::all().map_err(|e| format!("Gagal deteksi layar: {e}"))?;
     let screen = screens
-        .first()
+        .iter()
+        .find(|s| s.display_info.is_primary)
+        .or_else(|| screens.first())
         .ok_or_else(|| "Layar tidak ditemukan".to_string())?;
     let image = screen
         .capture()
@@ -17,8 +19,13 @@ fn capture_gdi() -> Result<Vec<u8>, String> {
 }
 
 fn capture_png_blocking() -> Result<Vec<u8>, String> {
+    // Screenshot selalu desktop penuh monitor utama, bukan per aplikasi/window.
     #[cfg(target_os = "windows")]
     {
+        match crate::platform::screenshot_wgc::capture_primary_monitor_png() {
+            Ok(png) => return Ok(png),
+            Err(err) => eprintln!("[screenshot] wgc gagal: {err}; fallback dxgi"),
+        }
         match crate::platform::screenshot_dxgi::capture_primary_png() {
             Ok(png) => return Ok(png),
             Err(err) => eprintln!("[screenshot] dxgi gagal: {err}; fallback gdi"),
