@@ -11,14 +11,17 @@
         const container = document.getElementById('member-search-results');
         if (!container) return;
 
+        const perPage = this._getMemberSearchPerPage();
+        this._searchPerPage = perPage;
         const total = this._searchFiltered.length;
-        const totalPages = Math.max(1, Math.ceil(total / this._searchPerPage));
-        const start = (this._searchPage - 1) * this._searchPerPage;
-        const pageData = this._searchFiltered.slice(start, start + this._searchPerPage);
+        const totalPages = Math.max(1, Math.ceil(total / perPage));
+        this._searchPage = Math.min(Math.max(1, Number(this._searchPage) || 1), totalPages);
+        const start = (this._searchPage - 1) * perPage;
+        const pageData = this._searchFiltered.slice(start, start + perPage);
 
         const countBadge = document.getElementById('member-search-count-badge');
         if (countBadge) {
-            countBadge.innerText = `${total} Member Ditemukan (${this._searchPerPage} per Halaman)`;
+            countBadge.innerText = `${total} Member Ditemukan (${perPage} per Halaman)`;
         }
 
         if (total === 0) {

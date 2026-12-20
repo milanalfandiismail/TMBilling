@@ -7,6 +7,13 @@
 (function () {
     window.__TM_DashboardMemberSearchParts = window.__TM_DashboardMemberSearchParts || {};
     Object.assign(window.__TM_DashboardMemberSearchParts, {
+    _getMemberSearchPerPage() {
+        const width = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1024;
+        if (width < 640) return 3;
+        if (width < 1024) return 4;
+        return 8;
+    },
+
     async tambahWaktuMember() {
         if (typeof Shift !== 'undefined' && !Shift.canOperate()) return;
         let groups = [];
@@ -27,7 +34,7 @@
 
         this._searchFiltered = [...this._searchMembers];
         this._searchPage = 1;
-        this._searchPerPage = 8;
+        this._searchPerPage = this._getMemberSearchPerPage();
         this._selectedGrup = '';
 
         const grupOptions = groups.map(g => `<option value="${g.nama.toLowerCase()}">${g.nama.toUpperCase()}</option>`).join('');
