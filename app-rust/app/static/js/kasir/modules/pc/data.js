@@ -38,6 +38,7 @@
             });
 
             if (isSilent && this._lastFingerprint === newFingerprint) {
+                if (this.arsipMode) this.mountArsip();
                 return; // Data tidak berubah
             }
             this._lastFingerprint = newFingerprint;
@@ -62,6 +63,7 @@
 
             this.renderTabs();
             this.renderActiveGroup();
+            if (this.arsipMode) this.mountArsip();
         } catch (err) {
             if (!isSilent) {
                 Toast.error('Gagal memuat daftar PC');

@@ -1,14 +1,18 @@
 (function () {
     window.__TM_PCParts = window.__TM_PCParts || {};
     Object.assign(window.__TM_PCParts, {
+    mountArsip() {
+        if (!this.arsipMode) return;
+        return ArsipList.mount({ res: 'pc', container: document.getElementById('pc-arsip-list') });
+    },
+
     selectGroup(grupId) {
         this.currentGrupId = (grupId === '' || grupId === null || grupId === undefined) ? '' : Number(grupId);
         this.currentPage = 1;
         this.renderTabs();
         if (this.arsipMode) {
             ArsipList.setGrup(this.currentGrupId || null);
-            ArsipList.mount({ res: 'pc', container: document.getElementById('pc-arsip-list') });
-            return;
+            return this.mountArsip();
         }
         this.renderActiveGroup();
     },
@@ -34,6 +38,7 @@
             clearBtn.classList.toggle('hidden', !this.searchQuery);
         }
         this.currentPage = 1;
+        if (this.arsipMode) ArsipList.setGrup(this.currentGrupId || null);
         this.load();
     },
 
@@ -48,6 +53,7 @@
         if (clearBtn) clearBtn.classList.add('hidden');
         this.searchQuery = '';
         this.currentPage = 1;
+        if (this.arsipMode) ArsipList.setGrup(this.currentGrupId || null);
         this.load();
     },
 
