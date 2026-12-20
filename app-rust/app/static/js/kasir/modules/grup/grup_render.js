@@ -59,7 +59,7 @@
                     </td>
                     <td class="px-2 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left">
                         <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 min-w-0">
-                            <span class="text-neutral-300 text-[11px] sm:text-xs 2xl:text-sm truncate block min-w-0 max-w-full sm:max-w-xs xl:max-w-md">${safeKet}</span>
+                            <span class="text-neutral-300 text-[11px] sm:text-xs 2xl:text-sm whitespace-normal break-words block min-w-0 max-w-full sm:max-w-xs xl:max-w-md">${safeKet}</span>
                             ${pcCount != null ? `<span class="hidden sm:inline-flex px-1.5 py-0.2 rounded bg-[#171717] border border-[#222] text-[10px] 2xl:text-xs font-mono text-neutral-400 shrink-0">${pcCount} PC</span>` : ''}
                         </div>
                     </td>
