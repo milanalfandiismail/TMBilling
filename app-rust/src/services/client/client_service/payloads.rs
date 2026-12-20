@@ -105,7 +105,7 @@ pub(super) async fn build_active_sesi_status_json(
 
     let sisa = sesi.sisa_menit(now);
     let sisa_detik = sesi.sisa_detik(now);
-    if sisa <= 0 {
+    if sisa_detik <= 0 {
         let _ = sesi_service::tutup(st, sesi.id, "system").await;
         return Ok(json!({
             "status": "kosong",

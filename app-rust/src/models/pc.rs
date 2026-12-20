@@ -33,6 +33,7 @@ pub struct SesiRingkas {
     pub mulai_pada: Option<String>,
     pub durasi_beli_menit: Option<i64>,
     pub sisa_menit: Option<i64>,
+    pub sisa_detik: Option<i64>,
 }
 
 impl Pc {

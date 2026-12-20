@@ -6,6 +6,11 @@
         const pc = pcData.pc_list.find(p => p.id === pcId);
         if (!pc) return;
 
+        if (this.clearScreenshotTimers) this.clearScreenshotTimers();
+        this._screenshotToken = (this._screenshotToken || 0) + 1;
+        this._screenshotPending = null;
+        this._screenshotWaitTimer = null;
+        this._lastActionStateKey = null;
         this.currentPcId = pcId;
         this.lastScreenshotTime = pc.screenshot_time || null;
         this.lastScreenshotUrl = pc.screenshot_url || null;

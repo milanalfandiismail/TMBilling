@@ -1,13 +1,29 @@
 /* =========================================================================
-   Hardware Checker Table Responsive (5 Kolom)
+   Hardware Checker Table Responsive (Desktop >= 1024px)
+   Mobile menggunakan card list tanpa overflow horizontal.
    ========================================================================= */
 #hardware-checker-container {
     max-width: 100%;
     min-width: 0;
 }
+#hardware-checker-container .hardware-checker-mobile,
+#hardware-checker-container .hardware-checker-card {
+    max-width: 100%;
+    min-width: 0;
+}
+#hardware-checker-container .hardware-checker-card {
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+#hardware-checker-container .hardware-checker-card * {
+    min-width: 0;
+}
+#hardware-checker-container .hardware-checker-card button {
+    white-space: nowrap;
+}
 #hardware-checker-container table {
     width: 100%;
-    min-width: 680px;
+    min-width: 0;
     table-layout: auto;
 }
 #hardware-checker-container th,
@@ -20,16 +36,6 @@
 #hardware-checker-container td:last-child {
     overflow-wrap: normal;
     white-space: nowrap;
-}
-@media (min-width: 640px) {
-    #hardware-checker-container table {
-        min-width: 720px;
-    }
-}
-@media (min-width: 768px) {
-    #hardware-checker-container table {
-        min-width: 700px;
-    }
 }
 @media (min-width: 1024px) {
     #hardware-checker-container table {
@@ -117,5 +123,77 @@
     #kiosk-view-announcement .ck-editor__editable_inline {
         min-height: 560px !important;
         max-height: 680px !important;
+    }
+}
+
+/* =========================================================================
+   Grup PC dan Manajemen Staff Mobile Fit-to-Table (< 1024px)
+   ========================================================================= */
+@media (max-width: 1023px) {
+    #grup-table table,
+    #user-table table {
+        table-layout: fixed;
+        width: 100%;
+    }
+    #grup-table th,
+    #grup-table td,
+    #user-table th,
+    #user-table td {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    #grup-table td:last-child,
+    #user-table td:last-child {
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+}
+@media (min-width: 1024px) {
+    #grup-table > div,
+    #user-table > div > .user-table-scroll {
+        overflow-x: auto;
+    }
+    #grup-table table,
+    #user-table table {
+        table-layout: auto;
+    }
+}
+
+/* =========================================================================
+   Kelola Game Pagination Footer Mobile
+   ========================================================================= */
+@media (max-width: 639px) {
+    #game-pagination {
+        gap: 0.25rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        font-size: 10px;
+    }
+    #game-pagination > div:last-child {
+        gap: 0.25rem;
+    }
+    #game-pagination button {
+        padding: 0.25rem 0.375rem;
+        font-size: 10px;
+    }
+    #game-page-current {
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+        font-size: 10px;
+    }
+}
+@media (max-width: 380px) {
+    #game-pagination {
+        flex-wrap: wrap;
+        row-gap: 0.375rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+    #game-page-info {
+        flex: 1 1 100%;
+    }
+    #game-pagination > div:last-child {
+        width: 100%;
+        justify-content: space-between;
     }
 }

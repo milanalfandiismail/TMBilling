@@ -11,12 +11,8 @@
         document.getElementById('paket-view-arsip').className = ArsipList.PILL_BASE + (arsip ? ArsipList.PILL_ON : ArsipList.PILL_OFF);
         ArsipList.setGrup(arsip ? (this.currentGrupId || null) : null);
         if (arsip) {
-            this._loadArsipGroups();
-            ArsipList.onChanged(() => { this._loadArsipGroups(); this.load(true); });
-            ArsipList.mount({
-                res: 'paket',
-                container: document.getElementById('paket-arsip-list')
-            });
+            ArsipList.onChanged(() => this._refreshArsipAfterChange());
+            this._loadArsipGroups().then(items => { if (this.arsipMode) this.reloadArsip(items); });
         } else {
             ArsipList.onChanged(null);
             this.currentGrupId = '';

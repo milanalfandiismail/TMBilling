@@ -40,6 +40,18 @@ const Utils = {
         const sisa = menit % 60;
         return sisa > 0 ? `${jam}j ${sisa}m` : `${jam}j`;
     },
+    formatSisaDetik(detik) {
+        if (detik === undefined || detik === null) return '-';
+        const angka = Number(detik);
+        if (!Number.isFinite(angka)) return '-';
+        if (angka <= 0) return 'Sesi Berakhir';
+        return Utils.formatMenit(Math.ceil(angka / 60));
+    },
+    sisaDetikSesi(sesi) {
+        if (!sesi) return null;
+        if (sesi.sisa_detik !== null && sesi.sisa_detik !== undefined) return sesi.sisa_detik;
+        return sesi.sisa_menit !== null && sesi.sisa_menit !== undefined ? sesi.sisa_menit * 60 : null;
+    },
     formatDurasiFriendly(menit) {
         if (!menit) return '0 Menit';
         const jam = Math.floor(menit / 60);

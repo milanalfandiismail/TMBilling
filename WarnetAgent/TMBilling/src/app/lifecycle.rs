@@ -27,33 +27,6 @@ impl TmApp {
                 .await;
             let alive = this.update(cx, |app, cx| {
                 let mut dirty = false;
-                if app.session.is_some() {
-                    let next = crate::state::tick_remaining(app.remaining_secs);
-                    if next != app.remaining_secs {
-                        let before =
-                            crate::state::timer_text(app.is_admin_session, app.remaining_secs);
-                        app.remaining_secs = next;
-                        app.play_alert();
-                        // teks hanya menampilkan menit: jangan repaint tiap detik
-                        dirty = crate::state::timer_text(app.is_admin_session, app.remaining_secs)
-                            != before;
-                    }
-                }
-                if crate::state::should_autolock(app.remaining_secs, app.session.is_some()) {
-                    // sama seperti Tauri: waktu habis = logout, bukan AFK
-                    app.end_session();
-                    app.restore_kiosk_pending = true;
-                    app.restore_kiosk_if_pending(cx);
-                    if let Some(client) = app.client.clone() {
-                        let (ip, mac) = crate::polling::local_net().unwrap_or_default();
-                        cx.spawn(async move |_, _| {
-                            let _ =
-                                polling::http(async move { client.logout(&ip, &mac).await }).await;
-                        })
-                        .detach();
-                    }
-                    dirty = true;
-                }
                 match crate::state::tick_shutdown(app.shutdown_secs) {
                     crate::state::ShutdownTick::Idle => {}
                     crate::state::ShutdownTick::Counting(next) => {

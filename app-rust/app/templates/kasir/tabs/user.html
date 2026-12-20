@@ -37,25 +37,25 @@
 
         <!-- 2. Kontainer Tabel User & Pagination -->
         <div id="user-table" class="w-full">
-            <div class="overflow-x-auto w-full border border-[#1c1c1c] rounded">
-                <table class="w-full text-xs 2xl:text-sm">
+            <div class="w-full overflow-hidden border border-[#1c1c1c] rounded">
+                <table class="w-full table-fixed text-xs 2xl:text-sm">
                     <thead>
                         <tr class="text-[10px] sm:text-xs 2xl:text-sm text-neutral-500 uppercase tracking-wider border-b border-[#1c1c1c] bg-[#0c0c0c]">
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left font-bold">Operator</th>
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center font-bold">Role</th>
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left font-bold">Benefit Bermain</th>
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center font-bold">Status</th>
-                            <th class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right font-bold w-28 sm:w-32">Kelola</th>
+                            <th class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left font-bold w-[34%] sm:w-auto">Operator</th>
+                            <th class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center font-bold w-9 sm:w-auto">Role</th>
+                            <th class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left font-bold">Benefit Bermain</th>
+                            <th class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center font-bold w-[52px] sm:w-auto">Status</th>
+                            <th class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right font-bold w-8 sm:w-32">Kelola</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#1a1a1a]">
                         {% for _ in range(5) %}
                         <tr class="">
-                            <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left"><div class="h-3.5 bg-[#262626] rounded w-28 sm:w-36"></div></td>
-                            <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center"><div class="h-3 bg-[#1e1e1e] rounded w-16 mx-auto"></div></td>
-                            <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left"><div class="h-3 bg-[#1e1e1e] rounded w-24"></div></td>
-                            <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center"><div class="h-4 bg-[#202020] rounded w-12 mx-auto"></div></td>
-                            <td class="px-2.5 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right"><div class="h-5 2xl:h-6 w-16 bg-[#181818] rounded ml-auto"></div></td>
+                            <td class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left"><div class="h-3.5 bg-[#262626] rounded w-full sm:w-36"></div></td>
+                            <td class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center"><div class="h-3 bg-[#1e1e1e] rounded w-full sm:w-16 mx-auto"></div></td>
+                            <td class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-left"><div class="h-3 bg-[#1e1e1e] rounded w-full sm:w-24"></div></td>
+                            <td class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-center"><div class="h-4 bg-[#202020] rounded w-full sm:w-12 mx-auto"></div></td>
+                            <td class="px-1 sm:px-3 2xl:px-4 py-2 2xl:py-2.5 text-right"><div class="h-5 2xl:h-6 w-full sm:w-16 bg-[#181818] rounded ml-auto"></div></td>
                         </tr>
                         {% endfor %}
                     </tbody>

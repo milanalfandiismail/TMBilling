@@ -38,7 +38,7 @@
         }
 
         // 3. In-place Update Screenshot Preview (delta-check anti-flicker)
-        if (pc.screenshot_time && pc.screenshot_time !== this.lastScreenshotTime) {
+        if (!this._screenshotPending && pc.screenshot_time && pc.screenshot_time !== this.lastScreenshotTime) {
             this.lastScreenshotTime = pc.screenshot_time;
             const timeEl = document.getElementById('screenshot-time');
             if (timeEl) timeEl.innerText = pc.screenshot_time;

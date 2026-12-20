@@ -9,6 +9,10 @@
         showDetail: ns.showDetail,
         fetchScreenshotStatus: ns.fetchScreenshotStatus,
         takeScreenshot: ns.takeScreenshot,
-        onModalClose: ns.onModalClose
+        onModalClose: ns.onModalClose,
+        clearScreenshotTimers: ns.clearScreenshotTimers,
+        updateScreenshotButton: ns.updateScreenshotButton,
+        setScreenshotPending: ns.setScreenshotPending,
+        clearScreenshotPending: ns.clearScreenshotPending
     };
 })();

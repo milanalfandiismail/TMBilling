@@ -73,8 +73,8 @@ pub fn sisa_menit(b: &BasisSisa<'_>, now: NaiveDateTime) -> i64 {
     if b.tipe == "guest" {
         return (b.durasi_beli_menit - menit_terpakai(b, now)).max(0);
     }
-    if let Some(awal) = dt(b.waktu_mulai_sesi) {
-        if b.waktu_tersimpan_awal > 0 {
+    if b.waktu_tersimpan_awal > 0 {
+        if let Some(awal) = awal_live(b) {
             let akhir = dt(b.selesai_pada).unwrap_or(now);
             let raw = ((akhir - awal).num_seconds() / 60).max(0);
             let terpakai = (raw - b.menit_pause_total).max(0);
@@ -86,6 +86,9 @@ pub fn sisa_menit(b: &BasisSisa<'_>, now: NaiveDateTime) -> i64 {
 
 /// Sisa detik eksak untuk jam klien.
 pub fn sisa_detik(b: &BasisSisa<'_>, now: NaiveDateTime) -> i64 {
+    if b.tipe == "member" && b.waktu_tersimpan_awal <= 0 {
+        return b.member_waktu_tersimpan.unwrap_or(0) * 60;
+    }
     let Some(awal) = awal_live(b) else {
         return b.member_waktu_tersimpan.unwrap_or(0) * 60;
     };
@@ -94,10 +97,8 @@ pub fn sisa_detik(b: &BasisSisa<'_>, now: NaiveDateTime) -> i64 {
     let terpakai = (raw - b.menit_pause_total * 60).max(0);
     let dasar = if b.tipe == "guest" {
         b.durasi_beli_menit * 60
-    } else if b.waktu_tersimpan_awal > 0 {
-        b.waktu_tersimpan_awal * 60
     } else {
-        b.member_waktu_tersimpan.unwrap_or(0) * 60
+        b.waktu_tersimpan_awal * 60
     };
     (dasar - terpakai).max(0)
 }

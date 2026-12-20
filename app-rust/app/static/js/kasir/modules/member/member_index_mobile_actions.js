@@ -56,6 +56,13 @@
                         <span class="text-neutral-500 text-[10px]">&rarr;</span>
                     </button>
                     ${(window.App && App.user && App.user.role === 'kasir') ? '' : `
+                    <button  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["Member.archive", [m.id]]]).split("'").join("&#39;")}' class="w-full flex items-center justify-between px-3 py-2 bg-amber-950/20 hover:bg-amber-900/30 border border-amber-900/40 text-amber-400 text-xs rounded-lg transition-colors font-semibold">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7v13H4V7m16 0H4m16 0l-1.5-3h-13L4 7m5 5v5m6-5v5"></path></svg>
+                            Arsipkan Member
+                        </span>
+                        <span class="text-amber-500 text-[10px]">Nonaktifkan</span>
+                    </button>
                     <button  data-on-click='DOM.chain' data-on-click-args='${JSON.stringify([["Modal.closeModal", []], ["Member.delete", [m.id, m.username || m.nama]]]).split("'").join("&#39;")}' class="w-full flex items-center justify-between px-3 py-2 bg-red-950/20 hover:bg-red-900/30 border border-red-900/40 text-red-400 text-xs rounded-lg transition-colors font-semibold">
                         <span class="flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>

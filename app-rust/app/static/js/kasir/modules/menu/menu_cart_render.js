@@ -22,6 +22,7 @@ window.__TM_MenuCartRender = {
             container.innerHTML = `<div class="text-center py-10 text-neutral-600 text-xs lg:text-xs xl:text-sm">Keranjang masih kosong</div>`;
             totalEl.textContent = "Rp0";
             if (mobileBar) mobileBar.classList.add("hidden");
+            if (typeof this.closeMobileCart === "function") this.closeMobileCart();
             this.updateCardBadges();
             return;
         }
@@ -74,6 +75,7 @@ window.__TM_MenuCartRender = {
             if (mobileTotal) mobileTotal.textContent = formattedTotal;
             if (mobileCount) mobileCount.textContent = `(${totalItemsCount} item)`;
         }
+        if (typeof this._syncMobileCartPanel === "function") this._syncMobileCartPanel();
 
         this.updateCardBadges();
     },

@@ -5,11 +5,11 @@
         this.lastScreenshotTime = null;
         this.lastScreenshotUrl = null;
         this._lastActionStateKey = null;
-
-        if (this._screenshotTimer) {
-            clearInterval(this._screenshotTimer);
-            this._screenshotTimer = null;
-        }
+        this._screenshotToken = (this._screenshotToken || 0) + 1;
+        this._screenshotPending = null;
+        this._screenshotWaitTimer = null;
+        if (this.clearScreenshotTimers) this.clearScreenshotTimers();
+        this._screenshotTimer = null;
 
         if (this._hardwarePollingTimer) {
             clearInterval(this._hardwarePollingTimer);
