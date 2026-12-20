@@ -59,6 +59,7 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
     let mut interval = DEFAULT_INTERVAL;
     let mut config_healthy = false;
     let mut last_config = Instant::now() - Duration::from_secs(3600);
+    let screenshot_queue = crate::platform::screenshot_queue::ScreenshotQueue::spawn();
 
     match local_net() {
         Some((ip, _)) => println!("[poll] mulai ip={ip}"),
@@ -93,18 +94,7 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
                     if let Some(cmd) = status.command.clone() {
                         crate::update::catat(&format!("[poll] command diterima: {cmd}"));
                         if cmd == "screenshot" {
-                            let shot_client = client.clone();
-                            let shot_ip = ip.clone();
-                            tokio::spawn(async move {
-                                if let Err(e) = crate::platform::screenshot::take_and_upload(
-                                    &shot_client,
-                                    &shot_ip,
-                                )
-                                .await
-                                {
-                                    println!("[screenshot] gagal: {e}");
-                                }
-                            });
+                            screenshot_queue.enqueue(client.clone(), ip.clone());
                         }
                         if cmd == "update" {
                             let upd_client = client.clone();

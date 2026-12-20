@@ -1,23 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
-
 use crate::api::client::ApiClient;
-
-static CAPTURE_ACTIVE: AtomicBool = AtomicBool::new(false);
-
-struct CaptureGuard;
-
-impl Drop for CaptureGuard {
-    fn drop(&mut self) {
-        CAPTURE_ACTIVE.store(false, Ordering::Release);
-    }
-}
-
-fn try_begin_capture() -> Option<CaptureGuard> {
-    CAPTURE_ACTIVE
-        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-        .ok()
-        .map(|_| CaptureGuard)
-}
 
 fn capture_gdi() -> Result<Vec<u8>, String> {
     let screens = screenshots::Screen::all().map_err(|e| format!("Gagal deteksi layar: {e}"))?;
@@ -48,10 +29,6 @@ fn capture_png_blocking() -> Result<Vec<u8>, String> {
 
 /// Capture, encode to PNG, upload. Nothing is written to disk.
 pub async fn take_and_upload(client: &ApiClient, ip: &str) -> Result<(), String> {
-    let _guard = match try_begin_capture() {
-        Some(guard) => guard,
-        None => return Ok(()),
-    };
     let png = tokio::task::spawn_blocking(capture_png_blocking)
         .await
         .map_err(|e| format!("Task capture gagal: {e}"))?
