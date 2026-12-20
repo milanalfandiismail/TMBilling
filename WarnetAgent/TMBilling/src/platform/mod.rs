@@ -8,6 +8,9 @@ pub mod screenshot_texture;
 pub mod screenshot_dxgi;
 #[cfg(target_os = "windows")]
 pub mod screenshot_policy;
+#[cfg(target_os = "windows")]
+pub mod screenshot_wgc;
+pub mod screenshot_wgc_frame;
 pub mod security;
 pub mod single_instance;
 pub mod tray;
