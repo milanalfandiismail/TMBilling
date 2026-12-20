@@ -1,6 +1,7 @@
 pub mod credentials;
 pub mod keyboard;
 pub mod screenshot;
+pub mod screenshot_frame;
 pub mod security;
 pub mod single_instance;
 pub mod tray;
