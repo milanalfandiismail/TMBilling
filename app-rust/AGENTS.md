@@ -100,7 +100,7 @@ Aturan bisnis inti:
 - `middleware/csrf.rs`: double-submit, `ensure_cookie`, `cookie_header` (Max-Age 86400).
 - `middleware/whitelist.rs`: subnet check + bypass token, hanya path kasir.
 - `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode selalu `enforce` tanpa saklar, dan laporan selalu ke `/api/v1/csp-report` (konstanta di modul, tidak bisa diubah lewat `.env`).
-- `cache/` (7 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `command` (antrean FIFO), `mismatch` (API key salah).
+- `cache/` (7 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `command` (antrean FIFO; screenshot tidak dideduplikasi, `lock`/`unlock` tetap dedup), `mismatch` (API key salah).
 - `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, `shortcut:`), `instance` (lock), `constants`, `helpers`.
 - `scheduler.rs` (tick 60 detik), `tray.rs`, `update.rs` (tukar berkas ZIP), `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
 
@@ -109,7 +109,7 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 
 | Direktori / Biner | Tanggung Jawab & Cakupan |
 |---|---|
-| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Struktur modular facade + submodul ≤200 baris: `src/state.rs` + `src/state/*`, `src/app.rs` + `src/app/*`, `src/app_actions.rs` + `src/app_actions/*`, `src/polling.rs` + `src/polling/*`, `src/update.rs` + `src/update/*`, `src/platform/*` (termasuk `window_manager/tray.rs`, `screenshot_dxgi.rs`, `screenshot_texture.rs`, `screenshot_frame.rs`, `screenshot_policy.rs`, `screenshot.rs`: capture desktop DXGI + single-flight spawn_blocking + fallback GDI), `src/ui/launcher/{card,layout}.rs` + submodul, `src/ui/kiosk/{login,info}` + submodul, `src/ui/overlay/{card,modals,panels}` + submodul, entry `src/main.rs` + `src/main/{options,demo}.rs`, biner launcher `src/bin/launcher.rs` + `src/bin/launcher/app/*`. `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
+| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Struktur modular facade + submodul ≤200 baris: `src/state.rs` + `src/state/*`, `src/app.rs` + `src/app/*`, `src/app_actions.rs` + `src/app_actions/*`, `src/polling.rs` + `src/polling/*`, `src/update.rs` + `src/update/*`, `src/platform/*` (termasuk `window_manager/tray.rs`, `screenshot_dxgi.rs`, `screenshot_texture.rs`, `screenshot_frame.rs`, `screenshot_policy.rs`, `screenshot.rs`: capture desktop DXGI + fallback GDI setelah frame hitam ditolak, `screenshot_queue.rs`: antrean serial FIFO screenshot via spawn_blocking), `src/ui/launcher/{card,layout}.rs` + submodul, `src/ui/kiosk/{login,info}` + submodul, `src/ui/overlay/{card,modals,panels}` + submodul, entry `src/main.rs` + `src/main/{options,demo}.rs`, biner launcher `src/bin/launcher.rs` + `src/bin/launcher/app/*`. `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
 | `MGCTM/` | Watchdog C++ pengawas `TMBilling.exe`. |
 | `mtm/` | Auxiliary watchdog & resilience guard. |
 | `TMBilling_Monitor/` | Telemetri Rust modular (`src/main.rs` + `src/monitor/*`, `src/telemetry/*`, `src/vnc/*`, `src/config_crypto/*`) + `HardwareHelper.exe` (`HardwareHelper.cs` + `HardwareHelper/*.cs`) (LibreHardwareMonitor): CPU/GPU load & temp, RAM, active window, NIC speed. |
@@ -125,6 +125,7 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 - `core/skeleton.js`, `core/toast.js`, `core/utils.js`: skeleton statis, toast, formatter Rupiah/waktu/escape.
 - `core/delegation.js`: pengganti handler inline. Template wajib memakai `data-on-<event>="Modul.fungsi"` + `data-on-<event>-args='[...]'`; flag `-stop/-prevent/-self/-el/-key` mengatur `preventDefault`, `this`, dan filter tombol. Args JSON, atau ekspresi terbatas `event`/`this`/`this.value`/`this.checked`. Dilarang `onclick=` inline (diblokir CSP).
 - `components/modal-buka.js`, `modal-tambah.js`, `modal-confirm-tambah.js`: alur buka sesi, tambah waktu, konfirmasi bayar.
+- `modules/dashboard/detail_modal/modal_core_screenshot.js`: polling status screenshot tiap 2 detik, maksimal 5 percobaan (timeout tunggu 10 detik).
 - `modules/dashboard/`: Kartu, tampilan compact, modal detail, process monitor, selection, denah, sidebar.
 - `modules/`: 28 modul fitur (74 file JS): `arsip`, `blackout`, `catatan`, `dashboard`, `game`, `grup`, `hardware_checker`, `laporan`, `laporan_maintenance`, `laporan_menu`, `log`, `maintenance`, `member`, `menu`, `mikrotik`, `monitor`, `owner`, `paket`, `pc`, `remote`, `screenshot`, `server_monitor`, `settings`, `shift`, `struk`, `tournament`, `uptime`, `user`.
 
