@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use windows::core::Interface;
-use windows::Win32::Foundation::{HMODULE, S_FALSE, S_OK};
+use windows::Win32::Foundation::HMODULE;
 use windows::Win32::Graphics::Direct3D::{
     D3D_DRIVER_TYPE_UNKNOWN, D3D_FEATURE_LEVEL, D3D_FEATURE_LEVEL_10_0, D3D_FEATURE_LEVEL_11_0,
 };
@@ -14,53 +14,12 @@ use windows::Win32::Graphics::Dxgi::{
     DXGI_ERROR_ACCESS_LOST, DXGI_ERROR_NOT_CURRENTLY_AVAILABLE, DXGI_ERROR_WAIT_TIMEOUT,
     DXGI_OUTDUPL_FRAME_INFO,
 };
-use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
 
+use super::screenshot_policy::{
+    acquire_wait_ms, retry_delay_ms, CaptureError, ComGuard, FrameGuard, ACQUIRE_TIMEOUT_MS,
+    MAX_ATTEMPTS, TOTAL_BUDGET_MS,
+};
 use super::screenshot_texture;
-
-const ACQUIRE_TIMEOUT_MS: u32 = 500;
-const RETRY_DELAY_MS: u64 = 100;
-const MAX_ATTEMPTS: usize = 3;
-
-enum CaptureError {
-    Retry(String),
-    Fatal(String),
-}
-
-struct ComGuard {
-    owned: bool,
-}
-
-impl ComGuard {
-    fn new() -> Result<Self, String> {
-        let hr = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-        if hr == S_OK {
-            Ok(Self { owned: true })
-        } else if hr == S_FALSE {
-            Ok(Self { owned: false })
-        } else {
-            Err(format!("Gagal inisialisasi COM: {hr:?}"))
-        }
-    }
-}
-
-impl Drop for ComGuard {
-    fn drop(&mut self) {
-        if self.owned {
-            unsafe { CoUninitialize() };
-        }
-    }
-}
-
-struct FrameGuard<'a> {
-    duplication: &'a IDXGIOutputDuplication,
-}
-
-impl Drop for FrameGuard<'_> {
-    fn drop(&mut self) {
-        let _ = unsafe { self.duplication.ReleaseFrame() };
-    }
-}
 
 fn find_duplication() -> Result<
     (ID3D11Device, ID3D11DeviceContext, IDXGIOutputDuplication),
@@ -125,15 +84,20 @@ fn find_duplication() -> Result<
     Err(format!("DXGI Desktop Duplication tidak tersedia: {last_error}"))
 }
 
-fn capture_once() -> Result<Vec<u8>, CaptureError> {
+fn capture_once(deadline: Instant) -> Result<Vec<u8>, CaptureError> {
     let _com = ComGuard::new().map_err(CaptureError::Fatal)?;
     let (device, context, duplication) = find_duplication().map_err(CaptureError::Retry)?;
-    let deadline = Instant::now() + Duration::from_millis(1500);
+    let rotation = unsafe { duplication.GetDesc().Rotation };
     let mut info = DXGI_OUTDUPL_FRAME_INFO::default();
     let mut resource = None;
     loop {
-        let acquired =
-            unsafe { duplication.AcquireNextFrame(ACQUIRE_TIMEOUT_MS, &mut info, &mut resource) };
+        let wait_ms = acquire_wait_ms(deadline, Instant::now(), ACQUIRE_TIMEOUT_MS);
+        if wait_ms == 0 {
+            return Err(CaptureError::Retry(
+                "timeout menunggu frame desktop".to_string(),
+            ));
+        }
+        let acquired = unsafe { duplication.AcquireNextFrame(wait_ms, &mut info, &mut resource) };
         match acquired {
             Ok(()) => break,
             Err(e) if e.code() == DXGI_ERROR_WAIT_TIMEOUT => {
@@ -156,21 +120,25 @@ fn capture_once() -> Result<Vec<u8>, CaptureError> {
             }
         }
     }
-    let _frame = FrameGuard {
-        duplication: &duplication,
-    };
+    let _frame = FrameGuard::new(&duplication);
     let resource =
         resource.ok_or_else(|| CaptureError::Fatal("Frame desktop kosong".to_string()))?;
     let texture: ID3D11Texture2D = resource
         .cast()
         .map_err(|e| CaptureError::Fatal(format!("Frame bukan texture2D: {e}")))?;
-    screenshot_texture::frame_texture_to_png(&device, &context, &texture).map_err(CaptureError::Fatal)
+    screenshot_texture::frame_texture_to_png(&device, &context, &texture, rotation)
+        .map_err(CaptureError::Fatal)
 }
 
 pub fn capture_primary_png() -> Result<Vec<u8>, String> {
+    let deadline = Instant::now() + Duration::from_millis(TOTAL_BUDGET_MS);
     let mut last_error = String::new();
     for attempt in 0..MAX_ATTEMPTS {
-        match capture_once() {
+        if Instant::now() >= deadline {
+            last_error = "batas waktu capture habis".to_string();
+            break;
+        }
+        match capture_once(deadline) {
             Ok(png) => return Ok(png),
             Err(CaptureError::Fatal(message)) => return Err(message),
             Err(CaptureError::Retry(message)) => {
@@ -178,7 +146,11 @@ pub fn capture_primary_png() -> Result<Vec<u8>, String> {
                 if attempt + 1 == MAX_ATTEMPTS {
                     break;
                 }
-                std::thread::sleep(Duration::from_millis(RETRY_DELAY_MS));
+                let delay = retry_delay_ms(deadline, Instant::now());
+                if delay == 0 {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(delay));
             }
         }
     }
