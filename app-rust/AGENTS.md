@@ -116,7 +116,7 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 | `TMBilling_Uninstaller/` | Uninstaller registry/service/konfigurasi. |
 | `Deploy/` | Firewall, sync registry, installer/uninstaller, TightVNC port 5900; `install.bat` (facade + `install_steps/{bootstrap,config_prompt,config_update,finish}.bat`) membuat password admin darurat acak bila dikosongkan. |
 
-- Timer sesi non-admin `TMBilling`/`TMGameLauncher` sepenuhnya server-driven: klien hanya menerapkan `sisa_detik` (fallback `sisa_waktu * 60`) dari polling, tanpa hitung mundur atau autolock lokal. Server tetap otoritas waktu dan menutup sesi saat `sisa_detik <= 0`; klien menangani status `kosong` dengan `end_session()` + pemulihan kiosk. Lock/AFK hanya mengubah state modal/AFK/restore kiosk dan tidak mereset `remaining_secs` atau mengakhiri sesi member aktif secara lokal. Logout manual overlay tetap memakai POST `/selesai`.
+- Timer sesi non-admin `TMBilling`/`TMGameLauncher` sepenuhnya server-driven: klien hanya menerapkan `sisa_detik` (fallback `sisa_waktu * 60`) dari polling, tanpa hitung mundur atau autolock lokal. Server tetap otoritas waktu dan menutup sesi saat `sisa_detik <= 0`; klien menangani status `kosong` dengan `end_session()` + pemulihan kiosk. Lock/AFK tidak memanggil `end_session()` atau mereset `remaining_secs`; `RemoteAction::Lock` hanya mengosongkan sesi UI lokal untuk restore kiosk, lalu status aktif berikutnya memulihkan sesi dari server. Logout manual overlay tetap memakai POST `/selesai`.
 
 ### 4. Frontend Dashboard Kasir (`app-rust/app/static/` & `app-rust/app/templates/`)
 #### A. Modular ES6 JavaScript (`app-rust/app/static/js/kasir/`)

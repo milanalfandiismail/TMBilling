@@ -73,8 +73,8 @@ pub fn sisa_menit(b: &BasisSisa<'_>, now: NaiveDateTime) -> i64 {
     if b.tipe == "guest" {
         return (b.durasi_beli_menit - menit_terpakai(b, now)).max(0);
     }
-    if let Some(awal) = dt(b.waktu_mulai_sesi) {
-        if b.waktu_tersimpan_awal > 0 {
+    if b.waktu_tersimpan_awal > 0 {
+        if let Some(awal) = awal_live(b) {
             let akhir = dt(b.selesai_pada).unwrap_or(now);
             let raw = ((akhir - awal).num_seconds() / 60).max(0);
             let terpakai = (raw - b.menit_pause_total).max(0);
