@@ -2,6 +2,9 @@ pub mod credentials;
 pub mod keyboard;
 pub mod screenshot;
 pub mod screenshot_frame;
+pub mod screenshot_texture;
+#[cfg(target_os = "windows")]
+pub mod screenshot_dxgi;
 pub mod security;
 pub mod single_instance;
 pub mod tray;
