@@ -1,6 +1,38 @@
 (function () {
     const ns = window.__TM_ModalCore = window.__TM_ModalCore || {};
 
+    function statusMtimeMs(data) {
+        if (!data) return 0;
+        if (typeof data.mtime_ms === 'number') return data.mtime_ms;
+        if (typeof data.mtime === 'number') return data.mtime * 1000;
+        return 0;
+    }
+
+    function wait(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function preloadScreenshot(url) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            let settled = false;
+            const timer = setTimeout(() => finish(new Error('Preload screenshot timeout')), 5000);
+            function finish(err) {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                if (err) reject(err);
+                else resolve();
+            }
+            img.onload = () => finish(null);
+            img.onerror = () => finish(new Error('Gagal memuat screenshot'));
+            img.src = url;
+            if (img.decode) {
+                img.decode().then(() => finish(null)).catch(() => {});
+            }
+        });
+    }
+
     ns.clearScreenshotTimers = function () {
         if (this._screenshotTimer) {
             clearInterval(this._screenshotTimer);
@@ -40,6 +72,7 @@
         const pending = this._screenshotPending;
         if (!pending || pending.token !== token) return;
         this._screenshotPending = null;
+        this.clearScreenshotTimers();
         this.updateScreenshotButton(pending.pcId, null);
     };
 
@@ -51,10 +84,7 @@
                 const img = document.getElementById('screenshot-img');
                 const placeholder = document.getElementById('screenshot-placeholder');
                 const hint = document.getElementById('screenshot-fullscreen-hint');
-
-                if (timeSpan && statusData.screenshot_time) {
-                    timeSpan.innerText = statusData.screenshot_time;
-                }
+                if (timeSpan && statusData.screenshot_time) timeSpan.innerText = statusData.screenshot_time;
                 if (img) {
                     const resolvedUrl = window.API ? API.resolveMediaUrl(statusData.screenshot_url) : statusData.screenshot_url;
                     img.src = resolvedUrl + '?t=' + Date.now();
@@ -87,83 +117,68 @@
         this.setScreenshotPending(pcId, 'meminta', token);
 
         try {
-            let initialMtime = 0;
+            let initRes;
             try {
-                const initRes = await API.request(`/api/v1/kasir/monitor/screenshot/status/${pcId}`);
-                if (!isCurrent()) return;
-                if (initRes && initRes.success && initRes.mtime) {
-                    initialMtime = initRes.mtime;
-                }
+                initRes = await API.request(`/api/v1/kasir/monitor/screenshot/status/${pcId}`);
             } catch (e) {
-                // Baseline awal belum tersedia; Task 2 menangani validasi ini.
+                initRes = null;
             }
             if (!isCurrent()) return;
+            if (!initRes || initRes.success !== true) {
+                Toast.error('Gagal memeriksa status awal screenshot');
+                this.clearScreenshotPending(token);
+                return;
+            }
+            const initialMtimeMs = statusMtimeMs(initRes);
 
             const result = await API.request(`/api/v1/kasir/monitor/screenshot/trigger/${pcId}`, {
                 method: 'POST'
             });
             if (!isCurrent()) return;
-            if (!result.success) {
-                throw new Error(result.error || 'Gagal memicu screenshot');
-            }
+            if (!result.success) throw new Error(result.error || 'Gagal memicu screenshot');
 
             Toast.success('Permintaan screenshot dikirim ke PC!');
             this.setScreenshotPending(pcId, 'menunggu', token);
 
-            let attempts = 0;
             const maxAttempts = 5;
-            this._screenshotTimer = setInterval(async () => {
-                if (!isCurrent()) {
-                    this.clearScreenshotTimers();
-                    return;
-                }
-                attempts++;
+            for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                await wait(2000);
+                if (!isCurrent()) return;
                 try {
                     const statusData = await API.request(`/api/v1/kasir/monitor/screenshot/status/${pcId}`);
-                    if (!isCurrent()) {
-                        this.clearScreenshotTimers();
-                        return;
-                    }
-                    if (statusData.success && statusData.screenshot_url) {
-                        const currentMtime = statusData.mtime || 0;
-                        const isUpdated = initialMtime > 0 ? currentMtime > initialMtime : currentMtime > 0;
-                        if (isUpdated) {
-                            this.clearScreenshotTimers();
-                            const timeSpan = document.getElementById('screenshot-time');
-                            const img = document.getElementById('screenshot-img');
-                            const placeholder = document.getElementById('screenshot-placeholder');
-                            const hint = document.getElementById('screenshot-fullscreen-hint');
-                            if (timeSpan && statusData.screenshot_time) {
-                                timeSpan.innerText = statusData.screenshot_time;
-                            }
-                            if (img) {
-                                const resolvedUrl = window.API ? API.resolveMediaUrl(statusData.screenshot_url) : statusData.screenshot_url;
-                                img.src = resolvedUrl + '?t=' + Date.now();
-                                img.classList.remove('hidden');
-                            }
-                            if (placeholder) placeholder.classList.add('hidden');
-                            if (hint) hint.classList.remove('hidden');
-                            this.lastScreenshotTime = statusData.screenshot_time;
-                            this.lastScreenshotUrl = statusData.screenshot_url;
-                            Toast.success('Tangkapan layar berhasil diperbarui!');
-                            this.clearScreenshotPending(token);
-                            return;
+                    if (!isCurrent()) return;
+                    if (statusData && statusData.success === true && statusData.screenshot_url
+                        && statusMtimeMs(statusData) > initialMtimeMs) {
+                        const resolvedUrl = window.API ? API.resolveMediaUrl(statusData.screenshot_url) : statusData.screenshot_url;
+                        const freshUrl = resolvedUrl + '?t=' + Date.now();
+                        await preloadScreenshot(freshUrl);
+                        if (!isCurrent()) return;
+
+                        const timeSpan = document.getElementById('screenshot-time');
+                        const img = document.getElementById('screenshot-img');
+                        const placeholder = document.getElementById('screenshot-placeholder');
+                        const hint = document.getElementById('screenshot-fullscreen-hint');
+                        if (timeSpan && statusData.screenshot_time) timeSpan.innerText = statusData.screenshot_time;
+                        if (img) {
+                            img.src = freshUrl;
+                            img.classList.remove('hidden');
                         }
+                        if (placeholder) placeholder.classList.add('hidden');
+                        if (hint) hint.classList.remove('hidden');
+                        this.lastScreenshotTime = statusData.screenshot_time;
+                        this.lastScreenshotUrl = statusData.screenshot_url;
+                        Toast.success('Tangkapan layar berhasil diperbarui!');
+                        this.clearScreenshotPending(token);
+                        return;
                     }
                 } catch (err) {
                     console.error('[DashboardDetailModal] Error polling screenshot:', err);
                 }
+            }
 
-                if (!isCurrent()) {
-                    this.clearScreenshotTimers();
-                    return;
-                }
-                if (attempts >= maxAttempts) {
-                    this.clearScreenshotTimers();
-                    Toast.error('Batas waktu habis: PC klien tidak merespon permintaan screenshot.');
-                    this.clearScreenshotPending(token);
-                }
-            }, 2000);
+            if (!isCurrent()) return;
+            Toast.error('Batas waktu habis: PC klien tidak merespon permintaan screenshot.');
+            this.clearScreenshotPending(token);
         } catch (err) {
             console.error('[DashboardDetailModal] Screenshot error:', err);
             if (!isCurrent()) return;

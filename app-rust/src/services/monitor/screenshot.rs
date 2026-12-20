@@ -56,6 +56,7 @@ pub fn simpan(st: &AppState, kode: &str, bytes: &[u8]) -> Result<(), String> {
 
 pub struct StatusInfo {
     pub mtime: u64,
+    pub mtime_ms: u64,
     pub full: String,
     pub display: String,
 }
@@ -69,6 +70,10 @@ pub async fn status(st: &Arc<AppState>, pc_id: i64, kode: &str) -> Option<Status
         .duration_since(std::time::UNIX_EPOCH)
         .ok()?
         .as_secs();
+    let mtime_ms = modified
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?
+        .as_millis() as u64;
     let dt = chrono::DateTime::from_timestamp(mtime as i64, 0)?.naive_utc();
     let _ = pc_id;
     let tz = time::tz(&st.cfg.timezone);
@@ -91,6 +96,7 @@ pub async fn status(st: &Arc<AppState>, pc_id: i64, kode: &str) -> Option<Status
     };
     Some(StatusInfo {
         mtime,
+        mtime_ms,
         full: time::format_display(dt, &st.cfg.timezone),
         display,
     })
@@ -104,6 +110,7 @@ pub fn status_json(pc_id: i64, info: Option<&StatusInfo>) -> Value {
             "screenshot_time": s.full,
             "screenshot_time_display": s.display,
             "mtime": s.mtime,
+            "mtime_ms": s.mtime_ms,
         }),
         None => json!({
             "success": true,
@@ -111,6 +118,7 @@ pub fn status_json(pc_id: i64, info: Option<&StatusInfo>) -> Value {
             "screenshot_time": Value::Null,
             "screenshot_time_display": Value::Null,
             "mtime": 0,
+            "mtime_ms": 0,
         }),
     }
 }
