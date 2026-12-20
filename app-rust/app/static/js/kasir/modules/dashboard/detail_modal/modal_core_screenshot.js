@@ -71,7 +71,7 @@
             }
 
             let attempts = 0;
-            const maxAttempts = 15; // 15 attempts * 2 seconds = 30 seconds total timeout
+            const maxAttempts = 5; // 5 attempts * 2 seconds = 10 seconds total timeout
             this._screenshotTimer = setInterval(async () => {
                 if (!isStillOpen()) {
                     if (this._screenshotTimer) {
