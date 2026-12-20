@@ -94,7 +94,7 @@
             </div>
 
             <!-- Right Column: Cart (Keranjang Belanja) -->
-            <div id="menu-cart-section" class="lg:col-span-5 xl:col-span-4 2xl:col-span-3">
+            <div id="menu-cart-section" class="hidden lg:block lg:col-span-5 xl:col-span-4 2xl:col-span-3">
                 <div class="bg-[#050505] border border-[#1c1c1c] rounded p-2.5 sm:p-3 xl:p-3.5 pos-cart-box" style="overscroll-behavior: contain;">
                     <!-- Cart Header -->
                     <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#1c1c1c] shrink-0">
@@ -146,23 +146,15 @@
 
     <!-- Mobile Floating Cart Action Bar (< lg viewports only) -->
     <div id="menu-mobile-cart-bar" class="fixed bottom-3 inset-x-2.5 sm:inset-x-4 z-40 lg:hidden hidden">
-        <div class="bg-[#0e0e0e] border border-[#2a2a2a] shadow-2xl rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2 min-w-0 cursor-pointer" data-on-click="Menu.scrollToCart" data-on-click-args='[]' role="button" title="Lihat Keranjang">
-                <div class="w-9 h-9 rounded-lg bg-[#1a1a1a] border border-[#333] flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span id="menu-mobile-bar-total" class="text-xs sm:text-sm font-bold font-mono text-emerald-400 tabular-nums">Rp0</span>
-                        <span id="menu-mobile-bar-count" class="text-[10px] font-mono text-neutral-400">(0 item)</span>
-                    </div>
-                    <span class="text-[9px] text-neutral-500 font-sans block truncate">Ketuk untuk lihat detail</span>
+        <div class="bg-[#0e0e0e] border border-[#2a2a2a] shadow-2xl rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <span id="menu-mobile-bar-total" class="text-xs sm:text-sm font-bold font-mono text-emerald-400 tabular-nums">Rp0</span>
+                    <span id="menu-mobile-bar-count" class="text-[10px] font-mono text-neutral-400">(0 item)</span>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-on-click="Menu.scrollToCart" data-on-click-args='[]' class="px-2.5 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#2e2e2e] text-neutral-200 text-xs font-bold rounded-lg transition-colors">
+                <button type="button" data-on-click="Menu.toggleMobileCart" data-on-click-args='[]' class="px-2.5 py-1.5 bg-[#171717] hover:bg-[#222] border border-[#2e2e2e] text-neutral-200 text-xs font-bold rounded-lg transition-colors">
                     Keranjang
                 </button>
                 <button type="button" data-on-click="Menu.checkout" data-on-click-args='[]' class="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow">
