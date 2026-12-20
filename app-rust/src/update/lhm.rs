@@ -1,10 +1,12 @@
 use std::path::Path;
-use std::process::Command;
-use std::time::Duration;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 const BATAS_STOP: usize = 25;
 const BATAS_TASKKILL: usize = 10;
 const JEDA_MS: u64 = 200;
+const BATAS_EXE: Duration = Duration::from_secs(3);
+const JEDA_PROSES_MS: u64 = 50;
 
 pub(super) trait Sistem {
     fn lhm_berjalan(&mut self) -> bool;
@@ -26,11 +28,7 @@ impl Sistem for SistemNyata {
     }
 
     fn jalankan_exe(&mut self, exe: &Path, argumen: &[&str]) -> bool {
-        Command::new(exe)
-            .args(argumen)
-            .status()
-            .map(|s| s.success())
-            .unwrap_or(false)
+        jalankan_exe_berbatas(exe, argumen, BATAS_EXE)
     }
 
     fn jalankan_perintah(&mut self, program: &str, argumen: &[&str]) -> bool {
@@ -42,12 +40,54 @@ impl Sistem for SistemNyata {
     }
 
     fn mulai(&mut self, exe: &Path) -> bool {
-        Command::new(exe).spawn().is_ok()
+        let script = perintah_mulai(exe);
+        Command::new("powershell")
+            .args(["-NoProfile", "-Command", &script])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .is_ok()
     }
 
     fn jeda(&mut self, durasi: Duration) {
         std::thread::sleep(durasi);
     }
+}
+
+pub(super) fn jalankan_exe_berbatas(exe: &Path, argumen: &[&str], batas: Duration) -> bool {
+    let mut child = match Command::new(exe)
+        .args(argumen)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+    {
+        Ok(child) => child,
+        Err(_) => return false,
+    };
+    let deadline = Instant::now() + batas;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return status.success(),
+            Ok(None) if Instant::now() >= deadline => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return false;
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(JEDA_PROSES_MS)),
+            Err(_) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return false;
+            }
+        }
+    }
+}
+
+pub(super) fn perintah_mulai(exe: &Path) -> String {
+    let path = exe.to_string_lossy().replace('\'', "''");
+    format!("Start-Process -FilePath '{path}' -Verb RunAs -WindowStyle Hidden")
 }
 
 /// Hentikan LHM dan unload WinRing0 sebelum berkas driver ditukar.
@@ -77,7 +117,7 @@ pub(super) fn hentikan<S: Sistem>(staging: &Path, sistem: &mut S) -> bool {
         }
     }
     sistem.jalankan_perintah("sc", &["stop", "WinRing0_1_2_0"]);
-    true
+    !sistem.lhm_berjalan()
 }
 
 /// Nyalakan kembali LHM hanya bila executable monitoring tersedia di root.

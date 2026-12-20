@@ -99,14 +99,28 @@ begin
   end;
 end;
 
+procedure HentikanLhmDanDriver;
+var
+  ResultCode, I: Integer;
+begin
+  Exec('taskkill.exe', '/F /IM TMLHMService.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('sc.exe', 'stop WinRing0_1_2_0', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  for I := 1 to 20 do begin
+    Exec('cmd.exe', '/c sc query WinRing0_1_2_0 2>nul | find /I "STOPPED" >nul', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    if ResultCode = 0 then Exit;
+    Exec('cmd.exe', '/c sc query WinRing0_1_2_0 >nul 2>&1', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    if ResultCode <> 0 then Exit;
+    Sleep(500);
+  end;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ResultCode: Integer;
 begin
   Result := '';
   Exec('taskkill.exe', '/F /IM tmbilling-server.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  Exec('taskkill.exe', '/F /IM TMLHMService.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  Exec('sc.exe', 'stop WinRing0_1_2_0', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  HentikanLhmDanDriver;
 end;
 
 function GetPort(Param: string): string; begin Result := Trim(CfgPage.Values[0]); end;
@@ -196,6 +210,8 @@ end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
+  if CurUninstallStep = usUninstall then
+    HentikanLhmDanDriver;
   if CurUninstallStep = usPostUninstall then
     CleanupDir(ExpandConstant('{app}'), '');
 end;

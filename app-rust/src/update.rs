@@ -20,6 +20,9 @@ mod tests;
 #[cfg(test)]
 #[path = "update/lhm_tests.rs"]
 mod lhm_tests;
+#[cfg(all(test, target_os = "windows"))]
+#[path = "update/lhm_tests_runtime.rs"]
+mod lhm_tests_runtime;
 
 pub use self::apply::{apply, apply_dan_restart, coords, spawn_apply};
 pub(crate) use self::lhm::hentikan_lhm;

@@ -142,6 +142,19 @@ fn apply_tidak_menyentuh_lhm_bila_tidak_berjalan() {
 }
 
 #[test]
+fn apply_tidak_menyalakan_ulang_bila_lhm_gagal_dihentikan() {
+    let (root, zip_path) = siapkan_root("gagal_stop");
+    let mut sistem = SistemPalsu::baru(true, None);
+    sistem.stop_berhasil = false;
+    sistem.taskkill_berhasil = false;
+    apply::apply_dengan(&zip_path, &root, &mut sistem).unwrap();
+    assert!(sistem.berjalan);
+    assert!(sistem.log.iter().any(|l| l == "taskkill /F /IM TMLHMService.exe"));
+    assert!(!sistem.log.iter().any(|l| l.starts_with("mulai ")));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
 fn hentikan_dan_mulai_langsung() {
     let root = root_unik("direct");
     let dir = root.join("app").join("services").join("server_monitor");
