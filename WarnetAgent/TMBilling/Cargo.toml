@@ -41,10 +41,3 @@ winresource = "0.1"
 [patch.crates-io]
 # clear putih gpui diganti hitam; lihat vendor/gpui-pre-windows/src/directx_renderer.rs
 gpui-pre-windows = { path = "vendor/gpui-pre-windows" }
-
-[profile.release]
-opt-level = 3
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true

@@ -191,6 +191,8 @@ node --check app-rust/app/static/js/kasir/modules/dashboard/dashboard_compact.js
 ```
 
 > **Aturan eksekusi lokal:** manfaatkan seluruh core CPU bila alatnya mendukung (`cargo -j 16`, `npm run test:unit`, `robocopy /MT:16`, `7z -mmt=16`, `--jobs 0`). Paralelkan hanya pekerjaan independen; tulis DB, migrasi, backup/restore, dan `git add/commit` tetap serial.
+>
+> **Profil build rilis:** seluruh crate aktif (`app-rust` dan `WarnetAgent`) memakai default `[profile.release]` Cargo (`opt-level = 3`, `lto = false`, `codegen-units = 16`, `strip = "none"`).
 
 ### 7. Peta Suite Test
 - `app-rust/tests/contract/` (17): `auth`, `billing_edge`, `client_agent`, `db_migration`, `db_purge`, `device`, `http`, `master_data`, `member_shift_notes`, `mikrotik`, `money_flow`, `ops`, `public_cms`, `report`, `sesi`, `settings`, `stress_1000_pc`.
