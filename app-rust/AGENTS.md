@@ -116,6 +116,8 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 | `TMBilling_Uninstaller/` | Uninstaller registry/service/konfigurasi. |
 | `Deploy/` | Firewall, sync registry, installer/uninstaller, TightVNC port 5900; `install.bat` (facade + `install_steps/{bootstrap,config_prompt,config_update,finish}.bat`) membuat password admin darurat acak bila dikosongkan. |
 
+- Timer sesi non-admin `TMBilling`/`TMGameLauncher` sepenuhnya server-driven: klien hanya menerapkan `sisa_detik` (fallback `sisa_waktu * 60`) dari polling, tanpa hitung mundur atau autolock lokal. Server tetap otoritas waktu dan menutup sesi saat `sisa_menit <= 0`; klien menangani status `kosong` dengan `end_session()` + pemulihan kiosk. Logout manual overlay tetap memakai POST `/selesai`.
+
 ### 4. Frontend Dashboard Kasir (`app-rust/app/static/` & `app-rust/app/templates/`)
 #### A. Modular ES6 JavaScript (`app-rust/app/static/js/kasir/`)
 - `app.js`: Entry point, event delegation, routing 29 tab view.

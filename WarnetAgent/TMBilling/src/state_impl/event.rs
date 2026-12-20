@@ -104,7 +104,7 @@ impl TmApp {
                 self.remaining_secs = if admin_resp {
                     999_999
                 } else {
-                    sync_remaining(self.remaining_secs, server_secs)
+                    server_secs.max(0)
                 };
                 self.shutdown_secs = None;
                 self.restore_kiosk_pending = false;

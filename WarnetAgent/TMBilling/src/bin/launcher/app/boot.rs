@@ -98,10 +98,7 @@ impl LauncherApp {
                             let rem = if is_admin {
                                 999_999
                             } else {
-                                tmbilling_core::state::sync_remaining(
-                                    app.remaining_secs,
-                                    server_secs,
-                                )
+                                server_secs.max(0)
                             };
                             app.is_admin = is_admin;
                             app.remaining_secs = rem;
@@ -116,33 +113,6 @@ impl LauncherApp {
                 cx.background_executor()
                     .timer(Duration::from_secs(interval))
                     .await;
-            }
-        })
-        .detach();
-
-        // Local 1-second countdown tick agar hitung mundur halus di antara interval polling
-        cx.spawn(async move |this, cx| loop {
-            cx.background_executor().timer(Duration::from_secs(1)).await;
-            let updated = this.update(cx, |app, cx| {
-                if !app.is_admin {
-                    if app.remaining_secs > 0 {
-                        let before_text = app.time_countdown.clone();
-                        app.remaining_secs = app.remaining_secs.saturating_sub(1);
-                        let new_text = tmbilling_core::state::timer_text(false, app.remaining_secs);
-                        if new_text != before_text {
-                            app.time_countdown = new_text;
-                            cx.notify();
-                        }
-                    } else if app.time_countdown != "--:--:--"
-                        && app.time_countdown != "Sesi Berakhir"
-                    {
-                        app.time_countdown = tmbilling_core::state::timer_text(false, 0);
-                        cx.notify();
-                    }
-                }
-            });
-            if updated.is_err() {
-                break;
             }
         })
         .detach();
