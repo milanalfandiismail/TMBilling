@@ -9,6 +9,8 @@ mod apply;
 mod ekstrak;
 #[path = "update/tukar.rs"]
 mod tukar;
+#[path = "update/tukar_identik.rs"]
+mod tukar_identik;
 
 #[cfg(test)]
 #[path = "update/tests.rs"]
