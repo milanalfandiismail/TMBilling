@@ -4,7 +4,7 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::Mutex;
 
 pub const MAX_COMMAND_QUEUE_PER_PC: usize = 10;
-const DEDUPLICATED: [&str; 3] = ["screenshot", "lock", "unlock"];
+const DEDUPLICATED: [&str; 2] = ["lock", "unlock"];
 
 #[derive(Default)]
 pub struct CommandQueue {
