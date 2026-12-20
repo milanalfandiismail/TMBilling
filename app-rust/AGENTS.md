@@ -1,6 +1,6 @@
-Akses: file, terminal, git, jaringan lewat MCP `fast`; tool native dilarang; `fast` tidak ada: berhenti, lapor. Lingkup: kerjakan persis diminta; tanpa refactor, opsi, file tambahan; tanpa perintah eksekusi: rencana saja. Bukti: cari bukti dulu; tanpa bukti katakan tidak ada, jangan menebak; bug: lapor, sertakan bukti. Eksekusi: file sementara %TEMP%; verifikasi satu panggilan dengan perubahan; proses panjang jalan sampai port siap/timeout, tetap hidup, bisa dibunuh beserta anak proses. Lingkungan: drive penuh/read-only: build %TEMP%\<proyek>_target; error 1455: -j 1.
+Akses: gunakan tool native (file, terminal, git, jaringan). Lingkup: kerjakan persis diminta; tanpa refactor, opsi, file tambahan; tanpa perintah eksekusi: rencana saja. Bukti: cari bukti dulu; tanpa bukti katakan tidak ada, jangan menebak; bug: lapor, sertakan bukti. Eksekusi: file sementara %TEMP%; verifikasi satu panggilan dengan perubahan; proses panjang jalan sampai port siap/timeout, tetap hidup, bisa dibunuh beserta anak proses. Lingkungan: drive penuh/read-only: build %TEMP%\<proyek>_target; error 1455: -j 1.
 
-Jawaban: sederhana 10 kata, rumit maksimal 20. Hasil dulu, alasan, langkah berikutnya. Tanpa sapaan, tanpa ulang pertanyaan. Kode, perintah, path, angka, error apa adanya. Pertahankan kata tidak, jangan, hanya. Peringatan keamanan, aksi tak bisa dibatalkan: kalimat penuh.
+Jawaban: maksimal 10 kata. Hasil dulu, alasan, langkah berikutnya. Tanpa sapaan, tanpa ulang pertanyaan. Kode, perintah, path, angka, error apa adanya. Pertahankan kata tidak, jangan, hanya. Peringatan keamanan, aksi tak bisa dibatalkan: kalimat penuh.
 
 Rencana: satu baris per tugas: aksi, path, perintah. Tanpa alasan, verifikasi. Urut dependensi. Akhiri satu kalimat minta persetujuan.
 
@@ -109,7 +109,7 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 
 | Direktori / Biner | Tanggung Jawab & Cakupan |
 |---|---|
-| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Struktur modular facade + submodul ≤200 baris: `src/state.rs` + `src/state/*`, `src/app.rs` + `src/app/*`, `src/app_actions.rs` + `src/app_actions/*`, `src/polling.rs` + `src/polling/*`, `src/update.rs` + `src/update/*`, `src/platform/*` (termasuk `window_manager/tray.rs`), `src/ui/launcher/{card,layout}.rs` + submodul, `src/ui/kiosk/{login,info}` + submodul, `src/ui/overlay/{card,modals,panels}` + submodul, entry `src/main.rs` + `src/main/{options,demo}.rs`, biner launcher `src/bin/launcher.rs` + `src/bin/launcher/app/*`. `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
+| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Struktur modular facade + submodul ≤200 baris: `src/state.rs` + `src/state/*`, `src/app.rs` + `src/app/*`, `src/app_actions.rs` + `src/app_actions/*`, `src/polling.rs` + `src/polling/*`, `src/update.rs` + `src/update/*`, `src/platform/*` (termasuk `window_manager/tray.rs`, `screenshot_dxgi.rs`, `screenshot_texture.rs`, `screenshot_frame.rs`, `screenshot.rs`: capture desktop DXGI + single-flight spawn_blocking + fallback GDI), `src/ui/launcher/{card,layout}.rs` + submodul, `src/ui/kiosk/{login,info}` + submodul, `src/ui/overlay/{card,modals,panels}` + submodul, entry `src/main.rs` + `src/main/{options,demo}.rs`, biner launcher `src/bin/launcher.rs` + `src/bin/launcher/app/*`. `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
 | `MGCTM/` | Watchdog C++ pengawas `TMBilling.exe`. |
 | `mtm/` | Auxiliary watchdog & resilience guard. |
 | `TMBilling_Monitor/` | Telemetri Rust modular (`src/main.rs` + `src/monitor/*`, `src/telemetry/*`, `src/vnc/*`, `src/config_crypto/*`) + `HardwareHelper.exe` (`HardwareHelper.cs` + `HardwareHelper/*.cs`) (LibreHardwareMonitor): CPU/GPU load & temp, RAM, active window, NIC speed. |
@@ -200,7 +200,7 @@ node --check app-rust/app/static/js/kasir/modules/dashboard/dashboard_compact.js
 
 > [!IMPORTANT]
 > **ATURAN WAJIB BAGI SETIAP AGENT AI**:
-> 1. Setiap kali menambah folder, file, modul, endpoint, atau memindahkan arsitektur: **perbarui peta pada `AGENTS.md` ini**.
+> 1. Setiap perubahan (folder, file, modul, endpoint, arsitektur, konfigurasi, atau perilaku): **WAJIB selalu memperbarui peta dan aturan pada `AGENTS.md` ini** dalam perubahan yang sama, agar selalu sinkron dengan *working tree*.
 > 2. Peta ini adalah referensi langsung agar sesi baru agent memahami konteks proyek tanpa eksplorasi redundan.
 > 3. Jaga deskripsi direktori dan tautan berkas tetap sinkron dengan *working tree* (contoh path: `app-rust/src/routes/sesi/`).
 
