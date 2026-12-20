@@ -17,31 +17,52 @@
             </div>
         </div>
 
-        <!-- Unified Table PC Hardware Checker (5 Kolom Responsif: default, sm, md, lg, xl, 2xl) -->
+        <!-- Unified Table PC Hardware Checker (Desktop >= 1024px) + Card List (Mobile < 1024px) -->
         <div id="hardware-checker-container" class="w-full max-w-full min-w-0">
-            <div class="hardware-checker-table overflow-x-auto w-full border border-[#1c1c1c] rounded scrollbar-thin">
+            <div class="hardware-checker-table hidden lg:block overflow-x-auto w-full border border-[#1c1c1c] rounded scrollbar-thin">
                 <table class="w-full text-xs xl:text-sm">
                     <thead>
                         <tr class="text-[10px] xl:text-xs text-neutral-500 uppercase tracking-wider border-b border-[#1c1c1c] bg-[#0c0c0c]">
-                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]">PC</th>
-                            <th class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold min-w-[150px] sm:min-w-[220px] lg:min-w-0">Spesifikasi</th>
-                            <th class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-16 sm:w-20 xl:w-28">RAM & LAN</th>
-                            <th class="px-2 xl:px-4 py-2 xl:py-3 text-center font-bold w-[110px] sm:w-[140px] xl:w-[165px]">Terakhir disinkronkan</th>
-                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap w-[104px] sm:w-[156px] xl:w-[200px]">Aksi</th>
+                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-left font-bold whitespace-nowrap">PC</th>
+                            <th class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-left font-bold">Spesifikasi</th>
+                            <th class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap">RAM & LAN</th>
+                            <th class="px-2 xl:px-4 py-2 xl:py-3 text-center font-bold">Terakhir disinkronkan</th>
+                            <th class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3 text-center font-bold whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#1c1c1c] bg-[#050505]">
                         {% for _ in range(6) %}
                         <tr class="hw-skeleton-row">
-                            <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 min-w-[60px] sm:min-w-[90px] xl:min-w-[130px]"><div class="h-4 w-16 bg-[#202020] rounded"></div></td>
-                            <td class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 min-w-[150px] sm:min-w-[220px] lg:min-w-0"><div class="h-4 w-32 bg-[#1a1a1a] rounded"></div></td>
-                            <td class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 text-center w-16 sm:w-20 xl:w-28"><div class="h-4 w-12 bg-[#181818] rounded mx-auto"></div></td>
-                            <td class="px-2 xl:px-4 py-2 xl:py-3.5 text-center w-[110px] sm:w-[140px] xl:w-[165px]"><div class="h-4 w-16 bg-[#161616] rounded mx-auto"></div></td>
-                            <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center w-[104px] sm:w-[156px] xl:w-[200px]"><div class="h-6 w-20 bg-[#1f1f1f] rounded mx-auto"></div></td>
+                            <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5"><div class="h-4 w-16 bg-[#202020] rounded"></div></td>
+                            <td class="px-1 sm:px-2 xl:px-3 py-1.5 sm:py-2 xl:py-3.5"><div class="h-4 w-32 bg-[#1a1a1a] rounded"></div></td>
+                            <td class="px-1 sm:px-1.5 xl:px-3 py-1.5 sm:py-2 xl:py-3.5 text-center"><div class="h-4 w-12 bg-[#181818] rounded mx-auto"></div></td>
+                            <td class="px-2 xl:px-4 py-2 xl:py-3.5 text-center"><div class="h-4 w-16 bg-[#161616] rounded mx-auto"></div></td>
+                            <td class="px-1 sm:px-2 xl:px-4 py-1.5 sm:py-2 xl:py-3.5 text-center"><div class="h-6 w-20 bg-[#1f1f1f] rounded mx-auto"></div></td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
+            </div>
+            <div class="hardware-checker-mobile-skeleton lg:hidden w-full min-w-0 space-y-1.5">
+                {% for _ in range(3) %}
+                <div class="w-full overflow-hidden rounded border border-[#1c1c1c] bg-[#080808] px-2.5 py-1.5 sm:px-3 sm:py-2">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <div class="h-3 w-20 bg-[#202020] rounded"></div>
+                            <div class="h-5 w-24 bg-[#1a1a1a] rounded shrink-0"></div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <div class="h-6 w-12 bg-[#1f1f1f] rounded"></div>
+                            <div class="h-6 w-16 bg-[#1f1f1f] rounded"></div>
+                        </div>
+                    </div>
+                    <div class="mt-1 flex items-center gap-1.5 min-w-0">
+                        <div class="h-3 flex-1 bg-[#1a1a1a] rounded"></div>
+                        <div class="h-3 w-10 bg-[#181818] rounded shrink-0"></div>
+                        <div class="h-3 w-12 bg-[#161616] rounded shrink-0"></div>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
         </div>
     </div>

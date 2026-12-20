@@ -1,13 +1,29 @@
 /* =========================================================================
-   Hardware Checker Table Responsive (5 Kolom)
+   Hardware Checker Table Responsive (Desktop >= 1024px)
+   Mobile menggunakan card list tanpa overflow horizontal.
    ========================================================================= */
 #hardware-checker-container {
     max-width: 100%;
     min-width: 0;
 }
+#hardware-checker-container .hardware-checker-mobile,
+#hardware-checker-container .hardware-checker-card {
+    max-width: 100%;
+    min-width: 0;
+}
+#hardware-checker-container .hardware-checker-card {
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+#hardware-checker-container .hardware-checker-card * {
+    min-width: 0;
+}
+#hardware-checker-container .hardware-checker-card button {
+    white-space: nowrap;
+}
 #hardware-checker-container table {
     width: 100%;
-    min-width: 680px;
+    min-width: 0;
     table-layout: auto;
 }
 #hardware-checker-container th,
@@ -20,16 +36,6 @@
 #hardware-checker-container td:last-child {
     overflow-wrap: normal;
     white-space: nowrap;
-}
-@media (min-width: 640px) {
-    #hardware-checker-container table {
-        min-width: 720px;
-    }
-}
-@media (min-width: 768px) {
-    #hardware-checker-container table {
-        min-width: 700px;
-    }
 }
 @media (min-width: 1024px) {
     #hardware-checker-container table {
