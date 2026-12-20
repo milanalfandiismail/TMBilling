@@ -1,4 +1,5 @@
 use super::apply;
+use super::lhm_tests::SistemPalsu;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -53,7 +54,7 @@ fn apply_mempertahankan_uploads_dan_env() {
         ],
     );
 
-    apply::apply(&zip_path, &root).unwrap();
+    apply::apply_dengan(&zip_path, &root, &mut SistemPalsu::baru(false, None)).unwrap();
 
     assert_eq!(
         std::fs::read(root.join("tmbilling-server.exe")).unwrap(),
@@ -90,7 +91,8 @@ fn apply_sukses_menjalankan_restart_sekali() {
     let zip_path = root.join("instance").join("temp_update.zip");
     buat_zip(&zip_path, &[("tmbilling-server.exe", b"exe-baru")]);
     let mut jumlah = 0;
-    apply::apply_lalu_restart(&zip_path, &root, |r| {
+    let mut sistem = SistemPalsu::baru(false, None);
+    apply::apply_lalu_restart_dengan(&zip_path, &root, &mut sistem, |r| {
         jumlah += 1;
         assert_eq!(r, root.as_path());
         Ok(())
@@ -118,7 +120,8 @@ fn apply_gagal_sebagian_tetap_menjalankan_restart() {
         ],
     );
     let mut jumlah = 0;
-    let hasil = apply::apply_lalu_restart(&zip_path, &root, |_| {
+    let mut sistem = SistemPalsu::baru(false, None);
+    let hasil = apply::apply_lalu_restart_dengan(&zip_path, &root, &mut sistem, |_| {
         jumlah += 1;
         Ok(())
     });
