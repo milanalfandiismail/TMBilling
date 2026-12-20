@@ -1,21 +1,111 @@
 // app/static/js/kasir/core/arsip_list_actions.js
 (function () {
     const parts = window.__TM_ArsipListParts = window.__TM_ArsipListParts || {};
+    const baseSetGrup = parts.setGrup;
     Object.assign(parts, {
+    _states: {},
+    _activeKey: null,
+
+    _stateKey(el, res) {
+        return el && el.id ? el.id : res;
+    },
+
+    _state(key) {
+        return this._states[key || this._activeKey] || null;
+    },
+
+    perPageFor(res, width) {
+        const w = Number(width || 0);
+        if (res === 'member') {
+            if (w >= 1536) return 10;
+            if (w >= 1280) return 8;
+            if (w >= 768) return 7;
+            return 5;
+        }
+        if (res === 'paket') {
+            if (w >= 1024) return 8;
+            if (w >= 768) return 7;
+            return 5;
+        }
+        if (res === 'pc') {
+            if (w >= 1536) return 24;
+            if (w >= 1280) return 18;
+            if (w >= 768) return 12;
+            return 8;
+        }
+        return 10;
+    },
+
+    setGrup(value) {
+        if (typeof baseSetGrup === 'function') baseSetGrup.call(this, value);
+        Object.keys(this._states || {}).forEach(k => { this._states[k].page = 1; });
+    },
+
     async mount({ res, container, items }) {
         const el = typeof container === 'string' ? document.getElementById(container) : container;
         if (!el) return;
         this._refresh = () => this.mount({ res, container });
         try {
             const list = (items || await this.fetch(res)).filter(i => this.match(i));
-            el.innerHTML = list.length
-                ? this.render({ items: list, res }) + this.totalFooter(list.length, res)
-                : `<div class="flex flex-col items-center justify-center py-10 sm:py-14 2xl:py-20 text-neutral-500 bg-[#050505] border border-dashed border-[#1c1c1c] rounded">
-                       <svg class="w-8 h-8 2xl:w-10 2xl:h-10 mb-2 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg><p class="text-xs 2xl:text-sm font-bold uppercase tracking-wider text-neutral-400">${this.esc(this.schemaOf(res).emptyText)}</p><p class="text-[10px] 2xl:text-xs text-neutral-600 mt-0.5">Data yang dipulihkan akan kembali ke tab aslinya</p>
-                   </div>`;
+            const key = this._stateKey(el, res);
+            const state = { key, res, el, list, page: 1 };
+            this._states[key] = state;
+            this._activeKey = key;
+            this._renderState(state);
         } catch (e) {
             el.innerHTML = `<p class="text-xs text-red-400 px-2.5 py-3">${this.esc(e.message || 'Gagal memuat data arsip')}</p>`;
         }
+    },
+
+    _renderState(state) {
+        const { el, list, res } = state;
+        if (!el) return;
+        if (!list.length) {
+            el.innerHTML = `<div class="flex flex-col items-center justify-center py-10 sm:py-14 2xl:py-20 text-neutral-500 bg-[#050505] border border-dashed border-[#1c1c1c] rounded">
+                       <svg class="w-8 h-8 2xl:w-10 2xl:h-10 mb-2 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg><p class="text-xs 2xl:text-sm font-bold uppercase tracking-wider text-neutral-400">${this.esc(this.schemaOf(res).emptyText)}</p><p class="text-[10px] 2xl:text-xs text-neutral-600 mt-0.5">Data yang dipulihkan akan kembali ke tab aslinya</p>
+                   </div>`;
+            return;
+        }
+        const perPage = this.perPageFor(res, typeof window !== 'undefined' ? window.innerWidth : 0);
+        const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+        state.page = Math.min(Math.max(1, state.page), totalPages);
+        const start = (state.page - 1) * perPage;
+        el.innerHTML = this.render({ items: list.slice(start, start + perPage), res })
+            + this.paginationFooter(state, perPage, totalPages)
+            + this.totalFooter(list.length, res);
+    },
+
+    paginationFooter(state, perPage, totalPages) {
+        const total = state.list.length;
+        const start = (state.page - 1) * perPage + 1;
+        const end = Math.min(state.page * perPage, total);
+        const arg = JSON.stringify([state.key]).split("'").join("&#39;");
+        const prevDis = state.page <= 1;
+        const nextDis = state.page >= totalPages;
+        return `<div class="flex flex-col sm:flex-row items-center justify-between gap-2 mt-2 px-2.5 2xl:px-4 py-2 2xl:py-2.5 bg-[#050505] border border-[#1c1c1c] rounded text-[11px] 2xl:text-xs font-mono">
+            <div class="text-neutral-400">Menampilkan <strong class="text-neutral-200">${start} - ${end}</strong> dari <strong class="text-neutral-200">${total}</strong> item arsip</div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" data-on-click="ArsipList.prevPage" data-on-click-args='${arg}'
+                    class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-xs font-bold rounded transition-colors ${prevDis ? 'opacity-30 cursor-not-allowed' : ''}" ${prevDis ? 'disabled' : ''}>&larr; Prev</button>
+                <span class="px-3 py-1 bg-[#0c0c0c] border border-[#1c1c1c] rounded text-neutral-200 font-mono font-bold text-xs">${state.page} / ${totalPages}</span>
+                <button type="button" data-on-click="ArsipList.nextPage" data-on-click-args='${arg}'
+                    class="px-2.5 py-1 bg-[#171717] border border-[#262626] hover:bg-[#222] text-neutral-300 text-xs font-bold rounded transition-colors ${nextDis ? 'opacity-30 cursor-not-allowed' : ''}" ${nextDis ? 'disabled' : ''}>Next &rarr;</button>
+            </div>
+        </div>`;
+    },
+
+    nextPage(key) {
+        const state = this._state(key);
+        if (!state) return;
+        const perPage = this.perPageFor(state.res, typeof window !== 'undefined' ? window.innerWidth : 0);
+        const totalPages = Math.max(1, Math.ceil(state.list.length / perPage));
+        if (state.page < totalPages) { state.page += 1; this._renderState(state); }
+    },
+
+    prevPage(key) {
+        const state = this._state(key);
+        if (!state) return;
+        if (state.page > 1) { state.page -= 1; this._renderState(state); }
     },
 
     render({ items, res }) {
@@ -92,6 +182,17 @@
     _changed() {
         if (this._refresh) this._refresh();
         this._callbacks.forEach(cb => { try { cb(); } catch (e) { /* callback opsional */ } });
+    },
+
+    _onResize() {
+        Object.keys(this._states || {}).forEach(k => { const st = this._states[k]; if (st && st.el) this._renderState(st); });
     }
     });
+    let _arsipResizeTimer = null;
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', () => {
+            clearTimeout(_arsipResizeTimer);
+            _arsipResizeTimer = setTimeout(() => { if (parts._onResize) parts._onResize.call(parts); }, 120);
+        });
+    }
 })();

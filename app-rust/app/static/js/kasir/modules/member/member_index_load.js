@@ -2,6 +2,11 @@
 
 (function () {
     window.__TM_MemberLoad = {
+    reloadArsip() {
+        const el = document.getElementById('member-arsip-list');
+        if (this.arsipMode && el) ArsipList.mount({ res: 'member', container: el });
+    },
+
     toggleView(arsip) {
         this.arsipMode = arsip;
         document.getElementById('member-table').classList.toggle('hidden', arsip);
@@ -11,11 +16,8 @@
         ArsipList.setGrup(arsip ? (this.currentGrupId || null) : null);
         if (arsip) {
             this._loadArsipGroups();
-            ArsipList.onChanged(() => { this._loadArsipGroups(); this.load(true); });
-            ArsipList.mount({
-                res: 'member',
-                container: document.getElementById('member-arsip-list')
-            });
+            ArsipList.onChanged(() => { this._loadArsipGroups(); this.load(true); this.reloadArsip(); });
+            this.reloadArsip();
         } else {
             ArsipList.onChanged(null);
             this.currentGrupId = '';
@@ -146,7 +148,7 @@
             if (this.currentGrupId && !this._arsipCounts[String(this.currentGrupId)]) {
                 this.currentGrupId = '';
                 ArsipList.setGrup(null);
-                ArsipList.mount({ res: 'member', container: document.getElementById('member-arsip-list') });
+                this.reloadArsip();
             }
             this.renderGroupTabs(this.arsipMode ? this._arsipGroups : (this._allGroups || []));
         } catch (e) { /* daftar grup arsip opsional */ }
