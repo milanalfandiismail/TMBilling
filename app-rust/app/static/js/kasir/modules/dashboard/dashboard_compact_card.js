@@ -7,6 +7,7 @@
         const isActive = !isKeyMismatch && pc.status === 'terpakai';
         const sesi = pc.sesi_detail;
         const isAfk = isActive && sesi && (pc.is_afk || sesi.is_afk);
+        const sisaDetik = Utils.sisaDetikSesi(sesi);
         const isLostConnection = !isKeyMismatch && isActive && (pc.status_koneksi === 'no_heartbeat' || pc.status_koneksi === 'offline');
         const isOnline = !isKeyMismatch && (pc.status_koneksi === 'online' || pc.online === true || isActive || pc.is_admin_mode);
         const isSpeedDrop = !isLostConnection && isOnline && this.isNicSpeedDrop(pc.nic_speed);
@@ -41,7 +42,7 @@
             statusIndicator = '[!]';
             indicatorColorClass = 'text-red-500';
 
-            timerStr = sesi ? Utils.formatMenit(sesi.sisa_menit) : '--:--';
+            timerStr = sesi ? Utils.formatSisaDetik(sisaDetik) : '--:--';
             activeAppName = '⚠️ TERPUTUS';
             memberName = sesi ? (sesi.nama_guest || sesi.member_nama || 'Guest') : '';
             borderStyle = '';
@@ -51,8 +52,8 @@
                 indicatorColorClass = 'text-amber-400';
                 cardBgClass = 'bg-[#1a1308] hover:bg-[#261c0c] border border-amber-500/40';
 
-                if (sesi.sisa_menit !== null && sesi.sisa_menit !== undefined) {
-                    timerStr = Utils.formatMenit(sesi.sisa_menit);
+                if (sisaDetik !== null && sisaDetik !== undefined) {
+                    timerStr = Utils.formatSisaDetik(sisaDetik);
                 } else {
                     timerStr = 'Unlimited';
                 }
@@ -75,8 +76,8 @@
                 }
             } else {
                 indicatorColorClass = 'text-emerald-400';
-                if (sesi.sisa_menit !== null && sesi.sisa_menit !== undefined) {
-                    timerStr = Utils.formatMenit(sesi.sisa_menit);
+                if (sisaDetik !== null && sisaDetik !== undefined) {
+                    timerStr = Utils.formatSisaDetik(sisaDetik);
                 } else {
                     timerStr = 'Unlimited';
                 }
@@ -128,7 +129,7 @@
         const borderAttr = borderStyle ? `style="${borderStyle}"` : '';
         const timerColorClass = isKeyMismatch 
             ? 'text-fuchsia-400 font-bold'
-            : (isAfk ? 'text-amber-400' : (isSystemCard ? 'text-indigo-400' : (isAdminCard ? 'text-amber-400' : (isActive && sesi && sesi.sisa_menit <= 5 ? 'text-red-400 font-bold' : 'text-emerald-300'))));
+            : (isAfk ? 'text-amber-400' : (isSystemCard ? 'text-indigo-400' : (isAdminCard ? 'text-amber-400' : (isActive && sesi && sisaDetik !== null && sisaDetik !== undefined && sisaDetik <= 300 ? 'text-red-400 font-bold' : 'text-emerald-300'))));
         // Tipografi dinamis yang fit dan proporsional untuk 8 kolom (lg), 10 kolom (xl), dan 12 kolom (2xl)
         const timerFontSizeClass = timerStr.length > 8 
             ? 'text-[10px] lg:text-[10px] xl:text-[11px] 2xl:text-xs' 

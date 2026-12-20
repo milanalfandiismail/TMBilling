@@ -18,6 +18,7 @@
             const isActive = !isKeyMismatch && pc.status === 'terpakai';
             const sesi = pc.sesi_detail;
             const isAfk = isActive && sesi && (pc.is_afk || sesi.is_afk);
+            const sisaDetik = Utils.sisaDetikSesi(sesi);
             const isLostConnection = !isKeyMismatch && isActive && (pc.status_koneksi === 'no_heartbeat' || pc.status_koneksi === 'offline');
             const isOnline = !isKeyMismatch && (pc.status_koneksi === 'online' || pc.online === true || isActive || pc.is_admin_mode);
             const isSpeedDrop = !isLostConnection && isOnline && this.isNicSpeedDrop(pc.nic_speed);
@@ -45,7 +46,7 @@
                 cardBgClass = 'bg-[#2a0b0b]';
                 cardBorderClass = 'border-2 border-red-500';
                 indicatorColorClass = 'text-red-500';
-                timerStr = sesi ? Utils.formatMenit(sesi.sisa_menit) : '--:--';
+                timerStr = sesi ? Utils.formatSisaDetik(sisaDetik) : '--:--';
                 activeAppName = '⚠️ TERPUTUS';
                 memberName = sesi ? (sesi.nama_guest || sesi.member_nama || 'Guest') : '';
                 borderStyle = '';
@@ -53,7 +54,7 @@
                 if (isAfk) {
                     indicatorColorClass = 'text-amber-400';
                     cardBgClass = 'bg-[#1a1308] hover:bg-[#261c0c] border border-amber-500/40';
-                    timerStr = (sesi.sisa_menit !== null && sesi.sisa_menit !== undefined) ? Utils.formatMenit(sesi.sisa_menit) : 'Unlimited';
+                    timerStr = (sisaDetik !== null && sisaDetik !== undefined) ? Utils.formatSisaDetik(sisaDetik) : 'Unlimited';
                     memberName = sesi.nama_guest || sesi.member_nama || 'Guest';
                     activeAppName = pc.active_window ? `🔒 ${pc.active_window}` : '🔒 AFK / Istirahat';
                 } else if (sesi.tipe === 'admin') {
@@ -73,7 +74,7 @@
                     }
                 } else {
                     indicatorColorClass = 'text-emerald-400';
-                    timerStr = (sesi.sisa_menit !== null && sesi.sisa_menit !== undefined) ? Utils.formatMenit(sesi.sisa_menit) : 'Unlimited';
+                    timerStr = (sisaDetik !== null && sisaDetik !== undefined) ? Utils.formatSisaDetik(sisaDetik) : 'Unlimited';
                     memberName = sesi.nama_guest || sesi.member_nama || 'Guest';
                     activeAppName = pc.active_window || '-';
                 }
@@ -115,7 +116,7 @@
             const isAdminCard = !isSystemCard && (pc.is_admin_mode || pc.status === 'admin' || sesi?.tipe === 'admin');
             const timerColorClass = isKeyMismatch 
                 ? 'text-fuchsia-400 font-bold'
-                : (isAfk ? 'text-amber-400' : (isSystemCard ? 'text-indigo-400' : (isAdminCard ? 'text-amber-400' : (isActive && sesi && sesi.sisa_menit <= 5 ? 'text-red-400 font-bold' : 'text-emerald-300'))));
+                : (isAfk ? 'text-amber-400' : (isSystemCard ? 'text-indigo-400' : (isAdminCard ? 'text-amber-400' : (isActive && sesi && sisaDetik !== null && sisaDetik !== undefined && sisaDetik <= 300 ? 'text-red-400 font-bold' : 'text-emerald-300'))));
             const timerFontSizeClass = timerStr.length > 8 ? 'text-[10px] lg:text-[10px] xl:text-[11px] 2xl:text-xs' : 'text-[11px] lg:text-xs xl:text-xs 2xl:text-sm';
 
             let row2Html = '';
