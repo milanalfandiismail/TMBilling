@@ -2,9 +2,9 @@
 
 (function () {
     window.__TM_MemberLoad = {
-    reloadArsip() {
+    reloadArsip(items) {
         const el = document.getElementById('member-arsip-list');
-        if (this.arsipMode && el) ArsipList.mount({ res: 'member', container: el });
+        if (this.arsipMode && el) return ArsipList.mount({ res: 'member', container: el, items });
     },
 
     toggleView(arsip) {
@@ -15,9 +15,13 @@
         document.getElementById('member-view-arsip').className = ArsipList.PILL_BASE + (arsip ? ArsipList.PILL_ON : ArsipList.PILL_OFF);
         ArsipList.setGrup(arsip ? (this.currentGrupId || null) : null);
         if (arsip) {
-            this._loadArsipGroups();
-            ArsipList.onChanged(() => { this._loadArsipGroups(); this.load(true); this.reloadArsip(); });
-            this.reloadArsip();
+            ArsipList.onChanged(async () => {
+                const items = await ArsipList.fetch('member');
+                await this._loadArsipGroups(items);
+                this.reloadArsip(items);
+                this.load(true);
+            });
+            this._loadArsipGroups().then(items => { if (this.arsipMode) this.reloadArsip(items); });
         } else {
             ArsipList.onChanged(null);
             this.currentGrupId = '';
@@ -136,22 +140,23 @@
         }
     },
 
-    async _loadArsipGroups() {
-        if (!this.arsipMode) return;
+    async _loadArsipGroups(items) {
+        if (!this.arsipMode) return items;
         try {
             const grupData = await API.grup.list({ include_arsip: true });
+            const list = items || await ArsipList.fetch('member');
             this._arsipGroups = (grupData.grup || grupData.grup_list || grupData || [])
                 .slice().sort((a, b) => Number(a.id) - Number(b.id));
-            this._arsipCounts = ArsipList.counts(await ArsipList.fetch('member'));
+            this._arsipCounts = ArsipList.counts(list);
             // Chip hanya grup yang punya member terarsip, seperti tab arsip terpusat.
             this._arsipGroups = this._arsipGroups.filter(g => this._arsipCounts[String(g.id)] > 0);
             if (this.currentGrupId && !this._arsipCounts[String(this.currentGrupId)]) {
                 this.currentGrupId = '';
                 ArsipList.setGrup(null);
-                this.reloadArsip();
             }
             this.renderGroupTabs(this.arsipMode ? this._arsipGroups : (this._allGroups || []));
-        } catch (e) { /* daftar grup arsip opsional */ }
+            return list;
+        } catch (e) { return items; }
     },
     };
 })();

@@ -7,7 +7,10 @@
         document.getElementById('user-arsip-list').classList.toggle('hidden', !arsip);
         document.getElementById('user-view-aktif').className = ArsipList.PILL_BASE + (arsip ? ArsipList.PILL_OFF : ArsipList.PILL_ON);
         document.getElementById('user-view-arsip').className = ArsipList.PILL_BASE + (arsip ? ArsipList.PILL_ON : ArsipList.PILL_OFF);
-        ArsipList.onChanged(arsip ? () => this.load(true) : null);
+        ArsipList.onChanged(arsip ? () => {
+            this.load(true);
+            ArsipList.mount({ res: 'user', container: document.getElementById('user-arsip-list') });
+        } : null);
         if (arsip) {
             ArsipList.mount({
                 res: 'user',

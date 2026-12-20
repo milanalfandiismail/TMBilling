@@ -9,12 +9,8 @@
         document.getElementById('pc-view-arsip').className = ArsipList.PILL_BASE + (arsip ? ArsipList.PILL_ON : ArsipList.PILL_OFF);
         ArsipList.setGrup(arsip ? (this.currentGrupId || null) : null);
         if (arsip) {
-            this._loadArsipGroups();
-            ArsipList.onChanged(() => { this._loadArsipGroups(); this.load(true); });
-            ArsipList.mount({
-                res: 'pc',
-                container: document.getElementById('pc-arsip-list')
-            });
+            ArsipList.onChanged(() => this._refreshArsipAfterChange());
+            this._loadArsipGroups().then(items => { if (this.arsipMode) this.mountArsip(items); });
         } else {
             ArsipList.onChanged(null);
             this.currentGrupId = '';

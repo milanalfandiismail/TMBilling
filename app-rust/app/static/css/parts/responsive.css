@@ -150,7 +150,7 @@
 }
 @media (min-width: 1024px) {
     #grup-table > div,
-    #user-table > div {
+    #user-table > div > .user-table-scroll {
         overflow-x: auto;
     }
     #grup-table table,

@@ -3,7 +3,7 @@
 (function () {
     window.__TM_PaketParts = window.__TM_PaketParts || {};
     Object.assign(window.__TM_PaketParts, {
-    async load(isSilent = false) {
+    async load(isSilent = false, skipArsip = false) {
         this.perPage = this.getAdaptivePerPage();
         this._initResizeListener();
 
@@ -42,7 +42,6 @@
             });
 
             if (isSilent && this._lastFingerprint === newFingerprint) {
-                if (this.arsipMode) this.reloadArsip();
                 return; // Data tidak berubah
             }
             this._lastFingerprint = newFingerprint;
@@ -61,7 +60,7 @@
             // Render Tab Pills Grup & Konten Tabel Grup Aktif
             this.renderTabs();
             this.renderActiveGroup();
-            if (this.arsipMode) {
+            if (this.arsipMode && !skipArsip) {
                 if (searchChanged) this._resetArsipPage();
                 this.reloadArsip();
             }
@@ -72,11 +71,19 @@
         }
     },
 
-    reloadArsip() {
+    reloadArsip(items) {
         if (!this.arsipMode) return Promise.resolve();
         const container = document.getElementById('paket-arsip-list');
         if (!container) return Promise.resolve();
-        return ArsipList.mount({ res: 'paket', container });
+        return ArsipList.mount({ res: 'paket', container, items });
+    },
+
+    async _refreshArsipAfterChange() {
+        if (!this.arsipMode) return;
+        const items = await ArsipList.fetch('paket');
+        await this._loadArsipGroups(items);
+        await this.reloadArsip(items);
+        await this.load(true, true);
     },
 
     _resetArsipPage() {
@@ -84,19 +91,20 @@
         if (state) state.page = 1;
     },
 
-    async _loadArsipGroups() {
-        if (!this.arsipMode) return;
+    async _loadArsipGroups(items) {
+        if (!this.arsipMode) return items;
         try {
             const grupData = await API.grup.list({ include_arsip: true });
+            const list = items || await ArsipList.fetch('paket');
             this._arsipGroups = (grupData.grup || grupData.grup_list || grupData || []).slice().sort((a, b) => Number(a.id) - Number(b.id));
-            this._arsipCounts = ArsipList.counts(await ArsipList.fetch('paket'));
+            this._arsipCounts = ArsipList.counts(list);
             if (this.arsipMode && this.currentGrupId && !this._arsipCounts[String(this.currentGrupId)]) {
                 this.currentGrupId = '';
                 ArsipList.setGrup(null);
-                await this.reloadArsip();
             }
             this.renderTabs();
-        } catch (e) { /* daftar grup arsip opsional */ }
+            return list;
+        } catch (e) { return items; }
     },
     });
 })();

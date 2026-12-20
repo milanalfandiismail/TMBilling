@@ -1,9 +1,9 @@
 (function () {
     window.__TM_PCParts = window.__TM_PCParts || {};
     Object.assign(window.__TM_PCParts, {
-    mountArsip() {
+    mountArsip(items) {
         if (!this.arsipMode) return;
-        return ArsipList.mount({ res: 'pc', container: document.getElementById('pc-arsip-list') });
+        return ArsipList.mount({ res: 'pc', container: document.getElementById('pc-arsip-list'), items });
     },
 
     selectGroup(grupId) {

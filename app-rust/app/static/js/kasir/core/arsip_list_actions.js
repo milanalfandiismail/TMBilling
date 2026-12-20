@@ -5,15 +5,12 @@
     Object.assign(parts, {
     _states: {},
     _activeKey: null,
-
     _stateKey(el, res) {
         return el && el.id ? el.id : res;
     },
-
     _state(key) {
         return this._states[key || this._activeKey] || null;
     },
-
     perPageFor(res, width) {
         const w = Number(width || 0);
         if (res === 'member') {
@@ -44,9 +41,11 @@
     async mount({ res, container, items }) {
         const el = typeof container === 'string' ? document.getElementById(container) : container;
         if (!el) return;
-        this._refresh = () => this.mount({ res, container });
+        const seq = (el._arsipMountSeq = (el._arsipMountSeq || 0) + 1);
+        this._refresh = () => this.mount({ res, container: el, items });
         try {
             const list = (items || await this.fetch(res)).filter(i => this.match(i));
+            if (seq !== el._arsipMountSeq) return;
             const key = this._stateKey(el, res);
             const prev = this._states[key];
             const state = { key, res, el, list, page: prev && prev.el === el && prev.res === res ? prev.page : 1 };
@@ -181,8 +180,9 @@
     },
 
     _changed() {
-        if (this._refresh) this._refresh();
-        this._callbacks.forEach(cb => { try { cb(); } catch (e) { /* callback opsional */ } });
+        const cbs = (this._callbacks || []).slice();
+        if (!cbs.length) return this._refresh && this._refresh();
+        cbs.forEach(cb => { try { cb(); } catch (e) { /* callback opsional */ } });
     },
 
     _onResize() {
