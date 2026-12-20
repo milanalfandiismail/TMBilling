@@ -52,6 +52,7 @@ Filename: "{app}\{#MyAppExe}"; Description: "Jalankan TMBilling Server sekarang"
 [UninstallRun]
 Filename: "taskkill.exe"; Parameters: "/F /IM tmbilling-server.exe"; Flags: runhidden waituntilterminated; RunOnceId: "KillServer"
 Filename: "taskkill.exe"; Parameters: "/F /IM TMLHMService.exe"; Flags: runhidden waituntilterminated; RunOnceId: "KillLHM"
+Filename: "sc.exe"; Parameters: "stop WinRing0_1_2_0"; Flags: runhidden waituntilterminated; RunOnceId: "StopWinRing0"
 Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""TMBilling Server"""; Flags: runhidden; RunOnceId: "DelFirewall"
 
 [UninstallDelete]
@@ -105,6 +106,7 @@ begin
   Result := '';
   Exec('taskkill.exe', '/F /IM tmbilling-server.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/F /IM TMLHMService.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('sc.exe', 'stop WinRing0_1_2_0', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
 function GetPort(Param: string): string; begin Result := Trim(CfgPage.Values[0]); end;
