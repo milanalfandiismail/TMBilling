@@ -13,6 +13,8 @@
         }
 
         const reqSeq = (this._loadSeq = (this._loadSeq || 0) + 1);
+        const searchChanged = this._arsipQuery !== this.searchQuery;
+        this._arsipQuery = this.searchQuery;
         try {
             const [grupResponse, data] = await Promise.all([
                 API.grup.list(),
@@ -40,6 +42,7 @@
             });
 
             if (isSilent && this._lastFingerprint === newFingerprint) {
+                if (this.arsipMode) this.reloadArsip();
                 return; // Data tidak berubah
             }
             this._lastFingerprint = newFingerprint;
@@ -58,11 +61,27 @@
             // Render Tab Pills Grup & Konten Tabel Grup Aktif
             this.renderTabs();
             this.renderActiveGroup();
+            if (this.arsipMode) {
+                if (searchChanged) this._resetArsipPage();
+                this.reloadArsip();
+            }
         } catch (err) {
             if (!isSilent) {
                 Toast.error('Gagal memuat paket');
             }
         }
+    },
+
+    reloadArsip() {
+        if (!this.arsipMode) return Promise.resolve();
+        const container = document.getElementById('paket-arsip-list');
+        if (!container) return Promise.resolve();
+        return ArsipList.mount({ res: 'paket', container });
+    },
+
+    _resetArsipPage() {
+        const state = ArsipList._state && ArsipList._state('paket-arsip-list');
+        if (state) state.page = 1;
     },
 
     async _loadArsipGroups() {
@@ -74,7 +93,7 @@
             if (this.arsipMode && this.currentGrupId && !this._arsipCounts[String(this.currentGrupId)]) {
                 this.currentGrupId = '';
                 ArsipList.setGrup(null);
-                ArsipList.mount({ res: 'paket', container: document.getElementById('paket-arsip-list') });
+                await this.reloadArsip();
             }
             this.renderTabs();
         } catch (e) { /* daftar grup arsip opsional */ }

@@ -48,7 +48,8 @@
         try {
             const list = (items || await this.fetch(res)).filter(i => this.match(i));
             const key = this._stateKey(el, res);
-            const state = { key, res, el, list, page: 1 };
+            const prev = this._states[key];
+            const state = { key, res, el, list, page: prev && prev.el === el && prev.res === res ? prev.page : 1 };
             this._states[key] = state;
             this._activeKey = key;
             this._renderState(state);
