@@ -8,6 +8,11 @@
         return typeof data.mtime === 'number' ? data.mtime * 1000 : 0;
     }
     function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+    function denganBatas(promise, ms) {
+        let timer;
+        const batas = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Batas waktu habis')), Math.max(0, ms)); });
+        return Promise.race([promise, batas]).finally(() => clearTimeout(timer));
+    }
     function preloadScreenshot(url, maxMs = 5000) {
         const batas = Math.max(0, Math.min(maxMs, 5000));
         if (batas <= 0) return Promise.reject(new Error('Batas waktu habis'));
@@ -21,8 +26,7 @@
                 clearTimeout(timer);
                 if (err) reject(err); else resolve();
             }
-            img.onload = () => finish(null);
-            img.onerror = () => finish(new Error('Gagal memuat screenshot'));
+            img.onload = () => finish(null); img.onerror = () => finish(new Error('Gagal memuat screenshot'));
             img.src = url;
             if (img.decode) img.decode().then(() => finish(null)).catch(() => {});
         });
@@ -46,8 +50,7 @@
         btn.classList.toggle('cursor-not-allowed', locked);
         if (!text) return;
         if (pending && phase === 'menunggu' && this._screenshotDeadline > 0) {
-            const sisa = Math.max(0, Math.ceil((this._screenshotDeadline - Date.now()) / 1000));
-            text.innerText = `Menunggu ${sisa} detik`;
+            text.innerText = `Menunggu ${Math.max(0, Math.ceil((this._screenshotDeadline - Date.now()) / 1000))} detik`;
         } else {
             const label = phase === 'meminta' ? 'MEMINTA...' : (phase === 'menunggu' ? 'MENUNGGU...' : 'Ambil Gambar');
             text.innerText = label;
@@ -118,6 +121,7 @@
         if (!document.getElementById(`btn-screenshot-${pcId}`)) return;
         this.clearScreenshotTimers();
         const token = this._screenshotToken = (this._screenshotToken || 0) + 1;
+        const deadline = Date.now() + SCREENSHOT_TIMEOUT_MS;
         const isCurrent = () => isStillOpen()
             && this._screenshotPending
             && this._screenshotPending.token === token;
@@ -125,26 +129,26 @@
         try {
             let initRes;
             try {
-                initRes = await API.request(`/api/v1/kasir/monitor/screenshot/status/${pcId}`);
+                const url = `/api/v1/kasir/monitor/screenshot/status/${pcId}`;
+                initRes = await denganBatas(API.request(url), deadline - Date.now());
             } catch (e) {
                 initRes = null;
             }
             if (!isCurrent()) return;
             if (!initRes || initRes.success !== true) {
-                Toast.error('Gagal memeriksa status awal screenshot');
+                const habis = Date.now() >= deadline;
+                Toast.error(habis ? 'Batas waktu habis: PC klien tidak merespon permintaan screenshot.' : 'Gagal memeriksa status awal screenshot');
                 this.clearScreenshotPending(token);
                 return;
             }
             const initialMtimeMs = statusMtimeMs(initRes);
-            const result = await API.request(`/api/v1/kasir/monitor/screenshot/trigger/${pcId}`, {
-                method: 'POST'
-            });
+            const req = API.request(`/api/v1/kasir/monitor/screenshot/trigger/${pcId}`, { method: 'POST' });
+            const result = await denganBatas(req, deadline - Date.now());
             if (!isCurrent()) return;
             if (!result.success) throw new Error(result.error || 'Gagal memicu screenshot');
             Toast.success('Permintaan screenshot dikirim ke PC!');
             this.setScreenshotPending(pcId, 'menunggu', token);
-            this.mulaiHitungMundur(pcId, token, SCREENSHOT_TIMEOUT_MS);
-            const deadline = this._screenshotDeadline;
+            this.mulaiHitungMundur(pcId, token, deadline - Date.now());
             while (true) {
                 if (!isCurrent()) return;
                 const sisa = deadline - Date.now();
@@ -188,7 +192,8 @@
         } catch (err) {
             console.error('[DashboardDetailModal] Screenshot error:', err);
             if (!isCurrent()) return;
-            Toast.error(err.message || 'Gagal memicu screenshot');
+            const habis = err.message === 'Batas waktu habis' || Date.now() >= deadline;
+            Toast.error(habis ? 'Batas waktu habis: PC klien tidak merespon permintaan screenshot.' : (err.message || 'Gagal memicu screenshot'));
             this.clearScreenshotPending(token);
         }
     };

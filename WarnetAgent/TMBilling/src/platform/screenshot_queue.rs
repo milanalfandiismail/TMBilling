@@ -24,7 +24,8 @@ pub struct ScreenshotQueue {
 
 impl ScreenshotQueue {
     pub fn spawn() -> Self {
-        let (tx, mut rx) = mpsc::channel::<(ApiClient, String)>(MAX_PENDING_SCREENSHOTS);
+        // Satu job bisa sedang diproses worker; sisa kapasitas = total pending maksimum - 1.
+        let (tx, mut rx) = mpsc::channel::<(ApiClient, String)>(MAX_PENDING_SCREENSHOTS - 1);
         tokio::spawn(async move {
             drain_serial(&mut rx, |(client, ip)| async move {
                 if let Err(e) = screenshot::take_and_upload(&client, &ip).await {
