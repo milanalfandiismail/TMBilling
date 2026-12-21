@@ -13,6 +13,7 @@
         clearScreenshotTimers: ns.clearScreenshotTimers,
         updateScreenshotButton: ns.updateScreenshotButton,
         setScreenshotPending: ns.setScreenshotPending,
-        clearScreenshotPending: ns.clearScreenshotPending
+        clearScreenshotPending: ns.clearScreenshotPending,
+        mulaiHitungMundur: ns.mulaiHitungMundur
     };
 })();
