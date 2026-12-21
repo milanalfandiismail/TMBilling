@@ -15,9 +15,9 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 
 ---
 
-## 🦀 Backend Rust 2.0.8 (rilis aktif)
+## 🦀 Backend Rust 2.0.9 (rilis aktif)
 
-- **Rilis aktif**: `app-rust/`, biner tunggal `tmbilling-server.exe`. Versi dari `app-rust/Cargo.toml` (saat ini `2.0.8`) adalah satu-satunya sumber versi backend.
+- **Rilis aktif**: `app-rust/`, biner tunggal `tmbilling-server.exe`. Versi dari `app-rust/Cargo.toml` (saat ini `2.0.9`) adalah satu-satunya sumber versi backend.
 - **Entry**: `app-rust/src/main.rs` — mode `--init`, `--apply-update <zip> <dir>`, dan mode normal (baca `.env`, kunci `instance/server.lock`, buka DB + `ensure_schema`, seed, scheduler + tray, bind `0.0.0.0:7015`).
 - **Layer**: `routes/` (HTTP tipis) → `services/` (aturan bisnis) → `repositories/` (SQL) → `models/`. Middleware: `auth`, `csrf`, `whitelist`, `security`.
 - **State**: `app-rust/src/state.rs` memegang pool sqlx, seluruh cache in-memory, antrean perintah, dan `write()`. Semua jalur tulis WAJIB lewat `state.write()` (satu lock global) karena SQLite.
@@ -68,7 +68,7 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | Domain | Tanggung Jawab |
 |---|---|
 | `auth/` | Login/logout kasir & admin, login member publik, cek sesi. |
-| `client/` | Handshake agent, heartbeat, polling sesi/perintah (role `launcher` tidak me-reset `is_admin_mode`), emergency & admin login, katalog game publik `GET /api/v1/public/game` & `/api/v1/public/game/all`, unduh paket update klien `GET /api/v1/public/client/update.exe` (dari `<root>/client-update/TMBilling.exe`). |
+| `client/` | Handshake agent, heartbeat, polling sesi/perintah (role `launcher` tidak me-reset `is_admin_mode`), emergency & admin login, katalog game publik `GET /api/v1/public/game` & `/api/v1/public/game/all`, unduh paket update klien `GET /api/v1/public/client/update.exe` (dari `<root>/client-update/TMBilling.exe`). Upload screenshot (`/api/v1/public/monitor/screenshot/upload` & `/api/v1/public/client/screenshot/upload`) menerima body maks 10 MiB lewat `DefaultBodyLimit::max(BATAS_BYTE)` dengan konstanta `BATAS_BYTE` yang sama di `services/monitor/screenshot.rs`. |
 | `pages.rs` | Halaman kasir, login, penerbitan ulang cookie CSRF. |
 | `dashboard/` | Statistik dashboard, ringkasan PC, omzet hari ini. |
 | `pc/`, `grup/`, `paket/` | CRUD meja, grup tarif, paket billing + arsip/restore. |
@@ -77,17 +77,17 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `sesi/` | Buka/tambah/pindah/tutup sesi, blackout, refund. |
 | `shift/` | Buka/tutup shift, blind cash reconciliation, riwayat. |
 | `report/` | Laporan billing/keuangan, struk, ekspor PDF/Excel, cleanup. |
-| `monitor/`, `hardware/` | Telemetri, proses, screenshot privat, remote action, baseline hardware. |
+| `monitor/`, `hardware/` | Telemetri, proses, screenshot privat (trigger mencatat deadline 30.000 ms per PC; command screenshot kedaluwarsa dibuang saat polling; upload sukses membersihkan pending; status mengembalikan `screenshot_pending`/`screenshot_deadline_ms`), remote action, baseline hardware. |
 | `vnc/` | Start/stop/status proxy + relay WebSocket RFB. |
 | `settings/` | Pengaturan, API key, whitelist, backup/restore, impor database Python 1.6.5, migrasi & update, client-update (TMBilling.exe), QRIS. |
-| `backup/`, `blackout/`, `notes/`, `maintenance/`, `game/`, `tournament/`, `user/`, `arsip/`, `public/`, `server_monitor/`, `mikrotik/` | Domain operasional lain; nama folder = fitur. |
+| `backup/`, `blackout/`, `notes/`, `maintenance/`, `game/`, `tournament/`, `user/`, `arsip/`, `public/`, `server_monitor/` (`lhm_stop` menghentikan `TMLHMService.exe` lewat `update::hentikan_lhm`: `--stop`, fallback `taskkill` + `sc stop WinRing0_1_2_0`), `mikrotik/` | Domain operasional lain; nama folder = fitur. |
 
 #### D. Service (`app-rust/src/services/` — 26 domain, 67 file)
 Aturan bisnis inti:
 - `sesi/sesi_service.rs`: `buka_guest`, `buka_member`, `buka_admin`, `tambah_waktu(_batch)`, `tutup`, `tutup_locked`, `pindah_pc`, `cleanup_expired`, `refund_paket_guest`, `sync_waktu_member`. Semua tulis di dalam `state.write()`.
 - `member/`: top-up batch atomik, refund klaim atomik, sinkron hotspot MikroTik saat create/update/delete (`sync_member`).
 - `mikrotik/`: login menolak `!trap`, fallback CHAP `=ret=`, `sync_members` menghitung berhasil/gagal.
-- `report/`: `billing()` hanya memuat transaksi bernomor nota (`no_nota IS NOT NULL`), kolom pelanggan/paket/PC dari join.
+- `report/`: `billing()` hanya memuat transaksi bernomor nota (`no_nota IS NOT NULL`), kolom pelanggan/paket/PC dari join. `kantin()` menghitung `breakdown_metode` (`{"count", "total"}` per metode) dari seluruh nota yang lolos filter tanggal/kasir/metode/q sebelum pagination, sehingga identik di semua halaman; nilai kosong/`Cash` dinormalkan ke `Tunai`; frontend tidak memakai fallback dari `history_menu` halaman aktif.
 - `backup/`: snapshot SQLite + `inspect_schema` menolak DB non-TMBilling; restore menjalankan migrasi.
 - `shift/`, `blackout/`, `menu/`, `owner/`, `public/`, `vnc/`, `dashboard/`, `settings/`, `notes/`, `maintenance/`, `hardware/`, `game/`, `grup/`, `paket/`, `pc/`, `user/`, `tournament/`, `arsip/`, `client/`, `monitor/`, `server_monitor/`, `transaksi.rs`: lihat nama file untuk cakupan. (Handler health ada di `app-rust/src/routes/public/health.rs`.)
 
@@ -100,16 +100,16 @@ Aturan bisnis inti:
 - `middleware/csrf.rs`: double-submit, `ensure_cookie`, `cookie_header` (Max-Age 86400).
 - `middleware/whitelist.rs`: subnet check + bypass token, hanya path kasir.
 - `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode selalu `enforce` tanpa saklar, dan laporan selalu ke `/api/v1/csp-report` (konstanta di modul, tidak bisa diubah lewat `.env`).
-- `cache/` (7 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `command` (antrean FIFO; `pop` memprioritaskan command non-screenshot paling depan lalu fallback `screenshot` paling depan; screenshot tidak dideduplikasi, `lock`/`unlock` tetap dedup; saat penuh screenshot tertua digeser agar command lain tidak terbuang), `mismatch` (API key salah).
+- `cache/` (8 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `screenshot_request` (deadline pending screenshot 30.000 ms per PC), `command` (antrean FIFO; `pop` memprioritaskan command non-screenshot paling depan lalu fallback `screenshot` paling depan; screenshot tidak dideduplikasi, `lock`/`unlock` tetap dedup; saat penuh screenshot tertua digeser agar command lain tidak terbuang; `replace_screenshot` mengganti seluruh screenshot PC secara atomik tanpa mengubah urutan perintah lain), `mismatch` (API key salah).
 - `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, `shortcut:`), `instance` (lock), `constants`, `helpers`.
-- `scheduler.rs` (tick 60 detik), `tray.rs`, `update.rs` (tukar berkas ZIP), `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
+- `scheduler.rs` (tick 60 detik), `tray.rs`, `update/` (`update.rs`, `apply.rs`, `tukar.rs`, `tukar_identik.rs`, `lhm.rs`, `ekstrak.rs`): tukar berkas ZIP melewati berkas identik sebelum `remove_file`/`rename`; sebelum swap `lhm.rs` menghentikan `TMLHMService.exe` via staging `--stop` (named event + `computer.Close()`, dibatasi 3 dtk agar versi lama tidak menggantung), fallback `taskkill /F /IM TMLHMService.exe` + `sc stop WinRing0_1_2_0`, lalu menyalakan LHM kembali via PowerShell `Start-Process -Verb RunAs -WindowStyle Hidden` hanya bila LHM benar-benar berhenti; route `lhm_stop` dan installer memakai urutan stop/unload yang sama (installer menunggu `WinRing0_1_2_0` berstatus `STOPPED` maks 10 dtk); `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
 
 ### 3. Client WarnetAgent (`WarnetAgent/`)
 Aplikasi klien berjalan di setiap PC member/kiosk:
 
 | Direktori / Biner | Tanggung Jawab & Cakupan |
 |---|---|
-| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Struktur modular facade + submodul ≤200 baris: `src/state.rs` + `src/state/*`, `src/app.rs` + `src/app/*`, `src/app_actions.rs` + `src/app_actions/*`, `src/polling.rs` + `src/polling/*`, `src/update.rs` + `src/update/*`, `src/platform/*` (termasuk `window_manager/tray.rs`, `screenshot_dxgi.rs`, `screenshot_texture.rs`, `screenshot_frame.rs`, `screenshot_policy.rs`, `screenshot.rs`: capture desktop DXGI + fallback GDI setelah frame hitam ditolak, `screenshot_queue.rs`: antrean serial FIFO screenshot kapasitas 10, enqueue non-blocking (`try_send`) agar polling sesi tidak tertahan; command non-screenshot diprioritaskan di `CommandQueue::pop`), `src/ui/launcher/{card,layout}.rs` + submodul, `src/ui/kiosk/{login,info}` + submodul, `src/ui/overlay/{card,modals,panels}` + submodul, entry `src/main.rs` + `src/main/{options,demo}.rs`, biner launcher `src/bin/launcher.rs` + `src/bin/launcher/app/*`. `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
+| `TMBilling/` | Klien utama aktif GPUI Rust: multi-biner (`TMBilling.exe` & `TMGameLauncher.exe`). Struktur modular facade + submodul ≤200 baris: `src/state.rs` + `src/state/*`, `src/app.rs` + `src/app/*`, `src/app_actions.rs` + `src/app_actions/*`, `src/polling.rs` + `src/polling/*`, `src/update.rs` + `src/update/*`, `src/platform/*` (termasuk `window_manager/tray.rs`, screenshot desktop penuh monitor utama tanpa pemilihan aplikasi/window: `screenshot_wgc.rs`/`screenshot_wgc_frame.rs` WGC one-shot `CreateForMonitor` monitor utama timeout 8 dtk, lalu `screenshot_dxgi.rs` (budget 1,5 dtk), lalu `screenshot.rs` GDI `screenshots::Screen::all()` pilih layar utama `.capture()` → PNG; `screenshot_frame.rs`/`screenshot_texture.rs` validasi/konversi frame; `screenshot_log.rs` log `%LOCALAPPDATA%\TMBilling\screenshot.txt` fallback `%TEMP%\screenshot.txt`; `screenshot_queue.rs`: antrean serial FIFO screenshot maksimal 2 permintaan pending total (1 sedang diproses + 1 slot antre), enqueue non-blocking (`try_send`) dan log saat penuh agar polling sesi tidak tertahan; command non-screenshot diprioritaskan di `CommandQueue::pop`), `src/ui/launcher/{card,layout}.rs` + submodul, `src/ui/kiosk/{login,info}` + submodul, `src/ui/overlay/{card,modals,panels}` + submodul, entry `src/main.rs` + `src/main/{options,demo}.rs`, biner launcher `src/bin/launcher.rs` + `src/bin/launcher/app/*`. `vendor/gpui-pre-windows` = patch [patch.crates-io]. Kredensial darurat dari registry/`config.ini`, fail-closed bila kosong. |
 | `MGCTM/` | Watchdog C++ pengawas `TMBilling.exe`. |
 | `mtm/` | Auxiliary watchdog & resilience guard. |
 | `TMBilling_Monitor/` | Telemetri Rust modular (`src/main.rs` + `src/monitor/*`, `src/telemetry/*`, `src/vnc/*`, `src/config_crypto/*`) + `HardwareHelper.exe` (`HardwareHelper.cs` + `HardwareHelper/*.cs`) (LibreHardwareMonitor): CPU/GPU load & temp, RAM, active window, NIC speed. |
@@ -127,7 +127,7 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 - `core/skeleton.js`, `core/toast.js`, `core/utils.js`: skeleton statis, toast, formatter Rupiah/waktu/escape (`formatSisaDetik`: `<= 0` → `Sesi Berakhir`, positif dibulatkan ke atas per menit; kartu/sync dashboard memakai `sisa_detik` dengan fallback `sisa_menit * 60`, ambang merah `<= 300` detik).
 - `core/delegation.js`: pengganti handler inline. Template wajib memakai `data-on-<event>="Modul.fungsi"` + `data-on-<event>-args='[...]'`; flag `-stop/-prevent/-self/-el/-key` mengatur `preventDefault`, `this`, dan filter tombol. Args JSON, atau ekspresi terbatas `event`/`this`/`this.value`/`this.checked`. Dilarang `onclick=` inline (diblokir CSP).
 - `components/modal-buka.js`, `modal-tambah.js`, `modal-confirm-tambah.js`: alur buka sesi, tambah waktu, konfirmasi bayar.
-- `modules/dashboard/detail_modal/modal_core_screenshot.js`: status screenshot memakai baseline `mtime_ms` (fallback `mtime` detik), polling loop async berurutan tiap 2 detik maksimal 5 percobaan (timeout tunggu 10 detik), preload/decode gambar baru sebelum reset tombol. Facade `modal_core.js` mengekspor `clearScreenshotTimers`, `updateScreenshotButton`, `setScreenshotPending`, dan `clearScreenshotPending` bersama method modal inti agar helper `this.*` tersedia pada `DashboardDetailModal`.
+- `modules/dashboard/detail_modal/modal_core_screenshot.js`: status screenshot memakai baseline `mtime_ms` (fallback `mtime` detik); trigger mengembalikan `deadline_ms`/`remaining_ms` dan modal memakai `remaining_ms` (fallback `SCREENSHOT_TIMEOUT_MS` 30.000 ms) sebagai deadline hitung mundur `Menunggu N detik`, polling async tiap 1 detik, preload/decode gambar baru sebelum reset tombol; timeout menampilkan Toast batas waktu habis. Facade `modal_core.js` mengekspor `clearScreenshotTimers`, `updateScreenshotButton`, `setScreenshotPending`, `clearScreenshotPending`, dan `mulaiHitungMundur` bersama method modal inti agar helper `this.*` tersedia pada `DashboardDetailModal`.
 - `modules/dashboard/`: Kartu, tampilan compact, modal detail, process monitor, selection, denah, sidebar.
 - `modules/`: 28 modul fitur (74 file JS): `arsip`, `blackout`, `catatan`, `dashboard`, `game`, `grup`, `hardware_checker`, `laporan`, `laporan_maintenance`, `laporan_menu`, `log`, `maintenance`, `member`, `menu`, `mikrotik`, `monitor`, `owner`, `paket`, `pc`, `remote`, `screenshot`, `server_monitor`, `settings`, `shift`, `struk`, `tournament`, `uptime`, `user`.
 
@@ -227,11 +227,11 @@ node --check app-rust/app/static/js/kasir/modules/dashboard/dashboard_compact.js
 - **Setelah mengedit**: validasi sintaks dan jalankan test terkait.
 
 ### 4. Konteks Khusus TMBilling
-- **Backend**: Rust 2.0.8 (axum 0.8, sqlx 0.8 SQLite WAL, tokio, minijinja, rust-embed).
+- **Backend**: Rust 2.0.9 (axum 0.8, sqlx 0.8 SQLite WAL, tokio, minijinja, rust-embed).
 - **Frontend**: Vanilla ES6 modular, tanpa bundler runtime.
 - **Client**: GPUI Rust (Desktop PC) + Android TV (Rental PS) + Rust Win32 Watchdog (MGCTM/mtm).
 - **Database**: SQLite (`app-rust/instance/warnet.db` produksi; DB terpisah per test).
-- **Single Source of Version**: `app-rust/Cargo.toml` (`version` = 2.0.8).
+- **Single Source of Version**: `app-rust/Cargo.toml` (`version` = 2.0.9).
 - **Cache Transient**: data yang sering di-polling WAJIB lewat store di `app-rust/src/cache/`.
 - **Tulis DB**: selalu `state.write()`; jangan query langsung dari handler.
 

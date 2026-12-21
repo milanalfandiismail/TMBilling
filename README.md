@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/Version-v2.0.8-blue.svg?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/Version-v2.0.9-blue.svg?style=flat-square" />
   <img alt="Rust" src="https://img.shields.io/badge/Rust-stable-DEA584?style=flat-square&logo=rust" />
   <img alt="axum" src="https://img.shields.io/badge/axum-0.8-000000?style=flat-square" />
   <img alt="GPUI" src="https://img.shields.io/badge/Client-GPUI%20(Rust)-orange?style=flat-square" />
@@ -32,7 +32,7 @@
 
 ---
 
-## ✨ Sorotan Fitur Utama (v2.0.8)
+## ✨ Sorotan Fitur Utama (v2.0.9)
 
 - 🔐 **Zero-Config Out-of-the-Box Security**: Instalasi instan tanpa konfigurasi manual yang rumit. Server otomatis meng-generate `SECRET_KEY` kuat 64-hex persisten ke `.env`, membuat password superadmin acak sekali-pakai (`initial_admin.txt`), auto-generate password VNC unik, dan memproteksi pembaruan sistem via URL Whitelist anti-SSRF.
 - ☁️ **Cloudflare Tunnel & Remote Access**: Akses dashboard kasir & owner dari internet secara instan tanpa perlu port-forwarding router atau IP publik statis.
@@ -54,15 +54,15 @@
 
 ```text
 c:\Project GIT\TMBilling
-├── app-rust/                   # Backend Rust 2.0.8 (biner tmbilling-server.exe)
-│   ├── Cargo.toml              # Single Source of Version (2.0.8)
+├── app-rust/                   # Backend Rust 2.0.9 (biner tmbilling-server.exe)
+│   ├── Cargo.toml              # Single Source of Version (2.0.9)
 │   ├── src/                    # 63 file route (251 pendaftaran .route()), 67 file service, repositories, models, db
 │   ├── app/                    # Aset frontend yang di-embed ke biner (Vanilla ES6 + Jinja2)
 │   ├── migrations/             # Skema head 24 tabel + 33 indeks relasional & performa
 │   └── tests/                  # 17 suite contract + 6 suite unit (23 total)
 ├── WarnetAgent/                # Klien Aktif
-│   ├── TMBilling/              # Klien PC GPUI Modern (Rust 2.0.8, Zed GPUI framework)
-│   ├── TMBillingAndroidTV/     # Klien TV Rental PS (Kotlin + Jetpack Compose 2.0.8)
+│   ├── TMBilling/              # Klien PC GPUI Modern (Rust 2.0.9, Zed GPUI framework)
+│   ├── TMBillingAndroidTV/     # Klien TV Rental PS (Kotlin + Jetpack Compose 2.0.9)
 │   ├── MGCTM/ & mtm/           # Watchdog supervisor daemon
 │   └── TMBilling_Monitor/ & TMBilling_Uninstaller/
 ├── archive-1.6.5/              # Server Python 1.6.5 & Klien Tauri 1.6.5 (arsip referensi)
@@ -89,9 +89,9 @@ c:\Project GIT\TMBilling
 
 ### 1. Setup & Menjalankan Server Billing (Komputer Server / Kasir)
 1. **Unduh Paket Server**:
-   Unduh `TMBilling_Server_Setup_v2.0.8.exe` (wizard) atau `TMBilling_Server_v2.0.8.zip` (manual) dari **[GitHub Releases](https://github.com/milanalfandiismail/TMBilling/releases)** lalu verifikasi dengan `SHA256SUMS.txt`.
+   Unduh `TMBilling_Server_Setup_v2.0.9.exe` (wizard) atau `TMBilling_Server_v2.0.9.zip` (manual) dari **[GitHub Releases](https://github.com/milanalfandiismail/TMBilling/releases)** lalu verifikasi dengan `SHA256SUMS.txt`.
 2. **Instalasi Server**:
-   - **Wizard (disarankan)**: jalankan `TMBilling_Server_Setup_v2.0.8.exe`, isi port, `CLIENT_API_KEY`, dan akun admin, lalu selesaikan wizard. Autostart memakai shortcut di folder Startup dengan WorkingDirectory folder aplikasi.
+   - **Wizard (disarankan)**: jalankan `TMBilling_Server_Setup_v2.0.9.exe`, isi port, `CLIENT_API_KEY`, dan akun admin, lalu selesaikan wizard. Autostart memakai shortcut di folder Startup dengan WorkingDirectory folder aplikasi.
    - **Manual**: ekstrak paket ZIP ke komputer server (contoh: `C:\TMBilling`), lalu jalankan:
      ```cmd
      install_server.bat
@@ -113,7 +113,7 @@ c:\Project GIT\TMBilling
    - **1-Klik dari Dashboard**: menu **Pengaturan > Migrasi & Update** → cek GitHub → mulai update. Biner lama berhenti, ZIP ditukar (`--apply-update`), lalu server menyala lagi. `.env`, `instance/`, `app\static\uploads`, dan `backups/` tidak ditimpa (update di-merge).
    - **Manual via `update.bat`**:
      ```cmd
-     update.bat TMBilling_Server_v2.0.8.zip
+     update.bat TMBilling_Server_v2.0.9.zip
      ```
      atau drag-and-drop ZIP ke `update.bat`.
 
@@ -128,8 +128,8 @@ c:\Project GIT\TMBilling
 ### 2. Setup & Instalasi WarnetAgent (PC Klien Warnet)
 
 1. **Unduh Paket Klien**:
-   Unduh `TMBilling_Client_Setup_v2.0.8.exe` (wizard) atau `TMBilling_Client_v2.0.8.zip` (manual) dari halaman **[GitHub Releases](https://github.com/milanalfandiismail/TMBilling/releases)**. Untuk instalasi manual, ekstrak ke PC Klien *(atau salin isi folder `WarnetAgent\Deploy` jika Anda mengunduh full repository)*.
-2. **Wizard (disarankan)**: jalankan `TMBilling_Client_Setup_v2.0.8.exe` lalu isi konfigurasi. **Manual**: klik kanan **`install.bat`** → **Run as administrator**.
+   Unduh `TMBilling_Client_Setup_v2.0.9.exe` (wizard) atau `TMBilling_Client_v2.0.9.zip` (manual) dari halaman **[GitHub Releases](https://github.com/milanalfandiismail/TMBilling/releases)**. Untuk instalasi manual, ekstrak ke PC Klien *(atau salin isi folder `WarnetAgent\Deploy` jika Anda mengunduh full repository)*.
+2. **Wizard (disarankan)**: jalankan `TMBilling_Client_Setup_v2.0.9.exe` lalu isi konfigurasi. **Manual**: klik kanan **`install.bat`** → **Run as administrator**.
 3. Masukkan **IP Server Billing** saat diminta (contoh: `192.168.1.100`). Port default `7015` akan otomatis digunakan *(kecuali jika Anda mengubah port server billing, Anda dapat memasukkan format `IP:PORT`, contoh: `192.168.1.100:8080`)*. Masukkan juga **API Key** yang dapat Anda cek dan kelola di dashboard server melalui menu **Sidebar > Pengaturan > Umum & Keamanan > API Key System (Client API Key)**.
 
 > [!WARNING]
@@ -189,7 +189,7 @@ c:\Project GIT\TMBilling
    ```
    > `build_and_deploy.bat` mengompilasi klien GPUI Rust (`TMBilling`, `TMGameLauncher`), watchdog (`MGCTM`, `mtm`), `TMMonitor`, `TMBilling_Uninstaller`, dan `TMLHMService` (C#), lalu menyalin biner ke `WarnetAgent\Deploy\`.
 6. **E2E Browser (Playwright) — Arsip**:
-   > Proyek aktif 2.0.8 tidak memiliki skrip `npm run test:e2e` maupun folder `tests/e2e/`. Suite E2E Playwright 1.6.5 hanya tersedia sebagai referensi historis di `archive-1.6.5/tests/`.
+   > Proyek aktif 2.0.9 tidak memiliki skrip `npm run test:e2e` maupun folder `tests/e2e/`. Suite E2E Playwright 1.6.5 hanya tersedia sebagai referensi historis di `archive-1.6.5/tests/`.
 
 ---
 ## 📚 Navigasi Dokumentasi

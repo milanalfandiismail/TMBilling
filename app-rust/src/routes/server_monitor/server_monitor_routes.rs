@@ -107,10 +107,8 @@ pub async fn lhm_stop(State(state): St, kasir: Kasir) -> Response {
     if let Err(res) = auth::admin_only(&kasir) {
         return res;
     }
-    let _ = tokio::process::Command::new("taskkill")
-        .args(["/F", "/IM", "TMLHMService.exe"])
-        .output()
-        .await;
+    let root = state.cfg.root.clone();
+    let _ = tokio::task::spawn_blocking(move || crate::update::hentikan_lhm(&root)).await;
     let _ = tokio::fs::remove_file(lhm_path(&state)).await;
     http::json(
         200,

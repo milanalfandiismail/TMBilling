@@ -3,6 +3,7 @@ use axum::body::Body;
 use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt;
+use image::{DynamicImage, ImageFormat, Rgba, RgbaImage};
 use serde_json::json;
 use tmbilling_server::app::router;
 use tower::ServiceExt;
@@ -53,6 +54,57 @@ async fn screenshot_bukan_gambar_ditolak() {
     assert_eq!(res.status(), StatusCode::BAD_REQUEST);
     let body = res.into_body().collect().await.unwrap().to_bytes();
     assert!(String::from_utf8_lossy(&body).contains("Data gambar tidak valid"));
+}
+
+fn png_lebih_dari_dua_mib() -> Vec<u8> {
+    let mut img = RgbaImage::new(1200, 1000);
+    let mut seed = 0x1234_5678u32;
+    for p in img.pixels_mut() {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        *p = Rgba([seed as u8, (seed >> 8) as u8, (seed >> 16) as u8, 255]);
+    }
+    let mut out = std::io::Cursor::new(Vec::new());
+    DynamicImage::ImageRgba8(img)
+        .write_to(&mut out, ImageFormat::Png)
+        .unwrap();
+    let bytes = out.into_inner();
+    assert!(bytes.len() > 2 * 1024 * 1024, "PNG uji harus >2MiB: {}", bytes.len());
+    assert!(bytes.len() <= 10 * 1024 * 1024, "PNG uji harus <=10MiB: {}", bytes.len());
+    bytes
+}
+
+#[tokio::test]
+async fn screenshot_lebih_dari_dua_mib_diterima() {
+    let (_dir, st) = state("ss-big-ok").await;
+    seed_pc(&st).await;
+    let mut req = Request::builder()
+        .method("POST")
+        .uri("/api/v1/public/client/screenshot/upload")
+        .header("x-client-key", KUNCI)
+        .header("content-type", "image/png")
+        .body(Body::from(png_lebih_dari_dua_mib()))
+        .unwrap();
+    req.extensions_mut().insert(ConnectInfo(LOCAL));
+    let res = router(st.clone()).oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+}
+
+#[tokio::test]
+async fn screenshot_lebih_dari_batas_layanan_ditolak() {
+    let (_dir, st) = state("ss-too-big").await;
+    seed_pc(&st).await;
+    let mut req = Request::builder()
+        .method("POST")
+        .uri("/api/v1/public/client/screenshot/upload")
+        .header("x-client-key", KUNCI)
+        .header("content-type", "image/png")
+        .body(Body::from(vec![0u8; 10 * 1024 * 1024 + 1]))
+        .unwrap();
+    req.extensions_mut().insert(ConnectInfo(LOCAL));
+    let res = router(st.clone()).oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::PAYLOAD_TOO_LARGE);
 }
 
 #[tokio::test]

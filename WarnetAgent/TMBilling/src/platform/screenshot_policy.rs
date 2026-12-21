@@ -9,6 +9,7 @@ pub(crate) const ACQUIRE_TIMEOUT_MS: u32 = 500;
 pub(crate) const RETRY_DELAY_MS: u64 = 100;
 pub(crate) const MAX_ATTEMPTS: usize = 3;
 pub(crate) const TOTAL_BUDGET_MS: u64 = 1500;
+pub(crate) const WGC_BUDGET_MS: u64 = 8000;
 
 pub(crate) enum CaptureError {
     Retry(String),

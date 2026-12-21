@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result};
 
 use super::ekstrak::ekstrak;
+use super::lhm;
 use super::tukar::tukar;
 
 const BATAS_TUNGGU_KUNCI: Duration = Duration::from_secs(10);
@@ -32,6 +33,10 @@ pub fn spawn_apply(zip: &Path, root: &Path) -> Result<()> {
 
 /// Mode `--apply-update`: ekstrak ZIP ke staging lalu tukar per entri top-level.
 pub fn apply(zip: &Path, root: &Path) -> Result<()> {
+    apply_dengan(zip, root, &mut lhm::SistemNyata)
+}
+
+pub(super) fn apply_dengan<S: lhm::Sistem>(zip: &Path, root: &Path, sistem: &mut S) -> Result<()> {
     let staging = root.join("instance").join("staging_update");
     let hasil = (|| -> Result<()> {
         if staging.exists() {
@@ -39,7 +44,12 @@ pub fn apply(zip: &Path, root: &Path) -> Result<()> {
         }
         std::fs::create_dir_all(&staging)?;
         ekstrak(zip, &staging)?;
-        tukar(&staging, root)?;
+        let lhm_aktif = lhm::hentikan(&staging, sistem);
+        let hasil_tukar = tukar(&staging, root);
+        if lhm_aktif {
+            lhm::mulai(root, sistem);
+        }
+        hasil_tukar?;
         Ok(())
     })();
     let _ = std::fs::remove_dir_all(&staging);
@@ -56,7 +66,19 @@ pub(super) fn apply_lalu_restart<F>(zip: &Path, root: &Path, restart: F) -> Resu
 where
     F: FnOnce(&Path) -> Result<()>,
 {
-    let hasil = apply(zip, root);
+    apply_lalu_restart_dengan(zip, root, &mut lhm::SistemNyata, restart)
+}
+
+pub(super) fn apply_lalu_restart_dengan<S: lhm::Sistem, F>(
+    zip: &Path,
+    root: &Path,
+    sistem: &mut S,
+    restart: F,
+) -> Result<()>
+where
+    F: FnOnce(&Path) -> Result<()>,
+{
+    let hasil = apply_dengan(zip, root, sistem);
     let pulih = restart(root);
     match (hasil, pulih) {
         (Ok(()), Ok(())) => Ok(()),

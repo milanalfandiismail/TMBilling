@@ -4,6 +4,8 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 
+use super::tukar_identik::berkas_identik;
+
 const SKIP: [&str; 3] = [".env", "instance", "backups"];
 const BATAS_GANTI: Duration = Duration::from_secs(20);
 const JEDA_GANTI: Duration = Duration::from_millis(200);
@@ -56,6 +58,9 @@ fn ganti_dengan_retry(src: &Path, dst: &Path) -> Result<()> {
 }
 
 fn ganti_sekali(src: &Path, dst: &Path) -> std::io::Result<()> {
+    if dst.exists() && berkas_identik(src, dst) {
+        return Ok(());
+    }
     if dst.exists() {
         std::fs::remove_file(dst)?;
     }
@@ -92,9 +97,37 @@ fn boleh_ulang(e: &std::io::Error) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::tukar;
     use super::ulangi_io;
+    use std::fs;
     use std::io::{Error, ErrorKind};
+    use std::path::Path;
     use std::time::{Duration, Instant};
+
+    #[test]
+    fn tukar_melewati_berkas_identik() {
+        let base = std::env::temp_dir().join(format!("tmb-tukar-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let staging = base.join("staging");
+        let root = base.join("root");
+        let rel = Path::new("app/services/server_monitor/TMLHMService.sys");
+        let src = staging.join(rel);
+        let dst = root.join(rel);
+        fs::create_dir_all(src.parent().unwrap()).unwrap();
+        fs::create_dir_all(dst.parent().unwrap()).unwrap();
+        let isi = b"driver-sama";
+        fs::write(&src, isi).unwrap();
+        fs::write(&dst, isi).unwrap();
+        let mut perms = fs::metadata(&dst).unwrap().permissions();
+        perms.set_readonly(true);
+        fs::set_permissions(&dst, perms).unwrap();
+        assert!(tukar(&staging, &root).is_ok());
+        assert_eq!(fs::read(&dst).unwrap(), isi);
+        let mut perms = fs::metadata(&dst).unwrap().permissions();
+        perms.set_readonly(false);
+        let _ = fs::set_permissions(&dst, perms);
+        let _ = fs::remove_dir_all(&base);
+    }
 
     #[test]
     fn ulangi_io_mengulang_error_terkunci_lalu_berhasil() {

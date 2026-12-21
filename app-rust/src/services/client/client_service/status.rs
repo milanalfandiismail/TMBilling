@@ -132,13 +132,18 @@ pub async fn status(
             json!(settings_service::client_polling_interval(st).await),
         );
         if !map.contains_key("command") {
-            if let Some(cmd) = st.commands.regular.pop(pc.id) {
+            let now_ms = chrono::Utc::now().timestamp_millis();
+            while let Some(cmd) = st.commands.regular.pop(pc.id) {
+                if cmd == "screenshot" && !st.screenshot_requests.aktif(pc.id, now_ms) {
+                    continue;
+                }
                 // Perintah berstruktur (VNC) dikirim sebagai objek, bukan string.
                 let nilai = serde_json::from_str::<serde_json::Value>(&cmd)
                     .ok()
                     .filter(|v| v.is_object())
                     .unwrap_or_else(|| json!(cmd));
                 map.insert("command".into(), nilai);
+                break;
             }
         }
     }

@@ -30,7 +30,8 @@ pub async fn screenshot_trigger(
         _ => return gagal(404, "PC tidak ditemukan"),
     };
     // klien Tauri membaca perintah screenshot dari command pada /client/status (antrean reguler)
-    state.commands.regular.push(pc.id, "screenshot");
+    let (now_ms, deadline) = state.screenshot_requests.mulai(pc.id);
+    state.commands.regular.replace_screenshot(pc.id);
     logger::rec(
         &kasir.user.username,
         "REMOTE_SCREENSHOT_TRIGGER",
@@ -38,7 +39,7 @@ pub async fn screenshot_trigger(
     );
     http::json(
         200,
-        json!({"success": true, "message": format!("Perintah screenshot berhasil dikirim ke {}", pc.kode)}),
+        json!({"success": true, "message": format!("Perintah screenshot berhasil dikirim ke {}", pc.kode), "deadline_ms": deadline, "remaining_ms": (deadline - now_ms).max(0)}),
     )
 }
 
@@ -101,6 +102,7 @@ pub async fn screenshot_upload(
             },
         );
     }
+    state.screenshot_requests.selesai(pc.id);
     logger::rec(
         "system",
         "SCREENSHOT_UPLOAD",

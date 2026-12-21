@@ -31,6 +31,17 @@ impl CommandQueue {
         }
     }
 
+    /// Ganti seluruh command screenshot PC secara atomik; urutan command lain tetap.
+    pub fn replace_screenshot(&self, pc_id: i64) {
+        if pc_id <= 0 {
+            return;
+        }
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let q = map.entry(pc_id).or_default();
+        q.retain(|c| c != "screenshot");
+        q.push_back("screenshot".to_string());
+    }
+
     /// Perintah berstruktur (mis. VNC start) disimpan sebagai JSON string.
     pub fn push_json(&self, pc_id: i64, cmd: serde_json::Value) {
         self.push(pc_id, &cmd.to_string());

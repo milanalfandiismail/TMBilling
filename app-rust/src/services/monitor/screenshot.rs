@@ -8,6 +8,8 @@ use serde_json::{json, Value};
 use crate::state::AppState;
 use crate::utils::time;
 
+pub const BATAS_BYTE: usize = 10 * 1024 * 1024;
+
 pub fn folder(st: &AppState) -> PathBuf {
     st.cfg
         .root
@@ -33,7 +35,7 @@ pub fn filename(kode: &str) -> String {
 
 /// Simpan byte gambar menjadi PNG ternormalisasi. Gagal = data bukan gambar.
 pub fn simpan(st: &AppState, kode: &str, bytes: &[u8]) -> Result<(), String> {
-    if bytes.len() > 10 * 1024 * 1024 {
+    if bytes.len() > BATAS_BYTE {
         return Err("Data gambar tidak valid".into());
     }
     let reader = image::ImageReader::new(std::io::Cursor::new(bytes))
@@ -102,7 +104,9 @@ pub async fn status(st: &Arc<AppState>, pc_id: i64, kode: &str) -> Option<Status
     })
 }
 
-pub fn status_json(pc_id: i64, info: Option<&StatusInfo>) -> Value {
+pub fn status_json(pc_id: i64, info: Option<&StatusInfo>, pending_deadline_ms: Option<i64>) -> Value {
+    let pending = pending_deadline_ms.is_some();
+    let deadline_ms = pending_deadline_ms.unwrap_or(0);
     match info {
         Some(s) => json!({
             "success": true,
@@ -111,6 +115,8 @@ pub fn status_json(pc_id: i64, info: Option<&StatusInfo>) -> Value {
             "screenshot_time_display": s.display,
             "mtime": s.mtime,
             "mtime_ms": s.mtime_ms,
+            "screenshot_pending": pending,
+            "screenshot_deadline_ms": deadline_ms,
         }),
         None => json!({
             "success": true,
@@ -119,6 +125,8 @@ pub fn status_json(pc_id: i64, info: Option<&StatusInfo>) -> Value {
             "screenshot_time_display": Value::Null,
             "mtime": 0,
             "mtime_ms": 0,
+            "screenshot_pending": pending,
+            "screenshot_deadline_ms": deadline_ms,
         }),
     }
 }

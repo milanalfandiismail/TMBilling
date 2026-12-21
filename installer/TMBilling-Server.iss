@@ -1,4 +1,4 @@
-; TMBilling 2.0.8 Server Installer (Inno Setup 6)
+; TMBilling 2.0.9 Server Installer (Inno Setup 6)
 #if !FileExists(AddBackslash(SourcePath) + "output\manual\server\tmbilling-server.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\server\app\services\server_monitor\TMLHMService.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\server\app\services\server_monitor\LibreHardwareMonitorLib.dll")
   #if Exec(GetEnv('ComSpec'), '/c ""' + RemoveBackslash(SourcePath) + '\build_manual_server.bat""', SourcePath, 1) != 0
     #error "Gagal menjalankan build_manual_server.bat"
@@ -6,7 +6,7 @@
 #endif
 #define MyAppName "TMBilling Server"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.8"
+  #define MyAppVersion "2.0.9"
 #endif
 #define MyAppExe "tmbilling-server.exe"
 
@@ -52,6 +52,7 @@ Filename: "{app}\{#MyAppExe}"; Description: "Jalankan TMBilling Server sekarang"
 [UninstallRun]
 Filename: "taskkill.exe"; Parameters: "/F /IM tmbilling-server.exe"; Flags: runhidden waituntilterminated; RunOnceId: "KillServer"
 Filename: "taskkill.exe"; Parameters: "/F /IM TMLHMService.exe"; Flags: runhidden waituntilterminated; RunOnceId: "KillLHM"
+Filename: "sc.exe"; Parameters: "stop WinRing0_1_2_0"; Flags: runhidden waituntilterminated; RunOnceId: "StopWinRing0"
 Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""TMBilling Server"""; Flags: runhidden; RunOnceId: "DelFirewall"
 
 [UninstallDelete]
@@ -98,13 +99,28 @@ begin
   end;
 end;
 
+procedure HentikanLhmDanDriver;
+var
+  ResultCode, I: Integer;
+begin
+  Exec('taskkill.exe', '/F /IM TMLHMService.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('sc.exe', 'stop WinRing0_1_2_0', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  for I := 1 to 20 do begin
+    Exec('cmd.exe', '/c sc query WinRing0_1_2_0 2>nul | find /I "STOPPED" >nul', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    if ResultCode = 0 then Exit;
+    Exec('cmd.exe', '/c sc query WinRing0_1_2_0 >nul 2>&1', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    if ResultCode <> 0 then Exit;
+    Sleep(500);
+  end;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ResultCode: Integer;
 begin
   Result := '';
   Exec('taskkill.exe', '/F /IM tmbilling-server.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  Exec('taskkill.exe', '/F /IM TMLHMService.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  HentikanLhmDanDriver;
 end;
 
 function GetPort(Param: string): string; begin Result := Trim(CfgPage.Values[0]); end;
@@ -194,6 +210,8 @@ end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
+  if CurUninstallStep = usUninstall then
+    HentikanLhmDanDriver;
   if CurUninstallStep = usPostUninstall then
     CleanupDir(ExpandConstant('{app}'), '');
 end;

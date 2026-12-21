@@ -1,6 +1,7 @@
 //! State global yang dibagikan ke setiap handler.
 
 use crate::cache::command::Queues;
+use crate::cache::screenshot_request::ScreenshotRequests;
 use crate::cache::mismatch::MismatchStore;
 use crate::cache::online::OnlineStatusStore;
 use crate::cache::pc_network::PcNetworkCache;
@@ -24,6 +25,7 @@ pub struct AppState {
     pub online: OnlineStatusStore,
     pub pc_network: PcNetworkCache,
     pub commands: Queues,
+    pub screenshot_requests: ScreenshotRequests,
     pub mismatch: MismatchStore,
     pub uptime: UptimeStore,
     pub metrics: HardwareMetricsStore,
@@ -63,6 +65,7 @@ impl AppState {
             online: OnlineStatusStore::new(),
             pc_network: PcNetworkCache::new(),
             commands: Queues::default(),
+            screenshot_requests: ScreenshotRequests::default(),
             mismatch: MismatchStore::default(),
             uptime: UptimeStore::default(),
             metrics: HardwareMetricsStore::default(),
