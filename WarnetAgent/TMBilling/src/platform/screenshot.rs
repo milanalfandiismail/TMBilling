@@ -1,3 +1,8 @@
+use std::time::Instant;
+
+use super::{screenshot_frame, screenshot_log};
+#[cfg(target_os = "windows")]
+use super::{screenshot_dxgi, screenshot_wgc};
 use crate::api::client::ApiClient;
 
 fn encode_png(image: screenshots::image::RgbaImage) -> Result<Vec<u8>, String> {
@@ -14,28 +19,79 @@ fn encode_png(image: screenshots::image::RgbaImage) -> Result<Vec<u8>, String> {
 fn capture_gdi() -> Result<Vec<u8>, String> {
     let screens = screenshots::Screen::all().map_err(|e| format!("Gagal deteksi layar: {e}"))?;
     let screen = screens
-        .first()
+        .iter()
+        .find(|s| s.display_info.is_primary)
+        .or_else(|| screens.first())
         .ok_or_else(|| "Layar tidak ditemukan".to_string())?;
     let image = screen
         .capture()
         .map_err(|e| format!("Gagal capture layar: {e}"))?;
+    screenshot_frame::ensure_visible_rgba(image.as_raw())
+        .map_err(|_| "GDI frame hitam".to_string())?;
     encode_png(image)
 }
 
 fn capture_png_blocking() -> Result<Vec<u8>, String> {
-    capture_gdi()
+    // Desktop penuh monitor utama; tidak pernah menargetkan window/aplikasi.
+    #[cfg(target_os = "windows")]
+    {
+        match screenshot_wgc::capture_primary_monitor_png() {
+            Ok(png) => {
+                screenshot_log::catat("capture sukses: backend=wgc");
+                return Ok(png);
+            }
+            Err(err) => screenshot_log::catat(&format!("wgc gagal: {err}")),
+        }
+        match screenshot_dxgi::capture_primary_png() {
+            Ok(png) => {
+                screenshot_log::catat("capture sukses: backend=dxgi");
+                return Ok(png);
+            }
+            Err(err) => screenshot_log::catat(&format!("dxgi gagal: {err}")),
+        }
+    }
+    match capture_gdi() {
+        Ok(png) => {
+            screenshot_log::catat("capture sukses: backend=gdi");
+            Ok(png)
+        }
+        Err(err) => {
+            screenshot_log::catat(&format!("gdi gagal: {err}"));
+            Err(err)
+        }
+    }
 }
 
 /// Capture, encode to PNG, upload. Nothing is written to disk.
 pub async fn take_and_upload(client: &ApiClient, ip: &str) -> Result<(), String> {
-    let png = tokio::task::spawn_blocking(capture_png_blocking)
-        .await
-        .map_err(|e| format!("Task capture gagal: {e}"))?
-        .map_err(|e| e)?;
-    client
-        .upload_screenshot(ip, png)
-        .await
-        .map_err(|e| e.to_string())
+    let mulai = Instant::now();
+    let png = match tokio::task::spawn_blocking(capture_png_blocking).await {
+        Ok(Ok(png)) => png,
+        Ok(Err(err)) => {
+            screenshot_log::catat(&format!("capture gagal: {err}"));
+            return Err(err);
+        }
+        Err(err) => {
+            let pesan = format!("Task capture gagal: {err}");
+            screenshot_log::catat(&format!("capture gagal: {pesan}"));
+            return Err(pesan);
+        }
+    };
+    let bytes = png.len();
+    match client.upload_screenshot(ip, png).await {
+        Ok(()) => {
+            screenshot_log::catat(&format!(
+                "upload sukses: {bytes} byte, {} ms",
+                mulai.elapsed().as_millis()
+            ));
+            Ok(())
+        }
+        Err(err) => {
+            let pesan = err.to_string();
+            screenshot_log::catat(&format!("upload gagal: {pesan}"));
+            Err(pesan)
+        }
+    }
 }
 
 #[cfg(test)]

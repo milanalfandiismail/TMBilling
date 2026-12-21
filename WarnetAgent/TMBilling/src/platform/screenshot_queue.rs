@@ -3,9 +3,9 @@ use std::future::Future;
 use tokio::sync::mpsc::{self, Receiver, Sender};
 
 use crate::api::client::ApiClient;
-use crate::platform::screenshot;
+use crate::platform::{screenshot, screenshot_log};
 
-const MAX_PENDING_SCREENSHOTS: usize = 10;
+const MAX_PENDING_SCREENSHOTS: usize = 2;
 
 pub(crate) async fn drain_serial<T, F, Fut>(rx: &mut Receiver<T>, mut handle: F)
 where
@@ -39,9 +39,12 @@ impl ScreenshotQueue {
     pub fn enqueue(&self, client: ApiClient, ip: String) -> bool {
         match self.tx.try_send((client, ip)) {
             Ok(()) => true,
-            Err(mpsc::error::TrySendError::Full(_)) => false,
+            Err(mpsc::error::TrySendError::Full(_)) => {
+                screenshot_log::catat("antrean screenshot penuh: permintaan dibuang");
+                false
+            }
             Err(mpsc::error::TrySendError::Closed(_)) => {
-                eprintln!("[screenshot] antrean worker tidak tersedia");
+                screenshot_log::catat("antrean screenshot tidak tersedia: permintaan dibuang");
                 false
             }
         }
