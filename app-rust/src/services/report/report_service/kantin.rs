@@ -77,11 +77,10 @@ pub async fn kantin(
     let mut breakdown: std::collections::BTreeMap<String, (i64, i64)> =
         std::collections::BTreeMap::new();
     for (meta, _items, total) in grup.values() {
-        let metode = meta
-            .get("metode_pembayaran")
-            .and_then(Value::as_str)
-            .unwrap_or("Tunai")
-            .to_string();
+        let metode = match meta.get("metode_pembayaran").and_then(Value::as_str) {
+            None | Some("") | Some("Cash") => "Tunai".to_string(),
+            Some(m) => m.to_string(),
+        };
         let entri = breakdown.entry(metode).or_insert((0, 0));
         entri.0 += 1;
         entri.1 += *total;

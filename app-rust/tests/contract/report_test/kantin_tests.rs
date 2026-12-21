@@ -45,3 +45,18 @@ async fn kantin_breakdown_metode_total_semua_halaman_dan_filter() {
     assert_eq!(b3["total"], 1, "{b3}");
     assert_eq!(b3["breakdown_metode"], json!({"QRIS": {"count": 1, "total": 4000}}), "{b3}");
 }
+
+#[tokio::test]
+async fn kantin_breakdown_metode_menormalkan_cash_dan_kosong_jadi_tunai() {
+    let (_dir, st) = state("kantin-cash").await;
+    let (cookies, _) = admin(&st).await;
+    seed_transaksi(&st).await;
+    tambah_menu(&st, "TM-uji-002", 3000, "Cash").await;
+    tambah_menu(&st, "TM-uji-003", 2000, "").await;
+    let hari = tmbilling_server::utils::time::today_local(&st.cfg.timezone)
+        .format("%Y-%m-%d").to_string();
+    let url = format!("/api/v1/kasir/report/laporan/kantin?tanggal={hari}&metode_pembayaran=Tunai");
+    let b = kirim(st.clone(), "GET", &url, None, &cookies, None).await.json();
+    assert_eq!(b["total"], 3, "{b}");
+    assert_eq!(b["breakdown_metode"], json!({"Tunai": {"count": 3, "total": 10000}}), "{b}");
+}
