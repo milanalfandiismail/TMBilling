@@ -1,4 +1,4 @@
-; TMBilling 2.0.8 Client Installer (Inno Setup 6)
+; TMBilling 2.0.9 Client Installer (Inno Setup 6)
 #if !FileExists(AddBackslash(SourcePath) + "output\manual\client\TMBilling.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\client\mtm.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\client\HardwareHelper.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\client\LibreHardwareMonitorLib.dll") || !FileExists(AddBackslash(SourcePath) + "output\manual\client\HidSharp.dll")
   #if Exec(GetEnv('ComSpec'), '/c ""' + RemoveBackslash(SourcePath) + '\build_manual_client.bat""', SourcePath, 1) != 0
     #error "Gagal menjalankan build_manual_client.bat"
@@ -6,7 +6,7 @@
 #endif
 #define MyAppName "TMBilling Client"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.8"
+  #define MyAppVersion "2.0.9"
 #endif
 
 [Setup]

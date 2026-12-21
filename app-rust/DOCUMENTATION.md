@@ -4,8 +4,8 @@
 
 # Master Dokumentasi Teknis & Operasional TMBilling (Single Source of Truth)
 
-> **Versi Rilis:** v2.0.8
-> **Branch:** `v2.0.8` (rilis aktif)\
+> **Versi Rilis:** v2.0.9
+> **Branch:** `v2.0.9` (rilis aktif)\
 > **Status:** Single Source of Truth Resmi Repositori TMBilling  
 > **Target Audiens:** Pengembang Backend/Frontend, Pengembang Rust/GPUI/Android TV, Operator/Kasir, dan Administrator Sistem Warnet & Game Center.
 
@@ -106,7 +106,7 @@ Sistem TMBilling dirancang dengan arsitektur pemisahan tanggung jawab 3 lapis (*
 - **Layer 3: WarnetAgent Client (PC Klien & TV)**: Klien PC warnet berbasis Rust GPUI native (`WarnetAgent/TMBilling/`) dengan low-level Win32 hooks dan TightVNC loopback port 5900, diawasi oleh Watchdog Service (MGCTM.exe & mtm.exe), serta klien TV rental PS berbasis Kotlin Jetpack Compose (`WarnetAgent/TMBillingAndroidTV/`).
 
 ### 2.1 Backend Server
-- **Stack**: Rust 2.0.8, axum 0.8 (+ws/multipart), sqlx 0.8 (SQLite WAL), tokio, minijinja + rust-embed, chrono-tz, ureq, printpdf, image.
+- **Stack**: Rust 2.0.9, axum 0.8 (+ws/multipart), sqlx 0.8 (SQLite WAL), tokio, minijinja + rust-embed, chrono-tz, ureq, printpdf, image.
 - **Struktur**: `app-rust/src/routes/` (HTTP tipis) → `services/` (aturan bisnis) → `repositories/` (SQL) → `models/`. Middleware `auth`, `csrf`, `whitelist`, `security`.
 - **Telemetry & VNC**: Telemetri dan screenshot memakai HTTP polling; relay RFB WebSocket berjalan di dalam biner yang sama (tanpa proses Websockify terpisah).
 - **Scheduler**: task internal tick 60 detik (flush uptime, deteksi blackout, cleanup sesi, reap VNC, backup harian, prune uptime 366 hari).
@@ -133,8 +133,8 @@ Sistem TMBilling dirancang dengan arsitektur pemisahan tanggung jawab 3 lapis (*
 
 ```text
 c:\Project GIT\TMBilling
-├── app-rust/                           # Backend Rust 2.0.8 (rilis aktif)
-│   ├── Cargo.toml                      # Single Source of Version (version = "2.0.8")
+├── app-rust/                           # Backend Rust 2.0.9 (rilis aktif)
+│   ├── Cargo.toml                      # Single Source of Version (version = "2.0.9")
 │   ├── AGENTS.md                       # Peta modul & aturan kerja untuk AI agent
 │   ├── DOCUMENTATION.md                # Master dokumentasi teknis (file ini)
 │   ├── README.md                       # Build, menjalankan, rilis, troubleshooting
@@ -298,7 +298,7 @@ c:\Project GIT\TMBilling
     - Otorisasi RBAC: Kasir/Staff dapat melakukan restock barang dengan pencatatan audit log otomatis dan identitas operator.
 
 ### 4.9 Catatan: Dynamic Tutorials CMS (Arsip 1.6.5)
-- **Status**: Fitur Dynamic Tutorials CMS/CKEditor tidak tersedia di backend Rust 2.0.8 (tidak ada route, template, atau modul tutorial aktif). Implementasi historis 1.6.5 diarsipkan di `archive-1.6.5/tools/ckeditor-builder` dan `archive-1.6.5/tests/`.
+- **Status**: Fitur Dynamic Tutorials CMS/CKEditor tidak tersedia di backend Rust 2.0.9 (tidak ada route, template, atau modul tutorial aktif). Implementasi historis 1.6.5 diarsipkan di `archive-1.6.5/tools/ckeditor-builder` dan `archive-1.6.5/tests/`.
 
 ### 4.10 Cloudflare Tunnel Auto-Service
 - **Deskripsi**: Integrasi Cloudflare Tunnel bawaan untuk menghubungkan server billing lokal ke domain internet secara aman tanpa perlu port forwarding atau IP publik statis.
@@ -308,7 +308,7 @@ c:\Project GIT\TMBilling
   - Kemudahan akses bagi Owner untuk melihat laporan keuangan dan analitik dari mana saja melalui smartphone.
 
 ### 4.11 Centralized Versioning System (`Cargo.toml` Truth)
-- **Deskripsi**: Versi backend bersumber dari `app-rust/Cargo.toml` (`version = "2.0.8"`) dan menjadi satu-satunya versi rilis aktif.
+- **Deskripsi**: Versi backend bersumber dari `app-rust/Cargo.toml` (`version = "2.0.9"`) dan menjadi satu-satunya versi rilis aktif.
 - **Penyebaran Otomatis**: Versi dipakai endpoint `/api/health`, footer UI kasir, dan artefak rilis `tmbilling-server.exe`.
 
 ### 4.12 RBAC Kasir & Centralized Audit Log System
@@ -591,7 +591,7 @@ Skema head ada di `app-rust/migrations/0001_schema_head.sql`; migrasi bersifat a
 | `maintenance_ticket` | `pc_id`, `reporter`, `kategori`, `prioritas`, `status`, `resolusi` |
 | `game`, `game_kategori` | `nama`, `exe_path`, `icon`, `aktif` / `nama` |
 | `turnamen`, `turnamen_tahap`, `turnamen_tim`, `turnamen_match` | `nama`, `status`, `tipe_format`, `skor1`, `skor2`, `pemenang_id` |
-| `system_tutorials` | `title`, `category`, `content`, `urutan` (tabel warisan skema; CMS tutorial tidak aktif di 2.0.8) |
+| `system_tutorials` | `title`, `category`, `content`, `urutan` (tabel warisan skema; CMS tutorial tidak aktif di 2.0.9) |
 | `mikrotik_config` | `enabled`, `host`, `port`, `username`, `password`, `hotspot_profile` |
 
 ---
@@ -828,11 +828,11 @@ cargo test -j 2 -- --test-threads=2
 Seluruh target harus **passed, 0 failed** sebelum commit atau push.
 
 ### 10.1.1 Pengujian End-to-End Browser (Arsip 1.6.5)
-Proyek aktif 2.0.8 tidak memiliki folder `tests/e2e/`, runner `run_all_e2e.js`, maupun skrip `npm run test:e2e`. Suite E2E Playwright 15 suite (385 check) merupakan bagian arsip 1.6.5 di `archive-1.6.5/tests/e2e/` dan tidak dijalankan oleh pipeline aktif.
+Proyek aktif 2.0.9 tidak memiliki folder `tests/e2e/`, runner `run_all_e2e.js`, maupun skrip `npm run test:e2e`. Suite E2E Playwright 15 suite (385 check) merupakan bagian arsip 1.6.5 di `archive-1.6.5/tests/e2e/` dan tidak dijalankan oleh pipeline aktif.
 
 ### 10.2 Standar Rekayasa & Verifikasi
 Seluruh aktivitas rekayasa perangkat lunak mengikuti aturan kerja proyek (`CLAUDE.md`, `AGENTS.md`):
-1. **Akses Alat**: semua akses file, terminal, Git, dan jaringan melalui MCP `fast`; bila `fast` tidak tersedia, hentikan pekerjaan dan laporkan. MCP global `bili` (billion-context) dipakai untuk manajemen konteks dengan hook SessionStart/SubagentStart billion-context. Plugin `superpowers` dan MCP `codebase-memory` bukan bagian lingkungan aktif 2.0.8.
+1. **Akses Alat**: semua akses file, terminal, Git, dan jaringan melalui MCP `fast`; bila `fast` tidak tersedia, hentikan pekerjaan dan laporkan. MCP global `bili` (billion-context) dipakai untuk manajemen konteks dengan hook SessionStart/SubagentStart billion-context. Plugin `superpowers` dan MCP `codebase-memory` bukan bagian lingkungan aktif 2.0.9.
 2. **Lingkup & Perencanaan**: kerjakan persis instruksi tanpa refactor, opsi alternatif, fitur tambahan, atau file yang tidak diminta. Tanpa perintah eksekusi, lakukan perencanaan saja berdasarkan bukti aktual.
 3. **Verifikasi Berbasis Bukti**: cari bukti sebelum menyimpulkan; jangan menebak; verifikasi setiap perubahan nyata. Jangan klaim keberhasilan tanpa hasil pengecekan.
 4. **Git**: dilarang melakukan `git commit` atau `git push` secara sepihak/otomatis sebelum perintah eksplisit pengguna; laporkan hasil dan tunggu instruksi.

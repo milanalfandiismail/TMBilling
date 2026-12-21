@@ -1,4 +1,4 @@
-; TMBilling 2.0.8 Server Installer (Inno Setup 6)
+; TMBilling 2.0.9 Server Installer (Inno Setup 6)
 #if !FileExists(AddBackslash(SourcePath) + "output\manual\server\tmbilling-server.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\server\app\services\server_monitor\TMLHMService.exe") || !FileExists(AddBackslash(SourcePath) + "output\manual\server\app\services\server_monitor\LibreHardwareMonitorLib.dll")
   #if Exec(GetEnv('ComSpec'), '/c ""' + RemoveBackslash(SourcePath) + '\build_manual_server.bat""', SourcePath, 1) != 0
     #error "Gagal menjalankan build_manual_server.bat"
@@ -6,7 +6,7 @@
 #endif
 #define MyAppName "TMBilling Server"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.8"
+  #define MyAppVersion "2.0.9"
 #endif
 #define MyAppExe "tmbilling-server.exe"
 
