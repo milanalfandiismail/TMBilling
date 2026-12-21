@@ -34,15 +34,6 @@
         // Rincian per Metode Pembayaran (Semua data hari ini/filter)
         if (data.breakdown_metode && Object.keys(data.breakdown_metode).length > 0) {
             html += this._buildBreakdownHtml(data.breakdown_metode);
-        } else if (menuList.length > 0) {
-            const fallback = {};
-            menuList.forEach(t => {
-                const m = t.metode_pembayaran || 'Tunai';
-                if (!fallback[m]) fallback[m] = { count: 0, total: 0 };
-                fallback[m].count++;
-                fallback[m].total += t.total_harga || 0;
-            });
-            html += this._buildBreakdownHtml(fallback);
         }
 
         const getPemesananLabel = (pcKode) => {

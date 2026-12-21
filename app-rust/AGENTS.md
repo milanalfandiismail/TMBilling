@@ -87,7 +87,7 @@ Aturan bisnis inti:
 - `sesi/sesi_service.rs`: `buka_guest`, `buka_member`, `buka_admin`, `tambah_waktu(_batch)`, `tutup`, `tutup_locked`, `pindah_pc`, `cleanup_expired`, `refund_paket_guest`, `sync_waktu_member`. Semua tulis di dalam `state.write()`.
 - `member/`: top-up batch atomik, refund klaim atomik, sinkron hotspot MikroTik saat create/update/delete (`sync_member`).
 - `mikrotik/`: login menolak `!trap`, fallback CHAP `=ret=`, `sync_members` menghitung berhasil/gagal.
-- `report/`: `billing()` hanya memuat transaksi bernomor nota (`no_nota IS NOT NULL`), kolom pelanggan/paket/PC dari join.
+- `report/`: `billing()` hanya memuat transaksi bernomor nota (`no_nota IS NOT NULL`), kolom pelanggan/paket/PC dari join. `kantin()` menghitung `breakdown_metode` (`{"count", "total"}` per metode) dari seluruh nota yang lolos filter tanggal/kasir/metode/q sebelum pagination, sehingga identik di semua halaman; frontend tidak memakai fallback dari `history_menu` halaman aktif.
 - `backup/`: snapshot SQLite + `inspect_schema` menolak DB non-TMBilling; restore menjalankan migrasi.
 - `shift/`, `blackout/`, `menu/`, `owner/`, `public/`, `vnc/`, `dashboard/`, `settings/`, `notes/`, `maintenance/`, `hardware/`, `game/`, `grup/`, `paket/`, `pc/`, `user/`, `tournament/`, `arsip/`, `client/`, `monitor/`, `server_monitor/`, `transaksi.rs`: lihat nama file untuk cakupan. (Handler health ada di `app-rust/src/routes/public/health.rs`.)
 
