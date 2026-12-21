@@ -8,6 +8,8 @@ use serde_json::{json, Value};
 use crate::state::AppState;
 use crate::utils::time;
 
+pub const BATAS_BYTE: usize = 10 * 1024 * 1024;
+
 pub fn folder(st: &AppState) -> PathBuf {
     st.cfg
         .root
@@ -33,7 +35,7 @@ pub fn filename(kode: &str) -> String {
 
 /// Simpan byte gambar menjadi PNG ternormalisasi. Gagal = data bukan gambar.
 pub fn simpan(st: &AppState, kode: &str, bytes: &[u8]) -> Result<(), String> {
-    if bytes.len() > 10 * 1024 * 1024 {
+    if bytes.len() > BATAS_BYTE {
         return Err("Data gambar tidak valid".into());
     }
     let reader = image::ImageReader::new(std::io::Cursor::new(bytes))

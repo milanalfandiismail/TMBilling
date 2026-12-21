@@ -3,7 +3,9 @@
 use crate::routes::client::client_routes;
 use crate::routes::monitor::monitor_routes;
 use crate::routes::public::tv_public_routes;
+use crate::services::monitor::screenshot::BATAS_BYTE;
 use crate::state::AppState;
+use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, post};
 use axum::Router;
 use std::sync::Arc;
@@ -15,11 +17,11 @@ pub(crate) fn client_api_routes() -> Router<Arc<AppState>> {
         .route("/api/v1/public/monitor", post(monitor_routes::receive))
         .route(
             "/api/v1/public/monitor/screenshot/upload",
-            post(monitor_routes::screenshot_upload),
+            post(monitor_routes::screenshot_upload).layer(DefaultBodyLimit::max(BATAS_BYTE)),
         )
         .route(
             "/api/v1/public/client/screenshot/upload",
-            post(monitor_routes::screenshot_upload),
+            post(monitor_routes::screenshot_upload).layer(DefaultBodyLimit::max(BATAS_BYTE)),
         )
         .route(
             "/api/v1/public/client/identify",
