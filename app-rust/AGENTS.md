@@ -77,7 +77,7 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `sesi/` | Buka/tambah/pindah/tutup sesi, blackout, refund. |
 | `shift/` | Buka/tutup shift, blind cash reconciliation, riwayat. |
 | `report/` | Laporan billing/keuangan, struk, ekspor PDF/Excel, cleanup. |
-| `monitor/`, `hardware/` | Telemetri, proses, screenshot privat, remote action, baseline hardware. |
+| `monitor/`, `hardware/` | Telemetri, proses, screenshot privat (trigger mencatat deadline 30.000 ms per PC; command screenshot kedaluwarsa dibuang saat polling; upload sukses membersihkan pending; status mengembalikan `screenshot_pending`/`screenshot_deadline_ms`), remote action, baseline hardware. |
 | `vnc/` | Start/stop/status proxy + relay WebSocket RFB. |
 | `settings/` | Pengaturan, API key, whitelist, backup/restore, impor database Python 1.6.5, migrasi & update, client-update (TMBilling.exe), QRIS. |
 | `backup/`, `blackout/`, `notes/`, `maintenance/`, `game/`, `tournament/`, `user/`, `arsip/`, `public/`, `server_monitor/` (`lhm_stop` menghentikan `TMLHMService.exe` lewat `update::hentikan_lhm`: `--stop`, fallback `taskkill` + `sc stop WinRing0_1_2_0`), `mikrotik/` | Domain operasional lain; nama folder = fitur. |
@@ -100,7 +100,7 @@ Aturan bisnis inti:
 - `middleware/csrf.rs`: double-submit, `ensure_cookie`, `cookie_header` (Max-Age 86400).
 - `middleware/whitelist.rs`: subnet check + bypass token, hanya path kasir.
 - `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode selalu `enforce` tanpa saklar, dan laporan selalu ke `/api/v1/csp-report` (konstanta di modul, tidak bisa diubah lewat `.env`).
-- `cache/` (7 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `command` (antrean FIFO; `pop` memprioritaskan command non-screenshot paling depan lalu fallback `screenshot` paling depan; screenshot tidak dideduplikasi, `lock`/`unlock` tetap dedup; saat penuh screenshot tertua digeser agar command lain tidak terbuang), `mismatch` (API key salah).
+- `cache/` (8 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `screenshot_request` (deadline pending screenshot 30.000 ms per PC), `command` (antrean FIFO; `pop` memprioritaskan command non-screenshot paling depan lalu fallback `screenshot` paling depan; screenshot tidak dideduplikasi, `lock`/`unlock` tetap dedup; saat penuh screenshot tertua digeser agar command lain tidak terbuang; `hapus_screenshot` membersihkan screenshot PC tanpa mengubah urutan perintah lain), `mismatch` (API key salah).
 - `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, `shortcut:`), `instance` (lock), `constants`, `helpers`.
 - `scheduler.rs` (tick 60 detik), `tray.rs`, `update/` (`update.rs`, `apply.rs`, `tukar.rs`, `tukar_identik.rs`, `lhm.rs`, `ekstrak.rs`): tukar berkas ZIP melewati berkas identik sebelum `remove_file`/`rename`; sebelum swap `lhm.rs` menghentikan `TMLHMService.exe` via staging `--stop` (named event + `computer.Close()`, dibatasi 3 dtk agar versi lama tidak menggantung), fallback `taskkill /F /IM TMLHMService.exe` + `sc stop WinRing0_1_2_0`, lalu menyalakan LHM kembali via PowerShell `Start-Process -Verb RunAs -WindowStyle Hidden` hanya bila LHM benar-benar berhenti; route `lhm_stop` dan installer memakai urutan stop/unload yang sama (installer menunggu `WinRing0_1_2_0` berstatus `STOPPED` maks 10 dtk); `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
 

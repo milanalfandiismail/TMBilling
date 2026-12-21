@@ -20,7 +20,9 @@ pub async fn screenshot_status(State(state): St, kasir: Kasir, Path(pc_id): Path
         _ => return gagal(404, "PC tidak ditemukan"),
     };
     let info = screenshot::status(&state, pc.id, &pc.kode).await;
-    http::json(200, screenshot::status_json(pc.id, info.as_ref()))
+    let now_ms = chrono::Utc::now().timestamp_millis();
+    let pending = state.screenshot_requests.deadline(pc.id, now_ms);
+    http::json(200, screenshot::status_json(pc.id, info.as_ref(), pending))
 }
 
 pub async fn screenshot_image(State(state): St, kasir: Kasir, Path(pc_id): Path<i64>) -> Response {

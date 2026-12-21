@@ -102,7 +102,9 @@ pub async fn status(st: &Arc<AppState>, pc_id: i64, kode: &str) -> Option<Status
     })
 }
 
-pub fn status_json(pc_id: i64, info: Option<&StatusInfo>) -> Value {
+pub fn status_json(pc_id: i64, info: Option<&StatusInfo>, pending_deadline_ms: Option<i64>) -> Value {
+    let pending = pending_deadline_ms.is_some();
+    let deadline_ms = pending_deadline_ms.unwrap_or(0);
     match info {
         Some(s) => json!({
             "success": true,
@@ -111,6 +113,8 @@ pub fn status_json(pc_id: i64, info: Option<&StatusInfo>) -> Value {
             "screenshot_time_display": s.display,
             "mtime": s.mtime,
             "mtime_ms": s.mtime_ms,
+            "screenshot_pending": pending,
+            "screenshot_deadline_ms": deadline_ms,
         }),
         None => json!({
             "success": true,
@@ -119,6 +123,8 @@ pub fn status_json(pc_id: i64, info: Option<&StatusInfo>) -> Value {
             "screenshot_time_display": Value::Null,
             "mtime": 0,
             "mtime_ms": 0,
+            "screenshot_pending": pending,
+            "screenshot_deadline_ms": deadline_ms,
         }),
     }
 }
