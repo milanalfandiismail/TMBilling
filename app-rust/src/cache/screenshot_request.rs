@@ -11,11 +11,12 @@ pub struct ScreenshotRequests {
 }
 
 impl ScreenshotRequests {
-    pub fn mulai(&self, pc_id: i64, now_ms: i64) -> i64 {
-        let deadline = now_ms + SCREENSHOT_TIMEOUT_MS;
+    pub fn mulai(&self, pc_id: i64) -> (i64, i64) {
         let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let now_ms = chrono::Utc::now().timestamp_millis();
+        let deadline = now_ms + SCREENSHOT_TIMEOUT_MS;
         map.insert(pc_id, deadline);
-        deadline
+        (now_ms, deadline)
     }
 
     pub fn deadline(&self, pc_id: i64, now_ms: i64) -> Option<i64> {

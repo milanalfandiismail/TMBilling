@@ -30,10 +30,8 @@ pub async fn screenshot_trigger(
         _ => return gagal(404, "PC tidak ditemukan"),
     };
     // klien Tauri membaca perintah screenshot dari command pada /client/status (antrean reguler)
-    let now_ms = chrono::Utc::now().timestamp_millis();
-    let deadline = state.screenshot_requests.mulai(pc.id, now_ms);
-    state.commands.regular.hapus_screenshot(pc.id);
-    state.commands.regular.push(pc.id, "screenshot");
+    let (now_ms, deadline) = state.screenshot_requests.mulai(pc.id);
+    state.commands.regular.replace_screenshot(pc.id);
     logger::rec(
         &kasir.user.username,
         "REMOTE_SCREENSHOT_TRIGGER",
