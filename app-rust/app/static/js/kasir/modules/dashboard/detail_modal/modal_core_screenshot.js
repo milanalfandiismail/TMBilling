@@ -120,8 +120,7 @@
         if (this._screenshotPending && String(this._screenshotPending.pcId) === String(pcId)) return;
         if (!document.getElementById(`btn-screenshot-${pcId}`)) return;
         this.clearScreenshotTimers();
-        const token = this._screenshotToken = (this._screenshotToken || 0) + 1;
-        const deadline = Date.now() + SCREENSHOT_TIMEOUT_MS;
+        const token = this._screenshotToken = (this._screenshotToken || 0) + 1; let deadline = Date.now() + SCREENSHOT_TIMEOUT_MS;
         const isCurrent = () => isStillOpen()
             && this._screenshotPending
             && this._screenshotPending.token === token;
@@ -146,6 +145,7 @@
             const result = await denganBatas(req, deadline - Date.now());
             if (!isCurrent()) return;
             if (!result.success) throw new Error(result.error || 'Gagal memicu screenshot');
+            if (typeof result.remaining_ms === 'number') deadline = Date.now() + Math.max(0, result.remaining_ms);
             Toast.success('Permintaan screenshot dikirim ke PC!');
             this.setScreenshotPending(pcId, 'menunggu', token);
             this.mulaiHitungMundur(pcId, token, deadline - Date.now());
