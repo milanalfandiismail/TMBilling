@@ -10,17 +10,12 @@ use crate::utils::http;
 use crate::utils::time::format_db_str;
 
 use super::filters::member_tx_jenis_display;
+use super::history::HistoryCtx;
 
 pub(super) async fn history_tx(
     st: &Arc<AppState>,
-    mid: i64,
     filter_clause: &str,
-    search: &str,
-    like_pat: &str,
-    per_page: i64,
-    page_req: i64,
-    tz_name: &str,
-    tz_lbl: &str,
+    ctx: &HistoryCtx<'_>,
 ) -> Response {
     let count_sql = format!(
         "SELECT COUNT(*) FROM transaksi
@@ -29,16 +24,16 @@ pub(super) async fn history_tx(
            AND (? = '' OR LOWER(COALESCE(keterangan,'')) LIKE ? OR LOWER(COALESCE(no_nota,'')) LIKE ?)"
     );
     let total: i64 = sqlx::query_scalar(&count_sql)
-        .bind(mid)
-        .bind(search)
-        .bind(like_pat)
-        .bind(like_pat)
+        .bind(ctx.mid)
+        .bind(ctx.search)
+        .bind(ctx.like_pat)
+        .bind(ctx.like_pat)
         .fetch_one(&st.pool)
         .await
         .unwrap_or(0);
 
-    let pages = ((total + per_page - 1) / per_page).max(1);
-    let page = page_req.min(pages);
+    let pages = ((total + ctx.per_page - 1) / ctx.per_page).max(1);
+    let page = ctx.page_req.min(pages);
     let rows_sql = format!(
         "SELECT jenis, jumlah, keterangan, COALESCE(dibuat_pada,''), COALESCE(is_refunded,0), COALESCE(menit,0), no_nota
          FROM transaksi
@@ -57,12 +52,12 @@ pub(super) async fn history_tx(
         Option<String>,
     );
     let rows: Vec<PortalTxRow> = sqlx::query_as(&rows_sql)
-        .bind(mid)
-        .bind(search)
-        .bind(like_pat)
-        .bind(like_pat)
-        .bind(per_page)
-        .bind((page - 1) * per_page)
+        .bind(ctx.mid)
+        .bind(ctx.search)
+        .bind(ctx.like_pat)
+        .bind(ctx.like_pat)
+        .bind(ctx.per_page)
+        .bind((page - 1) * ctx.per_page)
         .fetch_all(&st.pool)
         .await
         .unwrap_or_default();
@@ -75,7 +70,7 @@ pub(super) async fn history_tx(
                 "jenis_display": member_tx_jenis_display(&jenis),
                 "jumlah": jumlah,
                 "keterangan": ket,
-                "dibuat_pada": format_db_str(&dibuat, tz_name, "%d-%m-%Y %H:%M %Z"),
+                "dibuat_pada": format_db_str(&dibuat, ctx.tz_name, "%d-%m-%Y %H:%M %Z"),
                 "is_refunded": refund == 1,
                 "menit": menit,
                 "no_nota": no_nota
@@ -89,7 +84,7 @@ pub(super) async fn history_tx(
             "success": true,
             "kind": "tx",
             "items": items,
-            "timezone_label": tz_lbl,
+            "timezone_label": ctx.tz_lbl,
             "pagination": {
                 "page": page, "pages": pages, "total": total,
                 "has_prev": page > 1, "prev_num": page - 1,

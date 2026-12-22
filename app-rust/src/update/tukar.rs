@@ -105,6 +105,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     #[test]
+    #[allow(clippy::permissions_set_readonly_false)]
     fn tukar_melewati_berkas_identik() {
         let base = std::env::temp_dir().join(format!("tmb-tukar-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);

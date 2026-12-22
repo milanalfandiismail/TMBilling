@@ -1,6 +1,5 @@
 //! Tiket perawatan PC.
 
-use serde::Serialize;
 
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct Tiket {
@@ -42,10 +41,4 @@ impl Tiket {
             "resolved_by": self.resolved_by.clone().unwrap_or_default(),
         })
     }
-}
-
-#[allow(dead_code)]
-#[derive(Debug, Serialize)]
-pub struct Ringkas {
-    pub total: i64,
 }

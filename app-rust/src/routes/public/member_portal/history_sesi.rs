@@ -9,29 +9,22 @@ use crate::state::AppState;
 use crate::utils::http;
 use crate::utils::time::format_db_str;
 
-pub(super) async fn history_sesi(
-    st: &Arc<AppState>,
-    mid: i64,
-    search: &str,
-    like_pat: &str,
-    per_page: i64,
-    page_req: i64,
-    tz_name: &str,
-    tz_lbl: &str,
-) -> Response {
+use super::history::HistoryCtx;
+
+pub(super) async fn history_sesi(st: &Arc<AppState>, ctx: &HistoryCtx<'_>) -> Response {
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM sesi s LEFT JOIN pc p ON p.id = s.pc_id
              WHERE s.member_id = ? AND (? = '' OR LOWER(COALESCE(p.kode,'')) LIKE ?)",
     )
-    .bind(mid)
-    .bind(search)
-    .bind(like_pat)
+    .bind(ctx.mid)
+    .bind(ctx.search)
+    .bind(ctx.like_pat)
     .fetch_one(&st.pool)
     .await
     .unwrap_or(0);
 
-    let pages = ((total + per_page - 1) / per_page).max(1);
-    let page = page_req.min(pages);
+    let pages = ((total + ctx.per_page - 1) / ctx.per_page).max(1);
+    let page = ctx.page_req.min(pages);
     type PortalSesiRow = (Option<String>, String, Option<String>, String, i64);
     let sql_portal = format!(
         "SELECT p.kode, s.mulai_pada, s.selesai_pada, s.status,
@@ -42,11 +35,11 @@ pub(super) async fn history_sesi(
         crate::repositories::sql_fragments::MENIT_TERPAKAI_SQL
     );
     let rows: Vec<PortalSesiRow> = sqlx::query_as(&sql_portal)
-        .bind(mid)
-        .bind(search)
-        .bind(like_pat)
-        .bind(per_page)
-        .bind((page - 1) * per_page)
+        .bind(ctx.mid)
+        .bind(ctx.search)
+        .bind(ctx.like_pat)
+        .bind(ctx.per_page)
+        .bind((page - 1) * ctx.per_page)
         .fetch_all(&st.pool)
         .await
         .unwrap_or_default();
@@ -56,8 +49,8 @@ pub(super) async fn history_sesi(
         .map(|(kode, mulai, selesai, status, menit)| {
             json!({
                 "pc_kode": kode.unwrap_or_else(|| "-".into()),
-                "mulai_pada": format_db_str(&mulai, tz_name, "%d-%m-%Y %H:%M %Z"),
-                "mulai_pada_full": format_db_str(&mulai, tz_name, "%d-%m-%Y %H:%M %Z"),
+                "mulai_pada": format_db_str(&mulai, ctx.tz_name, "%d-%m-%Y %H:%M %Z"),
+                "mulai_pada_full": format_db_str(&mulai, ctx.tz_name, "%d-%m-%Y %H:%M %Z"),
                 "selesai_pada": selesai,
                 "status": status,
                 "menit_terpakai": menit
@@ -71,7 +64,7 @@ pub(super) async fn history_sesi(
             "success": true,
             "kind": "sesi",
             "items": items,
-            "timezone_label": tz_lbl,
+            "timezone_label": ctx.tz_lbl,
             "pagination": {
                 "page": page, "pages": pages, "total": total,
                 "has_prev": page > 1, "prev_num": page - 1,

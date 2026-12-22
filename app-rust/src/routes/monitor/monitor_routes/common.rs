@@ -1,9 +1,8 @@
 //! Helper bersama route monitor.
 
 use axum::extract::State;
-use axum::http::StatusCode;
 use axum::response::Response;
-use serde_json::{json, Value};
+use serde_json::json;
 use std::sync::Arc;
 
 use crate::repositories::sesi as sesi_repo;
@@ -32,9 +31,3 @@ pub(super) async fn sesi_system(state: &Arc<AppState>, pc_id: i64, is_admin_mode
         _ => false,
     }
 }
-
-/// Dipakai test: memastikan hanya method tertentu yang terdaftar.
-pub const _METHODS: [&str; 2] = ["GET", "POST"];
-
-#[allow(dead_code)]
-pub(super) fn _status(_: StatusCode, _: Value) {}
