@@ -1,4 +1,4 @@
-use super::package::{mulai_pembaruan, tulis_paket_async};
+use super::package::{mulai_pembaruan, paket_path, validasi_paket_async};
 use super::probe::{ps, release, server_asset};
 use crate::middleware::auth::{admin_only, Kasir};
 use crate::state::AppState;
@@ -43,7 +43,7 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
             json!({"error": "Pembaruan lain sedang berjalan. Tunggu hingga selesai lalu ulangi."}),
         );
     }
-    let path = st.cfg.root.join("instance").join("temp_update.zip");
+    let path = paket_path(&st.cfg.root);
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
@@ -53,10 +53,7 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
         "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri '{safe_url}' -OutFile '{out_file_str}'"
     );
     let hasil = match ps(&cmd).await {
-        Ok(_) => match tokio::fs::read(&path).await {
-            Ok(bytes) => tulis_paket_async(&st, bytes).await,
-            Err(e) => Err(e.to_string()),
-        },
+        Ok(_) => validasi_paket_async(&st).await,
         Err(e) => Err(e),
     };
     crate::utils::idempotency::release("update_zip");
