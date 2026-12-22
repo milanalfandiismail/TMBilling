@@ -19,7 +19,7 @@ pub(super) fn deobfuscate(hex_input: &str) -> String {
 
 pub(super) fn is_obfuscated(input: &str) -> bool {
     let input = input.trim();
-    if input.is_empty() || input.len() % 2 != 0 {
+    if input.is_empty() || !input.len().is_multiple_of(2) {
         return false;
     }
     if !input.chars().all(|c| c.is_ascii_hexdigit()) {

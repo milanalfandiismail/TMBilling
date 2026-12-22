@@ -37,7 +37,7 @@ pub(super) fn check_legal_shutdown() -> bool {
                     // 2. Cek token darurat (Emergency Token) offline/online via SHA-256 hash atau direct match
                     let (_, _, _, em_token) = load_config();
                     let clean_hash = sha256_hex(clean_token);
-                    if clean_hash.eq_ignore_ascii_case(&em_token.trim())
+                    if clean_hash.eq_ignore_ascii_case(em_token.trim())
                         || clean_token == em_token.trim()
                     {
                         return true;
@@ -51,7 +51,6 @@ pub(super) fn check_legal_shutdown() -> bool {
 
 // Cek keaktifan proses secara senyap via WinAPI (tanpa flicker/cmd.exe!)
 pub(super) fn is_process_running_native(name: &str) -> bool {
-    use std::ptr::null_mut;
     use winapi::um::handleapi::CloseHandle;
     use winapi::um::tlhelp32::{
         CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
@@ -62,7 +61,7 @@ pub(super) fn is_process_running_native(name: &str) -> bool {
     let name_lower = name.to_lowercase();
     unsafe {
         let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-        if snapshot != null_mut() {
+        if !snapshot.is_null() {
             let mut entry: PROCESSENTRY32W = std::mem::zeroed();
             entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
 

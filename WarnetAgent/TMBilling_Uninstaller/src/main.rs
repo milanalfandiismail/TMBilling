@@ -86,7 +86,7 @@ fn main() {
             null_mut(),
         );
 
-        if hwnd != null_mut() {
+        if !hwnd.is_null() {
             ShowWindow(hwnd, SW_SHOW);
             UpdateWindow(hwnd);
 
