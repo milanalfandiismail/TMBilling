@@ -199,6 +199,7 @@ node --check app-rust/app/static/js/kasir/modules/dashboard/dashboard_compact.js
 ### 7. Peta Suite Test
 - `app-rust/tests/contract/` (17): `auth`, `billing_edge`, `client_agent`, `db_migration`, `db_purge`, `device`, `http`, `master_data`, `member_shift_notes`, `mikrotik`, `money_flow`, `ops`, `public_cms`, `report`, `sesi`, `settings`, `stress_1000_pc`.
 - `app-rust/tests/unit/` (6): `cache`, `config`, `idempotency`, `logger`, `scheduler`, `schema_parity`.
+- Test `client_agent_test::auth_status_tests::status_member_membawa_data_profil` memakai `kadaluarsa_pada` dinamis (`Utc::now() + 24 jam`), bukan tanggal hardcoded.
 - Suite E2E browser Playwright 15 suite hanya berupa arsip 1.6.5 di `archive-1.6.5/tests/e2e/` (proyek aktif tidak memiliki `tests/e2e/`). Klien GPUI `WarnetAgent/TMBilling/tools/e2e/` (unittest + fixture): 41 tes: `FlashTest`/`flash_probe.py` (frame putih transien), `cpu_probe.py` (CPU klien di mesin target), `InputTest` (Tab/Shift+Tab, caret di depan placeholder), `SessionEndTest` (modal + input kiosk dibuang saat sesi berakhir), `HoldTest` (kartu hilang + layar hitam 500 ms sebelum modal fullscreen), `FitTest` (ukuran window = kartu/1920x1080), `ShapeTest`/`transition_probe.py` (kiosk<->overlay: tidak ada frame isi salah, hitam, atau putih; jendela disembunyikan selama reshape), dua tes `settled paint` (tidak ada baris putih tersisa setelah transisi).
 
 ---

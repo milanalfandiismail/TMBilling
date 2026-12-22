@@ -92,14 +92,17 @@ async fn perintah_cepat_fifo() {
 async fn status_member_membawa_data_profil() {
     let (_dir, st) = state("profil").await;
     let pc_id = seed_pc(&st).await;
+    let kadaluarsa = (chrono::Utc::now() + chrono::Duration::hours(24))
+        .format("%Y-%m-%d %H:%M:%S")
+        .to_string();
     sqlx::query(
         "INSERT INTO member (username, password_hash, nama_lengkap, email, no_hp, grup_id, aktif, \
          dibuat_pada, waktu_tersimpan, kadaluarsa_pada) \
          VALUES ('budi', 'x', 'Budi', 'budi@warnet.id', '081234567890', \
-         (SELECT grup_id FROM pc WHERE id = ?), 1, '2026-11-01 10:00:00', 600, \
-         '2026-12-22 11:15:55')",
+         (SELECT grup_id FROM pc WHERE id = ?), 1, '2026-11-01 10:00:00', 600, ?)",
     )
     .bind(pc_id)
+    .bind(kadaluarsa)
     .execute(&st.pool)
     .await
     .unwrap();
