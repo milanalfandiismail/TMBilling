@@ -48,13 +48,16 @@ pub async fn flush_uptime(st: &Arc<AppState>) -> anyhow::Result<()> {
         .into_iter()
         .map(|(id, acc)| (id, acc.online, acc.billing))
         .collect();
+    let now = chrono::Utc::now().timestamp();
     if delta.is_empty() {
+        st.uptime.cleanup_stale_ticks(now, 3600);
         return Ok(());
     }
     let _guard = st.write().await;
     crate::repositories::uptime::flush(&st.pool, &tanggal, &delta).await?;
     // Baru kurangi akumulator setelah DB benar-benar menerima delta.
     st.uptime.deduct(&delta);
+    st.uptime.cleanup_stale_ticks(now, 3600);
     Ok(())
 }
 

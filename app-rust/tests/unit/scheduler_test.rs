@@ -162,8 +162,9 @@ async fn flush_uptime_tidak_menulis_ganda_dan_delta_bertahan_saat_gagal() {
     .await
     .unwrap();
 
-    st.uptime.heartbeat(pc_id, true, 1000);
-    st.uptime.heartbeat(pc_id, true, 1030);
+    let now = chrono::Utc::now().timestamp();
+    st.uptime.heartbeat(pc_id, true, now - 60);
+    st.uptime.heartbeat(pc_id, true, now - 30);
     tmbilling_server::scheduler::flush_uptime(&st).await.unwrap();
     tmbilling_server::scheduler::flush_uptime(&st).await.unwrap();
 
@@ -176,7 +177,7 @@ async fn flush_uptime_tidak_menulis_ganda_dan_delta_bertahan_saat_gagal() {
     .unwrap();
     assert_eq!(total, 30, "flush kedua tidak boleh menulis ulang delta yang sama");
 
-    st.uptime.heartbeat(pc_id, true, 1060);
+    st.uptime.heartbeat(pc_id, true, now);
     sqlx::query("DROP TABLE pc_uptime_log")
         .execute(&st.pool)
         .await

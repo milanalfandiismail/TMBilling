@@ -40,6 +40,9 @@ impl CommandQueue {
         let q = map.entry(pc_id).or_default();
         q.retain(|c| c != "screenshot");
         q.push_back("screenshot".to_string());
+        while q.len() > MAX_COMMAND_QUEUE_PER_PC {
+            q.pop_front();
+        }
     }
 
     /// Perintah berstruktur (mis. VNC start) disimpan sebagai JSON string.
@@ -50,10 +53,15 @@ impl CommandQueue {
     pub fn pop(&self, pc_id: i64) -> Option<String> {
         let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let q = map.get_mut(&pc_id)?;
-        if let Some(pos) = q.iter().position(|c| c != "screenshot") {
-            return q.remove(pos);
+        let hasil = if let Some(pos) = q.iter().position(|c| c != "screenshot") {
+            q.remove(pos)
+        } else {
+            q.pop_front()
+        };
+        if q.is_empty() {
+            map.remove(&pc_id);
         }
-        q.pop_front()
+        hasil
     }
 
     pub fn clear(&self, pc_id: i64) {
@@ -65,4 +73,31 @@ impl CommandQueue {
 pub struct Queues {
     pub regular: CommandQueue,
     pub fast: CommandQueue,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn replace_screenshot_tetap_dibatasi() {
+        let q = CommandQueue::default();
+        for i in 0..MAX_COMMAND_QUEUE_PER_PC {
+            q.push(1, &format!("cmd{i}"));
+        }
+        q.replace_screenshot(1);
+        let map = q.inner.lock().unwrap();
+        let v = map.get(&1).unwrap();
+        assert_eq!(v.len(), MAX_COMMAND_QUEUE_PER_PC);
+        assert_eq!(v.front().map(String::as_str), Some("cmd1"));
+        assert_eq!(v.back().map(String::as_str), Some("screenshot"));
+    }
+
+    #[test]
+    fn pop_menghapus_key_kosong() {
+        let q = CommandQueue::default();
+        q.push(1, "lock");
+        assert_eq!(q.pop(1).as_deref(), Some("lock"));
+        assert!(q.inner.lock().unwrap().get(&1).is_none());
+    }
 }

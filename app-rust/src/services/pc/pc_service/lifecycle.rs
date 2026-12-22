@@ -102,6 +102,9 @@ pub async fn delete(st: &AppState, id: i64, operator: &str) -> Result<String, St
     st.metrics.forget(id);
     st.processes.forget(id);
     st.history.forget(id);
+    st.uptime.remove_pc(id);
+    st.commands.regular.clear(id);
+    st.commands.fast.clear(id);
     let shot = st
         .cfg
         .root

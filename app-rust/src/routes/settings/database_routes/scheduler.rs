@@ -51,10 +51,13 @@ pub async fn uptime_flush(State(st): State<Arc<AppState>>, k: Kasir) -> Response
         .collect();
     let jumlah = delta.len();
     match crate::repositories::uptime::flush(&st.pool, &tanggal, &delta).await {
-        Ok(_) => http::json(
-            200,
-            json!({"success": true, "message": format!("{jumlah} PC di-flush ke log uptime")}),
-        ),
+        Ok(_) => {
+            st.uptime.cleanup_stale_ticks(chrono::Utc::now().timestamp(), 3600);
+            http::json(
+                200,
+                json!({"success": true, "message": format!("{jumlah} PC di-flush ke log uptime")}),
+            )
+        }
         Err(e) => http::json(500, json!({"success": false, "error": e.to_string()})),
     }
 }

@@ -18,7 +18,6 @@ impl OnlineStatusStore {
 
     pub fn touch(&self, pc_id: i64) {
         let mut g = self.seen.lock().unwrap_or_else(|e| e.into_inner());
-        g.retain(|_, at| at.elapsed() < ONLINE_TTL);
         g.insert(pc_id, Instant::now());
     }
 
@@ -34,6 +33,24 @@ impl OnlineStatusStore {
     }
 
     pub fn online_ids(&self) -> Vec<i64> {
-        self.seen.lock().unwrap_or_else(|e| e.into_inner()).keys().copied().collect()
+        let mut g = self.seen.lock().unwrap_or_else(|e| e.into_inner());
+        g.retain(|_, at| at.elapsed() < ONLINE_TTL);
+        g.keys().copied().collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn online_ids_membuang_entry_kedaluwarsa() {
+        let store = OnlineStatusStore::new();
+        let expired = Instant::now()
+            .checked_sub(ONLINE_TTL + Duration::from_secs(1))
+            .unwrap();
+        store.seen.lock().unwrap().insert(1, expired);
+        assert!(store.online_ids().is_empty());
+        assert!(store.seen.lock().unwrap().is_empty());
     }
 }

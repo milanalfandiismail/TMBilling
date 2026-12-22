@@ -72,8 +72,11 @@ impl UptimeStore {
 
     /// Bersihkan PC offline yang sudah lama tidak mengirim heartbeat (> 1 jam).
     pub fn cleanup_stale_ticks(&self, now: i64, max_age_secs: i64) {
+        let mut map = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let mut ticks = self.last_tick.lock().unwrap_or_else(|e| e.into_inner());
         ticks.retain(|_, last| now - *last <= max_age_secs);
+        let live: std::collections::HashSet<i64> = ticks.keys().copied().collect();
+        map.retain(|id, _| live.contains(id));
     }
 
     pub fn snapshot(&self) -> Vec<(i64, UptimeAcc)> {
@@ -96,5 +99,20 @@ impl UptimeStore {
             acc.online = (acc.online - online).max(0);
             acc.billing = (acc.billing - billing).max(0);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cleanup_stale_ticks_membersihkan_inner_dan_last_tick() {
+        let store = UptimeStore::default();
+        store.heartbeat(1, true, 100);
+        store.heartbeat(2, false, 100);
+        store.cleanup_stale_ticks(100 + 3601, 3600);
+        assert!(store.snapshot().is_empty());
+        assert!(store.last_tick.lock().unwrap().is_empty());
     }
 }
