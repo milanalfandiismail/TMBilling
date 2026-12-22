@@ -1,4 +1,3 @@
-#![allow(dead_code)]
 pub mod card;
 pub mod layout;
 
@@ -14,6 +13,7 @@ pub use layout::{footer, navbar, subheader};
 
 /// View utama Launcher yang merangkai Navbar, Subheader, Poster Grid, dan Footer.
 #[allow(clippy::too_many_arguments)]
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn launcher_view(
     viewport_w: f32,
     pc_kode: &str,

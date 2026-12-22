@@ -18,11 +18,6 @@ impl TmApp {
                 self.apply_status(status)
             }
             AppEvent::Command(_) => false,
-            AppEvent::Games(games) => {
-                let changed = self.games.len() != games.len();
-                self.games = games;
-                changed
-            }
             AppEvent::Qris(gambar) => {
                 let changed = match (&self.qris_image, &gambar) {
                     (Some(old), Some(new)) => {

@@ -14,12 +14,9 @@ pub use logic::{
     hold_fullscreen_modal, hook_should_be_enabled, login_error, modal_fullscreen, power_title,
     remote_action, shape_changed, view_for_status,
 };
-#[allow(unused_imports)]
+#[cfg(test)]
 pub use login::LoginState;
-pub use time::{
-    arm_shutdown, human_time, page_count, should_autolock, sync_remaining, tick_remaining,
-    tick_shutdown, timer_text,
-};
+pub use time::{arm_shutdown, human_time, page_count, tick_shutdown, timer_text};
 pub use types::{
     Alert, AlertFlags, CloseAction, LoginField, Modal, PowerAction, RemoteAction, Session,
     ShutdownTick, View, ADMIN_MODE, OVERLAY_MODE,

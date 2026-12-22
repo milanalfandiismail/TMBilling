@@ -49,10 +49,12 @@ fn afk_response_locks_and_unlocks_the_screen() {
 
 #[test]
 fn stale_false_status_does_not_unlock_fresh_local_lock() {
-    let mut app = TmApp::default();
-    app.session = Some(Session::default());
-    app.is_afk = true;
-    app.afk_pending = true;
+    let mut app = TmApp {
+        session: Some(Session::default()),
+        is_afk: true,
+        afk_pending: true,
+        ..Default::default()
+    };
     app.sync_afk(false);
     assert!(app.is_afk, "status basi tidak boleh membuka kunci");
     app.sync_afk(true);
@@ -76,9 +78,11 @@ fn afk_input_is_bounded_and_cleared_on_unlock() {
 
 #[test]
 fn closed_session_drops_afk_state() {
-    let mut app = TmApp::default();
-    app.is_afk = true;
-    app.afk_pending = true;
+    let mut app = TmApp {
+        is_afk: true,
+        afk_pending: true,
+        ..Default::default()
+    };
     app.reduce(AppEvent::Status(status("kosong", Some(0))));
     assert!(!app.is_afk && !app.afk_pending);
 }

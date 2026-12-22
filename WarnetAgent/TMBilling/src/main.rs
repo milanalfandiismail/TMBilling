@@ -1,5 +1,4 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-#[allow(dead_code)]
 mod api;
 mod app;
 mod audio;
@@ -11,7 +10,6 @@ mod qris_cache;
 mod state;
 mod theme;
 mod ui;
-#[allow(dead_code)]
 mod update;
 
 #[path = "main/demo.rs"]

@@ -1,11 +1,12 @@
-#![allow(dead_code)]
 use gpui_kit::{Image, ImageFormat};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 static POSTER_CACHE: Mutex<Option<HashMap<String, Arc<Image>>>> = Mutex::new(None);
 
 /// Ambil gambar dari cache memori jika sudah pernah di-decode.
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn get_poster(url: &str) -> Option<Arc<Image>> {
     let lock = POSTER_CACHE.lock().ok()?;
     let map = lock.as_ref()?;
@@ -13,6 +14,7 @@ pub fn get_poster(url: &str) -> Option<Arc<Image>> {
 }
 
 /// Simpan hasil decode poster ke cache RAM.
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn remember_poster(url: &str, format: ImageFormat, bytes: &[u8]) -> Arc<Image> {
     let mut lock = POSTER_CACHE.lock().unwrap_or_else(|e| e.into_inner());
     let map = lock.get_or_insert_with(HashMap::new);
@@ -25,10 +27,12 @@ pub fn remember_poster(url: &str, format: ImageFormat, bytes: &[u8]) -> Arc<Imag
 }
 
 /// Bersihkan seluruh cache gambar jika diperlukan.
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn has_poster(url: &str) -> bool {
     get_poster(url).is_some()
 }
 
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn store_poster(url: &str, format: ImageFormat, bytes: &[u8]) -> Arc<Image> {
     remember_poster(url, format, bytes)
 }
@@ -43,11 +47,13 @@ pub fn detect_image_format(bytes: &[u8]) -> ImageFormat {
 }
 
 /// Simpan poster ke cache RAM dengan deteksi otomatis format PNG/JPEG
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn store_poster_auto(url: &str, bytes: &[u8]) -> Arc<Image> {
     let fmt = detect_image_format(bytes);
     remember_poster(url, fmt, bytes)
 }
 
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn clear_cache() {
     if let Ok(mut lock) = POSTER_CACHE.lock() {
         *lock = None;

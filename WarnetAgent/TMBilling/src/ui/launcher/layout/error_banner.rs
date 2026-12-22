@@ -4,6 +4,7 @@ use gpui_kit::*;
 use crate::theme::c;
 
 /// Alert banner merah jika terjadi error / exception sistem, API, atau file missing
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn error_banner(
     message: &str,
     on_dismiss: impl Fn(&mut Window, &mut App) + 'static + Clone,

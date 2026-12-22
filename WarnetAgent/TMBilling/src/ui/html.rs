@@ -1,9 +1,11 @@
-#![allow(unused_imports)]
 mod parse;
 mod render;
 mod style;
 
+#[cfg(test)]
 pub(crate) use parse::parse;
-pub use render::{render_html, text_of};
+pub use render::render_html;
+#[cfg(test)]
+pub use render::text_of;
+#[cfg(test)]
 pub use style::parse_color;
-pub(crate) use style::{Run, Style};

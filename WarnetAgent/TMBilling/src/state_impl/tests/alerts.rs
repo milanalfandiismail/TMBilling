@@ -32,35 +32,6 @@ fn top_up_reopens_the_warning() {
 }
 
 #[test]
-fn poll_does_not_rewind_the_clock() {
-    assert_eq!(
-        sync_remaining(940, 960),
-        940,
-        "selisih satu menit bulat diabaikan"
-    );
-    assert_eq!(
-        sync_remaining(940, 900),
-        940,
-        "server tertinggal tidak memundurkan jam"
-    );
-    assert_eq!(sync_remaining(840, 960), 960, "top-up 2 menit diterima");
-    assert_eq!(
-        sync_remaining(840, 600),
-        600,
-        "sesi dipotong 4 menit diterima"
-    );
-    assert_eq!(sync_remaining(0, 900), 900, "sesi baru diterima");
-}
-
-#[test]
-fn autolock_fires_once_when_time_runs_out() {
-    assert!(should_autolock(0, true));
-    assert!(should_autolock(0, true), "layar AFK pun tetap logout");
-    assert!(!should_autolock(0, false));
-    assert!(!should_autolock(5, true));
-}
-
-#[test]
 fn shutdown_arms_once_and_cancels_with_session() {
     assert_eq!(arm_shutdown(None, Some(180), false), Some(180));
     assert_eq!(

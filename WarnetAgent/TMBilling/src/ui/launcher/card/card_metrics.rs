@@ -1,4 +1,5 @@
 /// Parameter metrik kartu sesuai SPECIFICATION.md
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 #[derive(Clone, Copy, Debug)]
 pub struct CardMetrics {
     pub card_w: f32,

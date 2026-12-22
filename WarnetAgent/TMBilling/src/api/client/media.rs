@@ -15,6 +15,7 @@ impl ApiClient {
     }
 
     /// Mengambil daftar game & aplikasi dari `/api/v1/public/game`.
+    #[allow(dead_code)] // dipakai TMGameLauncher via lib
     pub async fn games(&self) -> Result<Vec<GameItem>, ApiError> {
         #[derive(serde::Deserialize)]
         struct GameListResp {
@@ -32,6 +33,7 @@ impl ApiClient {
     }
 
     /// Mengambil byte gambar dari URL (poster/cover) dengan timeout aman.
+    #[allow(dead_code)] // dipakai TMGameLauncher via lib
     pub async fn fetch_image_bytes(&self, url: &str) -> Option<Vec<u8>> {
         let full_url = if url.starts_with("http://") || url.starts_with("https://") {
             url.to_string()

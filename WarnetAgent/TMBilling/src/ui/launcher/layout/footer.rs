@@ -4,6 +4,7 @@ use gpui_kit::*;
 use crate::theme::c;
 
 /// Bottom Footer Dock (Height: 44px)
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn footer(pc_code: &str) -> impl IntoElement {
     div()
         .h(px(44.0))

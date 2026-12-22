@@ -16,11 +16,8 @@ pub enum AppEvent {
     Identified(IdentifyResponse),
     Status(StatusResponse),
     Config(WarnetConfig),
-    #[allow(dead_code)]
     Command(String),
     Qris(Option<std::sync::Arc<QrisGambar>>),
-    #[allow(dead_code)]
-    Games(Vec<crate::api::models::GameItem>),
 }
 
 pub fn next_interval(ok: bool, hint: Option<u64>) -> u64 {
@@ -93,10 +90,10 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
                     interval = next_interval(true, status.polling_interval);
                     if let Some(cmd) = status.command.clone() {
                         crate::update::catat(&format!("[poll] command diterima: {cmd}"));
-                        if cmd == "screenshot" {
-                            if !screenshot_queue.enqueue(client.clone(), ip.clone()) {
-                                println!("[screenshot] antrean penuh; permintaan dilewati");
-                            }
+                        if cmd == "screenshot"
+                            && !screenshot_queue.enqueue(client.clone(), ip.clone())
+                        {
+                            println!("[screenshot] antrean penuh; permintaan dilewati");
                         }
                         if cmd == "update" {
                             let upd_client = client.clone();
