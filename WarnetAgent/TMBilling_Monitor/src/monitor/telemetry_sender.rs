@@ -23,7 +23,7 @@ pub(crate) fn send_telemetry_snapshot(server_base_url: &str, api_key: &str) -> O
             sys.total_memory() as f64 / 1024.0 / 1024.0 / 1024.0
         );
 
-        for (_pid, process) in sys.processes() {
+        for process in sys.processes().values() {
             let memory_bytes = process.memory();
             if memory_bytes > 10_485_760 {
                 // 10 MB

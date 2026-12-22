@@ -42,7 +42,6 @@ pub(crate) fn log_debug(msg: &str) {
         let local_path = exe_dir.join("agent_debug.log");
         if let Ok(mut file) = OpenOptions::new()
             .create(true)
-            .write(true)
             .append(true)
             .open(&local_path)
         {
@@ -55,7 +54,6 @@ pub(crate) fn log_debug(msg: &str) {
     let primary_path = std::path::PathBuf::from(r"C:\TMBilling\agent_debug.log");
     if let Ok(mut file) = OpenOptions::new()
         .create(true)
-        .write(true)
         .append(true)
         .open(&primary_path)
     {
@@ -68,7 +66,6 @@ pub(crate) fn log_debug(msg: &str) {
     temp_path.push("tmb_agent_debug.log");
     if let Ok(mut file) = OpenOptions::new()
         .create(true)
-        .write(true)
         .append(true)
         .open(&temp_path)
     {
