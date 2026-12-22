@@ -9,6 +9,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 pub const MAX_FAILURES: usize = 5;
 pub const MAX_FAILURES_PER_IP: usize = 20;
 pub const WINDOW: Duration = Duration::from_secs(300);
+pub const MAX_TRACKED_KEYS: usize = 4096;
 
 static PERSIST_PATH: OnceLock<PathBuf> = OnceLock::new();
 
@@ -98,6 +99,36 @@ fn prune(map: &mut HashMap<String, Vec<Instant>>, key: &str, now: Instant) -> us
     }
 }
 
+fn record_failure(
+    map: &mut HashMap<String, Vec<Instant>>,
+    ip: &str,
+    username: &str,
+    now: Instant,
+) {
+    let pair = pair_key(ip, username);
+    let ipk = ip_key(ip);
+    prune(map, &pair, now);
+    map.entry(pair).or_default().push(now);
+    prune(map, &ipk, now);
+    map.entry(ipk).or_default().push(now);
+    if map.len() > MAX_TRACKED_KEYS {
+        map.retain(|_, list| {
+            list.retain(|t| now.duration_since(*t) < WINDOW);
+            !list.is_empty()
+        });
+        while map.len() > MAX_TRACKED_KEYS {
+            let Some(k) = map
+                .iter()
+                .min_by_key(|(_, list)| list.last().copied().unwrap_or(now))
+                .map(|(k, _)| k.clone())
+            else {
+                break;
+            };
+            map.remove(&k);
+        }
+    }
+}
+
 pub fn check(ip: &str, username: &str) -> bool {
     let now = Instant::now();
     let mut map = store().lock().unwrap_or_else(|e| e.into_inner());
@@ -108,14 +139,12 @@ pub fn check(ip: &str, username: &str) -> bool {
 pub fn fail(ip: &str, username: &str) {
     let now = Instant::now();
     let mut map = store().lock().unwrap_or_else(|e| e.into_inner());
-    // Prune per entri berdasarkan timestamp masing-masing, bukan `last()`.
-    map.retain(|_, list| {
-        list.retain(|t| now.duration_since(*t) < WINDOW);
-        !list.is_empty()
-    });
-    map.entry(pair_key(ip, username)).or_default().push(now);
-    map.entry(ip_key(ip)).or_default().push(now);
-    save_persisted(&map, now);
+    record_failure(&mut map, ip, username, now);
+    let snapshot = PERSIST_PATH.get().map(|_| map.clone());
+    drop(map);
+    if let Some(snapshot) = snapshot {
+        save_persisted(&snapshot, now);
+    }
 }
 
 pub fn ok(ip: &str, username: &str) {
@@ -125,37 +154,12 @@ pub fn ok(ip: &str, username: &str) {
     // sampai jendela 300 detik habis supaya login sukses satu user tidak
     // membuka blokir user lain dari IP yang sama.
     map.remove(&pair_key(ip, username));
-    save_persisted(&map, now);
+    let snapshot = PERSIST_PATH.get().map(|_| map.clone());
+    drop(map);
+    if let Some(snapshot) = snapshot {
+        save_persisted(&snapshot, now);
+    }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn lima_gagal_memblokir_pasangan_dan_ip() {
-        let ip = "10.0.0.1";
-        ok(ip, "admin");
-        for _ in 0..MAX_FAILURES - 1 {
-            fail(ip, "admin");
-        }
-        assert!(!check(ip, "admin"));
-        fail(ip, "admin");
-        assert!(check(ip, "admin"));
-        assert!(!check(ip, "kasir"), "batas per-IP baru tercapai di 20");
-
-        // Login sukses hanya mereset pasangan (IP, user), bukan kuota IP.
-        ok(ip, "admin");
-        assert!(!check(ip, "admin"), "pasangan yang sukses direset");
-
-        for _ in 0..MAX_FAILURES_PER_IP {
-            fail(ip, "lain");
-        }
-        assert!(check(ip, "kasir"), "IP diblokir setelah 20 kegagalan");
-        ok(ip, "kasir");
-        assert!(
-            check(ip, "kasir"),
-            "login sukses satu user tidak boleh mereset kuota IP"
-        );
-    }
-}
+mod tests;

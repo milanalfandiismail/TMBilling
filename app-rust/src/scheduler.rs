@@ -25,6 +25,7 @@ async fn once(st: &Arc<AppState>) -> anyhow::Result<()> {
     if let Err(e) = flush_uptime(st).await {
         tracing::warn!("flush uptime gagal: {e}");
     }
+    crate::middleware::auth::session::prune_revoked_before(st, chrono::Utc::now().timestamp());
     if let Err(e) = services::blackout::blackout_service::deteksi(st, None).await {
         tracing::warn!("deteksi blackout gagal: {e}");
     }

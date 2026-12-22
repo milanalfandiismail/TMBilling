@@ -38,3 +38,17 @@ fn eviksi_hanya_membuang_kunci_tertua() {
     );
     idempotency::reset();
 }
+
+#[test]
+fn klaim_duplikat_saat_penuh_tidak_evict_kunci() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    idempotency::reset();
+    for i in 0..IDEMPOTENCY_MAX_KEYS {
+        assert!(idempotency::claim(&format!("lama-{i}")));
+    }
+    assert!(
+        !idempotency::claim("lama-0"),
+        "duplikat saat penuh harus ditolak tanpa evict"
+    );
+    idempotency::reset();
+}

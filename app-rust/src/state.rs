@@ -90,6 +90,10 @@ impl AppState {
             for (id, cutoff) in rows {
                 m.insert(id, cutoff);
             }
+            crate::middleware::auth::session::retain_recent_revocations(
+                &mut m,
+                chrono::Utc::now().timestamp(),
+            );
         }
         crate::services::settings::ip_whitelist::seed_defaults(&state).await?;
         crate::services::auth::bootstrap::ensure_initial_admin(&state).await?;

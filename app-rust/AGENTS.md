@@ -56,6 +56,7 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 - `app-rust/src/main.rs`: mode CLI, `Config::load` (`.env` + `SECRET_KEY` acak write-through), kunci instance, `AppState::new`, scheduler, tray, bind port.
 - `app-rust/src/config.rs`: `Config` (root, DB path, port, zona waktu, versi dari `Cargo.toml`/env build).
 - `app-rust/src/services/auth/bootstrap.rs`: seed admin awal, `initial_admin.txt` di root aplikasi bila belum ada admin.
+- `app-rust/src/services/auth/login_throttle.rs`: throttle gagal login per (IP, username) + per IP; map dibatasi `MAX_TRACKED_KEYS=4096` (evict entri dengan timestamp terbaru paling lama setelah retain expired), snapshot persistensi dibuat di dalam lock lalu ditulis di luar lock.
 - `app-rust/src/db/mod.rs`: buka pool SQLite (WAL, foreign key, busy timeout). `app-rust/src/db/migrate.rs`: `ensure_schema` aditif + snapshot + stempel revisi. `app-rust/src/db/write_lock.rs`: gerbang tulis (`WRITE_LOCK_SLOW` bila antre lama).
 
 #### B. Router (`app-rust/src/app.rs`)
@@ -96,12 +97,12 @@ Aturan bisnis inti:
 - `app-rust/src/models/` — 14 file (13 model + `mod.rs`) + `to_json()`; 24 tabel: `user`, `shift_record`, `grup`, `pc`, `paket`, `member`, `sesi`, `transaksi`, `transaksi_menu`, `menu_item`, `game`, `game_kategori`, `hardware_monitor`, `pc_process`, `pc_uptime_log`, `maintenance_ticket`, `tournament*`, `system_tutorials` (tabel warisan skema; tidak ada CMS aktif), `settings`, `mikrotik_config`, `alembic_version` (kompatibilitas), dll.
 
 #### F. Middleware, Cache, Utils
-- `middleware/auth.rs`: ekstraktor `Kasir`, `admin_only`, `shift_required`, TTL sesi.
+- `middleware/auth.rs`: ekstraktor `Kasir`, `admin_only`, `shift_required`, TTL sesi; `revoked_before` dipangkas scheduler tiap tick dan saat load state (`retain_recent_revocations`).
 - `middleware/csrf.rs`: double-submit, `ensure_cookie`, `cookie_header` (Max-Age 86400).
 - `middleware/whitelist.rs`: subnet check + bypass token, hanya path kasir.
 - `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode selalu `enforce` tanpa saklar, dan laporan selalu ke `/api/v1/csp-report` (konstanta di modul, tidak bisa diubah lewat `.env`).
 - `cache/` (8 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `screenshot_request` (deadline pending screenshot 30.000 ms per PC), `command` (antrean FIFO; `pop` memprioritaskan command non-screenshot paling depan lalu fallback `screenshot` paling depan dan menghapus key bila kosong; screenshot tidak dideduplikasi, `lock`/`unlock` tetap dedup; saat penuh screenshot tertua digeser agar command lain tidak terbuang; `replace_screenshot` mengganti seluruh screenshot PC secara atomik lalu memangkas command tertua dari depan sampai ≤ batas; `uptime` dibersihkan saat hapus PC/flush; `online` touch tanpa retain map dan `online_ids` prune entry kedaluwarsa), `mismatch` (API key salah).
-- `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, `shortcut:`), `instance` (lock), `constants`, `helpers`.
+- `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, bounded `IDEMPOTENCY_MAX_KEYS`, cek key lama dulu, evict timestamp tertua tanpa clone/sort seluruh map, `shortcut:`), `instance` (lock), `constants`, `helpers`.
 - `scheduler.rs` (tick 60 detik), `tray.rs`, `update/` (`update.rs`, `apply.rs`, `tukar.rs`, `tukar_identik.rs`, `lhm.rs`, `ekstrak.rs`): tukar berkas ZIP melewati berkas identik sebelum `remove_file`/`rename`; sebelum swap `lhm.rs` menghentikan `TMLHMService.exe` via staging `--stop` (named event + `computer.Close()`, dibatasi 3 dtk agar versi lama tidak menggantung), fallback `taskkill /F /IM TMLHMService.exe` + `sc stop WinRing0_1_2_0`, lalu menyalakan LHM kembali via PowerShell `Start-Process -Verb RunAs -WindowStyle Hidden` hanya bila LHM benar-benar berhenti; route `lhm_stop` dan installer memakai urutan stop/unload yang sama (installer menunggu `WinRing0_1_2_0` berstatus `STOPPED` maks 10 dtk); `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
 
 ### 3. Client WarnetAgent (`WarnetAgent/`)

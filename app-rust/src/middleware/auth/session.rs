@@ -44,6 +44,19 @@ pub fn decode(cfg: &Config, raw: &str) -> Option<SessionData> {
     Some(data)
 }
 
+pub(crate) fn retain_recent_revocations(
+    map: &mut std::collections::HashMap<i64, i64>,
+    now: i64,
+) {
+    map.retain(|_, cutoff| *cutoff > now - SESSION_TTL_SECONDS);
+}
+
+pub fn prune_revoked_before(state: &AppState, now: i64) {
+    if let Ok(mut m) = state.revoked_before.lock() {
+        retain_recent_revocations(&mut m, now);
+    }
+}
+
 pub fn is_revoked(state: &AppState, data: &SessionData) -> bool {
     let issued_at = data.exp - SESSION_TTL_SECONDS;
     state
@@ -109,5 +122,22 @@ pub fn build_session(user: &User) -> SessionData {
         exp: chrono::Utc::now().timestamp() + SESSION_TTL_SECONDS,
         ipwh: false,
         ipwhv: 0,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    #[test]
+    fn retain_recent_revocations_membuang_cutoff_lama() {
+        let now = 100_000;
+        let mut map = HashMap::new();
+        map.insert(1, now - SESSION_TTL_SECONDS - 1);
+        map.insert(2, now - SESSION_TTL_SECONDS + 1);
+        retain_recent_revocations(&mut map, now);
+        assert!(!map.contains_key(&1));
+        assert!(map.contains_key(&2));
     }
 }
