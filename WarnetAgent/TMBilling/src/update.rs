@@ -18,6 +18,10 @@ pub use paths::{apply_args, swap_paths};
 
 static SEDANG_JALAN: AtomicBool = AtomicBool::new(false);
 
+pub fn sedang_berjalan() -> bool {
+    SEDANG_JALAN.load(Ordering::SeqCst)
+}
+
 /// Reset penanda saat `install` gagal; jalur sukses memanggil `exit(0)` dan melewati Drop.
 struct Penjaga;
 

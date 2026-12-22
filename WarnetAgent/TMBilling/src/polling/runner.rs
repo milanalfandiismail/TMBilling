@@ -11,6 +11,7 @@ use gpui_kit::ImageFormat;
 pub(super) const DEFAULT_INTERVAL: u64 = 5;
 const HEALTHY_CONFIG_INTERVAL: u64 = 60;
 const FAILED_CONFIG_INTERVAL: u64 = 5;
+const NET_CACHE_TTL: Duration = Duration::from_secs(60);
 
 pub enum AppEvent {
     Identified(IdentifyResponse),
@@ -35,6 +36,10 @@ pub fn config_interval(healthy: bool) -> u64 {
     }
 }
 
+fn perlu_refresh_jaringan(elapsed: Duration) -> bool {
+    elapsed >= NET_CACHE_TTL
+}
+
 pub fn format_remaining(secs: i64) -> String {
     let s = secs.max(0);
     let (h, m, sec) = (s / 3600, (s % 3600) / 60, s % 60);
@@ -57,8 +62,10 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
     let mut config_healthy = false;
     let mut last_config = Instant::now() - Duration::from_secs(3600);
     let screenshot_queue = crate::platform::screenshot_queue::ScreenshotQueue::spawn();
+    let mut net_cache = local_net();
+    let mut net_tick = Instant::now();
 
-    match local_net() {
+    match &net_cache {
         Some((ip, _)) => println!("[poll] mulai ip={ip}"),
         None => println!("[poll] jaringan tidak terdeteksi"),
     }
@@ -66,9 +73,13 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
     let mut identified = false;
 
     loop {
-        if let Some((ip, mac)) = local_net() {
+        if perlu_refresh_jaringan(net_tick.elapsed()) {
+            net_cache = local_net();
+            net_tick = Instant::now();
+        }
+        if let Some((ip, mac)) = net_cache.as_ref() {
             if !identified {
-                match client.identify(&ip, &mac).await {
+                match client.identify(ip, mac).await {
                     Ok(res) => {
                         identified = true;
                         println!("[poll] identify valid={} pc={:?}", res.valid, res.pc_kode);
@@ -81,7 +92,7 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
             }
 
             let admin = crate::state::ADMIN_MODE.load(std::sync::atomic::Ordering::Relaxed);
-            match client.status(&ip, &mac, admin).await {
+            match client.status(ip, mac, admin).await {
                 Ok(status) => {
                     println!(
                         "[poll] ok status={} sisa={:?} shutdown={:?}",
@@ -95,7 +106,7 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
                         {
                             println!("[screenshot] antrean penuh; permintaan dilewati");
                         }
-                        if cmd == "update" {
+                        if cmd == "update" && !crate::update::sedang_berjalan() {
                             let upd_client = client.clone();
                             tokio::spawn(async move {
                                 if let Err(e) = crate::update::install(&upd_client).await {
@@ -152,5 +163,16 @@ pub async fn run(client: ApiClient, tx: UnboundedSender<AppEvent>) {
         }
 
         tokio::time::sleep(Duration::from_secs(interval)).await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cache_jaringan_60_detik() {
+        assert!(!perlu_refresh_jaringan(Duration::from_secs(59)));
+        assert!(perlu_refresh_jaringan(Duration::from_secs(60)));
     }
 }
