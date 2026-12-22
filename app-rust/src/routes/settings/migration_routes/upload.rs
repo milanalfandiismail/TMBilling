@@ -1,4 +1,4 @@
-use super::package::{mulai_pembaruan, paket_path, validasi_paket_async};
+use super::package::{mulai_pembaruan, paket_path, validasi_paket_async, PaketSementara};
 use crate::middleware::auth::{admin_only, Kasir};
 use crate::state::AppState;
 use crate::utils::http;
@@ -15,13 +15,17 @@ pub async fn upload(
     if let Err(res) = admin_only(&k) {
         return res;
     }
-    if !crate::utils::idempotency::claim("update_zip") {
-        return http::json(
-            409,
-            json!({"error": "Pembaruan lain sedang berjalan. Tunggu hingga selesai lalu ulangi."}),
-        );
-    }
+    let _guard = match crate::utils::idempotency::IdempotencyGuard::acquire(Some("update_zip")) {
+        Ok(g) => g,
+        Err(_) => {
+            return http::json(
+                409,
+                json!({"error": "Pembaruan lain sedang berjalan. Tunggu hingga selesai lalu ulangi."}),
+            );
+        }
+    };
     let path = paket_path(&st.cfg.root);
+    let mut paket = PaketSementara::baru(path.clone());
     let hasil: Result<(), String> = async {
         if let Some(parent) = path.parent() {
             tokio::fs::create_dir_all(parent)
@@ -50,12 +54,9 @@ pub async fn upload(
         validasi_paket_async(&st).await
     }
     .await;
-    if hasil.is_err() {
-        let _ = tokio::fs::remove_file(&path).await;
-    }
-    crate::utils::idempotency::release("update_zip");
     match hasil {
         Ok(_) => {
+            paket.pertahankan();
             mulai_pembaruan(&st);
             http::json(
                 202,

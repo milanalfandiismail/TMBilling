@@ -1,4 +1,4 @@
-use super::package::{mulai_pembaruan, paket_path, validasi_paket_async};
+use super::package::{mulai_pembaruan, paket_path, validasi_paket_async, PaketSementara};
 use super::probe::{ps, release, server_asset};
 use crate::middleware::auth::{admin_only, Kasir};
 use crate::state::AppState;
@@ -37,13 +37,17 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
             json!({"error": "URL unduhan tidak diizinkan. Hanya domain rilis resmi GitHub yang diperbolehkan."}),
         );
     }
-    if !crate::utils::idempotency::claim("update_zip") {
-        return http::json(
-            409,
-            json!({"error": "Pembaruan lain sedang berjalan. Tunggu hingga selesai lalu ulangi."}),
-        );
-    }
+    let _guard = match crate::utils::idempotency::IdempotencyGuard::acquire(Some("update_zip")) {
+        Ok(g) => g,
+        Err(_) => {
+            return http::json(
+                409,
+                json!({"error": "Pembaruan lain sedang berjalan. Tunggu hingga selesai lalu ulangi."}),
+            );
+        }
+    };
     let path = paket_path(&st.cfg.root);
+    let mut paket = PaketSementara::baru(path.clone());
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
@@ -56,9 +60,9 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
         Ok(_) => validasi_paket_async(&st).await,
         Err(e) => Err(e),
     };
-    crate::utils::idempotency::release("update_zip");
     match hasil {
         Ok(_) => {
+            paket.pertahankan();
             mulai_pembaruan(&st);
             crate::utils::logger::rec(
                 "admin",

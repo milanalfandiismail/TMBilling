@@ -52,3 +52,15 @@ fn klaim_duplikat_saat_penuh_tidak_evict_kunci() {
     );
     idempotency::reset();
 }
+
+#[test]
+fn guard_melepas_kunci_saat_drop() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    idempotency::reset();
+    {
+        let _g = idempotency::IdempotencyGuard::acquire(Some("guard-1")).unwrap();
+        assert!(!idempotency::claim("guard-1"), "kunci masih ditahan guard");
+    }
+    assert!(idempotency::claim("guard-1"), "drop harus melepas kunci");
+    idempotency::reset();
+}

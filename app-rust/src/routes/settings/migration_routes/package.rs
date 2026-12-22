@@ -6,6 +6,29 @@ pub(super) fn paket_path(root: &Path) -> PathBuf {
     root.join("instance").join("temp_update.zip")
 }
 
+pub(super) struct PaketSementara {
+    path: PathBuf,
+    keep: bool,
+}
+
+impl PaketSementara {
+    pub(super) fn baru(path: PathBuf) -> Self {
+        Self { path, keep: false }
+    }
+
+    pub(super) fn pertahankan(&mut self) {
+        self.keep = true;
+    }
+}
+
+impl Drop for PaketSementara {
+    fn drop(&mut self) {
+        if !self.keep {
+            let _ = std::fs::remove_file(&self.path);
+        }
+    }
+}
+
 fn hapus_paket(path: &Path) {
     let _ = std::fs::remove_file(path);
 }
@@ -112,6 +135,32 @@ mod tests {
         zip.write_all(b"ok").unwrap();
         zip.finish().unwrap();
         assert!(validasi_paket(&path).is_ok());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn paket_sementara_menghapus_file_saat_drop() {
+        let root = temp_root("guard_drop");
+        let path = paket_path(&root);
+        std::fs::write(&path, b"x").unwrap();
+        {
+            let _guard = PaketSementara::baru(path.clone());
+        }
+        assert!(!path.exists());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn paket_sementara_pertahankan_tidak_menghapus() {
+        let root = temp_root("guard_keep");
+        let path = paket_path(&root);
+        std::fs::write(&path, b"x").unwrap();
+        {
+            let mut guard = PaketSementara::baru(path.clone());
+            guard.pertahankan();
+        }
+        assert!(path.exists());
+        let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_dir_all(root);
     }
 }
