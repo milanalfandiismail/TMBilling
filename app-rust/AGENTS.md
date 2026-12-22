@@ -67,7 +67,7 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 #### C. Route Domain (`app-rust/src/routes/` — 26 domain, 63 file)
 | Domain | Tanggung Jawab |
 |---|---|
-| `auth/` | Login/logout kasir & admin, login member publik, cek sesi. |
+| `auth/` | Login/logout kasir & admin, login member publik, cek sesi. `auth_kasir.rs` (login/logout/check/login_page) dan `auth_kasir_admin.rs` (admin_check). |
 | `client/` | Handshake agent, heartbeat, polling sesi/perintah (role `launcher` tidak me-reset `is_admin_mode`), emergency & admin login, katalog game publik `GET /api/v1/public/game` & `/api/v1/public/game/all`, unduh paket update klien `GET /api/v1/public/client/update.exe` (dari `<root>/client-update/TMBilling.exe`). Upload screenshot (`/api/v1/public/monitor/screenshot/upload` & `/api/v1/public/client/screenshot/upload`) menerima body maks 10 MiB lewat `DefaultBodyLimit::max(BATAS_BYTE)` dengan konstanta `BATAS_BYTE` yang sama di `services/monitor/screenshot.rs`. |
 | `pages.rs` | Halaman kasir, login, penerbitan ulang cookie CSRF. |
 | `dashboard/` | Statistik dashboard, ringkasan PC, omzet hari ini. |
