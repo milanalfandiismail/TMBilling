@@ -97,7 +97,7 @@ Aturan bisnis inti:
 - `app-rust/src/models/` — 14 file (13 model + `mod.rs`) + `to_json()`; 24 tabel: `user`, `shift_record`, `grup`, `pc`, `paket`, `member`, `sesi`, `transaksi`, `transaksi_menu`, `menu_item`, `game`, `game_kategori`, `hardware_monitor`, `pc_process`, `pc_uptime_log`, `maintenance_ticket`, `tournament*`, `system_tutorials` (tabel warisan skema; tidak ada CMS aktif), `settings`, `mikrotik_config`, `alembic_version` (kompatibilitas), dll.
 
 #### F. Middleware, Cache, Utils
-- `middleware/auth.rs`: ekstraktor `Kasir`, `admin_only`, `shift_required`, TTL sesi; `revoked_before` dipangkas scheduler tiap tick dan saat load state (`retain_recent_revocations`).
+- `middleware/auth.rs`: ekstraktor `Kasir`, `admin_only`, `shift_required`, TTL sesi; `revoked_before` dipangkas scheduler tiap tick dan saat load state (`retain_recent_revocations`, cutoff `>= now - SESSION_TTL_SECONDS` dipertahankan agar sesi `exp == now` tetap ditolak).
 - `middleware/csrf.rs`: double-submit, `ensure_cookie`, `cookie_header` (Max-Age 86400).
 - `middleware/whitelist.rs`: subnet check + bypass token, hanya path kasir.
 - `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode selalu `enforce` tanpa saklar, dan laporan selalu ke `/api/v1/csp-report` (konstanta di modul, tidak bisa diubah lewat `.env`).

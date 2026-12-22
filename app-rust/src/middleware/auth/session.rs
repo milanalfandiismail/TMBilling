@@ -48,7 +48,7 @@ pub(crate) fn retain_recent_revocations(
     map: &mut std::collections::HashMap<i64, i64>,
     now: i64,
 ) {
-    map.retain(|_, cutoff| *cutoff > now - SESSION_TTL_SECONDS);
+    map.retain(|_, cutoff| *cutoff >= now - SESSION_TTL_SECONDS);
 }
 
 pub fn prune_revoked_before(state: &AppState, now: i64) {
@@ -139,5 +139,17 @@ mod tests {
         retain_recent_revocations(&mut map, now);
         assert!(!map.contains_key(&1));
         assert!(map.contains_key(&2));
+    }
+
+    #[test]
+    fn retain_recent_revocations_menyimpan_batas_tepat() {
+        let now = 1_000_000;
+        let mut map = std::collections::HashMap::from([
+            (1, now - SESSION_TTL_SECONDS),
+            (2, now - SESSION_TTL_SECONDS - 1),
+        ]);
+        retain_recent_revocations(&mut map, now);
+        assert!(map.contains_key(&1), "cutoff tepat di batas harus dipertahankan");
+        assert!(!map.contains_key(&2), "cutoff sebelum batas harus dibuang");
     }
 }
