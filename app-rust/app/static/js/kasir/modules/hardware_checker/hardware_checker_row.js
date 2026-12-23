@@ -43,17 +43,7 @@
 
         const nicBadgeHtml = this.getNicSpeedBadge(m.nic_speed);
         const jamSingkat = (x) => {
-            const t = x.hardware_last_sync || x.last_update;
-            if (!t) return 'Baru saja';
-            const teks = String(t).replace('T', ' ');
-            const d = new Date(teks.slice(0, 10) + 'T' + teks.slice(11, 19) + 'Z');
-            const runtime = window.__tmTz || {};
-            const container = document.querySelector('[data-timezone]');
-            const tz = runtime.name || container?.dataset?.timezone || 'Asia/Makassar';
-            const tzLabel = runtime.label || container?.dataset?.timezoneLabel || 'WITA';
-            if (isNaN(d.getTime())) return teks.slice(0, 16) + ' ' + tzLabel;
-            const hasil = d.toLocaleString('sv-SE', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-            return hasil + ' ' + tzLabel;
+            return Utils.formatWaktuTampil(x, 'hardware_last_sync_display', 'hardware_last_sync', '') || Utils.formatWaktuTampil(x, 'last_update_display', 'last_update', 'Baru saja');
         };
 
         let mismatchPill = '';

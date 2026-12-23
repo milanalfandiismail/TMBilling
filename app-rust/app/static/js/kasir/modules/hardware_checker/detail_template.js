@@ -169,7 +169,7 @@
                 <!-- Footer -->
                 <div class="flex items-center justify-between p-4 sm:p-5 border-t border-[#1c1c1c] shrink-0 bg-[#080808]">
                     <div class="flex items-center gap-3 text-xs text-neutral-400 font-mono">
-                        <span>Terakhir disinkronkan: <strong class="text-neutral-200">${this.escapeHtml(m.hardware_last_sync || m.last_update || 'Baru saja')}</strong></span>
+                        <span>Terakhir disinkronkan: <strong class="text-neutral-200">${this.escapeHtml(Utils.formatWaktuTampil(m, 'hardware_last_sync_display', 'hardware_last_sync', '') || Utils.formatWaktuTampil(m, 'last_update_display', 'last_update', 'Baru saja'))}</strong></span>
                         <span class="hidden sm:inline">&bull;</span>
                         <span class="hidden sm:inline">${nicBadgeHtml}</span>
                     </div>
