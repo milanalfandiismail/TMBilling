@@ -3,6 +3,9 @@
 
     parts.buildTopCards = function (args) {
         const { alertBannerHtml, escapeHtml, hwData, cpuLoadTextColor, cpuBarColor, cpuUsage, pcKode } = args;
+        const lastUpdateText = Utils.formatWaktuTampil(hwData, 'last_update_display', 'last_update', 'Baru saja');
+        const lastSyncText = Utils.formatWaktuTampil(hwData, 'last_update_display', 'last_update', '') || Utils.formatWaktuTampil(hwData, 'hardware_last_sync_display', 'hardware_last_sync', '-');
+        const cctvHintText = Utils.formatWaktuTampil(hwData, 'last_update_display', 'last_update', '') || Utils.formatWaktuTampil(hwData, 'hardware_last_sync_display', 'hardware_last_sync', 'Waktu PC Mati');
         return `
             <div class="space-y-4 md:space-y-5">
                 ${alertBannerHtml}
@@ -14,7 +17,7 @@
                             <span class="text-xs lg:max-xl:text-lg xl:text-[22px] font-bold text-neutral-200 uppercase tracking-wider font-mono flex items-center gap-2">
                                 <span>⚡</span> Telemetri Real-Time
                             </span>
-                            <span class="text-[9px] lg:max-xl:text-xs xl:text-base text-neutral-500 font-mono" id="modal-hw-last-update">${escapeHtml(hwData.last_update || 'Baru saja')}</span>
+                            <span class="text-[9px] lg:max-xl:text-xs xl:text-base text-neutral-500 font-mono" id="modal-hw-last-update">${escapeHtml(lastUpdateText)}</span>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2.5">
@@ -44,11 +47,11 @@
                             </div>
                             <div class="flex items-center justify-between text-[10px] lg:max-xl:text-xs xl:text-sm">
                                 <span class="text-neutral-500 font-semibold uppercase tracking-wider">Terakhir PC Aktif / Sinkron:</span>
-                                <span id="modal-hw-last-sync-val" class="text-xs lg:max-xl:text-xs xl:text-base text-neutral-300 font-bold font-mono">${escapeHtml(hwData.last_update || hwData.hardware_last_sync || '-')}</span>
+                                <span id="modal-hw-last-sync-val" class="text-xs lg:max-xl:text-xs xl:text-base text-neutral-300 font-bold font-mono">${escapeHtml(lastSyncText)}</span>
                             </div>
                             <div class="pt-1.5 border-t border-[#181818] text-[9px] lg:max-xl:text-[10px] xl:text-xs text-neutral-500 flex items-start gap-1 leading-snug">
                                 <span class="shrink-0">💡</span>
-                                <span>Jika PC tidak dapat menyala/booting (indikasi RAM/komponen dilepas), cek CCTV mulai: <strong id="modal-hw-cctv-hint" class="text-amber-300">&gt; ${escapeHtml(hwData.last_update || hwData.hardware_last_sync || 'Waktu PC Mati')}</strong></span>
+                                <span>Jika PC tidak dapat menyala/booting (indikasi RAM/komponen dilepas), cek CCTV mulai: <strong id="modal-hw-cctv-hint" class="text-amber-300">&gt; ${escapeHtml(cctvHintText)}</strong></span>
                             </div>
                         </div>
                     </div>

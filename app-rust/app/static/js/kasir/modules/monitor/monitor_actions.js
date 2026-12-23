@@ -64,7 +64,9 @@
                     cpu_temp: d.cpu_temp,
                     cpu_usage: d.cpu_usage,
                     ram_usage: d.ram_usage,
-                    gpu_temp: d.gpu_temp
+                    gpu_temp: d.gpu_temp,
+                    last_update: d.last_update_display || d.last_update,
+                    hardware_last_sync: d.hardware_last_sync_display || d.hardware_last_sync
                 }))) + `_group_${this.filterGroup}`;
                 if (isSilent && this._lastFingerprint === newFingerprint) {
                     return; // Data tidak berubah
