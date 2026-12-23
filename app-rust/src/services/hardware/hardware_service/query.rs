@@ -40,6 +40,7 @@ pub async fn list(st: &AppState) -> Result<Vec<Value>, String> {
     let rows = hw_repo::get_all(&st.pool)
         .await
         .map_err(|e| e.to_string())?;
+    let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let mut out: Vec<Value> = Vec::new();
     for row in rows.iter() {
         let Some(pc) = hw_repo::pc_meta(&st.pool, row.pc_id).await.ok().flatten() else {
@@ -47,7 +48,7 @@ pub async fn list(st: &AppState) -> Result<Vec<Value>, String> {
         };
         let metric = st.metrics.get(row.pc_id);
         let health = health(st, row.pc_id, &metric.clone().unwrap_or_else(|| json!({})));
-        out.push(row.to_json(metric.as_ref(), &health, (&pc.0, &pc.1, pc.2, &pc.3)));
+        out.push(row.to_json(metric.as_ref(), &health, (&pc.0, &pc.1, pc.2, &pc.3), &tz));
     }
     out.sort_by_key(|v| {
         (
@@ -72,7 +73,8 @@ pub async fn one(st: &AppState, pc_id: i64) -> Result<Value, String> {
         .unwrap_or(("Unknown".into(), "Unknown".into(), 0, "Unknown".into()));
     let metric = st.metrics.get(pc_id);
     let health = health(st, pc_id, &metric.clone().unwrap_or_else(|| json!({})));
-    Ok(row.to_json(metric.as_ref(), &health, (&pc.0, &pc.1, pc.2, &pc.3)))
+    let tz = crate::services::settings::settings_service::active_timezone(st).await;
+    Ok(row.to_json(metric.as_ref(), &health, (&pc.0, &pc.1, pc.2, &pc.3), &tz))
 }
 
 pub async fn delete(st: &AppState, hardware_id: i64, operator: &str) -> Result<String, String> {

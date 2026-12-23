@@ -78,7 +78,7 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `sesi/` | Buka/tambah/pindah/tutup sesi, blackout, refund. |
 | `shift/` | Buka/tutup shift, blind cash reconciliation, riwayat. |
 | `report/` | Laporan billing/keuangan, struk, ekspor PDF/Excel, cleanup. |
-| `monitor/`, `hardware/` | Telemetri, proses, screenshot privat (trigger mencatat deadline 30.000 ms per PC; command screenshot kedaluwarsa dibuang saat polling; upload sukses membersihkan pending; status mengembalikan `screenshot_pending`/`screenshot_deadline_ms`), remote action, baseline hardware. |
+| `monitor/`, `hardware/` | Telemetri, proses, screenshot privat (trigger mencatat deadline 30.000 ms per PC; command screenshot kedaluwarsa dibuang saat polling; upload sukses membersihkan pending; status mengembalikan `screenshot_pending`/`screenshot_deadline_ms`), remote action, baseline hardware. Respons hardware menyertakan field `*_display` (`last_update_display`, `hardware_mismatch_time_display`, `hardware_last_sync_display`, `hardware_cctv_window_display`) sesuai timezone aktif; field raw dan `last_update_ts` tetap. |
 | `vnc/` | Start/stop/status proxy + relay WebSocket RFB. |
 | `settings/` | Pengaturan, API key, whitelist, backup/restore, impor database Python 1.6.5, migrasi & update, client-update (TMBilling.exe), QRIS. |
 | `backup/`, `blackout/`, `notes/`, `maintenance/`, `game/`, `tournament/`, `user/`, `arsip/`, `public/`, `server_monitor/` (`lhm_stop` menghentikan `TMLHMService.exe` lewat `update::hentikan_lhm`: `--stop`, fallback `taskkill` + `sc stop WinRing0_1_2_0`), `mikrotik/` | Domain operasional lain; nama folder = fitur. |
