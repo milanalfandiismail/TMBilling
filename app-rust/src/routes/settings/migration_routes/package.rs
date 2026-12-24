@@ -90,13 +90,17 @@ pub(super) async fn validasi_paket_async(st: &AppState) -> Result<(), String> {
 }
 
 /// Jalankan penerap pembaruan dari salinan biner di %TEMP%, lalu hentikan proses ini.
-pub(super) fn mulai_pembaruan(st: &Arc<AppState>) {
+pub(super) fn mulai_pembaruan(
+    st: &Arc<AppState>,
+    guard: crate::utils::idempotency::IdempotencyGuard,
+) {
     let (zip, root) = crate::update::coords(st);
     if let Err(e) = crate::update::spawn_apply(&zip, &root) {
         tracing::warn!("gagal menjalankan penerap pembaruan: {e}");
         return;
     }
-    tokio::spawn(async {
+    tokio::spawn(async move {
+        let _guard = guard;
         tokio::time::sleep(std::time::Duration::from_millis(500)).await;
         std::process::exit(0);
     });
@@ -148,6 +152,11 @@ mod tests {
         }
         assert!(!path.exists());
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn mulai_pembaruan_menerima_guard_idempotensi() {
+        let _: fn(&Arc<AppState>, crate::utils::idempotency::IdempotencyGuard) = mulai_pembaruan;
     }
 
     #[test]

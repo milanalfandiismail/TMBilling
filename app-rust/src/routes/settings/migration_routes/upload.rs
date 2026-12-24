@@ -21,7 +21,7 @@ pub async fn upload(
     if let Err(res) = admin_only(&k) {
         return res;
     }
-    let _guard = match crate::utils::idempotency::IdempotencyGuard::acquire(Some("update_zip")) {
+    let guard = match crate::utils::idempotency::IdempotencyGuard::acquire(Some("update_zip")) {
         Ok(g) => g,
         Err(_) => {
             return http::json(
@@ -66,7 +66,7 @@ pub async fn upload(
     match hasil {
         Ok(_) => {
             paket.pertahankan();
-            mulai_pembaruan(&st);
+            mulai_pembaruan(&st, guard);
             http::json(
                 202,
                 json!({"success": true, "message": "Berkas berhasil diunggah. Server sedang memperbarui dan akan dimulai ulang..."}),

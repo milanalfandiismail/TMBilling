@@ -37,7 +37,7 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
             json!({"error": "URL unduhan tidak diizinkan. Hanya domain rilis resmi GitHub yang diperbolehkan."}),
         );
     }
-    let _guard = match crate::utils::idempotency::IdempotencyGuard::acquire(Some("update_zip")) {
+    let guard = match crate::utils::idempotency::IdempotencyGuard::acquire(Some("update_zip")) {
         Ok(g) => g,
         Err(_) => {
             return http::json(
@@ -63,7 +63,7 @@ pub async fn update_github(State(st): State<Arc<AppState>>, k: Kasir) -> Respons
     match hasil {
         Ok(_) => {
             paket.pertahankan();
-            mulai_pembaruan(&st);
+            mulai_pembaruan(&st, guard);
             crate::utils::logger::rec(
                 "admin",
                 "APPLICATION_UPDATE",
