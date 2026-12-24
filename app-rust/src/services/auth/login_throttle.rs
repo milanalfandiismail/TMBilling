@@ -140,11 +140,7 @@ pub fn fail(ip: &str, username: &str) {
     let now = Instant::now();
     let mut map = store().lock().unwrap_or_else(|e| e.into_inner());
     record_failure(&mut map, ip, username, now);
-    let snapshot = PERSIST_PATH.get().map(|_| map.clone());
-    drop(map);
-    if let Some(snapshot) = snapshot {
-        save_persisted(&snapshot, now);
-    }
+    save_persisted(&map, now);
 }
 
 pub fn ok(ip: &str, username: &str) {
@@ -154,11 +150,7 @@ pub fn ok(ip: &str, username: &str) {
     // sampai jendela 300 detik habis supaya login sukses satu user tidak
     // membuka blokir user lain dari IP yang sama.
     map.remove(&pair_key(ip, username));
-    let snapshot = PERSIST_PATH.get().map(|_| map.clone());
-    drop(map);
-    if let Some(snapshot) = snapshot {
-        save_persisted(&snapshot, now);
-    }
+    save_persisted(&map, now);
 }
 
 #[cfg(test)]

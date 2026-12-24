@@ -38,3 +38,21 @@ fn map_lokal_dibatasi_max_tracked_keys() {
     }
     assert!(map.len() <= MAX_TRACKED_KEYS);
 }
+
+#[test]
+fn kegagalan_bersamaan_tidak_kehilangan_entri_persistensi() {
+    let dir = std::env::temp_dir().join(format!("tmb_throttle_{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    init_persistence(&dir);
+    let handles: Vec<_> = (0..8)
+        .map(|i| std::thread::spawn(move || fail("10.8.8.8", &format!("t{i}"))))
+        .collect();
+    for h in handles {
+        h.join().unwrap();
+    }
+    let saved = load_persisted();
+    for i in 0..8 {
+        assert!(saved.contains_key(&pair_key("10.8.8.8", &format!("t{i}"))));
+    }
+    assert!(saved.contains_key(&ip_key("10.8.8.8")));
+}
