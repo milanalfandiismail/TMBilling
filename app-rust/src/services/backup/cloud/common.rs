@@ -19,6 +19,13 @@ pub(super) fn agent() -> ureq::Agent {
         .build()
 }
 
+pub(super) fn agent_unggah() -> ureq::Agent {
+    ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_secs(30))
+        .timeout(Duration::from_secs(600))
+        .build()
+}
+
 pub(super) fn multipart_head(
     boundary: &str,
     fields: &[(&str, &str)],
