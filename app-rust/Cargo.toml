@@ -179,3 +179,7 @@ path = "tests/unit/tournament_query_test.rs"
 [[test]]
 name = "pc_screenshot_test"
 path = "tests/unit/pc_screenshot_test.rs"
+
+[[test]]
+name = "report_summary_test"
+path = "tests/unit/report_summary_test.rs"
