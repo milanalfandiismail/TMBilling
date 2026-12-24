@@ -142,6 +142,10 @@ name = "scheduler_flush_test"
 path = "tests/unit/scheduler_flush_test.rs"
 
 [[test]]
+name = "hardware_monitor_test"
+path = "tests/unit/hardware_monitor_test.rs"
+
+[[test]]
 name = "mikrotik_test"
 path = "tests/contract/mikrotik_test.rs"
 [[test]]
