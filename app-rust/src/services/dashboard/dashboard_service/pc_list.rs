@@ -11,6 +11,7 @@ pub async fn pc_list(st: &AppState) -> Value {
     let sesi = pc_repo::sesi_map(&st.pool).await.unwrap_or_default();
     let hw = metrik(&st.pool).await;
     let (billing, kantin) = omzet(st).await;
+    let tz_name = crate::services::settings::settings_service::active_timezone(st).await;
 
     let mut daftar = Vec::with_capacity(pcs.len());
     let mut by_grup: Map<String, Value> = Map::new();
@@ -43,7 +44,7 @@ pub async fn pc_list(st: &AppState) -> Value {
         };
         let mut item = pc.to_json(
             ringkas.as_ref(),
-            crate::services::pc::pc_service::screenshot_time(st, &pc.kode).await,
+            crate::services::pc::pc_service::screenshot_time_tz(st, &pc.kode, &tz_name),
         );
         if let Value::Object(map) = &mut item {
             map.insert("online".into(), json!(online));

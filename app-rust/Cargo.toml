@@ -175,3 +175,7 @@ path = "tests/unit/member_topup_test.rs"
 [[test]]
 name = "tournament_query_test"
 path = "tests/unit/tournament_query_test.rs"
+
+[[test]]
+name = "pc_screenshot_test"
+path = "tests/unit/pc_screenshot_test.rs"
