@@ -1,5 +1,7 @@
 Akses: gunakan tool native (file, terminal, git, jaringan). Lingkup: kerjakan persis diminta; tanpa refactor, opsi, file tambahan; tanpa perintah eksekusi: rencana saja. Bukti: cari bukti dulu; tanpa bukti katakan tidak ada, jangan menebak; bug: lapor, sertakan bukti. Eksekusi: file sementara %TEMP%; verifikasi satu panggilan dengan perubahan; proses panjang jalan sampai port siap/timeout, tetap hidup, bisa dibunuh beserta anak proses. Lingkungan: drive penuh/read-only: build %TEMP%\<proyek>_target; error 1455: -j 1.
 
+Kritis: kode seminimal mungkin tanpa overengineering; komentar kode dihapus; file kode/test maksimal 200 baris (lebih = pecah).
+
 Jawaban: maksimal 10 kata. Hasil dulu, alasan, langkah berikutnya. Tanpa sapaan, tanpa ulang pertanyaan. Kode, perintah, path, angka, error apa adanya. Pertahankan kata tidak, jangan, hanya. Peringatan keamanan, aksi tak bisa dibatalkan: kalimat penuh.
 
 Rencana: satu baris per tugas: aksi, path, perintah. Tanpa alasan, verifikasi. Urut dependensi. Akhiri satu kalimat minta persetujuan.
@@ -44,7 +46,9 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `CHANGELOG.md` | Riwayat perubahan rilis (*Keep a Changelog*). |
 | `README.md` | Ringkasan publik, sorotan fitur, dan quickstart server Rust. |
 | `docs/superpowers/plans/`, `docs/superpowers/specs/` | Rencana/desain agent; di-ignore Git, bukan runtime. |
-| `AGENTS.md` | Peta modul untuk AI agent (dokumen ini). |
+| `AGENTS.md` | Aturan inti global AI agent (root); sinkron dengan `CLAUDE.md`. |
+| `CLAUDE.md` | Aturan inti agent Claude (root); sinkron dengan `AGENTS.md`. |
+| `app-rust/AGENTS.md` | Peta modul dan aturan teknis backend (dokumen ini). |
 | `DOCUMENTATION.md` | Dokumentasi teknis lengkap (arsitektur, 251 route, 24 tabel, 33 indeks, frontend, klien, operasional). |
 | `README.md` | Build, menjalankan server, rilis, troubleshooting. |
 | `LICENSE` | MIT License. |
@@ -56,7 +60,7 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 - `app-rust/src/main.rs`: mode CLI, `Config::load` (`.env` + `SECRET_KEY` acak write-through), kunci instance, `AppState::new`, scheduler, tray, bind port.
 - `app-rust/src/config.rs`: `Config` (root, DB path, port, zona waktu, versi dari `Cargo.toml`/env build).
 - `app-rust/src/services/auth/bootstrap.rs`: seed admin awal, `initial_admin.txt` di root aplikasi bila belum ada admin.
-- `app-rust/src/services/auth/login_throttle.rs`: throttle gagal login per (IP, username) + per IP; map dibatasi `MAX_TRACKED_KEYS=4096` (evict entri dengan timestamp terbaru paling lama setelah retain expired), snapshot persistensi dibuat di dalam lock lalu ditulis di luar lock.
+- `app-rust/src/services/auth/login_throttle.rs`: throttle gagal login per (IP, username) + per IP; map dibatasi `MAX_TRACKED_KEYS=4096` (evict entri dengan timestamp terbaru paling lama setelah retain expired), snapshot persistensi dibuat dan ditulis di dalam lock (`fail`/`ok`) agar urutan tulis terjaga.
 - `app-rust/src/db/mod.rs`: buka pool SQLite (WAL, foreign key, busy timeout). `app-rust/src/db/migrate.rs`: `ensure_schema` aditif + snapshot + stempel revisi. `app-rust/src/db/write_lock.rs`: gerbang tulis (`WRITE_LOCK_SLOW` bila antre lama).
 
 #### B. Router (`app-rust/src/app.rs`)
@@ -71,14 +75,14 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 | `auth/` | Login/logout kasir & admin, login member publik, cek sesi. `auth_kasir.rs` (login/logout/check/login_page) dan `auth_kasir_admin.rs` (admin_check). |
 | `client/` | Handshake agent, heartbeat, polling sesi/perintah (role `launcher` tidak me-reset `is_admin_mode`), emergency & admin login, katalog game publik `GET /api/v1/public/game` & `/api/v1/public/game/all`, unduh paket update klien `GET /api/v1/public/client/update.exe` (dari `<root>/client-update/TMBilling.exe`). Upload screenshot (`/api/v1/public/monitor/screenshot/upload` & `/api/v1/public/client/screenshot/upload`) menerima body maks 10 MiB lewat `DefaultBodyLimit::max(BATAS_BYTE)` dengan konstanta `BATAS_BYTE` yang sama di `services/monitor/screenshot.rs`. |
 | `pages.rs` | Halaman kasir, login, penerbitan ulang cookie CSRF. |
-| `dashboard/` | Statistik dashboard, ringkasan PC, omzet hari ini. |
+| `dashboard/` | Statistik dashboard, ringkasan PC (`pc_list` menghitung tz sekali per request), omzet hari ini. |
 | `pc/`, `grup/`, `paket/` | CRUD meja, grup tarif, paket billing + arsip/restore. |
 | `member/` | Member, top-up saldo, refund, riwayat, reset password. |
 | `menu/` | POS FnB, stok, kategori, laporan menu, struk thermal. |
 | `sesi/` | Buka/tambah/pindah/tutup sesi, blackout, refund. |
 | `shift/` | Buka/tutup shift, blind cash reconciliation, riwayat. |
 | `report/` | Laporan billing/keuangan, struk, ekspor PDF/Excel, cleanup. |
-| `monitor/`, `hardware/` | Telemetri, proses, screenshot privat (trigger mencatat deadline 30.000 ms per PC; command screenshot kedaluwarsa dibuang saat polling; upload sukses membersihkan pending; status mengembalikan `screenshot_pending`/`screenshot_deadline_ms`), remote action, baseline hardware. Respons hardware menyertakan field `*_display` (`last_update_display`, `hardware_mismatch_time_display`, `hardware_last_sync_display`, `hardware_cctv_window_display`) sesuai timezone aktif; field raw dan `last_update_ts` tetap. |
+| `monitor/`, `hardware/` | Telemetri, proses, screenshot privat (trigger mencatat deadline 30.000 ms per PC; command screenshot kedaluwarsa dibuang saat polling; upload sukses membersihkan pending; status mengembalikan `screenshot_pending`/`screenshot_deadline_ms`), remote action, baseline hardware. List hardware mengambil meta PC sekali per request (bukan per baris); respons hardware menyertakan field `*_display` (`last_update_display`, `hardware_mismatch_time_display`, `hardware_last_sync_display`, `hardware_cctv_window_display`) sesuai timezone aktif; field raw dan `last_update_ts` tetap. |
 | `vnc/` | Start/stop/status proxy + relay WebSocket RFB. |
 | `settings/` | Pengaturan, API key, whitelist, backup/restore, impor database Python 1.6.5, migrasi & update, client-update (TMBilling.exe), QRIS. |
 | `backup/`, `blackout/`, `notes/`, `maintenance/`, `game/`, `tournament/`, `user/`, `arsip/`, `public/`, `server_monitor/` (`lhm_stop` menghentikan `TMLHMService.exe` lewat `update::hentikan_lhm`: `--stop`, fallback `taskkill` + `sc stop WinRing0_1_2_0`), `mikrotik/` | Domain operasional lain; nama folder = fitur. |
@@ -86,14 +90,14 @@ Master Dokumentasi Acuan Tunggal (*Single Source of Truth*): [DOCUMENTATION.md](
 #### D. Service (`app-rust/src/services/` — 26 domain, 67 file)
 Aturan bisnis inti:
 - `sesi/sesi_service.rs`: `buka_guest`, `buka_member`, `buka_admin`, `tambah_waktu(_batch)`, `tutup`, `tutup_locked`, `pindah_pc`, `cleanup_expired`, `refund_paket_guest`, `sync_waktu_member`. Semua tulis di dalam `state.write()`.
-- `member/`: top-up batch atomik, refund klaim atomik, sinkron hotspot MikroTik saat create/update/delete (`sync_member`).
+- `member/`: top-up batch atomik (`tambah_waktu` prefetch paket + tz di luar loop), `list`/`detail` batch grup + tz sekali per request, refund klaim atomik, sinkron hotspot MikroTik saat create/update/delete (`sync_member`).
 - `mikrotik/`: login menolak `!trap`, fallback CHAP `=ret=`, `sync_members` menghitung berhasil/gagal.
-- `report/`: `billing()` hanya memuat transaksi bernomor nota (`no_nota IS NOT NULL`), kolom pelanggan/paket/PC dari join. `kantin()` menghitung `breakdown_metode` (`{"count", "total"}` per metode) dari seluruh nota yang lolos filter tanggal/kasir/metode/q sebelum pagination, sehingga identik di semua halaman; nilai kosong/`Cash` dinormalkan ke `Tunai`; frontend tidak memakai fallback dari `history_menu` halaman aktif.
+- `report/`: `harian()` menjalankan lima query paralel `tokio::join!`. `billing()` hanya memuat transaksi bernomor nota (`no_nota IS NOT NULL`), kolom pelanggan/paket/PC dari join. `kantin()` menghitung `breakdown_metode` (`{"count", "total"}` per metode) dari seluruh nota yang lolos filter tanggal/kasir/metode/q sebelum pagination, sehingga identik di semua halaman; nilai kosong/`Cash` dinormalkan ke `Tunai`; frontend tidak memakai fallback dari `history_menu` halaman aktif.
 - `backup/`: snapshot SQLite + `inspect_schema` menolak DB non-TMBilling; restore menjalankan migrasi.
 - `shift/`, `blackout/`, `menu/`, `owner/`, `public/`, `vnc/`, `dashboard/`, `settings/`, `notes/`, `maintenance/`, `hardware/`, `game/`, `grup/`, `paket/`, `pc/`, `user/`, `tournament/`, `arsip/`, `client/`, `monitor/`, `server_monitor/`, `transaksi.rs`: lihat nama file untuk cakupan. (Handler health ada di `app-rust/src/routes/public/health.rs`.)
 
 #### E. Repository & Model
-- `app-rust/src/repositories/` — 18 file, satu per agregat (`transaksi.rs` memuat join member/sesi/pc untuk laporan, `sesi.rs` query sesi aktif, dst).
+- `app-rust/src/repositories/` — 18 file, satu per agregat (`transaksi.rs` memuat join member/sesi/pc untuk laporan, `sesi.rs` query sesi aktif, dst). `hardware/monitor.rs` `insert_row` mengambil id dari `execute().last_insert_rowid()`. `tournament/baca.rs` menyediakan batch `stages_all`, `team_counts`, `matches_by_turnamen`.
 - `app-rust/src/models/` — 14 file (13 model + `mod.rs`) + `to_json()`; 24 tabel: `user`, `shift_record`, `grup`, `pc`, `paket`, `member`, `sesi`, `transaksi`, `transaksi_menu`, `menu_item`, `game`, `game_kategori`, `hardware_monitor`, `pc_process`, `pc_uptime_log`, `maintenance_ticket`, `tournament*`, `system_tutorials` (tabel warisan skema; tidak ada CMS aktif), `settings`, `mikrotik_config`, `alembic_version` (kompatibilitas), dll.
 
 #### F. Middleware, Cache, Utils
@@ -103,8 +107,8 @@ Aturan bisnis inti:
 - `middleware/security.rs`: CSP per-request. Nonce disuntik ke respons HTML (`pasang_csp`); mode selalu `enforce` tanpa saklar, dan laporan selalu ke `/api/v1/csp-report` (konstanta di modul, tidak bisa diubah lewat `.env`).
 - `cache/` (8 store): `online`, `pc_network`, `settings` (write-through), `telemetry`, `uptime`, `screenshot_request` (deadline pending screenshot 30.000 ms per PC), `command` (antrean FIFO; `pop` memprioritaskan command non-screenshot paling depan lalu fallback `screenshot` paling depan dan menghapus key bila kosong; screenshot tidak dideduplikasi, `lock`/`unlock` tetap dedup; saat penuh screenshot tertua digeser agar command lain tidak terbuang; `replace_screenshot` mengganti seluruh screenshot PC secara atomik lalu memangkas command tertua dari depan sampai ≤ batas; `uptime` dibersihkan saat hapus PC/flush; `online` touch tanpa retain map dan `online_ids` prune entry kedaluwarsa), `mismatch` (API key salah).
 - `utils/`: `time` (UTC ↔ zona), `logger` (JSON rotasi), `http` (response/redirect), `validators`, `idempotency` (TTL in-memory, bounded `IDEMPOTENCY_MAX_KEYS`, cek key lama dulu, evict timestamp tertua tanpa clone/sort seluruh map, `shortcut:`), `instance` (lock), `constants`, `helpers`.
-- Update paket (`routes/settings/migration_routes/{upload,github,package}.rs`): upload ZIP distream per-chunk ke `instance/temp_update.zip`, klaim idempotency `update_zip` memakai `IdempotencyGuard` RAII (kunci dilepas saat drop) sebelum membaca field/unduh; `PaketSementara` menghapus file temp saat gagal/dibatalkan dan mempertahankannya setelah validasi sukses untuk `mulai_pembaruan`; validasi ZIP/path traversal/zip bomb/prefix rilis di `spawn_blocking` lewat `validasi_paket_async`; tidak menahan `Vec<u8>` penuh.
-- `scheduler.rs` (tick 60 detik), `tray.rs`, `update/` (`update.rs`, `apply.rs`, `tukar.rs`, `tukar_identik.rs`, `lhm.rs`, `ekstrak.rs`): tukar berkas ZIP melewati berkas identik sebelum `remove_file`/`rename`; sebelum swap `lhm.rs` menghentikan `TMLHMService.exe` via staging `--stop` (named event + `computer.Close()`, dibatasi 3 dtk agar versi lama tidak menggantung), fallback `taskkill /F /IM TMLHMService.exe` + `sc stop WinRing0_1_2_0`, lalu menyalakan LHM kembali via PowerShell `Start-Process -Verb RunAs -WindowStyle Hidden` hanya bila LHM benar-benar berhenti; route `lhm_stop` dan installer memakai urutan stop/unload yang sama (installer menunggu `WinRing0_1_2_0` berstatus `STOPPED` maks 10 dtk); `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
+- Update paket (`routes/settings/migration_routes/{upload,github,package}.rs`): upload ZIP distream per-chunk ke `instance/temp_update.zip`, klaim idempotency `update_zip` memakai `IdempotencyGuard` RAII yang ditahan sampai proses update keluar (`mulai_pembaruan(st, guard)`) sebelum membaca field/unduh; upload dibatasi `MAKS_BYTE` 500 MB (`melebihi_batas`); `PaketSementara` menghapus file temp saat gagal/dibatalkan dan mempertahankannya setelah validasi sukses untuk `mulai_pembaruan`; validasi ZIP/path traversal/zip bomb/prefix rilis di `spawn_blocking` lewat `validasi_paket_async`; tidak menahan `Vec<u8>` penuh.
+- `scheduler.rs` (tick 60 detik; `flush_uptime` snapshot delta di dalam write lock lalu `deduct` setelah flush sukses; route `uptime_flush` delegasi ke sana), `tray.rs`, `update/` (`update.rs`, `apply.rs`, `tukar.rs`, `tukar_identik.rs`, `lhm.rs`, `ekstrak.rs`): tukar berkas ZIP melewati berkas identik sebelum `remove_file`/`rename`; sebelum swap `lhm.rs` menghentikan `TMLHMService.exe` via staging `--stop` (named event + `computer.Close()`, dibatasi 3 dtk agar versi lama tidak menggantung), fallback `taskkill /F /IM TMLHMService.exe` + `sc stop WinRing0_1_2_0`, lalu menyalakan LHM kembali via PowerShell `Start-Process -Verb RunAs -WindowStyle Hidden` hanya bila LHM benar-benar berhenti; route `lhm_stop` dan installer memakai urutan stop/unload yang sama (installer menunggu `WinRing0_1_2_0` berstatus `STOPPED` maks 10 dtk); `templates.rs` (minijinja shim Jinja), `assets.rs` (rust-embed + `cache_version`).
 
 ### 3. Client WarnetAgent (`WarnetAgent/`)
 Aplikasi klien berjalan di setiap PC member/kiosk:
@@ -198,7 +202,7 @@ node --check app-rust/app/static/js/kasir/modules/dashboard/dashboard_compact.js
 
 ### 7. Peta Suite Test
 - `app-rust/tests/contract/` (17): `auth`, `billing_edge`, `client_agent`, `db_migration`, `db_purge`, `device`, `http`, `master_data`, `member_shift_notes`, `mikrotik`, `money_flow`, `ops`, `public_cms`, `report`, `sesi`, `settings`, `stress_1000_pc`.
-- `app-rust/tests/unit/` (6): `cache`, `config`, `idempotency`, `logger`, `scheduler`, `schema_parity`.
+- `app-rust/tests/unit/` (14): `cache`, `config`, `hardware_list`, `hardware_monitor`, `idempotency`, `logger`, `member_listing`, `member_topup`, `pc_screenshot`, `report_summary`, `scheduler`, `scheduler_flush`, `schema_parity`, `tournament_query`.
 - Test `client_agent_test::auth_status_tests::status_member_membawa_data_profil` memakai `kadaluarsa_pada` dinamis (`Utc::now() + 24 jam`), bukan tanggal hardcoded.
 - Suite E2E browser Playwright 15 suite hanya berupa arsip 1.6.5 di `archive-1.6.5/tests/e2e/` (proyek aktif tidak memiliki `tests/e2e/`). Klien GPUI `WarnetAgent/TMBilling/tools/e2e/` (unittest + fixture): 41 tes: `FlashTest`/`flash_probe.py` (frame putih transien), `cpu_probe.py` (CPU klien di mesin target), `InputTest` (Tab/Shift+Tab, caret di depan placeholder), `SessionEndTest` (modal + input kiosk dibuang saat sesi berakhir), `HoldTest` (kartu hilang + layar hitam 500 ms sebelum modal fullscreen), `FitTest` (ukuran window = kartu/1920x1080), `ShapeTest`/`transition_probe.py` (kiosk<->overlay: tidak ada frame isi salah, hitam, atau putih; jendela disembunyikan selama reshape), dua tes `settled paint` (tidak ada baris putih tersisa setelah transisi).
 
