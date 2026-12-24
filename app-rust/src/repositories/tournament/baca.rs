@@ -32,6 +32,32 @@ pub async fn stages(pool: &SqlitePool, turnamen_id: i64) -> sqlx::Result<Vec<Tah
     .await
 }
 
+pub async fn stages_all(pool: &SqlitePool) -> sqlx::Result<Vec<Tahap>> {
+    sqlx::query_as(&format!(
+        "SELECT {KOLOM_S} FROM turnamen_tahap ORDER BY turnamen_id ASC, urutan ASC, id ASC"
+    ))
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn team_counts(pool: &SqlitePool) -> sqlx::Result<std::collections::HashMap<i64, i64>> {
+    let rows: Vec<(i64, i64)> =
+        sqlx::query_as("SELECT turnamen_id, COUNT(*) FROM turnamen_tim GROUP BY turnamen_id")
+            .fetch_all(pool)
+            .await?;
+    Ok(rows.into_iter().collect())
+}
+
+pub async fn matches_by_turnamen(pool: &SqlitePool, turnamen_id: i64) -> sqlx::Result<Vec<Match>> {
+    sqlx::query_as(&format!(
+        "SELECT {KOLOM_M} FROM turnamen_match WHERE turnamen_id = ?
+         ORDER BY tahap_id ASC, round_number ASC, match_number ASC"
+    ))
+    .bind(turnamen_id)
+    .fetch_all(pool)
+    .await
+}
+
 pub async fn get_stage(pool: &SqlitePool, id: i64) -> sqlx::Result<Option<Tahap>> {
     sqlx::query_as(&format!(
         "SELECT {KOLOM_S} FROM turnamen_tahap WHERE id = ?"
