@@ -159,3 +159,7 @@ path = "tests/contract/billing_edge_test.rs"
 [[test]]
 name = "db_purge_test"
 path = "tests/contract/db_purge_test.rs"
+
+[[test]]
+name = "hardware_list_test"
+path = "tests/unit/hardware_list_test.rs"

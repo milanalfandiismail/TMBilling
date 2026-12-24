@@ -40,15 +40,23 @@ pub async fn list(st: &AppState) -> Result<Vec<Value>, String> {
     let rows = hw_repo::get_all(&st.pool)
         .await
         .map_err(|e| e.to_string())?;
+    let pcs = crate::repositories::pc::get_all(&st.pool, false, None, None)
+        .await
+        .map_err(|e| e.to_string())?;
+    let peta: std::collections::HashMap<i64, crate::models::pc::Pc> =
+        pcs.into_iter().map(|p| (p.id, p)).collect();
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let mut out: Vec<Value> = Vec::new();
     for row in rows.iter() {
-        let Some(pc) = hw_repo::pc_meta(&st.pool, row.pc_id).await.ok().flatten() else {
+        let Some(pc) = peta.get(&row.pc_id) else {
             continue;
         };
+        let nama = pc.nama.clone().unwrap_or_else(|| "Unknown".into());
+        let gid = pc.grup_id.unwrap_or(0);
+        let grup = pc.grup_nama.clone().unwrap_or_else(|| "Unknown".into());
         let metric = st.metrics.get(row.pc_id);
         let health = health(st, row.pc_id, &metric.clone().unwrap_or_else(|| json!({})));
-        out.push(row.to_json(metric.as_ref(), &health, (&pc.0, &pc.1, pc.2, &pc.3), &tz));
+        out.push(row.to_json(metric.as_ref(), &health, (&pc.kode, &nama, gid, &grup), &tz));
     }
     out.sort_by_key(|v| {
         (
