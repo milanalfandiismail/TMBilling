@@ -194,3 +194,4 @@ async fn flush_uptime_tidak_menulis_ganda_dan_delta_bertahan_saat_gagal() {
         .unwrap_or(0);
     assert_eq!(online, 30, "delta harus tetap di akumulator setelah flush gagal");
 }
+

@@ -1,7 +1,6 @@
 //! Status, restart, konfigurasi scheduler dan flush uptime.
 
 use crate::middleware::auth::{admin_only, Kasir};
-use crate::services::settings::settings_service as settings;
 use crate::state::AppState;
 use crate::utils::http;
 use axum::{extract::State, response::Response};
@@ -38,26 +37,11 @@ pub async fn uptime_flush(State(st): State<Arc<AppState>>, k: Kasir) -> Response
     if let Err(res) = admin_only(&k) {
         return res;
     }
-    let tz = settings::active_timezone(&st).await;
-    let tanggal = crate::utils::time::today_local(&tz)
-        .format("%Y-%m-%d")
-        .to_string();
-    let _guard = st.write().await;
-    let delta: Vec<(i64, i64, i64)> = st
-        .uptime
-        .drain()
-        .into_iter()
-        .map(|(id, acc)| (id, acc.online, acc.billing))
-        .collect();
-    let jumlah = delta.len();
-    match crate::repositories::uptime::flush(&st.pool, &tanggal, &delta).await {
-        Ok(_) => {
-            st.uptime.cleanup_stale_ticks(chrono::Utc::now().timestamp(), 3600);
-            http::json(
-                200,
-                json!({"success": true, "message": format!("{jumlah} PC di-flush ke log uptime")}),
-            )
-        }
+    match crate::scheduler::flush_uptime(&st).await {
+        Ok(jumlah) => http::json(
+            200,
+            json!({"success": true, "message": format!("{jumlah} PC di-flush ke log uptime")}),
+        ),
         Err(e) => http::json(500, json!({"success": false, "error": e.to_string()})),
     }
 }

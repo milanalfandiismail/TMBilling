@@ -38,28 +38,28 @@ async fn once(st: &Arc<AppState>) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub async fn flush_uptime(st: &Arc<AppState>) -> anyhow::Result<()> {
+pub async fn flush_uptime(st: &Arc<AppState>) -> anyhow::Result<usize> {
     let tz = services::settings::settings_service::active_timezone(st).await;
     let tanggal = crate::utils::time::today_local(&tz)
         .format("%Y-%m-%d")
         .to_string();
+    let now = chrono::Utc::now().timestamp();
+    let _guard = st.write().await;
     let delta: Vec<(i64, i64, i64)> = st
         .uptime
         .snapshot()
         .into_iter()
         .map(|(id, acc)| (id, acc.online, acc.billing))
         .collect();
-    let now = chrono::Utc::now().timestamp();
+    let jumlah = delta.len();
     if delta.is_empty() {
         st.uptime.cleanup_stale_ticks(now, 3600);
-        return Ok(());
+        return Ok(0);
     }
-    let _guard = st.write().await;
     crate::repositories::uptime::flush(&st.pool, &tanggal, &delta).await?;
-    // Baru kurangi akumulator setelah DB benar-benar menerima delta.
     st.uptime.deduct(&delta);
     st.uptime.cleanup_stale_ticks(now, 3600);
-    Ok(())
+    Ok(jumlah)
 }
 
 /// Backup otomatis sesuai setelan `auto_backup_*`; prune file sesuai `auto_cleanup_*`.
