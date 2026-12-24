@@ -38,17 +38,23 @@ pub async fn tambah_waktu(
         return Err("Member sedang bermain. Gunakan tombol '+Waktu' di dashboard PC.".into());
     }
 
+    let tz = crate::services::settings::settings_service::active_timezone(st).await;
+    let mut pakets = Vec::with_capacity(selections.len());
+    for (paket_id, _) in selections {
+        let paket = paket_repo::get_by_id(&st.pool, *paket_id)
+            .await
+            .map_err(|e| e.to_string())?
+            .ok_or("Paket tidak ditemukan")?;
+        pakets.push(paket);
+    }
+
     let operator_id = nota::user_id(&st.pool, operator).await;
     let mut tx = st.pool.begin().await.map_err(|e| e.to_string())?;
     let mut total_menit = 0i64;
     let mut rincian = Vec::new();
 
-    for (paket_id, qty) in selections {
+    for ((_, qty), paket) in selections.iter().zip(pakets) {
         let qty = int_range(&json!(qty), 1, 100, "Kuantitas paket")?;
-        let paket = paket_repo::get_by_id(&st.pool, *paket_id)
-            .await
-            .map_err(|e| e.to_string())?
-            .ok_or("Paket tidak ditemukan")?;
         if !paket.active() {
             return Err("Paket tidak aktif".into());
         }
@@ -79,8 +85,7 @@ pub async fn tambah_waktu(
             member.waktu_tersimpan,
         ));
 
-        let active_tz = crate::services::settings::settings_service::active_timezone(st).await;
-        let no_nota = nota::generate_nota(&st.pool, &active_tz).await;
+        let no_nota = nota::generate_nota(&st.pool, &tz).await;
         sqlx::query(
             "INSERT INTO transaksi (member_id, paket_id, user_id, jenis, jumlah, menit, keterangan, \
              dibuat_pada, no_nota, is_refunded, metode_pembayaran, operator) \
