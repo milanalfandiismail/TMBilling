@@ -32,18 +32,9 @@ async fn read_through(st: &AppState, cache: &SettingsCache, key: &str) -> Option
     if let Some(v) = cache.get(key) {
         return Some(v);
     }
-    if cache.is_missing(key) {
-        return None;
-    }
-    if !cache.is_complete() {
-        // Snapshot cache belum tentu lengkap: konfirmasi ke DB sekali saja.
-        if let Some(v) = settings_repo::find(&st.pool, key).await {
-            cache.set(key, &v);
-            return Some(v);
-        }
-    }
-    cache.mark_missing(key);
-    None
+    let v = settings_repo::find(&st.pool, key).await?;
+    cache.set(key, &v);
+    Some(v)
 }
 
 pub async fn get(st: &AppState, key: &str) -> Option<String> {
