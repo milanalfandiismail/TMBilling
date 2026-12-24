@@ -43,10 +43,19 @@ pub fn start_manual(st: std::sync::Arc<AppState>) -> Result<Value, (u16, String)
             .unwrap_or_else(|e| e.into_inner());
         guard.running = false;
         match hasil {
-            Ok(name) => {
-                guard.status = "succeeded".into();
-                guard.message = format!("Backup berhasil: {name}");
-                guard.filename = Some(name);
+            Ok(h) => {
+                if h.gagal.is_empty() {
+                    guard.status = "succeeded".into();
+                    guard.message = format!("Backup berhasil: {}", h.nama);
+                } else {
+                    guard.status = "partial".into();
+                    guard.message = format!(
+                        "Backup lokal selesai: {}; cloud gagal: {}",
+                        h.nama,
+                        h.gagal.join("; ")
+                    );
+                }
+                guard.filename = Some(h.nama);
             }
             Err(e) => {
                 guard.status = "failed".into();
@@ -98,21 +107,36 @@ pub async fn auto_run(st: &AppState) -> Result<Option<String>> {
     }
     let hasil = create(st, false).await;
     let error = hasil.as_ref().err().map(|e| e.to_string());
-    st.backup_auto
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .finish(error);
-    hasil.map(Some)
+    let cloud_error = hasil
+        .as_ref()
+        .ok()
+        .and_then(|h| (!h.gagal.is_empty()).then(|| h.gagal.join("; ")));
+    {
+        let mut guard = st.backup_auto.lock().unwrap_or_else(|e| e.into_inner());
+        guard.finish(error);
+        guard.cloud_error = cloud_error;
+    }
+    hasil.map(|h| Some(h.nama))
 }
 
-/// Buat backup manual (`manual_backup_<ts>.zip`) dan kembalikan nama berkas.
-pub async fn create(st: &AppState, manual: bool) -> Result<String> {
+pub struct HasilBackup {
+    pub nama: String,
+    pub unggah: Vec<String>,
+    pub gagal: Vec<String>,
+}
+
+/// Buat backup manual (`manual_backup_<ts>.zip`) lalu unggah ke cloud.
+pub async fn create(st: &AppState, manual: bool) -> Result<HasilBackup> {
     let name = {
         let _write_guard = st.write().await;
         create_locked(st, manual).await?
     };
-    upload_named(st, &name).await;
-    Ok(name)
+    let (unggah, gagal) = upload_named(st, &name).await;
+    Ok(HasilBackup {
+        nama: name,
+        unggah,
+        gagal,
+    })
 }
 
 /// Sama seperti `create`, tetapi pemanggil sudah memegang gerbang tulis.
@@ -141,6 +165,13 @@ pub async fn create_locked(st: &AppState, manual: bool) -> Result<String> {
 pub async fn upload_named(st: &AppState, name: &str) -> (Vec<String>, Vec<String>) {
     let dest = dir(st).join(name);
     let (unggah, gagal) = super::super::cloud::upload(st, &dest).await;
+    if unggah.is_empty() && gagal.is_empty() {
+        logger::rec(
+            "SYSTEM",
+            "BACKUP_CLOUD_SKIPPED",
+            "Tidak ada provider cloud aktif",
+        );
+    }
     for nama in &unggah {
         logger::rec(
             "SYSTEM",
