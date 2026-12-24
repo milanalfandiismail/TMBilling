@@ -7,6 +7,12 @@ use serde_json::json;
 use std::sync::Arc;
 use tokio::io::AsyncWriteExt;
 
+pub(super) const MAKS_BYTE: u64 = 500 * 1024 * 1024;
+
+pub(super) fn melebihi_batas(total: u64) -> bool {
+    total > MAKS_BYTE
+}
+
 pub async fn upload(
     State(st): State<Arc<AppState>>,
     k: Kasir,
@@ -42,6 +48,9 @@ pub async fn upload(
                 ketemu = true;
                 while let Some(chunk) = field.chunk().await.map_err(|e| e.to_string())? {
                     total += chunk.len() as u64;
+                    if melebihi_batas(total) {
+                        return Err("Ukuran paket melebihi batas 500 MB".to_string());
+                    }
                     file.write_all(&chunk).await.map_err(|e| e.to_string())?;
                 }
                 break;
@@ -64,5 +73,16 @@ pub async fn upload(
             )
         }
         Err(e) => http::json(400, json!({"error": e})),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn batas_unggah_tepat_500mb_diterima_lebih_ditolak() {
+        assert!(!melebihi_batas(MAKS_BYTE));
+        assert!(melebihi_batas(MAKS_BYTE + 1));
     }
 }
