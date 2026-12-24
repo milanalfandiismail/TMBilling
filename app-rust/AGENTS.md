@@ -253,3 +253,5 @@ node --check app-rust/app/static/js/kasir/modules/dashboard/dashboard_compact.js
 - Paparkan alasan teknis di balik keputusan arsitektural/perbaikan bug.
 
 ---
+
+Jangan pernah jalankan `cargo test` (lambat); user tes manual sendiri. Cukup verifikasi kompilasi (`cargo check`).
