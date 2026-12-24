@@ -163,3 +163,7 @@ path = "tests/contract/db_purge_test.rs"
 [[test]]
 name = "hardware_list_test"
 path = "tests/unit/hardware_list_test.rs"
+
+[[test]]
+name = "member_listing_test"
+path = "tests/unit/member_listing_test.rs"

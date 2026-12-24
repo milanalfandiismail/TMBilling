@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-use super::helpers::{bentuk_json, sisa_sesi};
+use super::helpers::{bentuk_json, grup_info, sisa_sesi};
 use crate::models::user::hash_password;
 use crate::repositories::{grup as grup_repo, member as repo};
 use crate::services::mikrotik::mikrotik_service::sync_member;
@@ -166,8 +166,10 @@ pub async fn update(st: &AppState, id: i64, body: &Value, operator: &str) -> Res
     );
     sync_member(st, "update", m.username.clone(), password_baru).await;
     let sisa = sisa_sesi(&st.pool, id).await?;
+    let grup = grup_info(&st.pool, m.grup_id).await?;
+    let tz = crate::services::settings::settings_service::active_timezone(st).await;
     Ok(json!({
         "username": m.username,
-        "member": bentuk_json(st, &m, sisa).await?,
+        "member": bentuk_json(&m, sisa, &grup, tz.as_str()),
     }))
 }
