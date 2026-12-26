@@ -74,8 +74,9 @@ pub async fn tambah_waktu(
         }
         let menit = paket.durasi_menit * qty;
         let harga = paket.harga * qty;
+        let hari = paket.kadaluarsa_hari.unwrap_or(30) * qty;
         let saldo_sebelum = member.waktu_tersimpan;
-        tambah_saldo(&mut member, menit, paket.kadaluarsa_hari.unwrap_or(30), now);
+        tambah_saldo(&mut member, menit, hari, now);
         total_menit += menit;
         rincian.push((
             paket.nama.clone(),
