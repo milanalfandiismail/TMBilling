@@ -142,6 +142,7 @@ Aplikasi klien berjalan di setiap PC member/kiosk:
 - `templates/kasir/components/`: navbar, sidebar (admin/kasir), modal induk.
 - `templates/kasir/tabs/`: 29 tampilan tab.
 - `templates/public/`: 13 file HTML (4 komponen + 9 halaman: landing, live PC, member login/dashboard, game, paket, specs, TV).
+- Semua footer memakai `{{ year }}` dari `dasar()` untuk tahun berjalan.
 
 ### 5. Subsystem Navigator: Where Things Live
 
