@@ -1,4 +1,3 @@
-#![allow(unused_imports)]
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -16,6 +15,7 @@ mod launcher_bar;
 mod metrics;
 
 pub use extra_height::extra_height;
+#[cfg(test)]
 pub use launcher_bar::{LAUNCHER_BAR_GAP, LAUNCHER_BAR_H};
 
 pub fn card(app: &TmApp, geom: OverlayGeometry, actions: &OverlayActions) -> impl IntoElement {

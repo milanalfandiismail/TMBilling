@@ -82,12 +82,13 @@ fn admin_status_has_no_countdown() {
     app.reduce(AppEvent::Status(status("admin", None)));
     assert!(app.session.is_some());
     assert_eq!(app.remaining_secs, 999_999);
-    assert!(!should_autolock(app.remaining_secs, true));
 }
 #[test]
 fn admin_session_opens_overlay_immediately() {
-    let mut app = TmApp::default();
-    app.pc_kode = "PC-01".into();
+    let mut app = TmApp {
+        pc_kode: "PC-01".into(),
+        ..Default::default()
+    };
     app.enter_admin_session("Kasir Satu", "ADMIN", false);
     assert_eq!(app.view, View::Overlay);
     assert_eq!(app.session.unwrap().nama, "Kasir Satu");
@@ -141,8 +142,10 @@ fn session_end_clears_every_input() {
 }
 #[test]
 fn guest_status_clears_previous_member() {
-    let mut app = TmApp::default();
-    app.member_json = Some(serde_json::json!({ "username": "budi" }));
+    let mut app = TmApp {
+        member_json: Some(serde_json::json!({ "username": "budi" })),
+        ..Default::default()
+    };
     app.reduce(AppEvent::Status(StatusResponse {
         status: "aktif".into(),
         is_member: Some(false),
@@ -152,18 +155,22 @@ fn guest_status_clears_previous_member() {
 }
 #[test]
 fn end_session_clears_member() {
-    let mut app = TmApp::default();
-    app.member_json = Some(serde_json::json!({ "username": "budi" }));
+    let mut app = TmApp {
+        member_json: Some(serde_json::json!({ "username": "budi" })),
+        ..Default::default()
+    };
     app.end_session();
     assert!(app.member_json.is_none());
 }
 #[test]
 fn member_field_prefers_display_key() {
-    let mut app = TmApp::default();
-    app.member_json = Some(serde_json::json!({
-        "kadaluarsa_pada_display": "01 Des 2026",
-        "kadaluarsa_pada": "2026-12-01 10:00:00"
-    }));
+    let app = TmApp {
+        member_json: Some(serde_json::json!({
+            "kadaluarsa_pada_display": "01 Des 2026",
+            "kadaluarsa_pada": "2026-12-01 10:00:00"
+        })),
+        ..Default::default()
+    };
     assert_eq!(
         app.member_field("kadaluarsa_pada").as_deref(),
         Some("01 Des 2026")

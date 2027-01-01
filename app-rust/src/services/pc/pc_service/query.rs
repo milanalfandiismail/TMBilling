@@ -18,7 +18,7 @@ async fn grup_id_dari(st: &AppState, raw: Option<&str>) -> Result<Option<i64>, S
         .map(|g| g.id))
 }
 
-pub async fn screenshot_time(st: &AppState, kode: &str) -> Option<String> {
+pub fn screenshot_time_tz(st: &AppState, kode: &str, tz_name: &str) -> Option<String> {
     let path = st
         .cfg
         .root
@@ -27,13 +27,17 @@ pub async fn screenshot_time(st: &AppState, kode: &str) -> Option<String> {
     let meta = std::fs::metadata(&path).ok()?;
     let modified = meta.modified().ok()?;
     let dt: chrono::DateTime<chrono::Utc> = modified.into();
-    let tz_name = crate::services::settings::settings_service::active_timezone(st).await;
-    let tz = crate::utils::time::tz(&tz_name);
+    let tz = crate::utils::time::tz(tz_name);
     Some(
         dt.with_timezone(&tz)
             .format("%d/%m/%Y %H:%M:%S")
             .to_string(),
     )
+}
+
+pub async fn screenshot_time(st: &AppState, kode: &str) -> Option<String> {
+    let tz_name = crate::services::settings::settings_service::active_timezone(st).await;
+    screenshot_time_tz(st, kode, &tz_name)
 }
 
 pub async fn get_all(

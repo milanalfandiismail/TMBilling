@@ -1,6 +1,3 @@
-#![allow(dead_code)]
-#![allow(unused_imports)]
-
 #[path = "layout/error_banner.rs"]
 mod error_banner;
 #[path = "layout/footer.rs"]
@@ -14,9 +11,10 @@ mod navbar;
 #[path = "layout/subheader.rs"]
 mod subheader;
 
-pub use error_banner::error_banner;
 pub use footer::footer;
+#[allow(unused_imports)] // dipakai TMGameLauncher via lib
 pub use modal_error::modal_error;
+#[allow(unused_imports)] // dipakai TMGameLauncher via lib
 pub use modal_launching::modal_launching;
 pub use navbar::navbar;
 pub use subheader::subheader;

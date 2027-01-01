@@ -9,6 +9,7 @@ use crate::theme::c;
 use super::CardMetrics;
 
 /// Placeholder monogram watermark bila poster belum ada / sedang dimuat.
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn poster_placeholder(name: &str, w: f32, h: f32, radius: f32) -> impl IntoElement {
     let initial = name
         .chars()
@@ -43,6 +44,7 @@ pub fn poster_placeholder(name: &str, w: f32, h: f32, radius: f32) -> impl IntoE
 }
 
 /// Satu kartu poster game (2-tier vertical layout)
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn poster_card(
     item: &GameItem,
     metrics: CardMetrics,

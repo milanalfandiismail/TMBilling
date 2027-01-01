@@ -46,7 +46,7 @@ Object.assign(window.DashboardModalHardware, {
 
         let alertBannerHtml = '';
         if (isHwMismatch) {
-            const cctvWindowDisplay = hwData.hardware_cctv_window || `${hwData.hardware_mismatch_time || '--:--'} (saat booting)`;
+            const cctvWindowDisplay = hwData.hardware_cctv_window_display || hwData.hardware_cctv_window || `${Utils.formatWaktuTampil(hwData, 'hardware_mismatch_time_display', 'hardware_mismatch_time', '--:--')} (saat booting)`;
             alertBannerHtml += `
                 <div class="p-3.5 sm:p-4 bg-red-950/30 border border-red-500/40 rounded-xl text-xs lg:max-xl:text-xs xl:text-sm text-red-200 space-y-2 shadow-lg shadow-red-950/30 min-w-0 w-full">
                     <div class="flex items-center justify-between min-w-0">

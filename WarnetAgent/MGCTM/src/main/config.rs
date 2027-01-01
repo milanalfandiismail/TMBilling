@@ -68,22 +68,14 @@ pub(super) fn load_config() -> (String, String, String, String) {
             if let Some(pos) = line.find('=') {
                 let key = line[..pos].trim().to_lowercase();
                 let val = line[pos + 1..].trim().to_string();
-                if key == "url" {
-                    if !val.is_empty() {
-                        ini_url = Some(val);
-                    }
-                } else if key == "apikey" || key == "api_key" {
-                    if !val.is_empty() {
-                        ini_api_key = Some(val);
-                    }
-                } else if key == "emergencyuser" || key == "emergency_user" {
-                    if !val.is_empty() {
-                        ini_em_user = Some(to_sha256_hash(&val));
-                    }
-                } else if key == "emergencytoken" || key == "emergency_token" {
-                    if !val.is_empty() {
-                        ini_em_token = Some(to_sha256_hash(&val));
-                    }
+                if key == "url" && !val.is_empty() {
+                    ini_url = Some(val);
+                } else if (key == "apikey" || key == "api_key") && !val.is_empty() {
+                    ini_api_key = Some(val);
+                } else if (key == "emergencyuser" || key == "emergency_user") && !val.is_empty() {
+                    ini_em_user = Some(to_sha256_hash(&val));
+                } else if (key == "emergencytoken" || key == "emergency_token") && !val.is_empty() {
+                    ini_em_token = Some(to_sha256_hash(&val));
                 }
             }
         }

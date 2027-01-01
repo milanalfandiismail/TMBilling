@@ -1,6 +1,6 @@
 //! Route autentikasi kasir, user, settings, update client, dan laporan CSP.
 
-use crate::routes::auth::auth_kasir;
+use crate::routes::auth::{auth_kasir, auth_kasir_admin};
 use crate::routes::csp;
 use crate::routes::settings::{client_update_routes, settings_routes};
 use crate::routes::user::user_routes;
@@ -17,7 +17,7 @@ pub(super) fn kasir_auth_user_settings_routes() -> Router<Arc<AppState>> {
         .route("/api/v1/kasir/auth/check", get(auth_kasir::check))
         .route(
             "/api/v1/kasir/auth/admin-check",
-            post(auth_kasir::admin_check),
+            post(auth_kasir_admin::admin_check),
         )
         .route(
             "/api/v1/kasir/user",

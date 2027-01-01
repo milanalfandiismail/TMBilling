@@ -4,6 +4,7 @@ use gpui_kit::*;
 use crate::theme::c;
 
 /// Top Navbar (Height: 68px) sesuai SPECIFICATION.md
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn navbar(
     search_query: &str,
     time_countdown: &str,

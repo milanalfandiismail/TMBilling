@@ -1,6 +1,6 @@
 [package]
 name = "tmbilling-server"
-version = "2.0.9"
+version = "2.0.10"
 edition = "2021"
 
 [lib]
@@ -138,6 +138,14 @@ name = "scheduler_test"
 path = "tests/unit/scheduler_test.rs"
 
 [[test]]
+name = "scheduler_flush_test"
+path = "tests/unit/scheduler_flush_test.rs"
+
+[[test]]
+name = "hardware_monitor_test"
+path = "tests/unit/hardware_monitor_test.rs"
+
+[[test]]
 name = "mikrotik_test"
 path = "tests/contract/mikrotik_test.rs"
 [[test]]
@@ -151,3 +159,27 @@ path = "tests/contract/billing_edge_test.rs"
 [[test]]
 name = "db_purge_test"
 path = "tests/contract/db_purge_test.rs"
+
+[[test]]
+name = "hardware_list_test"
+path = "tests/unit/hardware_list_test.rs"
+
+[[test]]
+name = "member_listing_test"
+path = "tests/unit/member_listing_test.rs"
+
+[[test]]
+name = "member_topup_test"
+path = "tests/unit/member_topup_test.rs"
+
+[[test]]
+name = "tournament_query_test"
+path = "tests/unit/tournament_query_test.rs"
+
+[[test]]
+name = "pc_screenshot_test"
+path = "tests/unit/pc_screenshot_test.rs"
+
+[[test]]
+name = "report_summary_test"
+path = "tests/unit/report_summary_test.rs"

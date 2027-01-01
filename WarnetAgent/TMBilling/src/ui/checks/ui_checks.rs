@@ -42,12 +42,6 @@ fn shutdown_counts_down_and_fires_at_zero() {
 }
 
 #[test]
-fn remaining_ticks_to_zero() {
-    assert_eq!(crate::state::tick_remaining(5), 4);
-    assert_eq!(crate::state::tick_remaining(0), 0);
-}
-
-#[test]
 fn quick_tools_launch_windows_applets() {
     use crate::ui::overlay::ToolId;
     assert_eq!(

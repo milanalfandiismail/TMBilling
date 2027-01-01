@@ -90,15 +90,3 @@ pub(super) fn remove_registry_entries() {
         .status();
 }
 
-// Fungsi pembantu untuk memeriksa apakah aplikasi berjalan dengan hak akses Administrator
-#[allow(dead_code)]
-pub(super) fn is_run_as_admin() -> bool {
-    let output = Command::new("net")
-        .arg("session")
-        .creation_flags(CREATE_NO_WINDOW)
-        .status();
-    match output {
-        Ok(status) => status.success(),
-        Err(_) => false,
-    }
-}

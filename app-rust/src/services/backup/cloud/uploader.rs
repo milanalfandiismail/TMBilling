@@ -1,9 +1,10 @@
 use super::common::{
-    agent, basic, gdrive_token, multipart_footer, multipart_head, send_streamed, webhook_post,
+    agent_unggah, basic, gdrive_token, multipart_footer, multipart_head, send_streamed, webhook_post,
     BATAS_DISCORD,
 };
 use super::target::{targets, Target};
 use crate::state::AppState;
+use crate::utils::logger;
 use serde_json::json;
 use std::path::Path;
 
@@ -15,7 +16,7 @@ impl Target {
             .to_string_lossy()
             .to_string();
         let ukuran = std::fs::metadata(path).map_err(|e| e.to_string())?.len();
-        let agent = agent();
+        let agent = agent_unggah();
         match self {
             Target::Webhook(url) => {
                 if ukuran > BATAS_DISCORD {
@@ -104,7 +105,7 @@ pub async fn upload(st: &AppState, path: &Path) -> (Vec<String>, Vec<String>) {
         return (Vec::new(), Vec::new());
     }
     let path = path.to_path_buf();
-    tokio::task::spawn_blocking(move || {
+    let tugas = tokio::task::spawn_blocking(move || {
         let (mut ok, mut gagal) = (Vec::new(), Vec::new());
         for t in &daftar {
             match t.upload(&path) {
@@ -113,7 +114,16 @@ pub async fn upload(st: &AppState, path: &Path) -> (Vec<String>, Vec<String>) {
             }
         }
         (ok, gagal)
-    })
-    .await
-    .unwrap_or_default()
+    });
+    match tugas.await {
+        Ok(r) => r,
+        Err(e) => {
+            logger::rec(
+                "SYSTEM",
+                "BACKUP_CLOUD_ERROR",
+                &format!("Tugas unggah cloud gagal: {e}"),
+            );
+            (Vec::new(), vec!["Cloud: tugas unggah gagal".to_string()])
+        }
+    }
 }

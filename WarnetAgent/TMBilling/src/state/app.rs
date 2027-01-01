@@ -37,7 +37,6 @@ pub struct TmApp {
     pub login_pending: bool,
     pub modal: Option<Modal>,
     // dipakai modal konfirmasi power di Task 4
-    #[allow(dead_code)]
     /// (window is the small overlay card, modal needs the whole screen)
     pub applied_mode: Option<(bool, bool, usize, bool)>,
     /// Rect terakhir yang benar-benar dipasang ke window.
@@ -54,9 +53,6 @@ pub struct TmApp {
     pub pin: String,
     pub menu_page: usize,
     pub paket_page: usize,
-    pub games: Vec<crate::api::models::GameItem>,
-    #[allow(dead_code)]
-    pub launcher_search: String,
     pub launcher_tab: usize,
     pub member_json: Option<serde_json::Value>,
     /// QRIS asli dari server; tile mock hanya dipakai bila None.

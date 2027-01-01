@@ -69,6 +69,11 @@ const Utils = {
         const tgl = new Date(tglStr);
         return tgl.toLocaleDateString('id-ID');
     },
+    formatWaktuTampil(obj, displayKey, rawKey, fallback = '-') {
+        if (!obj) return fallback;
+        const v = obj[displayKey] || obj[rawKey];
+        return v ? String(v) : fallback;
+    },
     escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m] || m));

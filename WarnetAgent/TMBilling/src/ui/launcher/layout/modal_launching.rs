@@ -4,6 +4,7 @@ use gpui_kit::*;
 use crate::theme::c;
 
 /// Modal dialog popup centered untuk animasi feedback "Sedang Dijalankan..." (3 detik)
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn modal_launching(
     game_name: &str,
     tick: usize, // 0..=30 (tiap 100ms)

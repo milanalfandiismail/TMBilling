@@ -51,9 +51,11 @@ fn caret_is_active_only_where_typing_is_possible() {
 }
 #[test]
 fn secrets_render_as_stars_only() {
-    let mut app = TmApp::default();
-    app.pin = "1234".into();
-    app.afk_input = "rahasia".into();
+    let app = TmApp {
+        pin: "1234".into(),
+        afk_input: "rahasia".into(),
+        ..Default::default()
+    };
     assert_eq!(app.pin_masked(), "****");
     assert_eq!(TmApp::mask_secret(&app.afk_input), "*******");
     assert_eq!(TmApp::mask_secret(""), "");

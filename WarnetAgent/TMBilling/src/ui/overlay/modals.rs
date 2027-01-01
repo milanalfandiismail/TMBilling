@@ -10,8 +10,6 @@ mod power;
 mod qris;
 mod render;
 
-#[allow(unused_imports)]
+#[cfg(test)]
 pub use self::common::rupiah;
-#[allow(unused_imports)]
-pub use self::paket::paket;
 pub use self::render::render;

@@ -14,6 +14,16 @@ use super::history_sesi::history_sesi;
 use super::history_tx::history_tx;
 use super::token::sesi;
 
+pub(super) struct HistoryCtx<'a> {
+    pub(super) mid: i64,
+    pub(super) search: &'a str,
+    pub(super) like_pat: &'a str,
+    pub(super) per_page: i64,
+    pub(super) page_req: i64,
+    pub(super) tz_name: &'a str,
+    pub(super) tz_lbl: &'a str,
+}
+
 #[derive(serde::Deserialize)]
 pub struct HistoryQuery {
     pub kind: Option<String>,
@@ -40,25 +50,20 @@ pub async fn history(
     let tz_name = crate::services::settings::settings_service::active_timezone(&st).await;
     let tz_lbl = crate::utils::time::tz_label(&tz_name);
 
+    let ctx = HistoryCtx {
+        mid,
+        search: &search,
+        like_pat: &like_pat,
+        per_page,
+        page_req,
+        tz_name: &tz_name,
+        tz_lbl: &tz_lbl,
+    };
     if kind == "sesi" {
-        return history_sesi(
-            &st, mid, &search, &like_pat, per_page, page_req, &tz_name, &tz_lbl,
-        )
-        .await;
+        return history_sesi(&st, &ctx).await;
     }
 
     let jenis_filter = q.jenis.unwrap_or_else(|| "all".into());
     let filter_clause = member_tx_filter_clause(&jenis_filter);
-    history_tx(
-        &st,
-        mid,
-        filter_clause,
-        &search,
-        &like_pat,
-        per_page,
-        page_req,
-        &tz_name,
-        &tz_lbl,
-    )
-    .await
+    history_tx(&st, filter_clause, &ctx).await
 }

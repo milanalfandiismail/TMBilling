@@ -43,7 +43,7 @@
 
         let alertHtml = '';
         if (isHwMismatch) {
-            const cctvWindowDisplay = m.hardware_cctv_window || `${m.hardware_mismatch_time || '--:--'} (saat booting)`;
+            const cctvWindowDisplay = m.hardware_cctv_window_display || m.hardware_cctv_window || `${Utils.formatWaktuTampil(m, 'hardware_mismatch_time_display', 'hardware_mismatch_time', '--:--')} (saat booting)`;
             alertHtml = `
                 <div class="p-3 bg-red-950/40 border border-red-500/40 rounded text-xs space-y-2">
                     <div class="flex items-center gap-1.5 font-bold text-red-400 uppercase tracking-wider text-xs">

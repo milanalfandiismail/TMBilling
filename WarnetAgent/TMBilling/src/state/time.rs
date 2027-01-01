@@ -1,21 +1,5 @@
 use super::types::ShutdownTick;
 
-/// Polling mengirim menit bulat yang bisa lebih besar dari jam lokal (server baru
-/// menurunkan angka tiap menit), jadi kenaikan kecil diabaikan. Hanya top-up
-/// (> 1 menit di atas jam lokal) atau sesi yang dipotong jauh yang menimpa jam lokal.
-pub fn sync_remaining(current: i64, server_secs: i64) -> i64 {
-    if current <= 0 || server_secs > current + 60 || server_secs < current - 120 {
-        server_secs
-    } else {
-        current
-    }
-}
-
-/// Logout sekali saat waktu habis, termasuk saat layar sedang terkunci.
-pub fn should_autolock(remaining: i64, has_session: bool) -> bool {
-    remaining <= 0 && has_session
-}
-
 /// Timer shutdown hanya berjalan saat tidak ada sesi, dan hanya diarm sekali
 /// supaya poll 5 detik tidak mengembalikannya ke nilai awal.
 pub fn arm_shutdown(current: Option<i64>, timer: Option<u32>, has_session: bool) -> Option<i64> {
@@ -61,11 +45,6 @@ pub fn tick_shutdown(current: Option<i64>) -> ShutdownTick {
         Some(secs) if secs > 1 => ShutdownTick::Counting(secs - 1),
         Some(_) => ShutdownTick::Fire,
     }
-}
-
-/// Sisa waktu lokal berkurang satu detik, tidak pernah negatif.
-pub fn tick_remaining(remaining: i64) -> i64 {
-    (remaining - 1).max(0)
 }
 
 /// Halaman dibulatkan ke atas; daftar kosong tetap satu halaman.

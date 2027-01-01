@@ -61,7 +61,7 @@ pub(crate) fn listening_pid_from_netstat(output: &str, port: u16) -> Option<Stri
 pub(crate) fn has_active_vnc_connections(port: u16) -> bool {
     use std::process::Command;
     if let Ok(output) = Command::new("cmd")
-        .args(&["/c", &format!("netstat -ano | findstr :{}", port)])
+        .args(["/c", &format!("netstat -ano | findstr :{}", port)])
         .creation_flags(0x08000000) // CREATE_NO_WINDOW
         .output()
     {
@@ -85,7 +85,7 @@ pub(crate) fn is_port_open_local(port: u16) -> bool {
 pub(crate) fn get_process_listening_on_port(port: u16) -> Option<String> {
     use std::process::Command;
     let output = Command::new("cmd")
-        .args(&["/c", &format!("netstat -ano | findstr :{}", port)])
+        .args(["/c", &format!("netstat -ano | findstr :{}", port)])
         .creation_flags(0x08000000) // CREATE_NO_WINDOW
         .output()
         .ok()?;
@@ -94,7 +94,7 @@ pub(crate) fn get_process_listening_on_port(port: u16) -> Option<String> {
         let stdout = String::from_utf8_lossy(&output.stdout);
         let pid = listening_pid_from_netstat(&stdout, port)?;
         let task_output = Command::new("tasklist")
-            .args(&["/FI", &format!("PID eq {}", pid), "/NH"])
+            .args(["/FI", &format!("PID eq {}", pid), "/NH"])
             .creation_flags(0x08000000)
             .output()
             .ok()?;

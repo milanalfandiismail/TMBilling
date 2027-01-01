@@ -70,12 +70,14 @@ fn seen() -> &'static Mutex<HashMap<String, Instant>> {
 
 /// Buang `jumlah` kunci tertua saja; kunci baru tetap terlindungi.
 fn evict_oldest(map: &mut HashMap<String, Instant>, jumlah: usize) {
-    if jumlah == 0 {
-        return;
-    }
-    let mut urut: Vec<(String, Instant)> = map.iter().map(|(k, t)| (k.clone(), *t)).collect();
-    urut.sort_unstable_by_key(|(_, t)| *t);
-    for (k, _) in urut.into_iter().take(jumlah) {
+    for _ in 0..jumlah {
+        let Some(k) = map
+            .iter()
+            .min_by_key(|(_, t)| **t)
+            .map(|(k, _)| k.clone())
+        else {
+            break;
+        };
         map.remove(&k);
     }
 }
@@ -108,19 +110,22 @@ pub fn claim(key: &str) -> bool {
     let now = Instant::now();
     let ttl = Duration::from_secs(IDEMPOTENCY_TTL_SECONDS);
     let mut map = seen().lock().unwrap_or_else(|e| e.into_inner());
-    map.retain(|_, ts| now.duration_since(*ts) <= ttl);
-    let len = map.len();
-    if len >= IDEMPOTENCY_MAX_KEYS {
-        evict_oldest(&mut map, len + 1 - IDEMPOTENCY_MAX_KEYS);
+    if let Some(ts) = map.get(key).copied() {
+        if now.duration_since(ts) <= ttl {
+            return false;
+        }
+        map.remove(key);
     }
-    match map.get(key) {
-        Some(_) => false,
-        None => {
-            map.insert(key.to_string(), now);
-            schedule_save();
-            true
+    if map.len() >= IDEMPOTENCY_MAX_KEYS {
+        map.retain(|_, ts| now.duration_since(*ts) <= ttl);
+        if map.len() >= IDEMPOTENCY_MAX_KEYS {
+            let over = map.len() + 1 - IDEMPOTENCY_MAX_KEYS;
+            evict_oldest(&mut map, over);
         }
     }
+    map.insert(key.to_string(), now);
+    schedule_save();
+    true
 }
 
 /// Lepaskan kunci agar percobaan ulang tidak diblokir setelah request gagal.

@@ -17,7 +17,6 @@ mod telemetry;
 
 pub use self::{
     afk::{remote_afk_lock, remote_afk_unlock},
-    common::_METHODS,
     process::{baseline, kill_proses, trigger_proses},
     remote::{remote_action, remote_batch},
     screenshot::{screenshot_trigger, screenshot_upload},

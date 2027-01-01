@@ -10,12 +10,15 @@ use crate::utils::time;
 pub async fn harian(st: &AppState, kasir_id: Option<i64>) -> Hasil<Value> {
     let tz = crate::services::settings::settings_service::active_timezone(st).await;
     let hari_ini = time::today_local(&tz).format("%Y-%m-%d").to_string();
-    let billing = trx_repo::total_pemasukan(&st.pool, Some(&hari_ini), kasir_id, None, &tz).await?;
-    let refund = trx_repo::total_refund(&st.pool, Some(&hari_ini), kasir_id, None, &tz).await?;
-    let kantin =
-        menu_repo::total_pemasukan_by_date(&st.pool, Some(&hari_ini), kasir_id, None, &tz).await?;
-    let total_sesi = sesi_repo::count_by_date(&st.pool, &hari_ini, &tz).await?;
-    let aktif = sesi_repo::count_aktif(&st.pool).await?;
+    let (billing, refund, kantin, total_sesi, aktif) = tokio::join!(
+        trx_repo::total_pemasukan(&st.pool, Some(&hari_ini), kasir_id, None, &tz),
+        trx_repo::total_refund(&st.pool, Some(&hari_ini), kasir_id, None, &tz),
+        menu_repo::total_pemasukan_by_date(&st.pool, Some(&hari_ini), kasir_id, None, &tz),
+        sesi_repo::count_by_date(&st.pool, &hari_ini, &tz),
+        sesi_repo::count_aktif(&st.pool),
+    );
+    let (billing, refund, kantin, total_sesi, aktif) =
+        (billing?, refund?, kantin?, total_sesi?, aktif?);
     Ok(json!({
         "tanggal": hari_ini,
         "total_pendapatan": billing - refund + kantin,

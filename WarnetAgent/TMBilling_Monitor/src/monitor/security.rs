@@ -7,6 +7,7 @@ pub(crate) fn acquire_self_lock(lock_path: &str) -> Option<std::fs::File> {
         std::fs::OpenOptions::new()
             .write(true)
             .create(true)
+            .truncate(false)
             .share_mode(0) // Exclusive Lock
             .open(lock_path)
             .ok()

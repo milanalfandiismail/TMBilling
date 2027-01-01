@@ -4,6 +4,7 @@ use gpui_kit::*;
 use crate::theme::c;
 
 /// Modal dialog popup centered untuk error / exception (file not found, empty path, spawn failure, catalog error)
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn modal_error(
     title: &str,
     message: &str,

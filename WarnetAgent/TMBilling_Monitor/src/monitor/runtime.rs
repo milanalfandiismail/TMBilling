@@ -73,14 +73,12 @@ pub(crate) fn run() {
                 name == "mgctm.exe" || name == "mgctm"
             });
 
-            if !is_mgctm_running {
-                if !check_stop_token_monitor() {
-                    // Jika MGCTM mati secara tidak sah -> Langsung FORCE RESTART!
-                    let _ = Command::new("shutdown")
-                        .args(["/r", "/t", "0", "/f"])
-                        .creation_flags(0x08000000) // CREATE_NO_WINDOW
-                        .spawn();
-                }
+            if !is_mgctm_running && !check_stop_token_monitor() {
+                // Jika MGCTM mati secara tidak sah -> Langsung FORCE RESTART!
+                let _ = Command::new("shutdown")
+                    .args(["/r", "/t", "0", "/f"])
+                    .creation_flags(0x08000000) // CREATE_NO_WINDOW
+                    .spawn();
             }
             // Seragam: Thread penjaga mengecek keaktifan MGCTM setiap 5 detik!
             thread::sleep(Duration::from_secs(5));
@@ -106,7 +104,7 @@ pub(crate) fn run() {
 
         // 2. Kirim telemetry (dengan interval dinamis dari server & fallback 1 detik)
         if let Some(interval) = send_telemetry_snapshot(&server_base_url, &api_key) {
-            if interval >= 1 && interval <= 60 {
+            if (1..=60).contains(&interval) {
                 telemetry_interval_secs = interval;
                 update_hardware_helper_interval(interval);
             }

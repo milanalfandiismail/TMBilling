@@ -66,11 +66,6 @@ fn build_direction_url(src_url: &str, warnet_address: &str) -> String {
     "https://www.google.com/maps".to_string()
 }
 
-#[allow(dead_code)]
-fn is_http_url(s: &str) -> bool {
-    s.starts_with("https://") || s.starts_with("http://")
-}
-
 fn is_gmaps_embed(s: &str) -> bool {
     s.starts_with("https://www.google.com/maps/embed")
         || s.starts_with("http://www.google.com/maps/embed")

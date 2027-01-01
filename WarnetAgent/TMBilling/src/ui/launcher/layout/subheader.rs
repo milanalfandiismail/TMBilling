@@ -4,6 +4,7 @@ use gpui_kit::*;
 use crate::theme::c;
 
 /// Sub-Header Controls (Height: 34px)
+#[allow(dead_code)] // dipakai TMGameLauncher via lib
 pub fn subheader(
     active_tab: usize, // 0 = Semua, 1 = Game, 2 = Aplikasi
     item_count: usize,

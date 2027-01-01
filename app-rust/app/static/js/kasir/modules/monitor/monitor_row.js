@@ -25,11 +25,10 @@
                     }
                 }
 
-                let formattedDate = 'OFFLINE';
+                let formattedDate = Utils.formatWaktuTampil(m, 'last_update_display', 'last_update', 'OFFLINE');
                 let updateClass = 'text-neutral-600';
 
-                if (m.last_update) {
-                    formattedDate = m.last_update;
+                if (m.last_update_display || m.last_update) {
                     if (m.last_update_ts) {
                         const diffSecs = Math.abs((Date.now() - m.last_update_ts) / 1000);
                         if (diffSecs < 15) updateClass = 'text-neutral-200 font-bold';

@@ -40,7 +40,7 @@ async fn relay(st: Arc<crate::state::AppState>, mut socket: WebSocket, token: St
     let mut buf = vec![0u8; 16384];
     loop {
         tokio::select! {
-            msg = socket.recv() => match msg {
+            _msg = socket.recv() => match _msg {
                 Some(Ok(Message::Binary(data))) => {
                     if wr.write_all(data.as_ref()).await.is_err() { break; }
                 }
@@ -48,7 +48,7 @@ async fn relay(st: Arc<crate::state::AppState>, mut socket: WebSocket, token: St
                 Some(Err(_)) => break,
                 _ => {}
             },
-            n = rd.read(&mut buf) => match n {
+            _n = rd.read(&mut buf) => match _n {
                 Ok(0) | Err(_) => break,
                 Ok(n) => {
                     if socket.send(Message::Binary(buf[..n].to_vec().into())).await.is_err() { break; }

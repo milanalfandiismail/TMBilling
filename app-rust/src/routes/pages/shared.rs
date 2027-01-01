@@ -20,6 +20,7 @@ pub(crate) async fn dasar(st: &AppState) -> Value {
         "gmaps_info": gmaps_info,
         "page_title": "TMBilling",
         "version": st.cfg.version,
+        "year": chrono::Local::now().format("%Y").to_string(),
         "v_cache": crate::assets::cache_version(),
         "user_timezone": tz_name,
         "timezone_label": crate::utils::time::tz_label(&tz_name),

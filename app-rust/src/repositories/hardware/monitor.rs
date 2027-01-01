@@ -68,7 +68,7 @@ pub struct Metrik<'a> {
 }
 
 pub async fn insert_row(pool: &SqlitePool, pc_id: i64, m: &Metrik<'_>) -> Result<i64, sqlx::Error> {
-    sqlx::query(
+    let hasil = sqlx::query(
         "INSERT INTO hardware_monitor (pc_id, cpu_usage, cpu_temp, gpu_temp, total_ram, nic_speed, \
 motherboard, cpu_name, gpu_name, active_window, hardware_mismatch, last_update) \
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)",
@@ -86,9 +86,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)",
     .bind(crate::utils::time::db_str(crate::utils::time::now_db()))
     .execute(pool)
     .await?;
-    sqlx::query_scalar("SELECT last_insert_rowid()")
-        .fetch_one(pool)
-        .await
+    Ok(hasil.last_insert_rowid())
 }
 
 /// Metrik selalu disegarkan; kolom "Unknown" tidak menimpa nilai valid.

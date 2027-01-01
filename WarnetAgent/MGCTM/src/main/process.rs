@@ -6,7 +6,7 @@ fn to_wstring(str: &str) -> Vec<u16> {
     use std::os::windows::ffi::OsStrExt;
     OsStr::new(str)
         .encode_wide()
-        .chain(Some(0).into_iter())
+        .chain(Some(0))
         .collect()
 }
 
@@ -21,10 +21,10 @@ pub(super) fn check_single_instance() -> bool {
         unsafe {
             let mutex_name = to_wstring("Global\\TMBilling_MGCTM_Mutex");
             let mut handle = CreateMutexW(null_mut(), 0, mutex_name.as_ptr());
-            if handle == null_mut() {
+            if handle.is_null() {
                 let local_name = to_wstring("Local\\TMBilling_MGCTM_Mutex");
                 handle = CreateMutexW(null_mut(), 0, local_name.as_ptr());
-                if handle == null_mut() {
+                if handle.is_null() {
                     return false;
                 }
             }
@@ -38,7 +38,6 @@ pub(super) fn check_single_instance() -> bool {
 
 // Cek keaktifan proses 100% senyap native RAM Windows tanpa invoke CMD sedikit pun!
 pub(super) fn is_process_running_native(name: &str) -> bool {
-    use std::ptr::null_mut;
     use winapi::um::handleapi::CloseHandle;
     use winapi::um::tlhelp32::{
         CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
@@ -49,7 +48,7 @@ pub(super) fn is_process_running_native(name: &str) -> bool {
     let name_lower = name.to_lowercase();
     unsafe {
         let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-        if snapshot != null_mut() {
+        if !snapshot.is_null() {
             let mut entry: PROCESSENTRY32W = std::mem::zeroed();
             entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
 

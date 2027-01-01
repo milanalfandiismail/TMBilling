@@ -80,22 +80,22 @@ pub(crate) fn stop_tightvnc_portable() {
     log_debug("Menjalankan stop_tightvnc_portable...");
 
     // 1. Coba hentikan semua kemungkinan Windows Service VNC
-    for svc in &["tvnserver", "winvnc", "uvnc_service", "vncserver"] {
+    for svc in ["tvnserver", "winvnc", "uvnc_service", "vncserver"] {
         let _ = Command::new("net")
-            .args(&["stop", svc])
+            .args(["stop", svc])
             .creation_flags(0x08000000) // CREATE_NO_WINDOW
             .output();
     }
 
     // 2. Kill paksa semua sisa proses VNC
-    for proc in &[
+    for proc in [
         "tvnserver.exe",
         "winvnc.exe",
         "vncserver.exe",
         "tvncontrol.exe",
     ] {
         let _ = Command::new("taskkill")
-            .args(&["/F", "/IM", proc])
+            .args(["/F", "/IM", proc])
             .creation_flags(0x08000000) // CREATE_NO_WINDOW
             .output();
     }

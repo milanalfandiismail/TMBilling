@@ -1,7 +1,9 @@
 use super::super::*;
 use super::debug::log_debug;
-use super::net::{find_tvnserver_path, get_process_listening_on_port, is_port_open_local};
-use super::registry::{stop_tightvnc_portable, write_vnc_password_to_registry};
+use super::{
+    find_tvnserver_path, get_process_listening_on_port, is_port_open_local, stop_tightvnc_portable,
+    write_vnc_password_to_registry,
+};
 
 pub(crate) fn start_tightvnc_portable(password: &str) -> bool {
     log_debug("Menjalankan start_tightvnc_portable...");

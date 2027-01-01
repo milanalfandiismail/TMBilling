@@ -1,4 +1,3 @@
-#[allow(dead_code)]
 pub mod api;
 pub mod app;
 pub mod audio;
@@ -10,7 +9,6 @@ pub mod qris_cache;
 pub mod state;
 pub mod theme;
 pub mod ui;
-#[allow(dead_code)]
 pub mod update;
 
 /// Mode uji desktop: tanpa keyboard hook dan tanpa sembunyikan taskbar.

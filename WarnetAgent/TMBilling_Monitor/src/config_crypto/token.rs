@@ -51,7 +51,7 @@ pub(crate) fn check_stop_token_monitor() -> bool {
                     // Cek juga kecocokan dengan token darurat (Emergency Token) via SHA-256 hash atau direct match
                     let (_, _, _, em_token) = load_config();
                     let clean_hash = sha256_hex(clean_content);
-                    if clean_hash.eq_ignore_ascii_case(&em_token.trim()) || clean_content == em_token.trim() {
+                    if clean_hash.eq_ignore_ascii_case(em_token.trim()) || clean_content == em_token.trim() {
                         return true;
                     }
                 }

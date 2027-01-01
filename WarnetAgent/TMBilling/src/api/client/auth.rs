@@ -30,6 +30,7 @@ impl ApiClient {
     }
 
     /// Background polling observer khusus Game Launcher yang aman dari reset mode admin.
+    #[allow(dead_code)] // dipakai TMGameLauncher via lib
     pub async fn status_launcher(&self, ip: &str, mac: &str) -> Result<StatusResponse, ApiError> {
         let body = serde_json::json!({ "ip_address": ip, "mac_address": mac, "role": "launcher" });
         self.post(&self.client_path("status"), body).await

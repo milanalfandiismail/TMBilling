@@ -4,7 +4,6 @@ use sqlx::SqlitePool;
 
 use crate::models::member::Member;
 use crate::repositories::{grup as grup_repo, sesi as sesi_repo};
-use crate::state::AppState;
 use crate::utils::time::{db_str, now_db, parse_dt};
 
 pub(super) struct GrupInfo {
@@ -53,22 +52,16 @@ pub(super) async fn sisa_sesi(pool: &SqlitePool, member_id: i64) -> Result<Optio
     Ok(sesi.map(|s| s.sisa_menit(now_db())))
 }
 
-pub(super) async fn bentuk_json(
-    st: &AppState,
-    m: &Member,
-    sisa: Option<i64>,
-) -> Result<Value, String> {
-    let grup = grup_info(&st.pool, m.grup_id).await?;
+pub(super) fn bentuk_json(m: &Member, sisa: Option<i64>, grup: &GrupInfo, tz: &str) -> Value {
     let kadaluarsa = m.kadaluarsa(now_db());
     let waktu = if kadaluarsa {
         0
     } else {
         sisa.unwrap_or(m.waktu_tersimpan).max(0)
     };
-    let tz = crate::services::settings::settings_service::active_timezone(st).await;
-    let mut v = m.to_json(Some(&grup.nama), Some(&grup.warna), waktu, tz.as_str());
+    let mut v = m.to_json(Some(&grup.nama), Some(&grup.warna), waktu, tz);
     if let Some(o) = v.as_object_mut() {
         o.insert("kadaluarsa".to_string(), Value::Bool(kadaluarsa));
     }
-    Ok(v)
+    v
 }

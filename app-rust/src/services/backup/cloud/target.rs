@@ -32,7 +32,11 @@ impl Target {
 /// Provider aktif, urut seperti Python. Kosong bila tak ada yang diaktifkan.
 pub(super) async fn targets(st: &AppState) -> Vec<Target> {
     let s = settings::get_all(st).await;
-    let on = |k: &str| s.get(k).map(|v| v == "true").unwrap_or(false);
+    let on = |k: &str| {
+        s.get(k)
+            .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "true" | "1"))
+            .unwrap_or(false)
+    };
     let v = |k: &str| s.get(k).cloned().unwrap_or_default();
     let mut out = Vec::new();
     let webhook = v("backup_discord_webhook_url");

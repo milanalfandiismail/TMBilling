@@ -7,7 +7,9 @@ mod restore;
 mod types;
 
 pub use self::archive::{dir, inspect_schema, snapshot, unzip_db, zip_db};
-pub use self::manual::{auto_run, create, create_locked, list, start_manual, status, upload_named};
+pub use self::manual::{
+    auto_run, create, create_locked, list, start_manual, status, upload_named, HasilBackup,
+};
 pub use self::providers::{latest_age_hours, provider_name, reachable};
 pub use self::restore::{restore_live, salin_tabel};
 pub use self::types::{AutoStatus, ManualStatus, MANUAL_PREFIX, RETRY_BACKOFF_SECS};

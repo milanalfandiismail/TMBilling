@@ -1,4 +1,3 @@
-#![allow(unused_imports)]
 //! Update klien manual dari server: unduh, verifikasi, tukar exe, keluar.
 
 mod apply;
@@ -14,10 +13,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use crate::api::client::ApiClient;
 use crate::platform::security;
 
-pub use apply::{apply, rollback_from_old};
+pub use apply::apply;
 pub use paths::{apply_args, swap_paths};
 
 static SEDANG_JALAN: AtomicBool = AtomicBool::new(false);
+
+pub fn sedang_berjalan() -> bool {
+    SEDANG_JALAN.load(Ordering::SeqCst)
+}
 
 /// Reset penanda saat `install` gagal; jalur sukses memanggil `exit(0)` dan melewati Drop.
 struct Penjaga;

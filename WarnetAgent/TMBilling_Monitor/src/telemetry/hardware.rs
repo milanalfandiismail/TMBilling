@@ -42,9 +42,9 @@ pub(crate) fn is_generic_display_adapter(name: &str) -> bool {
 pub(crate) fn ensure_hardware_helper_daemon() {
     let helper_path = std::env::current_exe()
         .ok()
-        .and_then(|mut p| {
+        .map(|mut p| {
             p.set_file_name("HardwareHelper.exe");
-            Some(p)
+            p
         })
         .unwrap_or_else(|| std::path::PathBuf::from(".\\HardwareHelper.exe"));
 
@@ -104,8 +104,3 @@ pub(crate) fn read_cached_temperature_and_specs(
     (0.0, 0.0, None, None, None)
 }
 
-#[allow(dead_code)]
-pub(crate) fn read_cached_temperature() -> (f32, f32) {
-    let (cpu, gpu, _, _, _) = read_cached_temperature_and_specs();
-    (cpu, gpu)
-}

@@ -2,7 +2,7 @@
 
 mod guard;
 mod ipwh;
-mod session;
+pub(crate) mod session;
 mod token;
 
 #[cfg(test)]

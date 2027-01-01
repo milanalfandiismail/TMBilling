@@ -70,10 +70,8 @@ fn main() {
         let mut target_path = target_dir.clone();
         target_path.push("mtm.exe");
 
-        if !target_path.exists() {
-            if std::path::Path::new("mtm.exe").exists() {
-                let _ = std::fs::copy("mtm.exe", &target_path);
-            }
+        if !target_path.exists() && std::path::Path::new("mtm.exe").exists() {
+            let _ = std::fs::copy("mtm.exe", &target_path);
         }
     }
 

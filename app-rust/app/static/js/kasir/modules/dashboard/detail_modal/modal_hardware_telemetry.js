@@ -31,7 +31,7 @@
             cpuBarColor = 'bg-amber-500';
         }
 
-        lastUpdateEl.textContent = hwData.last_update || 'Baru saja';
+        lastUpdateEl.textContent = Utils.formatWaktuTampil(hwData, 'last_update_display', 'last_update', 'Baru saja');
         cpuUsageValEl.textContent = `${cpuUsage}%`;
         cpuUsageValEl.className = `text-base lg:max-xl:text-xl xl:text-2xl 2xl:text-3xl font-black font-mono ${cpuLoadTextColor} mt-0.5`;
         cpuUsageBarEl.className = `${cpuBarColor} h-full rounded-full transition-all duration-300`;
@@ -45,10 +45,11 @@
             activeWinEl.setAttribute('title', winTitle);
         }
         if (lastSyncEl) {
-            lastSyncEl.textContent = hwData.last_update || hwData.hardware_last_sync || '-';
+            lastSyncEl.textContent = Utils.formatWaktuTampil(hwData, 'last_update_display', 'last_update', '') || Utils.formatWaktuTampil(hwData, 'hardware_last_sync_display', 'hardware_last_sync', '-');
         }
         if (cctvHintEl) {
-            cctvHintEl.textContent = `> ${hwData.last_update || hwData.hardware_last_sync || 'Waktu PC Mati'}`;
+            const cctvHintText = Utils.formatWaktuTampil(hwData, 'last_update_display', 'last_update', '') || Utils.formatWaktuTampil(hwData, 'hardware_last_sync_display', 'hardware_last_sync', 'Waktu PC Mati');
+            cctvHintEl.textContent = `> ${cctvHintText}`;
         }
         return true;
     },

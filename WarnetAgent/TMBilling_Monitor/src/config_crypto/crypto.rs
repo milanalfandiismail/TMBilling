@@ -1,13 +1,5 @@
 use sha2::{Digest, Sha256};
 
-pub(crate) fn obfuscate(input: &str) -> String {
-    let key = b"TMBillingSecretKey2026SecureObfuscation";
-    let hex_chars: Vec<String> = input.as_bytes().iter().enumerate().map(|(i, &b)| {
-        format!("{:02x}", b ^ key[i % key.len()])
-    }).collect();
-    hex_chars.join("")
-}
-
 pub(crate) fn deobfuscate(hex_input: &str) -> String {
     let key = b"TMBillingSecretKey2026SecureObfuscation";
     let mut bytes = Vec::new();
@@ -23,7 +15,7 @@ pub(crate) fn deobfuscate(hex_input: &str) -> String {
 
 pub(crate) fn is_obfuscated(input: &str) -> bool {
     let input = input.trim();
-    if input.is_empty() || input.len() % 2 != 0 {
+    if input.is_empty() || !input.len().is_multiple_of(2) {
         return false;
     }
     if !input.chars().all(|c| c.is_ascii_hexdigit()) {

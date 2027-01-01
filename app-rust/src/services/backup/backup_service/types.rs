@@ -29,6 +29,7 @@ pub struct AutoStatus {
     pub last_attempt_at: Option<chrono::DateTime<chrono::Utc>>,
     pub last_error: Option<String>,
     pub providers_failed: Vec<String>,
+    pub cloud_error: Option<String>,
 }
 
 impl AutoStatus {
@@ -60,6 +61,7 @@ impl AutoStatus {
             "last_attempt_at": self.last_attempt_at.map(|t| t.to_rfc3339()),
             "last_error": self.last_error,
             "providers_failed": self.providers_failed,
+            "cloud_error": self.cloud_error,
             "next_retry_in_secs": sisa,
         })
     }

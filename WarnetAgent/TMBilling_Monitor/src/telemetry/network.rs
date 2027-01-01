@@ -1,5 +1,3 @@
-use super::*;
-
 // =========================================================================
 // 3. DETEKSI IDENTITAS JARINGAN AKTIF NATIVE WIN32 (IP, MAC & SPEED LAN REAL-TIME)
 // =========================================================================
@@ -106,8 +104,3 @@ pub(crate) fn get_active_ip_and_mac() -> (String, String) {
     (ip, mac)
 }
 
-#[allow(dead_code)]
-pub(crate) fn get_nic_speed() -> String {
-    let (_, _, speed) = get_active_network_telemetry();
-    speed
-}
