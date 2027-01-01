@@ -832,7 +832,7 @@ Proyek aktif 2.0.10 tidak memiliki folder `tests/e2e/`, runner `run_all_e2e.js`,
 
 ### 10.2 Standar Rekayasa & Verifikasi
 Seluruh aktivitas rekayasa perangkat lunak mengikuti aturan kerja proyek (`CLAUDE.md`, `AGENTS.md`):
-1. **Akses Alat**: semua akses file, terminal, Git, dan jaringan melalui MCP `fast`; bila `fast` tidak tersedia, hentikan pekerjaan dan laporkan. MCP global `bili` (billion-context) dipakai untuk manajemen konteks dengan hook SessionStart/SubagentStart billion-context. Plugin `superpowers` dan MCP `codebase-memory` bukan bagian lingkungan aktif 2.0.10.
+1. **Akses Alat**: semua akses file, terminal, Git, dan jaringan menggunakan tool native (bukan MCP `fast`). MCP global `bili` (billion-context) dipakai untuk manajemen konteks dengan hook SessionStart/SubagentStart billion-context.
 2. **Lingkup & Perencanaan**: kerjakan persis instruksi tanpa refactor, opsi alternatif, fitur tambahan, atau file yang tidak diminta. Tanpa perintah eksekusi, lakukan perencanaan saja berdasarkan bukti aktual.
 3. **Verifikasi Berbasis Bukti**: cari bukti sebelum menyimpulkan; jangan menebak; verifikasi setiap perubahan nyata. Jangan klaim keberhasilan tanpa hasil pengecekan.
 4. **Git**: dilarang melakukan `git commit` atau `git push` secara sepihak/otomatis sebelum perintah eksplisit pengguna; laporkan hasil dan tunggu instruksi.
