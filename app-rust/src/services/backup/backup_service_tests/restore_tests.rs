@@ -60,9 +60,9 @@ async fn restore_live_mengembalikan_snapshot_dan_membuat_safety_backup() {
         .unwrap();
 
     let created = create(&st, false).await.unwrap();
-    assert!(created.starts_with("backup_"));
+    assert!(created.nama.starts_with("backup_"));
     assert!(!st.cfg.root.join("instance").join("backup_tmp.db").exists());
-    let arsip = dir(&st).join(&created);
+    let arsip = dir(&st).join(&created.nama);
 
     sqlx::query("DELETE FROM menu_item WHERE nama=?")
         .bind("Menu-Asli")
